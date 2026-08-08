@@ -1,0 +1,418 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.16.5
+  name: artifacttrustassessments.trust.trustgap.io
+spec:
+  group: trust.trustgap.io
+  names:
+    kind: ArtifactTrustAssessment
+    listKind: ArtifactTrustAssessmentList
+    plural: artifacttrustassessments
+    singular: artifacttrustassessment
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.trustState
+      name: Trust
+      type: string
+    - jsonPath: .status.currentEnforcementAction
+      name: Action
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ArtifactTrustAssessment is the Schema for the artifacttrustassessments
+          API
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: |-
+              ArtifactTrustAssessmentSpec defines the desired state of
+              ArtifactTrustAssessment: which artifact, which evidence sources with what
+              staleness ceilings, what staleness budget τ the reconciler must respect
+              (model/FORMAL_MODEL.md §3, P1), and what to do at each trust level.
+            properties:
+              artifactRef:
+                description: |-
+                  ArtifactRef is the fully-qualified, digest-pinned image reference,
+                  e.g. "ghcr.io/example/app@sha256:...".
+                pattern: ^.+@sha256:[a-f0-9]{64}$
+                type: string
+              criticality:
+                description: |-
+                  Criticality is the secondary input (alongside per-source δ_i) to the
+                  Phase 4 staleness-budget scheduling problem.
+                enum:
+                - Low
+                - Medium
+                - High
+                - Critical
+                type: string
+              enforcementPolicy:
+                description: |-
+                  EnforcementPolicy maps composite trust states to the action the operator
+                  should take. Only REVOKED, DEGRADED, and UNTRUSTED are configurable — a
+                  TRUSTED artifact is never enforced against by definition.
+                properties:
+                  onDegraded:
+                    description: |-
+                      EnforcementAction enumerates the actions from the mission's Phase 1/5
+                      enforcement list, ordered here from least to most disruptive for
+                      readability only (this ordering is not a lattice and carries no
+                      composition semantics).
+                    enum:
+                    - audit
+                    - block-new-replicas
+                    - prevent-rollout
+                    - quarantine
+                    - evict
+                    type: string
+                  onRevoked:
+                    description: |-
+                      EnforcementAction enumerates the actions from the mission's Phase 1/5
+                      enforcement list, ordered here from least to most disruptive for
+                      readability only (this ordering is not a lattice and carries no
+                      composition semantics).
+                    enum:
+                    - audit
+                    - block-new-replicas
+                    - prevent-rollout
+                    - quarantine
+                    - evict
+                    type: string
+                  onUntrusted:
+                    description: |-
+                      EnforcementAction enumerates the actions from the mission's Phase 1/5
+                      enforcement list, ordered here from least to most disruptive for
+                      readability only (this ordering is not a lattice and carries no
+                      composition semantics).
+                    enum:
+                    - audit
+                    - block-new-replicas
+                    - prevent-rollout
+                    - quarantine
+                    - evict
+                    type: string
+                required:
+                - onDegraded
+                - onRevoked
+                - onUntrusted
+                type: object
+              sources:
+                description: |-
+                  Sources are the evidence collectors that must be consulted for this
+                  artifact. At least one is required — see internal/trust.Composite,
+                  which panics on an empty observation set by design (that is a
+                  configuration error, not an UNKNOWN case).
+                items:
+                  description: SourceSpec configures one evidence collector for this
+                    artifact.
+                  properties:
+                    degradedCeiling:
+                      description: |-
+                        DegradedCeiling: evidence from this source at least this old is
+                        capped at DEGRADED regardless of content (StalenessPolicy in
+                        internal/trust).
+                      type: string
+                    type:
+                      description: Type of evidence collector.
+                      enum:
+                      - Signature
+                      - Transparency
+                      - Provenance
+                      - SBOM
+                      - Vulnerability
+                      - Revocation
+                      type: string
+                    untrustedCeiling:
+                      description: |-
+                        UntrustedCeiling: evidence from this source at least this old is
+                        capped at UNTRUSTED. Must be >= DegradedCeiling.
+                      type: string
+                  required:
+                  - degradedCeiling
+                  - type
+                  - untrustedCeiling
+                  type: object
+                minItems: 1
+                type: array
+              stalenessBudget:
+                description: |-
+                  StalenessBudget is τ: the maximum interval the reconciler may let
+                  pass between checks of any configured source for this artifact
+                  (model/FORMAL_MODEL.md §3).
+                type: string
+              workload:
+                description: |-
+                  WorkloadRef identifies the workload this assessment's enforcement actions
+                  apply to.
+                properties:
+                  kind:
+                    enum:
+                    - Deployment
+                    - StatefulSet
+                    - DaemonSet
+                    type: string
+                  name:
+                    type: string
+                  namespace:
+                    type: string
+                required:
+                - kind
+                - name
+                - namespace
+                type: object
+            required:
+            - artifactRef
+            - criticality
+            - enforcementPolicy
+            - sources
+            - stalenessBudget
+            - workload
+            type: object
+          status:
+            description: |-
+              ArtifactTrustAssessmentStatus defines the observed state of
+              ArtifactTrustAssessment.
+            properties:
+              conditions:
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+              currentEnforcementAction:
+                description: |-
+                  EnforcementAction enumerates the actions from the mission's Phase 1/5
+                  enforcement list, ordered here from least to most disruptive for
+                  readability only (this ordering is not a lattice and carries no
+                  composition semantics).
+                enum:
+                - audit
+                - block-new-replicas
+                - prevent-rollout
+                - quarantine
+                - evict
+                type: string
+              lastTransition:
+                description: |-
+                  LastTransition records the most recent state change with its
+                  instrumentation. History beyond the most recent transition is
+                  carried by Kubernetes Events, not by this field, to keep the object
+                  small — full transition history for measurement purposes is read
+                  from the event stream (see bench/ and results/), not from status.
+                properties:
+                  bindingEvidenceAge:
+                    type: string
+                  bindingSource:
+                    description: |-
+                      SourceType enumerates the evidence collectors described in
+                      model/FORMAL_MODEL.md §2.1 and the mission's Phase 1 collector list.
+                    enum:
+                    - Signature
+                    - Transparency
+                    - Provenance
+                    - SBOM
+                    - Vulnerability
+                    - Revocation
+                    type: string
+                  enforcementAction:
+                    description: |-
+                      EnforcementAction enumerates the actions from the mission's Phase 1/5
+                      enforcement list, ordered here from least to most disruptive for
+                      readability only (this ordering is not a lattice and carries no
+                      composition semantics).
+                    enum:
+                    - audit
+                    - block-new-replicas
+                    - prevent-rollout
+                    - quarantine
+                    - evict
+                    type: string
+                  from:
+                    description: |-
+                      TrustState mirrors internal/trust.ChainState as a CRD-serializable string.
+                      It is intentionally a plain string type here (not an import of the
+                      internal package) because API types must be self-contained and versioned
+                      independently of internal implementation packages. "Unknown" is the
+                      pre-first-reconciliation sentinel described in model/FORMAL_MODEL.md §1.2
+                      — the controller never reads this field back into an appraisal, it always
+                      recomputes composite state fresh from stored evidence.
+                    enum:
+                    - Unknown
+                    - UNTRUSTED
+                    - REVOKED
+                    - DEGRADED
+                    - TRUSTED
+                    type: string
+                  timestamp:
+                    format: date-time
+                    type: string
+                  to:
+                    description: |-
+                      TrustState mirrors internal/trust.ChainState as a CRD-serializable string.
+                      It is intentionally a plain string type here (not an import of the
+                      internal package) because API types must be self-contained and versioned
+                      independently of internal implementation packages. "Unknown" is the
+                      pre-first-reconciliation sentinel described in model/FORMAL_MODEL.md §1.2
+                      — the controller never reads this field back into an appraisal, it always
+                      recomputes composite state fresh from stored evidence.
+                    enum:
+                    - Unknown
+                    - UNTRUSTED
+                    - REVOKED
+                    - DEGRADED
+                    - TRUSTED
+                    type: string
+                required:
+                - bindingEvidenceAge
+                - bindingSource
+                - from
+                - timestamp
+                - to
+                type: object
+              observedGeneration:
+                format: int64
+                type: integer
+              sourceStates:
+                items:
+                  description: |-
+                    SourceStatus is the observed per-source state, carrying exactly the
+                    instrumentation the mission requires: state, evidence age, and whether
+                    the source has ever been observed.
+                  properties:
+                    evidenceAge:
+                      description: |-
+                        EvidenceAge is the age of the evidence this State was computed from,
+                        at the time this status was written.
+                      type: string
+                    lastCheckedAt:
+                      format: date-time
+                      type: string
+                    observed:
+                      type: boolean
+                    state:
+                      allOf:
+                      - enum:
+                        - UNTRUSTED
+                        - REVOKED
+                        - DEGRADED
+                        - TRUSTED
+                      - enum:
+                        - UNTRUSTED
+                        - REVOKED
+                        - DEGRADED
+                        - TRUSTED
+                      description: |-
+                        ChainStateValue is the CRD-serializable form of internal/trust.ChainState
+                        (excluding Unknown, which per model/FORMAL_MODEL.md §1.2 is never a value
+                        a per-source appraisal produces).
+                      type: string
+                    type:
+                      description: |-
+                        SourceType enumerates the evidence collectors described in
+                        model/FORMAL_MODEL.md §2.1 and the mission's Phase 1 collector list.
+                      enum:
+                      - Signature
+                      - Transparency
+                      - Provenance
+                      - SBOM
+                      - Vulnerability
+                      - Revocation
+                      type: string
+                  required:
+                  - evidenceAge
+                  - observed
+                  - state
+                  - type
+                  type: object
+                type: array
+              trustState:
+                description: |-
+                  TrustState is CT(a,t): the composite trust state. "Unknown" only
+                  before the first reconciliation ever completes for this object.
+                enum:
+                - Unknown
+                - UNTRUSTED
+                - REVOKED
+                - DEGRADED
+                - TRUSTED
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

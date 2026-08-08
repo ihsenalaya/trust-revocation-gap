@@ -1,0 +1,11 @@
+# kind cluster config for the trust-revocation-gap project.
+# Deliberately named "trustgap" (not "kind") and always addressed by
+# explicit --context/--name in scripts, never the ambient kubectl
+# current-context — see FAILURES.md F-2026-08-08-03 for why this matters on
+# a shared development machine with other unrelated kind clusters.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: trustgap
+nodes:
+  - role: control-plane
+  - role: worker

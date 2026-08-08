@@ -1,0 +1,43 @@
+# Phase 1 kind deployment smoke test target. Real, publicly resolvable,
+# genuinely cosign-keylessly-signed image (verified directly on the host
+# before this file was written: `cosign verify` against Fulcio/Rekor
+# succeeded, signer identity =
+# https://github.com/chainguard-images/images/.github/workflows/release.yaml).
+# This is not a placeholder digest.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trustgap-revoked-identities
+  namespace: default
+data: {} # empty: no identities revoked. Phase 3's fault bench (F05/F06/F07) populates this to inject revocation.
+---
+apiVersion: trust.trustgap.io/v1alpha1
+kind: ArtifactTrustAssessment
+metadata:
+  name: phase1-smoke-test
+  namespace: default
+spec:
+  artifactRef: "cgr.dev/chainguard/static@sha256:24dd7ff8788fdfadda39eeeaefefb6d1cec6002a545935a5f7e017484053734f"
+  criticality: Medium
+  stalenessBudget: 5m
+  sources:
+    - type: Signature
+      degradedCeiling: 30m
+      untrustedCeiling: 2h
+    - type: Transparency
+      degradedCeiling: 30m
+      untrustedCeiling: 2h
+    - type: Revocation
+      degradedCeiling: 30m
+      untrustedCeiling: 2h
+    - type: Vulnerability
+      degradedCeiling: 1h
+      untrustedCeiling: 6h
+  enforcementPolicy:
+    onRevoked: quarantine
+    onDegraded: audit
+    onUntrusted: block-new-replicas
+  workload:
+    kind: Deployment
+    name: does-not-exist-in-this-smoke-test
+    namespace: default

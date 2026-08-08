@@ -1,0 +1,38 @@
+apiVersion: trust.trustgap.io/v1alpha1
+kind: ArtifactTrustAssessment
+metadata:
+  labels:
+    app.kubernetes.io/name: artifacttrustassessment
+    app.kubernetes.io/instance: artifacttrustassessment-sample
+    app.kubernetes.io/part-of: operator
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/created-by: operator
+  name: artifacttrustassessment-sample
+spec:
+  # NOTE: this digest is a placeholder. A real deployment (and Phase 1's
+  # kind smoke test) targets a real, publicly resolvable, digest-pinned
+  # image — see RUNBOOK.md for the exact reference used.
+  artifactRef: "ghcr.io/example/app@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  criticality: Medium
+  stalenessBudget: 5m
+  sources:
+    - type: Signature
+      degradedCeiling: 30m
+      untrustedCeiling: 2h
+    - type: Transparency
+      degradedCeiling: 30m
+      untrustedCeiling: 2h
+    - type: Vulnerability
+      degradedCeiling: 1h
+      untrustedCeiling: 6h
+    - type: Revocation
+      degradedCeiling: 30m
+      untrustedCeiling: 2h
+  enforcementPolicy:
+    onRevoked: quarantine
+    onDegraded: audit
+    onUntrusted: block-new-replicas
+  workload:
+    kind: Deployment
+    name: example-app
+    namespace: default
