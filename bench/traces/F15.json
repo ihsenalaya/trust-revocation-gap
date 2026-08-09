@@ -1,0 +1,63 @@
+{
+  "scenario": {
+    "id": "F15",
+    "description": "core: evidence source becomes unavailable; system must degrade, not fabricate",
+    "realOrSimulated": {
+      "transparency": "t0 real; t0+1 simulated failure at the collector boundary (disclosed) — see F17 for the fully live in-cluster NetworkPolicy partition against this same real endpoint"
+    },
+    "stalenessPolicies": {
+      "transparency": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: source reachable",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "transparency",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T12:28:12.693713882+02:00"
+            }
+          }
+        ]
+      },
+      {
+        "label": "t0+1s: source unavailable",
+        "at": 1000000000,
+        "events": [
+          {
+            "sourceId": "transparency",
+            "kind": "failure"
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T12:28:12.77616724+02:00",
+  "recordedAt": "2026-08-09T12:28:12.776168111+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "TRUSTED",
+      "bindingSource": "transparency",
+      "bindingAge": 82453358,
+      "hasAction": false
+    },
+    {
+      "composite": "TRUSTED",
+      "bindingSource": "transparency",
+      "bindingAge": 1082453358,
+      "hasAction": false
+    }
+  ],
+  "notes": "core: evidence source unavailable"
+}

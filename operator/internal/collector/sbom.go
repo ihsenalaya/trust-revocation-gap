@@ -66,13 +66,27 @@ func GenerateSBOM(ctx context.Context, runner CommandRunner, artifactRef string)
 	return pkgs, nil
 }
 
+// ForbiddenPackageRegistry answers whether a named dependency is currently
+// disallowed by policy (F10: "new forbidden dependency"). Same policy-plane
+// reasoning as RevocationRegistry/BuilderAllowlist — no public "is this
+// package forbidden" feed exists; it is whatever an operator's own denylist
+// says, and the fault bench drives F10 by editing that denylist live.
+type ForbiddenPackageRegistry interface {
+	IsForbidden(ctx context.Context, pkg Package) (bool, error)
+}
+
 // SBOMCollector's evidence is presence/non-emptiness of a freshly generated
-// SBOM. Vulnerability content is a separate concern (VulnerabilityCollector)
-// — conflating "we have an SBOM" with "the SBOM shows no vulnerabilities"
-// would hide exactly the F11 (stale SBOM) vs F09 (new CVE) distinction the
-// fault bench needs to tell apart.
+// SBOM, plus — when ForbiddenPackages is configured — a real check of every
+// cataloged package against that denylist. Vulnerability content proper is
+// a separate concern (VulnerabilityCollector) — conflating "we have an
+// SBOM" with "the SBOM shows no vulnerabilities" would hide exactly the
+// F11 (stale SBOM) vs F09 (new CVE) distinction the fault bench needs to
+// tell apart; a forbidden-dependency policy is a distinct third concern
+// from either (F10), checked here because it is a direct property of the
+// SBOM's package list, not of vulnerability data.
 type SBOMCollector struct {
-	Runner CommandRunner
+	Runner            CommandRunner
+	ForbiddenPackages ForbiddenPackageRegistry // nil: skip the check (backward compatible).
 }
 
 func (SBOMCollector) Type() trustv1alpha1.SourceType { return trustv1alpha1.SourceTypeSBOM }
@@ -89,5 +103,18 @@ func (c SBOMCollector) Collect(ctx context.Context, artifactRef string) (trust.E
 		// not a fabricated one.
 		return trust.Evidence{Verdict: trust.Degraded, Timestamp: now}, nil
 	}
+
+	if c.ForbiddenPackages != nil {
+		for _, p := range pkgs {
+			forbidden, err := c.ForbiddenPackages.IsForbidden(ctx, p)
+			if err != nil {
+				return trust.Evidence{}, &CollectorError{Source: "sbom(forbidden-dependency)", Cause: err}
+			}
+			if forbidden {
+				return trust.Evidence{Verdict: trust.Untrusted, Timestamp: now}, nil
+			}
+		}
+	}
+
 	return trust.Evidence{Verdict: trust.Trusted, Timestamp: now}, nil
 }

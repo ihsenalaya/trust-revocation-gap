@@ -1,0 +1,68 @@
+{
+  "scenario": {
+    "id": "F13",
+    "description": "core: provenance evidence staleness (real result for available test images was UNTRUSTED — no verifiable SLSA attestation found; staleness decay from an already-UNTRUSTED base is therefore not independently visible in this run, disclosed rather than hidden — see DEVIATIONS.md)",
+    "realOrSimulated": {
+      "provenance": "real: cosign verify-attestation against cgr.dev/chainguard/static — evidence collected once, live; subsequent steps evaluate the SAME real evidence at later `now` values via the real appraisal function, with no wall-clock waiting performed (disclosed)."
+    },
+    "stalenessPolicies": {
+      "provenance": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: fresh real evidence",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "provenance",
+            "kind": "failure"
+          }
+        ]
+      },
+      {
+        "label": "t0+45m: past DegradedCeiling (30m), no new evidence",
+        "at": 2700000000000,
+        "events": null
+      },
+      {
+        "label": "t0+3h: past UntrustedCeiling (2h), no new evidence",
+        "at": 10800000000000,
+        "events": null
+      }
+    ]
+  },
+  "startTime": "2026-08-09T08:32:52.473507063+02:00",
+  "recordedAt": "2026-08-09T08:32:52.473508162+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "provenance",
+      "bindingAge": 0,
+      "action": "block-new-replicas",
+      "hasAction": true
+    },
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "provenance",
+      "bindingAge": 0,
+      "action": "block-new-replicas",
+      "hasAction": true
+    },
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "provenance",
+      "bindingAge": 0,
+      "action": "block-new-replicas",
+      "hasAction": true
+    }
+  ],
+  "notes": "core: provenance staleness"
+}

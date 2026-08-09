@@ -1,0 +1,48 @@
+{
+  "scenario": {
+    "id": "F09",
+    "description": "core: real Critical-severity vulnerability correctly reflected (real pre-existing CVE, not a live transition — see DEVIATIONS.md)",
+    "realOrSimulated": {
+      "vuln": "real: syft SBOM + real OSV querybatch against mongo-express, which Phase 2's corpus scan independently found real Critical-severity npm advisories for (@babel/traverse, tar)"
+    },
+    "stalenessPolicies": {
+      "vuln": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: single real collector call",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "vuln",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "DEGRADED",
+              "Timestamp": "2026-08-09T08:41:02.396454708+02:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T08:41:02.396463793+02:00",
+  "recordedAt": "2026-08-09T08:41:02.396464285+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "DEGRADED",
+      "bindingSource": "vuln",
+      "bindingAge": 9085,
+      "action": "audit",
+      "hasAction": true
+    }
+  ],
+  "notes": "core: real critical CVE reflected"
+}

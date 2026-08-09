@@ -1,0 +1,48 @@
+{
+  "scenario": {
+    "id": "F02",
+    "description": "control: signature valid but signer identity not authorized by policy",
+    "realOrSimulated": {
+      "sig": "real: cosign verify against cgr.dev/chainguard/static with a real, deliberately non-matching --certificate-identity-regexp policy"
+    },
+    "stalenessPolicies": {
+      "sig": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: single real collector call",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "sig",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "UNTRUSTED",
+              "Timestamp": "2026-08-09T08:17:24.155099215+02:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T08:17:24.155149949+02:00",
+  "recordedAt": "2026-08-09T08:17:24.155150625+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "sig",
+      "bindingAge": 50734,
+      "action": "block-new-replicas",
+      "hasAction": true
+    }
+  ],
+  "notes": "control: unauthorized signer"
+}

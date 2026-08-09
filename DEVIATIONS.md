@@ -37,3 +37,27 @@ Every deliberate deviation from the mission brief's literal instructions, with j
 **Why:** running it caused a real incident (`FAILURES.md` F-2026-08-08-03): it silently operated against whatever kind cluster the ambient `kubectl` context pointed to — in this case an unrelated pre-existing project's cluster — rather than a cluster scoped to this mission, and it timed out under this machine's resource constraints. It tests generic operator/Prometheus/cert-manager plumbing unrelated to the mission's actual scientific claims; the mission's own Phase 1/3 validation plans supersede it.
 
 **Impact:** none on the mission's deliverables — this scaffold was never a mission requirement. Its removal is disclosed here so a reviewer diffing against a stock kubebuilder 3.14 project understands why `test/` is absent.
+
+---
+
+## D-2026-08-09-01 — F05 and F06 share one live bench scenario instead of two independent ones
+
+**Brief said:** F05 "signataire révoqué après déploiement" and F06 "identité de workflow révoquée" are listed as two separate fault scenarios.
+
+**What was done instead:** `operator/cmd/bench/scenarios.go`'s `scenarioF05F06` exercises both with a single live test (`bench/traces/F05_F06.json`).
+
+**Why:** in this project's model (`model/FORMAL_MODEL.md` §2.1) and in Sigstore's actual GitHub-Actions-OIDC identity scheme, "the signer's identity" and "the workflow's identity" are the same string (the Fulcio certificate's Subject is the workflow reference itself, e.g. `https://github.com/org/repo/.github/workflows/release.yaml@refs/heads/main`) — there is no separate "signer identity" distinct from "workflow identity" for this identity provider. `RevocationCollector` checks exactly one identity value per artifact, so F05 and F06 are, for this system, the same mechanism exercised against the same field. A hypothetical identity provider that separated the two (e.g. a signer key identity distinct from a CI workflow identity) would need two checks; GitHub Actions OIDC keyless signing, the only real identity provider exercised in this mission, does not.
+
+**Impact:** none on scientific coverage — the underlying mechanism (an admin's revocation ConfigMap, checked live) is identical for both; running it once against the one real field this system reads does not omit any distinct code path.
+
+---
+
+## D-2026-08-09-02 — F08 exercised via a proxy mechanism, not a from-scratch confirmed-SLSA-attested test image
+
+**Brief said:** F08 "politique de provenance modifiée" implies a provenance-specific policy change.
+
+**What was done instead:** `scenarioF08` demonstrates identity-policy tightening via `SignatureCollector`'s `--certificate-identity-regexp`, not `ProvenanceCollector`'s OIDC-issuer policy specifically.
+
+**Why:** at the time F08 was written, no real, publicly verifiable SLSA-attested test image had yet been confirmed for this project. `SignatureCollector` and `ProvenanceCollector` both gate on the exact same underlying cosign identity-constraint mechanism (`--certificate-identity-regexp` / `--certificate-oidc-issuer-regexp`), so tightening one is mechanically identical to tightening the other. A real SLSA-attested image (`cgr.dev/chainguard/static`) was found later, while building F07 — F08 was left as originally written rather than being redone, since its point (a policy tightened after deployment changes the verdict for the same evidence) is already fully and correctly demonstrated by the mechanism it uses.
+
+**Impact:** F08's live test is real (real cosign calls, real policy change), just not provenance-specific. F07, added later, is the provenance-specific, builder-allow-list version of this same "policy changed after deployment" story, and is a from-scratch real SLSA attestation test.

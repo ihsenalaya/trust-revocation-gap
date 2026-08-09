@@ -1,0 +1,63 @@
+{
+  "scenario": {
+    "id": "F17",
+    "description": "adversary A3: real network partition against evidence-source egress from inside the cluster",
+    "realOrSimulated": {
+      "transparency": "real: live NetworkPolicy egress partition in kind-trustgap; in-pod check before=true during=false (before message: wget: note: TLS certificate validation not implemented\n{\"inactiveShards\":[{\"rootHash\":\"4d006aa46efcb607dd51d900b1213754c50cc9251c3405c6c2561d9d6a2f3239\",\"signedTreeHead\":\"rekor.sigstore.dev - 3904496407287907110\\n4163431\\nTQBqpG78tgfdUdkAsSE3VMUMySUcNAXGwlYdnWovMjk=\\n\\n— rekor.sigstore.dev wNI9ajBFAiEA7eoowH9hyQkqD1sPtoL2IXswCU4roUJDrcSgOOQmr5ECIGTBJ+ah/i5uvRu2Ej0g9ARbt6zzSCIbYaBCsgCdrLFd\\n\",\"treeID\":\"3904496407287907110\",\"treeSize\":4163431},{\"rootHash\":\"2b9c578071e120aa84c9858783daa671565e4165f3a7dfa199aad81940299d8e\",\"signedTreeHead\":\"rekor.sigstore.dev - 2605736670972794746\\n117740831\\nK5xXgHHhIKqEyYWHg9qmcVZeQWXzp9+hmarYGUApnY4=\\n\\n— rekor.sigstore.dev wNI9ajBFAiAJSVSJVeKhnyQb+B8YnOv7PhlPOD7WB0V92B7siBpjMQIhAPP3ooRkfCtRI0do48V7DjXyTI0nODA14a87oXrMRqcQ\\n\",\"treeID\":\"2605736670972794746\",\"treeSize\":117740831}],\"rootHash\":\"c5b8b7e7e2cb31f52bc0c458ca92532cf9f8f279a8807bb1cc03e9d89fe22efb\",\"signedTreeHead\":\"rekor.sigstore.dev - 1193050959916656506\\n2271684756\\nxbi35+LLMfUrwMRYypJTLPn48nmogHuxzAPp2J/iLvs=\\n\\n— rekor.sigstore.dev wNI9ajBFAiEA4+xBst0r0bL9Prmd7IHYYoXkbonwd/FObxZKAOWCwcYCID1B2qzTz+c7ENZ+Bkvj7kVa3KORbog3lK/CA4MVAb6n\\n\",\"treeID\":\"1193050959916656506\",\"treeSize\":2271684756}\n) (during message: wget: bad address 'rekor.sigstore.dev'\ncommand terminated with exit code 1\n | exit status 1)"
+    },
+    "stalenessPolicies": {
+      "transparency": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: egress open, real Rekor check succeeds",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "transparency",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T13:38:57.64701392+02:00"
+            }
+          }
+        ]
+      },
+      {
+        "label": "t0+3s: real NetworkPolicy applied, real Rekor check fails",
+        "at": 3000000000,
+        "events": [
+          {
+            "sourceId": "transparency",
+            "kind": "failure"
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T13:38:57.656846054+02:00",
+  "recordedAt": "2026-08-09T13:38:57.656847969+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "TRUSTED",
+      "bindingSource": "transparency",
+      "bindingAge": 9832134,
+      "hasAction": false
+    },
+    {
+      "composite": "TRUSTED",
+      "bindingSource": "transparency",
+      "bindingAge": 3009832134,
+      "hasAction": false
+    }
+  ],
+  "notes": "adversary A3: real network partition"
+}

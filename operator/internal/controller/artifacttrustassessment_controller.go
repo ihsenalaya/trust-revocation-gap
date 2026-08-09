@@ -44,6 +44,14 @@ import (
 // controller by editing that ConfigMap, not by touching operator code.
 const RevokedIdentitiesConfigMap = "trustgap-revoked-identities"
 
+// AllowedBuildersConfigMap is the well-known ConfigMap ProvenanceCollector
+// checks builder identities against (F07: builder removed from allow-list).
+const AllowedBuildersConfigMap = "trustgap-allowed-builders"
+
+// ForbiddenPackagesConfigMap is the well-known ConfigMap SBOMCollector
+// checks cataloged package names against (F10: new forbidden dependency).
+const ForbiddenPackagesConfigMap = "trustgap-forbidden-packages"
+
 // ArtifactTrustAssessmentReconciler reconciles a ArtifactTrustAssessment object
 type ArtifactTrustAssessmentReconciler struct {
 	client.Client
@@ -203,9 +211,23 @@ func (r *ArtifactTrustAssessmentReconciler) buildCollector(t trustv1alpha1.Sourc
 	case trustv1alpha1.SourceTypeTransparency:
 		return collector.TransparencyCollector{Client: httpClient}, nil
 	case trustv1alpha1.SourceTypeProvenance:
-		return collector.ProvenanceCollector{Runner: runner}, nil
+		return collector.ProvenanceCollector{
+			Runner: runner,
+			AllowedBuilders: collector.ConfigMapBuilderAllowlist{
+				Client:        r.Client,
+				ConfigMapName: AllowedBuildersConfigMap,
+				Namespace:     namespace,
+			},
+		}, nil
 	case trustv1alpha1.SourceTypeSBOM:
-		return collector.SBOMCollector{Runner: runner}, nil
+		return collector.SBOMCollector{
+			Runner: runner,
+			ForbiddenPackages: collector.ConfigMapForbiddenPackageRegistry{
+				Client:        r.Client,
+				ConfigMapName: ForbiddenPackagesConfigMap,
+				Namespace:     namespace,
+			},
+		}, nil
 	case trustv1alpha1.SourceTypeVulnerability:
 		return collector.VulnerabilityCollector{Runner: runner, Client: httpClient}, nil
 	case trustv1alpha1.SourceTypeRevocation:

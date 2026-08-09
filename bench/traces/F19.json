@@ -1,0 +1,47 @@
+{
+  "scenario": {
+    "id": "F19",
+    "description": "adversary A3: controlled 5s delay injected before a real collector call",
+    "realOrSimulated": {
+      "transparency": "real Rekor call, preceded by a real, disclosed injected sleep of 5s (measured actual: 5.230759352s) before the call was made"
+    },
+    "stalenessPolicies": {
+      "transparency": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: real collector call after injected delay",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "transparency",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T08:33:02.103588449+02:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T08:33:02.105955406+02:00",
+  "recordedAt": "2026-08-09T08:33:02.105956097+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "TRUSTED",
+      "bindingSource": "transparency",
+      "bindingAge": 2366957,
+      "hasAction": false
+    }
+  ],
+  "notes": "adversary A3: controlled injected delay"
+}

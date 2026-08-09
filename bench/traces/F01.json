@@ -1,0 +1,48 @@
+{
+  "scenario": {
+    "id": "F01",
+    "description": "control: unsigned artifact detected at admission-equivalent check",
+    "realOrSimulated": {
+      "sig": "real: cosign verify against docker.io/library/busybox (confirmed unsigned on this host before this scenario was written)"
+    },
+    "stalenessPolicies": {
+      "sig": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: single real collector call",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "sig",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "UNTRUSTED",
+              "Timestamp": "2026-08-09T08:16:01.607892002+02:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T08:16:01.607930442+02:00",
+  "recordedAt": "2026-08-09T08:16:01.607930833+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "sig",
+      "bindingAge": 38440,
+      "action": "block-new-replicas",
+      "hasAction": true
+    }
+  ],
+  "notes": "control: unsigned artifact"
+}

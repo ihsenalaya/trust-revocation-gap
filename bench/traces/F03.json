@@ -1,0 +1,48 @@
+{
+  "scenario": {
+    "id": "F03",
+    "description": "control: artifact substituted post-signing (real, non-matching digest)",
+    "realOrSimulated": {
+      "sig": "real: cosign verify against a real-format digest that does not match the published, signed manifest"
+    },
+    "stalenessPolicies": {
+      "sig": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: single real collector call",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "sig",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "UNTRUSTED",
+              "Timestamp": "2026-08-09T08:17:26.749595352+02:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T08:17:26.749633645+02:00",
+  "recordedAt": "2026-08-09T08:17:26.749634242+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "sig",
+      "bindingAge": 38293,
+      "action": "block-new-replicas",
+      "hasAction": true
+    }
+  ],
+  "notes": "control: modified artifact"
+}

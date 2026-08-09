@@ -4,7 +4,10 @@
 // controller that drives it.
 package trust
 
-import "fmt"
+import (
+	"encoding/json"
+	"fmt"
+)
 
 // ChainState is an element of the bounded lattice (T, ⊑) := the 4-element
 // chain UNTRUSTED ⊏ REVOKED ⊏ DEGRADED ⊏ TRUSTED (FORMAL_MODEL.md §1.1).
@@ -39,6 +42,34 @@ func (s ChainState) String() string {
 	default:
 		return fmt.Sprintf("ChainState(%d)", int(s))
 	}
+}
+
+// MarshalJSON/UnmarshalJSON render ChainState as its name ("TRUSTED", ...)
+// rather than a bare int, so bench trace files — meant to be a publishable,
+// human-readable community artifact — are legible without cross-referencing
+// this source file.
+func (s ChainState) MarshalJSON() ([]byte, error) {
+	return json.Marshal(s.String())
+}
+
+func (s *ChainState) UnmarshalJSON(b []byte) error {
+	var str string
+	if err := json.Unmarshal(b, &str); err != nil {
+		return err
+	}
+	switch str {
+	case "UNTRUSTED":
+		*s = Untrusted
+	case "REVOKED":
+		*s = Revoked
+	case "DEGRADED":
+		*s = Degraded
+	case "TRUSTED":
+		*s = Trusted
+	default:
+		return fmt.Errorf("trust: unknown ChainState %q", str)
+	}
+	return nil
 }
 
 // Meet is ⊓ over the chain: the greatest lower bound, i.e. min under the

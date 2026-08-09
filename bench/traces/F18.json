@@ -1,0 +1,48 @@
+{
+  "scenario": {
+    "id": "F18",
+    "description": "adversary A3: replay of a stale proof presented as fresh",
+    "realOrSimulated": {
+      "transparency": "**SIMULATED presentation (disclosed): a real evidence value from 6h0m0s ago is fed to the real appraisal function as the collector's return value, modeling an adversary replaying a captured, once-real, since-expired proof.**"
+    },
+    "stalenessPolicies": {
+      "transparency": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: a 6h0m0s-old real proof is replayed as if fresh",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "transparency",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T02:32:56.394112373+02:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T08:32:56.394152224+02:00",
+  "recordedAt": "2026-08-09T08:32:56.39415295+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "transparency",
+      "bindingAge": 21600000039851,
+      "action": "block-new-replicas",
+      "hasAction": true
+    }
+  ],
+  "notes": "adversary A3: replay of a stale proof (disclosed presentation simulation)"
+}

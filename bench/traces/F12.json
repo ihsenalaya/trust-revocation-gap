@@ -1,0 +1,71 @@
+{
+  "scenario": {
+    "id": "F12",
+    "description": "core: vulnerability-attestation staleness degrades trust over time without a fresh scan",
+    "realOrSimulated": {
+      "vuln": "real: syft SBOM + OSV querybatch against docker.io/library/busybox — evidence collected once, live; subsequent steps evaluate the SAME real evidence at later `now` values via the real appraisal function, with no wall-clock waiting performed (disclosed)."
+    },
+    "stalenessPolicies": {
+      "vuln": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: fresh real evidence",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "vuln",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T08:32:49.660057398+02:00"
+            }
+          }
+        ]
+      },
+      {
+        "label": "t0+45m: past DegradedCeiling (30m), no new evidence",
+        "at": 2700000000000,
+        "events": null
+      },
+      {
+        "label": "t0+3h: past UntrustedCeiling (2h), no new evidence",
+        "at": 10800000000000,
+        "events": null
+      }
+    ]
+  },
+  "startTime": "2026-08-09T08:32:49.660180995+02:00",
+  "recordedAt": "2026-08-09T08:32:49.660181583+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "TRUSTED",
+      "bindingSource": "vuln",
+      "bindingAge": 123597,
+      "hasAction": false
+    },
+    {
+      "composite": "DEGRADED",
+      "bindingSource": "vuln",
+      "bindingAge": 2700000123597,
+      "action": "audit",
+      "hasAction": true
+    },
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "vuln",
+      "bindingAge": 10800000123597,
+      "action": "block-new-replicas",
+      "hasAction": true
+    }
+  ],
+  "notes": "core: vulnerability attestation staleness"
+}

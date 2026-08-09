@@ -1,0 +1,68 @@
+{
+  "scenario": {
+    "id": "F08",
+    "description": "core: identity/provenance policy tightened after deployment, real artifact re-evaluated under the new policy",
+    "realOrSimulated": {
+      "sig": "real cosign verify calls; the policy itself (identity regexp) is changed between the two calls to model an admin editing policy after deployment — see DEVIATIONS.md for why this proxies Provenance's OIDC-issuer policy via Signature's identity policy"
+    },
+    "stalenessPolicies": {
+      "sig": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: permissive policy, real signer accepted",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "sig",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T08:32:18.720281013+02:00"
+            }
+          }
+        ]
+      },
+      {
+        "label": "t0+1s: policy tightened live, same real artifact now rejected",
+        "at": 1000000000,
+        "events": [
+          {
+            "sourceId": "sig",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "UNTRUSTED",
+              "Timestamp": "2026-08-09T08:32:21.938552319+02:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T08:32:21.938572153+02:00",
+  "recordedAt": "2026-08-09T08:32:21.938572614+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "TRUSTED",
+      "bindingSource": "sig",
+      "bindingAge": 3218291140,
+      "hasAction": false
+    },
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "sig",
+      "bindingAge": 1000019834,
+      "action": "block-new-replicas",
+      "hasAction": true
+    }
+  ],
+  "notes": "core: identity/provenance policy tightened after deployment"
+}

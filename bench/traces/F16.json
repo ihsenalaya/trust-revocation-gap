@@ -1,0 +1,69 @@
+{
+  "scenario": {
+    "id": "F16",
+    "description": "adversary A3: source freezes (responds successfully, content/timestamp never advances)",
+    "realOrSimulated": {
+      "sig": "**SIMULATED (disclosed): no public source can be commanded to freeze on demand; this feeds a fixed, unchanging Evidence value into the real, unmodified appraisal/composition code to test its handling of a frozen source.**"
+    },
+    "stalenessPolicies": {
+      "sig": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: source responds with 90m-old content (already stale)",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "sig",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T07:02:55.937983994+02:00"
+            }
+          }
+        ]
+      },
+      {
+        "label": "t0+1h: source responds AGAIN with the SAME 90m-old content (frozen)",
+        "at": 3600000000000,
+        "events": [
+          {
+            "sourceId": "sig",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T07:02:55.937983994+02:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T08:32:55.937987732+02:00",
+  "recordedAt": "2026-08-09T08:32:55.937988144+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "DEGRADED",
+      "bindingSource": "sig",
+      "bindingAge": 5400000003738,
+      "action": "audit",
+      "hasAction": true
+    },
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "sig",
+      "bindingAge": 9000000003738,
+      "action": "block-new-replicas",
+      "hasAction": true
+    }
+  ],
+  "notes": "adversary A3: frozen source (disclosed simulation)"
+}

@@ -1,0 +1,65 @@
+{
+  "scenario": {
+    "id": "F14",
+    "description": "core: enforcement policy changed after deployment for the same real evidence and composite state",
+    "realOrSimulated": {
+      "sig": "real: cosign verify against docker.io/library/busybox (confirmed unsigned); the ENFORCEMENT POLICY is changed between steps, not the evidence"
+    },
+    "stalenessPolicies": {
+      "sig": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "",
+      "onDegraded": "",
+      "onUntrusted": "audit"
+    },
+    "steps": [
+      {
+        "label": "t0: lenient policy, UNTRUSTED -\u003e audit",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "sig",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "UNTRUSTED",
+              "Timestamp": "2026-08-09T08:32:55.43521586+02:00"
+            }
+          }
+        ]
+      },
+      {
+        "label": "t0+1s: policy tightened live to evict, same evidence -\u003e evict",
+        "at": 1000000000,
+        "events": null,
+        "policyOverride": {
+          "onRevoked": "",
+          "onDegraded": "",
+          "onUntrusted": "evict"
+        }
+      }
+    ]
+  },
+  "startTime": "2026-08-09T08:32:55.435252748+02:00",
+  "recordedAt": "2026-08-09T08:32:55.435253749+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "sig",
+      "bindingAge": 36888,
+      "action": "audit",
+      "hasAction": true
+    },
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "sig",
+      "bindingAge": 1000036888,
+      "action": "evict",
+      "hasAction": true
+    }
+  ],
+  "notes": "core: enforcement policy changed after deployment"
+}

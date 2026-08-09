@@ -1,0 +1,88 @@
+{
+  "scenario": {
+    "id": "F07",
+    "description": "core: builder removed from allow-list after deployment, then re-allowed",
+    "realOrSimulated": {
+      "provenance": "real: ProvenanceCollector extracts the real builder.id from a real, live-verified SLSA v1.0 attestation on cgr.dev/chainguard/static, checked against a real ConfigMap in kind-trustgap toggled live during recording"
+    },
+    "stalenessPolicies": {
+      "provenance": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: real builder on the allow-list",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "provenance",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T12:19:33.710539789+02:00"
+            }
+          }
+        ]
+      },
+      {
+        "label": "t0+1s: builder removed from allow-list live in cluster",
+        "at": 1000000000,
+        "events": [
+          {
+            "sourceId": "provenance",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "REVOKED",
+              "Timestamp": "2026-08-09T12:19:35.887754405+02:00"
+            }
+          }
+        ]
+      },
+      {
+        "label": "t0+2s: builder re-added to allow-list live in cluster",
+        "at": 2000000000,
+        "events": [
+          {
+            "sourceId": "provenance",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T12:19:38.633811501+02:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T12:19:38.638631023+02:00",
+  "recordedAt": "2026-08-09T12:19:38.638631554+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "TRUSTED",
+      "bindingSource": "provenance",
+      "bindingAge": 4928091234,
+      "hasAction": false
+    },
+    {
+      "composite": "REVOKED",
+      "bindingSource": "provenance",
+      "bindingAge": 3750876618,
+      "action": "quarantine",
+      "hasAction": true
+    },
+    {
+      "composite": "TRUSTED",
+      "bindingSource": "provenance",
+      "bindingAge": 2004819522,
+      "hasAction": false
+    }
+  ],
+  "notes": "core: builder removed from allow-list live"
+}

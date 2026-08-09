@@ -1,0 +1,48 @@
+{
+  "scenario": {
+    "id": "F04",
+    "description": "control: no transparency proof exists for this artifact (real, empty Rekor search result)",
+    "realOrSimulated": {
+      "transparency": "real: Rekor index/retrieve search against a real, well-formed, non-existent digest — genuinely empty result, not a crafted invalid-proof structure (scope note: this tests absence of proof, not structural invalidity of a present proof — see DEVIATIONS.md)"
+    },
+    "stalenessPolicies": {
+      "transparency": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: single real collector call",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "transparency",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "UNTRUSTED",
+              "Timestamp": "2026-08-09T08:22:13.910616067+02:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T08:22:13.910657397+02:00",
+  "recordedAt": "2026-08-09T08:22:13.910658034+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "transparency",
+      "bindingAge": 41330,
+      "action": "block-new-replicas",
+      "hasAction": true
+    }
+  ],
+  "notes": "control: no transparency proof"
+}

@@ -1,0 +1,88 @@
+{
+  "scenario": {
+    "id": "F05_F06",
+    "description": "core: signer/workflow identity revoked after deployment, then un-revoked",
+    "realOrSimulated": {
+      "revocation": "real: RevocationCollector against a real ConfigMap in a live kind cluster (kind-trustgap), toggled live during recording"
+    },
+    "stalenessPolicies": {
+      "revocation": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: identity not revoked",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "revocation",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T08:31:37.734678635+02:00"
+            }
+          }
+        ]
+      },
+      {
+        "label": "t0+1s: identity revoked live in cluster",
+        "at": 1000000000,
+        "events": [
+          {
+            "sourceId": "revocation",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "REVOKED",
+              "Timestamp": "2026-08-09T08:31:40.194443191+02:00"
+            }
+          }
+        ]
+      },
+      {
+        "label": "t0+2s: revocation entry removed live in cluster",
+        "at": 2000000000,
+        "events": [
+          {
+            "sourceId": "revocation",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T08:31:43.72186721+02:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T08:31:43.727214224+02:00",
+  "recordedAt": "2026-08-09T08:31:43.727214498+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "TRUSTED",
+      "bindingSource": "revocation",
+      "bindingAge": 5992535589,
+      "hasAction": false
+    },
+    {
+      "composite": "REVOKED",
+      "bindingSource": "revocation",
+      "bindingAge": 4532771033,
+      "action": "quarantine",
+      "hasAction": true
+    },
+    {
+      "composite": "TRUSTED",
+      "bindingSource": "revocation",
+      "bindingAge": 2005347014,
+      "hasAction": false
+    }
+  ],
+  "notes": "core: signer/workflow identity revoked live"
+}

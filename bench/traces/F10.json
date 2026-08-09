@@ -1,0 +1,88 @@
+{
+  "scenario": {
+    "id": "F10",
+    "description": "core: new forbidden dependency added to policy after deployment, then removed",
+    "realOrSimulated": {
+      "sbom": "real: SBOMCollector's real syft catalog of mongo-express (which really bundles npm package \"tar\", independently found by Phase 2's grype scan to have real Critical-severity GHSA advisories) checked against a real ConfigMap in kind-trustgap toggled live during recording"
+    },
+    "stalenessPolicies": {
+      "sbom": {
+        "DegradedCeiling": 1800000000000,
+        "UntrustedCeiling": 7200000000000
+      }
+    },
+    "enforcementPolicy": {
+      "onRevoked": "quarantine",
+      "onDegraded": "audit",
+      "onUntrusted": "block-new-replicas"
+    },
+    "steps": [
+      {
+        "label": "t0: dependency not forbidden",
+        "at": 0,
+        "events": [
+          {
+            "sourceId": "sbom",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T12:20:33.484346681+02:00"
+            }
+          }
+        ]
+      },
+      {
+        "label": "t0+1s: dependency added to forbidden list live in cluster",
+        "at": 1000000000,
+        "events": [
+          {
+            "sourceId": "sbom",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "UNTRUSTED",
+              "Timestamp": "2026-08-09T12:22:51.669984599+02:00"
+            }
+          }
+        ]
+      },
+      {
+        "label": "t0+2s: forbidden-list entry removed live in cluster",
+        "at": 2000000000,
+        "events": [
+          {
+            "sourceId": "sbom",
+            "kind": "success",
+            "evidence": {
+              "Verdict": "TRUSTED",
+              "Timestamp": "2026-08-09T12:24:55.059980638+02:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "startTime": "2026-08-09T12:27:03.672011763+02:00",
+  "recordedAt": "2026-08-09T12:27:03.672019419+02:00",
+  "recordedVerdicts": [
+    {
+      "composite": "TRUSTED",
+      "bindingSource": "sbom",
+      "bindingAge": 390187665082,
+      "hasAction": false
+    },
+    {
+      "composite": "UNTRUSTED",
+      "bindingSource": "sbom",
+      "bindingAge": 253002027164,
+      "action": "block-new-replicas",
+      "hasAction": true
+    },
+    {
+      "composite": "TRUSTED",
+      "bindingSource": "sbom",
+      "bindingAge": 130612031125,
+      "hasAction": false
+    }
+  ],
+  "notes": "core: new forbidden dependency added to policy live"
+}
