@@ -23,13 +23,25 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 
 def parse_iso(s):
+    """Parse an ISO-8601-ish timestamp from OSV, NVD, or GHSA. NVD's REST
+    API 2.0 (checked directly against real downloaded records, e.g.
+    data/raw/nvd/CVE-2007-2243.json: "2007-04-25T16:19:00.000") returns
+    timestamps with NO timezone suffix at all, unlike OSV's ("...Z") and
+    GHSA's — a real, confirmed API quirk, not an assumption. NVD's own
+    documentation states these are UTC, so a naive result here is given
+    UTC tzinfo explicitly; this is what let a real comparison across
+    sources (nvd_pub - osv_pub) proceed instead of raising
+    "can't subtract offset-naive and offset-aware datetimes"."""
     if not s:
         return None
     s = s.replace("Z", "+00:00")
     try:
-        return datetime.fromisoformat(s)
+        dt = datetime.fromisoformat(s)
     except Exception:
         return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
 
 
 def describe(values, unit="seconds"):
@@ -112,6 +124,8 @@ def analyze_multisource_timestamps():
     coverage = {"osv": 0, "nvd": 0, "ghsa": 0, "total_sampled": len(sample)}
     nvd_osv_lag = []
     ghsa_osv_lag = []
+    ghsa_osv_lag_excl_2022_05_backfill = []  # see LIMITATIONS.md L-09
+    n_ghsa_backfill_spike = 0
     nvd_enrichment_lag = []  # lastModified - published, as a proxy for enrichment delay
     disagreements = []
 
@@ -138,17 +152,30 @@ def analyze_multisource_timestamps():
                 if nvd_pub and nvd_mod and nvd_mod > nvd_pub:
                     nvd_enrichment_lag.append((nvd_mod - nvd_pub).total_seconds())
 
+        ghsa_is_backfill_spike = False
         if ghsa_p.exists():
             coverage["ghsa"] += 1
             ghsa_data = json.loads(ghsa_p.read_text())
             advisories = ghsa_data.get("advisories", [])
             if advisories:
-                ghsa_pub = parse_iso(advisories[0].get("published_at"))
+                raw_pub = advisories[0].get("published_at")
+                ghsa_pub = parse_iso(raw_pub)
+                # LIMITATIONS.md L-09: real, verified finding — 36% of a
+                # sample carried this exact month, traced to GitHub's 2022
+                # bulk-import of historical NVD-sourced advisories, not a
+                # real publication event. Excluded from the "excl" series
+                # below rather than silently left in an uncaveated mean.
+                if raw_pub and raw_pub.startswith("2022-05"):
+                    ghsa_is_backfill_spike = True
+                    n_ghsa_backfill_spike += 1
 
         if osv_pub and nvd_pub:
             nvd_osv_lag.append((nvd_pub - osv_pub).total_seconds())
         if osv_pub and ghsa_pub:
-            ghsa_osv_lag.append((ghsa_pub - osv_pub).total_seconds())
+            lag = (ghsa_pub - osv_pub).total_seconds()
+            ghsa_osv_lag.append(lag)
+            if not ghsa_is_backfill_spike:
+                ghsa_osv_lag_excl_2022_05_backfill.append(lag)
 
         present_in = [s for s, p in (("osv", osv_pub), ("nvd", nvd_pub), ("ghsa", ghsa_pub)) if p is not None]
         if 0 < len(present_in) < 3:
@@ -158,7 +185,9 @@ def analyze_multisource_timestamps():
         "status": "OK",
         "coverage_out_of_sampled": coverage,
         "nvd_minus_osv_publication_lag_seconds": describe(nvd_osv_lag),
-        "ghsa_minus_osv_publication_lag_seconds": describe(ghsa_osv_lag),
+        "ghsa_minus_osv_publication_lag_seconds_RAW_INCLUDES_2022_BACKFILL_ARTIFACT": describe(ghsa_osv_lag),
+        "n_ghsa_2022_05_backfill_spike_excluded": n_ghsa_backfill_spike,
+        "ghsa_minus_osv_publication_lag_seconds_excl_2022_05_backfill": describe(ghsa_osv_lag_excl_2022_05_backfill),
         "nvd_enrichment_lag_seconds_lastmodified_minus_published": describe(nvd_enrichment_lag),
         "n_source_coverage_disagreements": len(disagreements),
         "source_coverage_disagreement_examples": disagreements[:20],

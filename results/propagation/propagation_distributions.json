@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-08-09T05:34:19.608614+00:00",
+  "generated_at": "2026-08-09T14:18:00.642751+00:00",
   "rekor_fulcio": {
     "status": "OK",
     "n_sampled_indices": 1000,
@@ -33,9 +33,234 @@
     }
   },
   "corpus_vulnerabilities": {
-    "status": "NOT_RUN"
+    "status": "OK",
+    "n_distinct_vulnerabilities": 2864,
+    "n_images_with_at_least_one_finding": 77,
+    "findings_per_image": {
+      "n": 77,
+      "unit": "count",
+      "min": 3,
+      "p25": 146.0,
+      "median": 299.0,
+      "mean": 558.5714285714286,
+      "stdev": 608.1782767630973,
+      "p75": 856.0,
+      "p95": 1859.0,
+      "p99": 2040.0,
+      "max": 2040
+    },
+    "severity_counts_across_distinct_vulns": {
+      "Medium": 1311,
+      "High": 788,
+      "Critical": 167,
+      "Low": 594,
+      "Negligible": 408,
+      "Unknown": 15
+    }
   },
   "multisource_vuln_timestamps": {
-    "status": "NOT_RUN"
+    "status": "OK",
+    "coverage_out_of_sampled": {
+      "osv": 275,
+      "nvd": 298,
+      "ghsa": 277,
+      "total_sampled": 300
+    },
+    "nvd_minus_osv_publication_lag_seconds": {
+      "n": 274,
+      "unit": "seconds",
+      "min": 0.0,
+      "p25": 0.0,
+      "median": 1056.1965,
+      "mean": 29424.247945255476,
+      "stdev": 287219.9080636388,
+      "p75": 3611.6127500000002,
+      "p95": 73197.68249999997,
+      "p99": 94100.32000999953,
+      "max": 4755790.23
+    },
+    "ghsa_minus_osv_publication_lag_seconds_RAW_INCLUDES_2022_BACKFILL_ARTIFACT": {
+      "n": 253,
+      "unit": "seconds",
+      "min": -598281.888,
+      "p25": 9189.102,
+      "median": 86422.0,
+      "mean": 39393093.03046245,
+      "stdev": 62936127.11245276,
+      "p75": 76340980.37,
+      "p95": 150893447.58339998,
+      "p99": 234747553.63999933,
+      "max": 473910158.0
+    },
+    "n_ghsa_2022_05_backfill_spike_excluded": 99,
+    "ghsa_minus_osv_publication_lag_seconds_excl_2022_05_backfill": {
+      "n": 155,
+      "unit": "seconds",
+      "min": -598281.888,
+      "p25": 7187.7665,
+      "median": 11304.562,
+      "mean": 1776189.3842064515,
+      "stdev": 10420344.480568018,
+      "p75": 77427.0,
+      "p95": 1946193.3,
+      "p99": 49861082.07282005,
+      "max": 102007994.553
+    },
+    "nvd_enrichment_lag_seconds_lastmodified_minus_published": {
+      "n": 298,
+      "unit": "seconds",
+      "min": 18007.01,
+      "p25": 9791112.46825,
+      "median": 95075381.455,
+      "mean": 109767721.53110068,
+      "stdev": 101677283.7651061,
+      "p75": 191384474.40175,
+      "p95": 276528620.07904994,
+      "p99": 334134529.98459816,
+      "max": 604131612.64
+    },
+    "n_source_coverage_disagreements": 47,
+    "source_coverage_disagreement_examples": [
+      {
+        "cve": "CVE-2026-5745",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2026-57062",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2020-11080",
+        "present_in": [
+          "osv",
+          "nvd"
+        ]
+      },
+      {
+        "cve": "CVE-2026-35371",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2026-35373",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2026-40200",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2026-35357",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2018-20225",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2026-41411",
+        "present_in": [
+          "osv",
+          "nvd"
+        ]
+      },
+      {
+        "cve": "CVE-2026-12548",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2026-44604",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2026-27456",
+        "present_in": [
+          "osv",
+          "nvd"
+        ]
+      },
+      {
+        "cve": "CVE-2023-46246",
+        "present_in": [
+          "osv",
+          "nvd"
+        ]
+      },
+      {
+        "cve": "CVE-2011-10043",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2026-13757",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2026-56123",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2025-13699",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2026-15709",
+        "present_in": [
+          "nvd",
+          "ghsa"
+        ]
+      },
+      {
+        "cve": "CVE-2026-59857",
+        "present_in": [
+          "osv",
+          "nvd"
+        ]
+      },
+      {
+        "cve": "CVE-2025-58436",
+        "present_in": [
+          "osv",
+          "nvd"
+        ]
+      }
+    ]
   }
 }
