@@ -31,10 +31,14 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/log"
 
+	appsv1 "k8s.io/api/apps/v1"
+	"k8s.io/apimachinery/pkg/types"
+
 	trustv1alpha1 "github.com/ihsenalaya/trust-revocation-gap/operator/api/v1alpha1"
 	"github.com/ihsenalaya/trust-revocation-gap/operator/internal/collector"
 	"github.com/ihsenalaya/trust-revocation-gap/operator/internal/enforcement"
 	"github.com/ihsenalaya/trust-revocation-gap/operator/internal/policy"
+	"github.com/ihsenalaya/trust-revocation-gap/operator/internal/scheduling"
 	"github.com/ihsenalaya/trust-revocation-gap/operator/internal/trust"
 )
 
@@ -100,29 +104,79 @@ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req c
 	now := time.Now()
 	prevBySource := indexSourceStatus(ata.Status.SourceStates)
 
+	strategy := scheduling.Strategy(ata.Spec.SchedulingStrategy)
+	if strategy == "" {
+		strategy = scheduling.PeriodicUniform // unset specs keep the pre-Phase-4 behavior exactly.
+	}
+	tau := ata.Spec.StalenessBudget.Duration
+
+	// workloadChanged is how EventDriven/Hybrid tell "a real workload
+	// change woke us up" apart from "the periodic safety net fired" —
+	// see LastWorkloadGeneration's doc comment. A lookup failure (e.g. the
+	// workload doesn't exist, as in some bench smoke tests) is treated as
+	// "unknown", which conservatively means every source gets checked
+	// this reconcile — the same fail-safe direction as every other
+	// unknown/error case in this codebase.
+	workloadChanged := true
+	var currentWorkloadGeneration int64
+	if dep, err := r.getWorkloadGeneration(ctx, ata.Spec.Workload); err == nil {
+		currentWorkloadGeneration = dep
+		workloadChanged = dep != ata.Status.LastWorkloadGeneration
+	}
+
 	observations := make([]trust.Observation, 0, len(ata.Spec.Sources))
 	newSourceStatus := make([]trustv1alpha1.SourceStatus, 0, len(ata.Spec.Sources))
+	nextDueAt := make([]time.Time, 0, len(ata.Spec.Sources))
 
 	for _, spec := range ata.Spec.Sources {
 		src := trust.NewSource(trust.SourceID(spec.Type))
-		if prev, ok := prevBySource[spec.Type]; ok && prev.Observed {
+		prev, hasPrev := prevBySource[spec.Type]
+		if hasPrev && prev.Observed {
 			src.RecordSuccess(trust.Evidence{
 				Verdict:   chainStateFromAPI(prev.State),
 				Timestamp: now.Add(-prev.EvidenceAge.Duration),
 			})
 		}
 
-		coll, err := r.buildCollector(spec.Type, ata.Namespace)
-		if err != nil {
-			return ctrl.Result{}, err // configuration error, not a runtime collector failure
+		lastChecked := now // never-checked sources are always due immediately.
+		if hasPrev && !prev.LastCheckedAt.IsZero() {
+			lastChecked = prev.LastCheckedAt.Time
+		}
+		dueInterval := scheduling.NextDue(strategy, tau, ata.Spec.Criticality, 0, spec.DegradedCeiling.Duration)
+
+		isDue := !hasPrev
+		switch {
+		case strategy == scheduling.EventDriven:
+			// No periodic component at all: only a real workload change
+			// (or never having checked before) justifies a real call —
+			// see model/SCHEDULING_MODEL.md §3's structural prediction
+			// that this strategy misses uncorrelated (A3-class) faults.
+			isDue = isDue || workloadChanged
+		case strategy == scheduling.Hybrid && workloadChanged:
+			// The event-driven half of Hybrid: a real change forces an
+			// immediate check regardless of the periodic due time.
+			isDue = true
+		default:
+			isDue = isDue || now.Sub(lastChecked) >= dueInterval
 		}
 
-		if ev, err := coll.Collect(ctx, ata.Spec.ArtifactRef); err != nil {
-			// (I): a failed collection must never fabricate evidence.
-			logger.Error(err, "collector failed; evidence age will grow, no new evidence recorded", "source", spec.Type)
-			src.RecordFailure()
+		checkedNow := lastChecked
+		if isDue {
+			coll, err := r.buildCollector(spec.Type, ata.Namespace)
+			if err != nil {
+				return ctrl.Result{}, err // configuration error, not a runtime collector failure
+			}
+			collectorCallsTotal.WithLabelValues(string(spec.Type), string(strategy)).Inc()
+			if ev, err := coll.Collect(ctx, ata.Spec.ArtifactRef); err != nil {
+				// (I): a failed collection must never fabricate evidence.
+				logger.Error(err, "collector failed; evidence age will grow, no new evidence recorded", "source", spec.Type)
+				src.RecordFailure()
+			} else {
+				src.RecordSuccess(ev)
+			}
+			checkedNow = now
 		} else {
-			src.RecordSuccess(ev)
+			collectorCallsSkippedTotal.WithLabelValues(string(spec.Type), string(strategy)).Inc()
 		}
 
 		stalenessPolicy := trust.StalenessPolicy{
@@ -136,9 +190,14 @@ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req c
 			State:         chainStateToAPI(obs.State),
 			EvidenceAge:   metav1.Duration{Duration: obs.Age},
 			Observed:      obs.Observed,
-			LastCheckedAt: metav1.NewTime(now),
+			LastCheckedAt: metav1.NewTime(checkedNow),
 		})
+		if scheduling.IsPeriodic(strategy) {
+			nextDueAt = append(nextDueAt, checkedNow.Add(dueInterval))
+		}
 	}
+
+	ata.Status.LastWorkloadGeneration = currentWorkloadGeneration
 
 	composite, binding := trust.CompositeWithExplanation(observations)
 	newTrustState := trustStateToAPI(composite)
@@ -183,7 +242,38 @@ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req c
 		return ctrl.Result{}, err
 	}
 
-	return ctrl.Result{RequeueAfter: ata.Spec.StalenessBudget.Duration}, nil
+	if len(nextDueAt) == 0 {
+		// Pure EventDriven with no periodic component at all: only a
+		// workload watch event (SetupWithManager's Watches) or an external
+		// change to this object will trigger the next reconcile.
+		return ctrl.Result{}, nil
+	}
+	soonest := nextDueAt[0]
+	for _, t := range nextDueAt[1:] {
+		if t.Before(soonest) {
+			soonest = t
+		}
+	}
+	// max(..., time.Second) avoids busy-looping if a due time has already passed.
+	requeueAfter := max(soonest.Sub(now), time.Second)
+	return ctrl.Result{RequeueAfter: requeueAfter}, nil
+}
+
+// getWorkloadGeneration fetches the target workload's real Generation, so
+// EventDriven/Hybrid (model/SCHEDULING_MODEL.md §3) can tell a genuine
+// workload change apart from the periodic safety net firing. Only
+// Deployment is implemented, matching enforcement.Executor's current
+// scope (operator/internal/enforcement/actions.go) — the same
+// ErrUnsupportedWorkloadKind boundary, not a new, separate limitation.
+func (r *ArtifactTrustAssessmentReconciler) getWorkloadGeneration(ctx context.Context, w trustv1alpha1.WorkloadRef) (int64, error) {
+	if w.Kind != "Deployment" {
+		return 0, enforcement.ErrUnsupportedWorkloadKind
+	}
+	var dep appsv1.Deployment
+	if err := r.Get(ctx, types.NamespacedName{Name: w.Name, Namespace: w.Namespace}, &dep); err != nil {
+		return 0, err
+	}
+	return dep.Generation, nil
 }
 
 func (r *ArtifactTrustAssessmentReconciler) enforcer() interface {

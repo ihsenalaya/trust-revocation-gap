@@ -120,6 +120,19 @@ spec:
                 - onRevoked
                 - onUntrusted
                 type: object
+              schedulingStrategy:
+                description: |-
+                  SchedulingStrategy selects one of the five schedulers compared in
+                  Phase 4 (model/SCHEDULING_MODEL.md §3-4). Defaults to
+                  PeriodicUniform (the behavior this field did not change) when empty,
+                  so existing specs from before Phase 4 remain valid.
+                enum:
+                - PeriodicUniform
+                - EventDriven
+                - Hybrid
+                - Adaptive
+                - NaiveRecheckAll
+                type: string
               sources:
                 description: |-
                   Sources are the evidence collectors that must be consulted for this
@@ -343,6 +356,17 @@ spec:
                 - timestamp
                 - to
                 type: object
+              lastWorkloadGeneration:
+                description: |-
+                  LastWorkloadGeneration is the target workload's Generation as of the
+                  last reconcile that observed it. Used by the EventDriven and Hybrid
+                  schedulers (model/SCHEDULING_MODEL.md §3) to tell "this reconcile was
+                  triggered by a real workload change" apart from "this reconcile is
+                  just the periodic safety net firing" — controller-runtime does not
+                  expose the triggering cause directly, so this is compared against
+                  the workload's current Generation each reconcile instead.
+                format: int64
+                type: integer
               observedGeneration:
                 format: int64
                 type: integer

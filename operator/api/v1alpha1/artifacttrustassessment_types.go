@@ -134,6 +134,14 @@ type ArtifactTrustAssessmentSpec struct {
 	// (model/FORMAL_MODEL.md §3).
 	StalenessBudget metav1.Duration `json:"stalenessBudget"`
 
+	// SchedulingStrategy selects one of the five schedulers compared in
+	// Phase 4 (model/SCHEDULING_MODEL.md §3-4). Defaults to
+	// PeriodicUniform (the behavior this field did not change) when empty,
+	// so existing specs from before Phase 4 remain valid.
+	// +kubebuilder:validation:Enum=PeriodicUniform;EventDriven;Hybrid;Adaptive;NaiveRecheckAll
+	// +optional
+	SchedulingStrategy string `json:"schedulingStrategy,omitempty"`
+
 	Criticality Criticality `json:"criticality"`
 
 	EnforcementPolicy EnforcementPolicy `json:"enforcementPolicy"`
@@ -191,6 +199,15 @@ type ArtifactTrustAssessmentStatus struct {
 	LastTransition *TransitionRecord `json:"lastTransition,omitempty"`
 
 	CurrentEnforcementAction EnforcementAction `json:"currentEnforcementAction,omitempty"`
+
+	// LastWorkloadGeneration is the target workload's Generation as of the
+	// last reconcile that observed it. Used by the EventDriven and Hybrid
+	// schedulers (model/SCHEDULING_MODEL.md §3) to tell "this reconcile was
+	// triggered by a real workload change" apart from "this reconcile is
+	// just the periodic safety net firing" — controller-runtime does not
+	// expose the triggering cause directly, so this is compared against
+	// the workload's current Generation each reconcile instead.
+	LastWorkloadGeneration int64 `json:"lastWorkloadGeneration,omitempty"`
 
 	ObservedGeneration int64 `json:"observedGeneration,omitempty"`
 
