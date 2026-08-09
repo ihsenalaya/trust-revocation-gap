@@ -28,8 +28,13 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/tools/record"
 	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	ctrlcontroller "sigs.k8s.io/controller-runtime/pkg/controller"
+	"sigs.k8s.io/controller-runtime/pkg/handler"
 	"sigs.k8s.io/controller-runtime/pkg/log"
+	"sigs.k8s.io/controller-runtime/pkg/predicate"
+	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	appsv1 "k8s.io/api/apps/v1"
 	"k8s.io/apimachinery/pkg/types"
@@ -56,6 +61,12 @@ const AllowedBuildersConfigMap = "trustgap-allowed-builders"
 // checks cataloged package names against (F10: new forbidden dependency).
 const ForbiddenPackagesConfigMap = "trustgap-forbidden-packages"
 
+// FaultInjectionConfigMap is the well-known ConfigMap Phase 5's H3
+// (transient source unavailability) trials use via
+// collector.ConfigMapFaultInjector — see that type's doc comment for why
+// this replaced a real NetworkPolicy-based network partition.
+const FaultInjectionConfigMap = "trustgap-fault-injection"
+
 // ArtifactTrustAssessmentReconciler reconciles a ArtifactTrustAssessment object
 type ArtifactTrustAssessmentReconciler struct {
 	client.Client
@@ -73,6 +84,21 @@ type ArtifactTrustAssessmentReconciler struct {
 	Enforcer interface {
 		Apply(ctx context.Context, action trustv1alpha1.EnforcementAction, w trustv1alpha1.WorkloadRef, reason string) error
 	}
+
+	// FaultInjector is overridable for tests; nil in production wiring
+	// means Reconcile builds collector.ConfigMapFaultInjector from Client.
+	FaultInjector collector.FaultInjector
+
+	// MaxConcurrentReconciles configures the single most direct lever over
+	// this controller's real throughput ceiling (Phase 6, H4): with the
+	// controller-runtime default of 1, N ArtifactTrustAssessments compete
+	// for one worker regardless of any individual object's own
+	// stalenessBudget, so achieved check rate saturates well below
+	// N/tau as N grows — the controller's workqueue concurrency, not
+	// anything about an individual collector call, is the structural
+	// limiting factor Phase 6 measures. 0 defers to controller-runtime's
+	// own default (1).
+	MaxConcurrentReconciles int
 }
 
 //+kubebuilder:rbac:groups=trust.trustgap.io,resources=artifacttrustassessments,verbs=get;list;watch;create;update;patch;delete
@@ -132,9 +158,14 @@ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req c
 		src := trust.NewSource(trust.SourceID(spec.Type))
 		prev, hasPrev := prevBySource[spec.Type]
 		if hasPrev && prev.Observed {
+			// Restore the real evidence timestamp verbatim — never derive
+			// one from EvidenceAge (see EvidenceTimestamp's doc comment):
+			// that reconstruction is relative to the reconcile that wrote
+			// it, so replaying it against this reconcile's now would
+			// silently zero out however much time has actually passed.
 			src.RecordSuccess(trust.Evidence{
 				Verdict:   chainStateFromAPI(prev.State),
-				Timestamp: now.Add(-prev.EvidenceAge.Duration),
+				Timestamp: prev.EvidenceTimestamp.Time,
 			})
 		}
 
@@ -162,17 +193,54 @@ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req c
 
 		checkedNow := lastChecked
 		if isDue {
-			coll, err := r.buildCollector(spec.Type, ata.Namespace)
+			injector := r.FaultInjector
+			if injector == nil {
+				injector = collector.ConfigMapFaultInjector{Client: r.Client, ConfigMapName: FaultInjectionConfigMap, Namespace: ata.Namespace}
+			}
+			unavailable, err := injector.IsUnavailable(ctx, spec.Type)
 			if err != nil {
 				return ctrl.Result{}, err // configuration error, not a runtime collector failure
 			}
-			collectorCallsTotal.WithLabelValues(string(spec.Type), string(strategy)).Inc()
-			if ev, err := coll.Collect(ctx, ata.Spec.ArtifactRef); err != nil {
-				// (I): a failed collection must never fabricate evidence.
-				logger.Error(err, "collector failed; evidence age will grow, no new evidence recorded", "source", spec.Type)
+			if unavailable {
+				// A deliberately, transparently injected fault (see
+				// collector.ConfigMapFaultInjector) — not a real collector
+				// failure, logged as such so this is never mistaken for an
+				// organically observed outage. (I) still holds: no
+				// evidence is fabricated, RecordFailure is the same no-op
+				// a real failure would trigger.
+				logger.Info("SIMULATED fault injection: source marked unavailable, skipping real collector call", "source", spec.Type)
 				src.RecordFailure()
 			} else {
-				src.RecordSuccess(ev)
+				coll, err := r.buildCollector(spec.Type, ata.Namespace)
+				if err != nil {
+					return ctrl.Result{}, err // configuration error, not a runtime collector failure
+				}
+				collectorCallsTotal.WithLabelValues(string(spec.Type), string(strategy)).Inc()
+				// Every collector already threads ctx into its exec.CommandContext
+				// or http.NewRequestWithContext call (collector.ExecRunner,
+				// TransparencyCollector, VulnerabilityCollector), but the ctx
+				// controller-runtime hands Reconcile has no deadline of its own.
+				// Without a bound here, a collector whose network path is fully
+				// blocked (a real NetworkPolicy partition, or a genuinely slow
+				// upstream) does not fail — it hangs for however long the
+				// underlying OS/DNS/TCP stack takes to give up on its own,
+				// which this project measured directly at upward of 60s for a
+				// real cosign call under a full egress block (see
+				// FAILURES.md) — long enough to outlast any reasonable
+				// fault-injection window and mask a real, in-progress
+				// staleness event behind stale-but-still-fresh status.
+				// collectorTimeout makes the failure deterministic and fast
+				// instead of leaving it to chance.
+				collectCtx, cancel := context.WithTimeout(ctx, collectorTimeout(spec.Type))
+				ev, err := coll.Collect(collectCtx, ata.Spec.ArtifactRef)
+				cancel()
+				if err != nil {
+					// (I): a failed collection must never fabricate evidence.
+					logger.Error(err, "collector failed; evidence age will grow, no new evidence recorded", "source", spec.Type)
+					src.RecordFailure()
+				} else {
+					src.RecordSuccess(ev)
+				}
 			}
 			checkedNow = now
 		} else {
@@ -185,12 +253,14 @@ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req c
 		}
 		obs := src.Appraise(now, stalenessPolicy)
 		observations = append(observations, obs)
+		evidenceTimestamp, _ := src.EvidenceTimestamp() // zero value if !obs.Observed, which is correct
 		newSourceStatus = append(newSourceStatus, trustv1alpha1.SourceStatus{
-			Type:          spec.Type,
-			State:         chainStateToAPI(obs.State),
-			EvidenceAge:   metav1.Duration{Duration: obs.Age},
-			Observed:      obs.Observed,
-			LastCheckedAt: metav1.NewTime(checkedNow),
+			Type:              spec.Type,
+			State:             chainStateToAPI(obs.State),
+			EvidenceAge:       metav1.Duration{Duration: obs.Age},
+			Observed:          obs.Observed,
+			LastCheckedAt:     metav1.NewTime(checkedNow),
+			EvidenceTimestamp: metav1.NewTime(evidenceTimestamp),
 		})
 		if scheduling.IsPeriodic(strategy) {
 			nextDueAt = append(nextDueAt, checkedNow.Add(dueInterval))
@@ -283,6 +353,30 @@ func (r *ArtifactTrustAssessmentReconciler) enforcer() interface {
 		return r.Enforcer
 	}
 	return enforcement.Executor{Client: r.Client}
+}
+
+// collectorTimeout bounds one collector's real work per reconcile. Signature,
+// Transparency, Provenance, and Revocation are each a single cosign
+// invocation or Rekor/registry API round-trip — genuinely slow only under a
+// network fault, so 8s comfortably covers normal operation (a live check
+// against cgr.dev/chainguard/static + Rekor typically completes in 1-3s)
+// while still being short enough for a fault-injection experiment's blip
+// window to reliably observe the resulting staleness. SBOM (syft cataloging)
+// and Vulnerability (OSV batch + per-ID follow-up calls) are real, measured
+// outliers: this project's own Phase 2 corpus scan
+// (data/raw/grype/*.meta.json) recorded a median of 57s and a p90 of 125s
+// for a full image scan, so their budgets are set generously long — this
+// timeout exists only to bound a worst-case hang, not to constrain normal,
+// successful operation.
+func collectorTimeout(t trustv1alpha1.SourceType) time.Duration {
+	switch t {
+	case trustv1alpha1.SourceTypeSBOM:
+		return 90 * time.Second
+	case trustv1alpha1.SourceTypeVulnerability:
+		return 45 * time.Second
+	default: // Signature, Transparency, Provenance, Revocation
+		return 8 * time.Second
+	}
 }
 
 func (r *ArtifactTrustAssessmentReconciler) buildCollector(t trustv1alpha1.SourceType, namespace string) (collector.Collector, error) {
@@ -387,12 +481,41 @@ func trustStateToAPI(s trust.ChainState) trustv1alpha1.TrustState {
 	}
 }
 
+// mapWorkloadToAssessments is what makes EventDriven/Hybrid
+// (model/SCHEDULING_MODEL.md §3) actually work in the real, deployed
+// manager rather than only in direct-call tests: without a watch on the
+// referenced workload, nothing ever wakes up a reconcile when that
+// workload changes — this was a real gap found only by observing the live
+// manager's logs during a Phase 5 experiment (FAILURES.md
+// F-2026-08-09-08), not by any unit test, because every existing test
+// (including the scheduling-strategy envtest suite) called Reconcile
+// directly and so never exercised whether a watch event fires it.
+func (r *ArtifactTrustAssessmentReconciler) mapWorkloadToAssessments(ctx context.Context, obj client.Object) []reconcile.Request {
+	dep, ok := obj.(*appsv1.Deployment)
+	if !ok {
+		return nil
+	}
+	var list trustv1alpha1.ArtifactTrustAssessmentList
+	if err := r.List(ctx, &list, client.InNamespace(dep.Namespace)); err != nil {
+		return nil
+	}
+	var reqs []reconcile.Request
+	for _, ata := range list.Items {
+		if ata.Spec.Workload.Kind == "Deployment" && ata.Spec.Workload.Name == dep.Name && ata.Spec.Workload.Namespace == dep.Namespace {
+			reqs = append(reqs, reconcile.Request{NamespacedName: types.NamespacedName{Name: ata.Name, Namespace: ata.Namespace}})
+		}
+	}
+	return reqs
+}
+
 // SetupWithManager sets up the controller with the Manager.
 func (r *ArtifactTrustAssessmentReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	if r.Recorder == nil {
 		r.Recorder = mgr.GetEventRecorderFor("trustgap-operator")
 	}
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&trustv1alpha1.ArtifactTrustAssessment{}).
+		For(&trustv1alpha1.ArtifactTrustAssessment{}, builder.WithPredicates(predicate.GenerationChangedPredicate{})).
+		Watches(&appsv1.Deployment{}, handler.EnqueueRequestsFromMapFunc(r.mapWorkloadToAssessments)).
+		WithOptions(ctrlcontroller.Options{MaxConcurrentReconciles: r.MaxConcurrentReconciles}).
 		Complete(r)
 }

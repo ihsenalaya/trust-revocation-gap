@@ -91,6 +91,21 @@ type Observation struct {
 	Observed bool // false iff this source has never returned evidence
 }
 
+// EvidenceTimestamp returns the real timestamp of the most recently
+// recorded evidence, and whether any has ever been recorded. Callers that
+// persist and later reconstruct evidence across a process boundary (the
+// controller, restoring from status on the next reconcile) must use this
+// directly rather than reconstructing a timestamp from a previously
+// reported age — an age is relative to the moment it was computed, so
+// re-deriving "now - age" with a LATER now silently loses however much
+// time has passed since that age was written.
+func (s *Source) EvidenceTimestamp() (time.Time, bool) {
+	if s.last == nil {
+		return time.Time{}, false
+	}
+	return s.last.Timestamp, true
+}
+
 // Appraise implements the "required collector convention" of
 // FORMAL_MODEL.md §2.2: a source that has never returned evidence appraises
 // to Untrusted, not to an UNKNOWN value — UNKNOWN never enters this

@@ -157,10 +157,27 @@ type SourceStatus struct {
 	// +kubebuilder:validation:Enum=UNTRUSTED;REVOKED;DEGRADED;TRUSTED
 	State ChainStateValue `json:"state"`
 	// EvidenceAge is the age of the evidence this State was computed from,
-	// at the time this status was written.
+	// at the time this status was written. Display/reporting value only —
+	// reconstructing evidence on the next reconcile must use
+	// EvidenceTimestamp, not derive a timestamp from this Duration (see
+	// EvidenceTimestamp's doc comment).
 	EvidenceAge metav1.Duration `json:"evidenceAge"`
 	Observed    bool            `json:"observed"`
 	LastCheckedAt metav1.Time   `json:"lastCheckedAt,omitempty"`
+	// EvidenceTimestamp is the real timestamp of the most recently,
+	// successfully retrieved evidence (zero if Observed is false). The
+	// controller persists this directly and restores from it verbatim on
+	// the next reconcile — it must never be reconstructed as
+	// `now - EvidenceAge`, because EvidenceAge is relative to the moment
+	// it was computed, so re-deriving "now - age" against a LATER now
+	// silently loses however much time has passed since that age was
+	// written. That exact bug meant age computed from repeated collector
+	// failures reset to ~0 every reconcile instead of accumulating,
+	// making DEGRADED unreachable through real staleness (found live
+	// while validating Phase 5's H3 fault-injection trials; see
+	// FAILURES.md).
+	// +optional
+	EvidenceTimestamp metav1.Time `json:"evidenceTimestamp,omitempty"`
 }
 
 // ChainStateValue is the CRD-serializable form of internal/trust.ChainState
