@@ -1,0 +1,133 @@
+apiVersion: v1
+items:
+- apiVersion: trust.trustgap.io/v1alpha1
+  kind: ArtifactTrustAssessment
+  metadata:
+    annotations:
+      force-reconcile: "1786228422"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"trust.trustgap.io/v1alpha1","kind":"ArtifactTrustAssessment","metadata":{"annotations":{},"name":"phase1-smoke-test","namespace":"default"},"spec":{"artifactRef":"cgr.dev/chainguard/static@sha256:24dd7ff8788fdfadda39eeeaefefb6d1cec6002a545935a5f7e017484053734f","criticality":"Medium","enforcementPolicy":{"onDegraded":"audit","onRevoked":"quarantine","onUntrusted":"block-new-replicas"},"sources":[{"degradedCeiling":"30m","type":"Signature","untrustedCeiling":"2h"},{"degradedCeiling":"30m","type":"Transparency","untrustedCeiling":"2h"},{"degradedCeiling":"30m","type":"Revocation","untrustedCeiling":"2h"},{"degradedCeiling":"1h","type":"Vulnerability","untrustedCeiling":"6h"}],"stalenessBudget":"5m","workload":{"kind":"Deployment","name":"does-not-exist-in-this-smoke-test","namespace":"default"}}}
+    creationTimestamp: "2026-08-08T22:25:17Z"
+    generation: 1
+    name: phase1-smoke-test
+    namespace: default
+    resourceVersion: "150837"
+    uid: cab89cf4-4da4-45f6-b360-971854a35314
+  spec:
+    artifactRef: cgr.dev/chainguard/static@sha256:24dd7ff8788fdfadda39eeeaefefb6d1cec6002a545935a5f7e017484053734f
+    criticality: Medium
+    enforcementPolicy:
+      onDegraded: audit
+      onRevoked: quarantine
+      onUntrusted: block-new-replicas
+    sources:
+    - degradedCeiling: 30m
+      type: Signature
+      untrustedCeiling: 2h
+    - degradedCeiling: 30m
+      type: Transparency
+      untrustedCeiling: 2h
+    - degradedCeiling: 30m
+      type: Revocation
+      untrustedCeiling: 2h
+    - degradedCeiling: 1h
+      type: Vulnerability
+      untrustedCeiling: 6h
+    stalenessBudget: 5m
+    workload:
+      kind: Deployment
+      name: does-not-exist-in-this-smoke-test
+      namespace: default
+  status:
+    lastTransition:
+      bindingEvidenceAge: 0s
+      bindingSource: Signature
+      from: UNTRUSTED
+      timestamp: "2026-08-09T18:53:35Z"
+      to: TRUSTED
+    observedGeneration: 1
+    sourceStates:
+    - evidenceAge: 0s
+      evidenceTimestamp: "2026-08-09T21:42:27Z"
+      lastCheckedAt: "2026-08-09T21:42:24Z"
+      observed: true
+      state: TRUSTED
+      type: Signature
+    - evidenceAge: 0s
+      evidenceTimestamp: "2026-08-09T21:42:27Z"
+      lastCheckedAt: "2026-08-09T21:42:24Z"
+      observed: true
+      state: TRUSTED
+      type: Transparency
+    - evidenceAge: 0s
+      evidenceTimestamp: "2026-08-09T21:42:29Z"
+      lastCheckedAt: "2026-08-09T21:42:24Z"
+      observed: true
+      state: TRUSTED
+      type: Revocation
+    - evidenceAge: 0s
+      evidenceTimestamp: "2026-08-09T21:42:34Z"
+      lastCheckedAt: "2026-08-09T21:42:24Z"
+      observed: true
+      state: TRUSTED
+      type: Vulnerability
+    trustState: TRUSTED
+- apiVersion: trust.trustgap.io/v1alpha1
+  kind: ArtifactTrustAssessment
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"trust.trustgap.io/v1alpha1","kind":"ArtifactTrustAssessment","metadata":{"annotations":{},"name":"phase1-smoke-test-untrusted","namespace":"default"},"spec":{"artifactRef":"docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662","criticality":"Medium","enforcementPolicy":{"onDegraded":"audit","onRevoked":"quarantine","onUntrusted":"block-new-replicas"},"sources":[{"degradedCeiling":"30m","type":"Signature","untrustedCeiling":"2h"},{"degradedCeiling":"30m","type":"Transparency","untrustedCeiling":"2h"}],"stalenessBudget":"5m","workload":{"kind":"Deployment","name":"smoke-test-workload","namespace":"default"}}}
+    creationTimestamp: "2026-08-08T22:42:12Z"
+    generation: 1
+    name: phase1-smoke-test-untrusted
+    namespace: default
+    resourceVersion: "150731"
+    uid: 9e8f692d-bd10-4717-9726-64939a43384f
+  spec:
+    artifactRef: docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+    criticality: Medium
+    enforcementPolicy:
+      onDegraded: audit
+      onRevoked: quarantine
+      onUntrusted: block-new-replicas
+    sources:
+    - degradedCeiling: 30m
+      type: Signature
+      untrustedCeiling: 2h
+    - degradedCeiling: 30m
+      type: Transparency
+      untrustedCeiling: 2h
+    stalenessBudget: 5m
+    workload:
+      kind: Deployment
+      name: smoke-test-workload
+      namespace: default
+  status:
+    currentEnforcementAction: block-new-replicas
+    lastTransition:
+      bindingEvidenceAge: 0s
+      bindingSource: Signature
+      enforcementAction: block-new-replicas
+      from: Unknown
+      timestamp: "2026-08-08T22:42:18Z"
+      to: UNTRUSTED
+    lastWorkloadGeneration: 5
+    observedGeneration: 1
+    sourceStates:
+    - evidenceAge: 0s
+      evidenceTimestamp: "2026-08-09T21:42:13Z"
+      lastCheckedAt: "2026-08-09T21:42:10Z"
+      observed: true
+      state: UNTRUSTED
+      type: Signature
+    - evidenceAge: 0s
+      evidenceTimestamp: "2026-08-09T21:42:14Z"
+      lastCheckedAt: "2026-08-09T21:42:10Z"
+      observed: true
+      state: TRUSTED
+      type: Transparency
+    trustState: UNTRUSTED
+kind: List
+metadata:
+  resourceVersion: ""

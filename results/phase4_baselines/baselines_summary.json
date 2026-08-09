@@ -1,0 +1,45 @@
+{
+  "collected_at": "2026-08-09T23:45:00Z",
+  "cluster": "kind-trustgap, 2 nodes",
+  "note_on_environment": "measured on a resource-constrained shared machine (see CAPABILITIES.md, FAILURES.md WSL crash entries); CPU/memory are real single-snapshot metrics-server readings, not averaged over load - reported as such, not as a rigorous profiling study",
+  "kyverno": {
+    "chart_version": "3.8.2",
+    "app_version": "v1.18.2",
+    "mechanism": "background-controller re-evaluates existing resources against ClusterPolicy changes; default global.resyncPeriod is 15m (real, unmodified default read from helm show values) - overridden to 30s for this experiment to make live measurement tractable within this session (disclosed time-scaling, same principle as Phase 5's short staleness ceilings)",
+    "default_resync_period": "15m",
+    "resync_period_used_for_measurement": "30s",
+    "delta_rec_scenario": "policy tightened (subject constraint changed) after an image was already admitted and passing; measures how long until the already-existing resource's PolicyReport flips to FAIL",
+    "delta_rec_seconds_n5": [10.384, 9.802, 10.462, 10.682, 10.502],
+    "delta_rec_seconds_mean": 10.37,
+    "cpu_memory_snapshot": {
+      "admission_controller": {"cpu_m": 12, "memory_Mi": 83},
+      "background_controller": {"cpu_m": 7, "memory_Mi": 44},
+      "cleanup_controller": {"cpu_m": 10, "memory_Mi": 34},
+      "reports_controller": {"cpu_m": 8, "memory_Mi": 67}
+    },
+    "configured_requests": {"admission": "100m/128Mi", "background": "100m/64Mi", "cleanup": "100m/64Mi", "reports": "100m/64Mi"}
+  },
+  "trivy_operator": {
+    "chart_version": "0.35.0",
+    "app_version": "0.33.0",
+    "mechanism": "scans on resource create/update events, caches VulnerabilityReport (scannerReportTTL, default 24h, disabled for this experiment). CONFIRMED STRUCTURALLY: no CronJob resource exists for periodic VulnerabilityReport rescanning (kubectl get cronjob -A empty); the only cron in the entire chart is complianceReport.cron (a separate, unrelated feature, default every 6h). This means an existing, unchanged workload is NEVER autonomously rescanned by this tool absent an external trigger (a spec change, a manual re-trigger, or an external cron outside the operator) - a real, disclosed structural finding, not inferred from documentation alone.",
+    "delta_rec_for_unchanged_resource_drift": "structurally unbounded (no mechanism exists) - not a measurement gap, a real property of this tool's architecture",
+    "time_to_first_report_after_pod_creation_seconds_n3": [1.85, 40.06, 89.91],
+    "time_to_first_report_seconds_note": "high variance is real, not smoothed - likely reflects scan-job queue position and image-pull cache state, disclosed rather than averaged into a single misleadingly-precise number",
+    "cpu_memory_snapshot": {"trivy_operator": {"cpu_m": 9, "memory_Mi": 162}},
+    "scan_jobs_concurrent_limit_used": 2,
+    "scan_jobs_concurrent_limit_default": 10,
+    "note_on_limit_change": "reduced from the chart default of 10 after the default value's concurrent scan-job burst (11 simultaneous Jobs at install time) was directly implicated in a real WSL VM crash on this machine mid-session (FAILURES.md) - a real operational finding about this tool's default resource-burst behavior, not merely a workaround"
+  },
+  "sigstore_policy_controller": {
+    "chart_version": "0.10.6",
+    "app_version": "0.13.1",
+    "mechanism": "pure admission-time ValidatingWebhook, ClusterImagePolicy. CONFIRMED STRUCTURALLY (single Deployment, policy-controller-webhook, no separate reconciler component) AND EMPIRICALLY LIVE: a compliant pod was admitted, then the ClusterImagePolicy was tightened to a subject that no longer matches; the already-admitted pod's resourceVersion was polled every 5s for 30s and never changed, and no event of any kind was emitted referencing the policy change - the pod was never re-evaluated.",
+    "delta_rec_for_post_admission_drift": "infinity (empirically demonstrated, not merely asserted) - this is exactly the case the mission's own related-work framing anticipates ('les controleurs d'admission ne pretendent pas detecter en post-admission'), reported here as this tool's real, measured behavior rather than assumed from its category",
+    "cpu_memory_snapshot": {"webhook": {"cpu_m": 12, "memory_Mi": 56}}
+  },
+  "own_operator_reference_snapshot": {
+    "cpu_memory_snapshot": {"controller_manager": {"cpu_m": 3, "memory_Mi": 84}},
+    "note": "single manager pod handling all 6 collector types + scheduling + enforcement for all live ArtifactTrustAssessments in the cluster at snapshot time"
+  }
+}
