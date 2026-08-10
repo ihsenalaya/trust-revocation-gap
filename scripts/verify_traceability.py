@@ -63,6 +63,8 @@ def verify_paper_claims_against_manifest():
     failures = []
     referenced_paths = set(re.findall(r"results/[^\s`)]+", traceability_text))
     for ref in referenced_paths:
+        if ref == "results/MANIFEST.json":
+            continue  # the manifest deliberately excludes itself from its own entries
         if ref not in manifest_paths:
             failures.append(f"TRACEABILITY.md references {ref}, which is not in MANIFEST.json")
     return ("OK" if not failures else "FAIL"), failures
@@ -87,14 +89,15 @@ def main():
     print(f"Paper-claims cross-check: {paper_status}", file=sys.stderr)
     for f in hash_failures + orphan_failures:
         print(f"  - {f}", file=sys.stderr)
-    if paper_status == "NOT_RUN":
+    if paper_status in ("NOT_RUN", "FAIL"):
         for f in paper_failures:
-            print(f"  (NOT_RUN) {f}", file=sys.stderr)
+            print(f"  ({paper_status}) {f}", file=sys.stderr)
 
     if all_failures or paper_status == "FAIL":
         print("\nFAIL: traceability check did not pass.", file=sys.stderr)
         sys.exit(1)
-    print("\nPASS (paper cross-check NOT_RUN until Phase 8 produces paper/main.tex + TRACEABILITY.md).", file=sys.stderr)
+    note = " (paper/main.tex + TRACEABILITY.md not yet written)" if paper_status == "NOT_RUN" else ""
+    print(f"\nPASS{note}.", file=sys.stderr)
     sys.exit(0)
 
 

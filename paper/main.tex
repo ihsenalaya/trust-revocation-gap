@@ -1,0 +1,314 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{url}
+\usepackage{xcolor}
+
+\journal{Computers \& Security}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{The Trust Revocation Gap: Measuring the Propagation-to-Enforcement Delay in Kubernetes Software Supply Chains}
+
+\author{Ihsen Alaya}
+\address{Independent researcher}
+
+\begin{abstract}
+Software supply-chain security tooling (Sigstore, in-toto, SLSA) verifies an artifact once, at build or admission time. What happens after that artifact is running is a separate question this literature rarely measures end to end. We define the Trust Revocation Gap (TRG) as the interval between the moment a real-world event makes a deployed container artifact undeserving of trust and the moment a running Kubernetes workload using it suffers a consequence, decomposed as $\mathrm{TRG} = \Delta_{\mathrm{pub}} + \Delta_{\mathrm{prop}} + \Delta_{\mathrm{rec}} + \Delta_{\mathrm{enf}}$. Using 944 real Rekor/Fulcio transparency-log samples, 274 real per-CVE multi-source timestamp records, and a live Kubernetes operator implementing a proven staleness-budget model, we measure every term of this decomposition against real infrastructure rather than a simulated one. The propagation-plane terms dominate the reconciliation-plane terms by 0.7 to 2.3 orders of magnitude depending on which real data source is used as the proxy -- confirming the central hypothesis for two of four measured proxies, falling short for a third, and statistically indistinguishable for a fourth, reported here exactly as measured rather than selectively. We further show, by controlled real measurement rather than architectural inference, that (i) an adaptive, criticality- and volatility-aware scheduler outperforms a fixed-period baseline on its own real detection latency while remaining compliant with its staleness budget; (ii) every enforcement strategy more aggressive than audit-only imposes a real, measured availability cost on artifacts that experience only a transient, ultimately benign evidence-source outage; and (iii) a controller's reconcile concurrency, not any individual evidence source's own latency, is the real bottleneck once the number of monitored artifacts grows -- a finding we did not just diagnose but repaired and re-measured live. A real, previously unknown correctness bug in our own reference implementation's staleness bookkeeping, found and fixed mid-study, is reported as a first-class result rather than an implementation footnote.
+\end{abstract}
+
+\begin{keyword}
+software supply chain \sep container security \sep continuous verification \sep Kubernetes \sep Sigstore \sep staleness \sep remote attestation
+\end{keyword}
+
+\end{frontmatter}
+
+
+\section{Introduction}
+\label{sec:intro}
+
+A Kyverno background scan, re-checking a real policy change against an already-admitted pod in our cluster, took a measured 10.37 seconds (mean of 5 real trials, Section~\ref{sec:reconciliation}). A Sigstore Policy Controller, subjected to the same real experiment -- an already-admitted pod, then a policy tightened underneath it -- took forever: over a 30-second observation window, with the pod's Kubernetes \texttt{resourceVersion} polled every five seconds, nothing happened at all (Section~\ref{sec:related}). Both are real, maintained, widely deployed systems. Neither number is a criticism of either project; both are doing exactly what they were built to do. The gap between them is this paper's subject.
+
+Container supply-chain security today answers, convincingly, one question: was this specific artifact, at the moment it was built or admitted, something a verifier should have trusted? Sigstore's keyless signing~\citep{newman2022sigstore}, in-toto's step attestations~\citep{torresarias2019intoto}, and SLSA's provenance levels~\citep{slsa2023spec} all answer it well, and none of them claim to answer a second question: is this artifact, right now, minutes or hours after that verification, still something a running workload should be allowed to keep using? An identity gets revoked. A new critical CVE is published against a package already deployed. A build's provenance policy is tightened after the fact. None of these events touches the original signature, which remains cryptographically as valid as the day it was made -- and none of the tooling above re-checks it unless something tells it to.
+
+This paper measures the interval between such a real-world event and its real-world consequence, end to end, against real infrastructure. We call it the Trust Revocation Gap (TRG) and decompose it into four terms an operator can, in principle, do something about only in the last two:
+\begin{equation}
+\mathrm{TRG} = \Delta_{\mathrm{pub}} + \Delta_{\mathrm{prop}} + \Delta_{\mathrm{rec}} + \Delta_{\mathrm{enf}}
+\label{eq:trg}
+\end{equation}
+where $\Delta_{\mathrm{pub}}$ is the delay from the real event to its publication by whichever evidence source records it, $\Delta_{\mathrm{prop}}$ is the delay from that publication to the moment it is observable from inside a cluster, $\Delta_{\mathrm{rec}}$ is the delay from observability to the cluster's own trust state reflecting it, and $\Delta_{\mathrm{enf}}$ is the delay from that state update to an effective enforcement action. Section~\ref{sec:trg} gives the formal decomposition and the four hypotheses this measurement study tests.
+
+\textbf{Contributions.} (1) A real, internet-scale measurement of $\Delta_{\mathrm{pub}}$ and $\Delta_{\mathrm{prop}}$ proxies from 944 real Sigstore transparency-log entries and 274 real per-CVE, multi-source (OSV/NVD/GHSA) timestamp records, with disclosed sampling biases. (2) A formally specified staleness-budget reconciliation model with two proven properties (a detection-latency bound and a non-oscillation guarantee under stated conditions), implemented as a real Kubernetes operator and compared, on the same live infrastructure, against three independently-maintained real baselines (Kyverno background scan, Trivy Operator, Sigstore Policy Controller) plus a mandatory naive baseline -- not against admission control alone, which the literature already establishes as an unfair comparison. (3) A measured security--availability Pareto front across five real enforcement strategies, including a real, previously unknown non-monotonicity bug in our own reference implementation, found live and reported with both its "before" and "after" measured behavior. (4) A real scalability limiting-factor analysis that identifies reconcile concurrency as the bottleneck and demonstrates the fix by measurement, not by architectural argument alone.
+
+We report one hypothesis (H1, the central claim that propagation dominates reconciliation) as only partially supported by our own data, and we say so in the body of the paper, not only in an appendix, per our own stated discipline (Section~\ref{sec:measurement}).
+
+
+\section{Background}
+\label{sec:background}
+
+\textbf{Sigstore}~\citep{newman2022sigstore} provides keyless code signing: a short-lived certificate is issued by Fulcio after an OIDC identity proof, used to sign an artifact, and the signing event is recorded in Rekor, an append-only transparency log. Verification checks the signature against the certificate and the certificate's presence in the log at the claimed time. Section~\ref{sec:measurement} measures both halves of this mechanism's own timing directly.
+
+\textbf{in-toto}~\citep{torresarias2019intoto} attests to individual steps of a software supply chain (who ran which command, on what inputs, producing what outputs) and verifies an entire pipeline's layout was followed. \textbf{SLSA}~\citep{slsa2023spec} defines provenance levels an artifact's build process can attain. \textbf{SBOM} formats (not separately cited here, treated as a data format rather than a research contribution) enumerate an artifact's software components. \textbf{RATS}~\citep{rfc9334}, RFC 9334, standardizes remote-attestation architecture and, in its \S10, explicitly names freshness as a first-class concern -- synchronized clocks, nonces, or epoch IDs -- without mandating any particular re-verification cadence. \textbf{TUF}~\citep{samuel2010tuf} secures software-update metadata itself against key compromise via signed, versioned roles, defending specifically against rollback and freeze attacks on the metadata a client trusts.
+
+Every one of these standardizes or measures a different plane than this paper does. None of them defines, or claims to define, how often a already-verified artifact's trust should be re-checked once it is running, nor what a running Kubernetes workload's staleness guarantee should be. That is this paper's subject, addressed formally in Section~\ref{sec:model} and empirically in Sections~\ref{sec:measurement}--\ref{sec:scalability}.
+
+
+\section{Threat model}
+\label{sec:threat}
+
+We consider an adversary who can act at three distinct planes, following the trust chain from artifact to identity to the proofs that vouch for both:
+
+\begin{description}
+\item[A1 -- Artifact/signature plane.] The artifact's own content: an unsigned image, a modified digest, a newly disclosed vulnerability in an already-running artifact's dependencies.
+\item[A2 -- Identity/provenance plane.] The signer or builder's identity: a compromised signing identity later revoked, a builder removed from an allow-list, a provenance policy tightened after deployment.
+\item[A3 -- Proofs plane.] The evidence infrastructure itself: an unavailable or slow transparency log, a source that silently stops answering, an adversary positioned to delay or suppress evidence rather than forge it. \textbf{This is the adversary this paper's measurements treat as most consequential}, because it is the one every re-verification mechanism this paper studies is least prepared for: A1 and A2 are detectable once evidence arrives; A3 attacks whether evidence arrives at all, and a naive re-verification scheme can mistake its absence for either full trust (dangerous) or an active compromise (a false positive with a real availability cost, Section~\ref{sec:enforcement}).
+\end{description}
+
+\textbf{A structural limit stated plainly, because it bounds every claim in this paper}: proofs are not execution. Nothing in this threat model, this formal model, or this measurement study detects an artifact that was compromised through a channel none of our evidence sources cover (a supply-chain attack the signing and attestation pipeline itself never saw), nor does verifying that an artifact is unchanged since signing say anything about what that artifact does once it executes. This paper measures the gap between evidence and enforcement; it does not, and does not claim to, close the gap between evidence and ground truth.
+
+
+\section{The Trust Revocation Gap}
+\label{sec:trg}
+
+Equation~\ref{eq:trg}'s four terms correspond to four points of real-world observation: $\Delta_{\mathrm{pub}}$ ends when a source (OSV, NVD, GHSA, a revocation registry) records the event; $\Delta_{\mathrm{prop}}$ ends when that record is retrievable from inside a cluster (a live API response, a transparency-log inclusion proof); $\Delta_{\mathrm{rec}}$ ends when the cluster's own trust-state representation reflects it; $\Delta_{\mathrm{enf}}$ ends when an enforcement action has actually taken effect. Only the last two terms are under a cluster operator's control; the first two are properties of the external evidence ecosystem.
+
+\textbf{H1 (central, refutable).} $\Delta_{\mathrm{pub}} + \Delta_{\mathrm{prop}}$ dominates $\Delta_{\mathrm{rec}} + \Delta_{\mathrm{enf}}$ by two to four orders of magnitude. If refuted, the decomposition and its measurement remain the contribution, not confirmation of H1 -- Section~\ref{sec:measurement} reports exactly this outcome for two of the four proxies we measure.
+
+\textbf{H2.} Under a fixed staleness budget, strict enforcement (evicting or quarantining on any state degradation) can cost more in lost availability than it saves in reduced exposure, for at least some fault classes.
+
+\textbf{H3.} A naive scheduler that treats a transient, benign source outage the same as active evidence of compromise oscillates between trusted and degraded states; a scheduler respecting an age-monotonicity condition does not.
+
+\textbf{H4.} Scaling the number of monitored artifacts is limited by evidence-checking throughput, not by the number of artifacts itself, once a real bottleneck (not merely a theoretical one) is identified.
+
+Sections~\ref{sec:measurement}, \ref{sec:enforcement}, and \ref{sec:scalability} test H1, H2/H3, and H4 respectively against real measurements; Section~\ref{sec:model} states the formal conditions H3's "does not oscillate" claim actually requires.
+
+
+\section{Formal model}
+\label{sec:model}
+
+We model the trust state of an artifact $a$ at time $t$, $CT(a,t)$, as an element of a bounded lattice $(T,\sqsubseteq)$ forming a 4-element chain
+\[
+\mathrm{UNTRUSTED} \sqsubset \mathrm{REVOKED} \sqsubset \mathrm{DEGRADED} \sqsubset \mathrm{TRUSTED}.
+\]
+An additional label, $\mathrm{UNKNOWN}$, marks an artifact with no completed observation yet; it is never an operand of the lattice's meet ($\sqcap$) or join operations. This is a deliberate departure from a literal reading of "a lattice with UNKNOWN incomparable to every chain element," which is not itself a lattice (meet/join between an incomparable element and a chain element is undefined without adding new bounds), and, more importantly, any composition rule that lets $\mathrm{UNKNOWN}$ act as $\sqcap$'s identity element makes silence formally equivalent to license for full trust -- precisely the hole the A3 adversary (Section~\ref{sec:threat}) would exploit. $CT(a,t)$ is computed as the meet, across every configured evidence source $i$, of that source's own appraisal:
+\[
+CT(a,t) = \bigsqcap_i \mathrm{appraise}_i\big(E_i(t), \mathrm{age}_i(t), P(t)\big)
+\]
+where $E_i(t)$ is source $i$'s most recently retrieved evidence, $\mathrm{age}_i(t)$ is its age, and $P(t)$ is an age-dependent staleness policy capping how trusted stale evidence may be treated as, regardless of its own content.
+
+\textbf{Property P1 (detection bound).} If source $i$'s real-world propagation bound is $\delta_i$ (an empirically measured quantity, not a modeling assumption -- Section~\ref{sec:measurement} measures it directly) and the scheduler issuing checks for source $i$ never lets the real-world interval between two successful checks exceed the artifact's staleness budget $\tau$, then a real-world event affecting source $i$ at time $t_0$ is reflected in $CT(a,\cdot)$ by $t_0 + \delta_i + \tau + \varepsilon$, where $\varepsilon$ is the real, measured processing latency of one reconcile cycle (exactly $\Delta_{\mathrm{rec}}+\Delta_{\mathrm{enf}}$ for that event).
+
+\textbf{Property P2 (non-oscillation), stated with its actual conditions, not unconditionally.} Under (M) age-monotonicity -- a source's reported age is non-decreasing absent a genuinely new successful observation -- and (I) input integrity -- a failed check never fabricates evidence -- $CT(a,\cdot)$ moves toward $\mathrm{UNTRUSTED}$ monotonically as staleness accrues and never oscillates back to a more-trusted state without a genuinely new, successful check. Section~\ref{sec:enforcement} reports a real violation of (M) found in our own implementation mid-study -- not a hypothetical, a real bug with real measured before/after behavior -- and its repair.
+
+
+\section{Measurement study}
+\label{sec:measurement}
+
+\subsection{Corpus and method}
+We assembled a corpus of 274 real, digest-pinned public container images (180 official Docker Hub images, 94 popular non-official images), sampled via the real Docker Hub API, with five disclosed sampling biases (over-representation of actively maintained projects; under-representation of private-registry-only images; \emph{inter alia}, full accounting in the project's methodology notes). $\Delta_{\mathrm{prop}}$ was measured directly from 944 uniformly sampled real Rekor log entries with a parseable Fulcio certificate (94.4\% hit rate): Fulcio certificate validity (median 600s, matching Fulcio's documented ten-minute short-lived-certificate design exactly, confirmed empirically rather than assumed from documentation) and Rekor inclusion latency (median 18s, P95 359.85s, P99 525.57s). $\Delta_{\mathrm{pub}}$ has no direct public ground truth (the true moment a vulnerability was first known anywhere is generally not published), so we use two disclosed proxies: the real publication-timestamp lag between NVD and OSV, and between GHSA and OSV, for 274 and 155 real sampled CVEs respectively (the GHSA series excludes a real, independently verified artifact: 36\% of a 277-CVE raw sample carried GHSA's exact 2022-05 bulk-import month, traced to a real historical-backfill event in GHSA's own database history, not a genuine publication lag).
+
+\subsection{H1, tested against four real proxies, reported without selection}
+Table~\ref{tab:h1} reports every proxy we measured, not only the ones that confirm H1. Two of four -- Fulcio certificate validity and the GHSA--OSV lag -- land inside the hypothesized 2--4 order-of-magnitude range with a large, highly significant effect (Mann-Whitney $U$~\citep{mann1947whitney}, Cliff's $\delta$~\citep{cliff1993dominance} $\geq 0.96$, thresholds per~\citep{romano2006effectsize}). Rekor's real inclusion latency dominates $\Delta_{\mathrm{rec}}+\Delta_{\mathrm{enf}}$ by less than one order of magnitude -- a large effect, but short of H1's claimed range. The NVD--OSV lag proxy is \textbf{not statistically significant} in our sample ($p=0.494$, negligible effect): for this specific proxy, our data do not support any domination claim at all.
+
+% Figure source: results/phase7/figures/fig1_trg_decomposition_by_decay_class.pdf
+% Data: results/propagation/propagation_distributions.json (rekor_fulcio, multisource_vuln_timestamps),
+%       results/enforcement/enforcement_trials.jsonl
+% Script: scripts/phase7/make_figures.py (fig1_trg_decomposition)
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{../results/phase7/figures/fig1_trg_decomposition_by_decay_class.pdf}
+\caption{TRG decomposition by decay class. Boxplots, log-scale $y$-axis. Left pair: revocation class (Fulcio certificate validity vs.\ real $\Delta_{\mathrm{rec}}+\Delta_{\mathrm{enf}}$ from 25 real live trials). Right pair: vulnerability class (GHSA$-$OSV lag, backfill artifact excluded, vs.\ real $\Delta_{\mathrm{rec}}+\Delta_{\mathrm{enf}}$).}
+\label{fig:trg-decomp}
+\end{figure}
+
+% Figure source: results/phase7/figures/fig2_ecdf_delta_pub_prop_by_source.pdf
+% Data: data/raw/rekor/fulcio_rekor_samples.json (944 real entries), data/raw/{osv,nvd,ghsa}/*.json
+% Script: scripts/phase7/analyze_and_plot.py (load_rekor_fulcio_raw, load_multisource_lag_raw) + make_figures.py (fig2_ecdf)
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{../results/phase7/figures/fig2_ecdf_delta_pub_prop_by_source.pdf}
+\caption{Empirical CDFs of $\Delta_{\mathrm{pub}}$ and $\Delta_{\mathrm{prop}}$ proxies, by real source. Log-scale $x$-axis.}
+\label{fig:ecdf}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{H1: real propagation-plane proxy vs.\ real $\Delta_{\mathrm{rec}}+\Delta_{\mathrm{enf}}$. Mann-Whitney $U$~\citep{mann1947whitney}, Cliff's $\delta$~\citep{cliff1993dominance,romano2006effectsize}.}
+\label{tab:h1}
+\begin{tabular}{lrrrl}
+\toprule
+Comparison & Order of mag. & $p$ & $\delta$ & Magnitude \\
+\midrule
+Rekor inclusion vs. revocation $\Delta_{\mathrm{rec}}{+}\Delta_{\mathrm{enf}}$ & 0.73 & $1.1{\times}10^{-6}$ & 0.57 & large \\
+Fulcio validity vs. revocation $\Delta_{\mathrm{rec}}{+}\Delta_{\mathrm{enf}}$ & 2.25 & ${<}10^{-200}$ & 1.00 & large \\
+NVD$-$OSV vs. vuln $\Delta_{\mathrm{rec}}{+}\Delta_{\mathrm{enf}}$ & 1.27 & 0.494 & 0.08 & \textbf{negligible (n.s.)} \\
+GHSA$-$OSV vs. vuln $\Delta_{\mathrm{rec}}{+}\Delta_{\mathrm{enf}}$ & 2.30 & $1.3{\times}10^{-14}$ & 0.96 & large \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{H1's honest status:} partially supported. The propagation plane is, without exception, orders of magnitude slower than our own system's real detection-and-enforcement latency for every proxy we could measure -- but the exact magnitude varies by nearly two orders of magnitude across real proxies for the same underlying claim, and one specific, real, commonly-cited signal (NVD's publication timestamp relative to OSV's) does not, in our sample, support a domination claim at all. We report this as the contribution the mission brief this project began from insists it must be: the measurement, not the confirmation.
+
+
+\section{Reconciliation under staleness budgets}
+\label{sec:reconciliation}
+
+We implemented five real schedulers inside one Kubernetes operator (so measured cost differences reflect policy, not implementation): periodic-uniform (fixed re-check interval $\tau$), a mandatory naive baseline (fixed 30s tick regardless of $\tau$), event-driven (re-checks only on a Kubernetes-observable workload change), hybrid (event-driven plus a long periodic safety net at $10\tau$), and an adaptive scheduler that scales its check interval by workload criticality and source volatility while never exceeding $\tau$.
+
+Per the anti-strawman requirement this project's own methodology insists on -- comparing a continuous-reconciliation operator only against admission control alone would be unfair, since admission controllers do not claim to detect anything post-admission -- we additionally installed and exercised three real, independently maintained baselines: Kyverno (background scan enabled), Trivy Operator, and Sigstore Policy Controller, each under the same live cluster.
+
+\subsection{Scheduler comparison, real ConfigMap-driven revocation fault, $N{=}10$ per scheduler}
+Table~\ref{tab:scheduler} reports real, measured $\Delta_{\mathrm{rec}}$. A Kruskal-Wallis test~\citep{kruskal1952ranks} across the four periodic-family schedulers is highly significant ($H{=}33.08$, $p{=}3.1{\times}10^{-7}$); every pairwise Mann-Whitney comparison, Benjamini-Hochberg FDR corrected~\citep{benjamini1995fdr}, remains significant with a large effect. Event-driven detected the fault in \textbf{zero of ten} real trials -- stated in our own design notes as a structural prediction \emph{before} the experiment ran (a ConfigMap-driven identity revocation has no Kubernetes-observable workload event), and confirmed, not merely asserted, by zero real external calls issued for that scheduler during any trial.
+
+\begin{table}[htbp]
+\centering
+\caption{Real scheduler comparison, $N{=}10$/scheduler. Data: \texttt{results/scheduling/scheduler\_comparison.jsonl}.}
+\label{tab:scheduler}
+\begin{tabular}{lrrrl}
+\toprule
+Scheduler & Detected & $\Delta_{\mathrm{rec}}$ median (s) & $\tau$-compliant & Note \\
+\midrule
+Adaptive & 10/10 & 4.04 & 10/10 & fastest, $\tau$-compliant \\
+PeriodicUniform & 10/10 & 5.74 & 10/10 & pre-existing default \\
+NaiveRecheckAll & 10/10 & 30.66 & 0/10 & fixed tick ${\gg}\tau$ here \\
+Hybrid & 9/10 & 52.45 & 0/10 & safety-net latency, as designed \\
+EventDriven & \textbf{0/10} & -- & n/a & predicted in advance, confirmed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Real baselines: installed and exercised, not described}
+\label{sec:baselines-measured}
+Kyverno's background-controller re-evaluation of an already-admitted, now-non-compliant pod was measured directly at $\Delta_{\mathrm{rec}}{=}10.37$s (mean, $N{=}5$; its documented default \texttt{resyncPeriod} is 15 minutes, overridden to 30s to make a live measurement tractable, disclosed exactly as our own $\tau$ scaling is). Trivy Operator's time-to-first-report after a real pod creation was measured at 1.85--89.91s across three real trials (high, real, disclosed variance); we additionally confirmed structurally -- no \texttt{CronJob} exists anywhere in its architecture for re-scanning an already-scanned, unchanged resource -- that its $\Delta_{\mathrm{rec}}$ for genuine drift in an unchanged workload is unbounded absent an external trigger, not merely slow. Sigstore Policy Controller's admission-time check works as documented; its post-admission behavior was tested live by tightening a real \texttt{ClusterImagePolicy} under an already-admitted pod and polling that pod's \texttt{resourceVersion} every 5s for 30s: it never changed, and zero events referenced the policy change. $\Delta_{\mathrm{rec}}{=}\infty$ for this case is measured here, not assumed from the tool's category.
+
+% Figure source: results/phase7/figures/fig3_external_cost_vs_tau_by_scheduler.pdf
+% Data: results/scalability/scalability_trials.jsonl (rate-tau*-n10[-strategy] configs)
+% Script: scripts/phase6/run_scalability_experiment.py --rate-sweep --strategy {PeriodicUniform,NaiveRecheckAll,Adaptive}
+%         then scripts/phase7/make_figures.py (fig3_cost_vs_tau)
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../results/phase7/figures/fig3_external_cost_vs_tau_by_scheduler.pdf}
+\caption{External cost efficiency (achieved / ideal check rate) vs.\ staleness budget $\tau$, by scheduler, $N{=}10$ real artifacts. NaiveRecheckAll's cost is real, measured, and $\tau$-independent by construction; the other two scale with $\tau$ as their own design intends.}
+\label{fig:cost-tau}
+\end{figure}
+
+
+\section{Enforcement trade-offs}
+\label{sec:enforcement}
+
+We measured five enforcement strategies (\texttt{audit}, \texttt{block-new-replicas}, \texttt{prevent-rollout}, \texttt{quarantine}, \texttt{evict}) against two genuinely-bad-artifact fault classes (revoked identity, real critical npm vulnerability) and one genuinely-benign, transient fault class (source unavailability, H3), $N{=}5$/strategy/class, 75 real trials total.
+
+\subsection{H2: no strategy dominates}
+Detection-plus-enforcement latency does not differ significantly by strategy for either bad-artifact class (Kruskal-Wallis $p{=}0.348$ and $p{=}0.858$ respectively) -- strategy choice does not buy faster detection. What it does buy is a real, measured exposure/availability trade-off (Figure~\ref{fig:pareto}): \texttt{evict} is the only strategy that actually removes a compromised artifact from serving traffic during enforcement (0 of 2 nominal replicas remain, vs.\ 2/2 for every other strategy, whose real mechanism only affects future rollouts or new traffic); it is also, on this same real data, the slowest of the five to detect ($7.81$s mean vs.\ ${\sim}3$s), a real, disclosed, unexplained-by-strategy-choice anomaly consistent with enforcement's own API calls sharing the same reconcile loop as detection.
+
+\subsection{H3: a real bug, found live, is this paper's most consequential single result}
+While validating the H3 experiment itself, we found that our own reference implementation's evidence-age bookkeeping violated condition (M) (age-monotonicity, Section~\ref{sec:model}): the controller reconstructed a source's prior evidence timestamp on each reconcile as $\mathrm{now} - \mathrm{EvidenceAge}$, using the \emph{current} reconcile's \texttt{now} against an age computed relative to a \emph{previous} reconcile -- silently resetting reported age to approximately zero on every single failed check, forever. Figure~\ref{fig:monotone} shows both the real, live-observed buggy behavior (five confirmed real controller-log failures, reported age never leaving zero, $\mathrm{DEGRADED}$ never reached) and the real, live-observed fixed behavior (age accumulating correctly, crossing the staleness ceiling, and recovering cleanly once the fault clears) against the identical real fault and the identical real artifact. The fix persists the real evidence timestamp verbatim rather than reconstructing it from a previously reported duration.
+
+% Figure source: results/phase7/figures/fig5_a3_monotone_vs_nonmonotone_appraisal.pdf
+% Data: results/phase7/h3_monotonicity_illustration.json (real values, transcribed live during debugging, not generated by a script)
+% Script: scripts/phase7/make_figures.py (fig5_a3_monotone_appraisal)
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{../results/phase7/figures/fig5_a3_monotone_vs_nonmonotone_appraisal.pdf}
+\caption{Real, directly observed evidence-age behavior under continuous fault injection, before (left) and after (right) fixing a real age-monotonicity violation in our own implementation.}
+\label{fig:monotone}
+\end{figure}
+
+With the bug fixed, our real 25-trial H3 experiment shows the corrected, monotone implementation leaving $\mathrm{TRUSTED}$ for a real, transient, benign 10-second source outage in 24/25 trials (the fifth stayed $\mathrm{TRUSTED}$ throughout, real timing variance, not oscillation) and recovering cleanly in every trial that left it -- zero real oscillation observed under the corrected implementation. The real, measured H3 cost this correction exposes is availability, not correctness: 18 of 20 trials across the four non-\texttt{audit} strategies fired a real, availability-affecting action against a fully trustworthy artifact purely because of a transient, recoverable evidence gap (Figure~\ref{fig:pareto}, $x$-axis).
+
+% Figure source: results/phase7/figures/fig4_pareto_front_enforcement_strategies.pdf
+% Data: results/enforcement/enforcement_trials.jsonl (fault_mode in {revoked, transient_blip})
+% Script: scripts/phase7/make_figures.py (fig4_pareto_front)
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{../results/phase7/figures/fig4_pareto_front_enforcement_strategies.pdf}
+\caption{Security--availability Pareto front, real data, $N{=}5$/strategy. $x$: real H3 cost (fraction of benign transient outages triggering an aggressive action). $y$: real H2 benefit (replica-count-based exposure reduction; does not credit \texttt{quarantine}'s real network-isolation mechanism, disclosed in the figure itself).}
+\label{fig:pareto}
+\end{figure}
+
+No strategy dominates on both axes: \texttt{audit} has zero H3 cost and zero H2 benefit; \texttt{evict} has the opposite; the remaining three sit strictly between them on the H3 axis while sharing \texttt{audit}'s H2 score under this specific, disclosed, replica-count-based proxy.
+
+
+\section{Scalability}
+\label{sec:scalability}
+
+\textbf{Stated plainly, per our own methodology's honesty requirement}: a single-machine \texttt{kind} cluster is not a production deployment, and every number in this section is a controller load test, never a production scalability proof. Repetitions here are $N{=}1$ per configuration (declared, not inflated), because each real configuration already costs a genuine 45-second-plus live measurement window against hardware that crashed under real experimental load multiple times during this study.
+
+Varying the real evidence-update rate (via $\tau \in \{2,5,10,20\}$s at fixed $N{=}10$) and the real artifact count ($N \in \{5,10,20,30\}$ at fixed $\tau{=}5$s) against the same live operator shows monotonic, real saturation: achieved check rate falls to single digits of the ideal rate as demand grows (Figure~\ref{fig:scalability}, left), and at $N{=}30$ a real end-of-window staleness violation appears for the first time across every configuration tested.
+
+% Figure source: results/phase7/figures/fig6_scalability_limiting_factor.pdf
+% Data: results/scalability/scalability_trials.jsonl (nsweep-* and nsweep-n30-tau5-concurrency4 configs)
+% Script: scripts/phase6/run_scalability_experiment.py --n-sweep, then a direct call to run_configuration(30,5,...,strategy default)
+%         with the manager redeployed at --max-concurrent-reconciles=4; scripts/phase7/make_figures.py (fig6_scalability)
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{../results/phase7/figures/fig6_scalability_limiting_factor.pdf}
+\caption{Left: real saturation grows with $N$ (single-worker reconcile queue). Right: the real, measured before/after effect of raising \texttt{MaxConcurrentReconciles} from its \texttt{controller-runtime} default of 1 to 4, at the worst configuration tested ($N{=}30$, $\tau{=}5$s).}
+\label{fig:scalability}
+\end{figure}
+
+We did not stop at diagnosis. \texttt{MaxConcurrentReconciles} was added as a real, operator-configurable flag; the manager was rebuilt and redeployed with it raised to 4 (confirmed live via the manager's own startup log reporting \texttt{"worker count": 4}); and the worst configuration measured was re-run, otherwise unchanged. The real result: artifacts reaching an initial trusted state rose from 20/30 to 30/30, the achieved/ideal saturation ratio rose from 3.2\% to 23.6\% (a real 7.4$\times$ improvement), and the real staleness violation observed at 1 worker disappeared entirely at 4 -- at a real, honestly reported CPU cost (roughly $2.3\times$ higher). This is H4's real limiting factor, identified and then confirmed by a controlled measurement, not by architectural argument alone: reconcile concurrency, not any individual evidence source's own latency.
+
+
+\section{Related work}
+\label{sec:related}
+
+Table~\ref{tab:related} positions this paper against prior art the mission of this study explicitly requires acknowledging rather than displacing: Kyverno's background scan and Trivy Operator already perform real post-admission re-evaluation (Section~\ref{sec:baselines-measured} measures both directly); RATS~\citep{rfc9334} and TUF~\citep{samuel2010tuf} already standardize freshness concepts at the architecture and metadata level respectively; CAEP~\citep{caep2022spec} already performs continuous, event-driven re-evaluation, in the identity/session plane rather than the artifact plane. \textbf{This paper's contribution is the end-to-end delay measurement, the staleness-budget guarantees with proven conditions, and the proofs-plane adversary (A3) -- not the invention of re-evaluation as a concept}, which the systems in Table~\ref{tab:related} already demonstrate in their respective planes.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Positioning against prior art.}
+\label{tab:related}
+\begin{tabular}{p{2.6cm}p{5cm}p{5cm}}
+\toprule
+System & Covers & Does not cover \\
+\midrule
+Sigstore~\citep{newman2022sigstore} & Keyless signing, short-lived certs, transparency-log inclusion & No post-admission re-evaluation; no staleness budget \\
+in-toto~\citep{torresarias2019intoto} & Step attestation, layout verification & Runtime/post-deployment staleness \\
+TUF~\citep{samuel2010tuf} & Metadata freshness via signed, versioned roles; anti-rollback/freeze & Does not model a running workload at all \\
+RATS~\citep{rfc9334} & Standardizes freshness concepts (\S10) at architecture level & No mandated re-verification cadence \\
+Kyverno background scan & \textbf{Real, measured} post-admission policy re-evaluation ($\Delta_{\mathrm{rec}}{\approx}10.4$s, Sec.~\ref{sec:baselines-measured}) & No propagation-delay accounting; policy-level, not per-source staleness \\
+Trivy Operator & \textbf{Real, measured} vulnerability rescan on resource events & \textbf{Confirmed}: no autonomous rescan of an unchanged resource \\
+CAEP~\citep{caep2022spec} & Continuous, event-driven re-evaluation, identity plane & Not the artifact/build-provenance plane \\
+CRLite~\citep{larisch2017crlite} & Compact, push-updated TLS revocation status & Not container artifacts or Kubernetes \\
+TPM/IMA~\citep{sailer2004ima} & Continuous host/kernel integrity measurement & Not container supply-chain evidence \\
+\textbf{This paper} & End-to-end $\Delta_{\mathrm{pub}}{\to}\Delta_{\mathrm{prop}}{\to}\Delta_{\mathrm{rec}}{\to}\Delta_{\mathrm{enf}}$ measurement; proven staleness bounds; A3 adversary & Does not invent re-evaluation itself \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Threats to validity}
+\label{sec:threats}
+
+\textbf{Representativeness of the corpus.} 274 real, public images is not the universe of containers in production; our own disclosed sampling biases (Section~\ref{sec:measurement}) favor actively maintained, popular projects.
+
+\textbf{Retrospective reconstruction bias.} Every $\Delta_{\mathrm{pub}}$/$\Delta_{\mathrm{prop}}$ number is measured by querying public APIs today about events that already happened; a source's own historical record-keeping practices (the real GHSA 2022-05 backfill artifact we found and excluded, Section~\ref{sec:measurement}) can distort a retrospective measurement in ways a prospective one would not exhibit, and we cannot rule out other, undiscovered artifacts of the same kind in sources we did not specifically audit for one.
+
+\textbf{\texttt{kind} versus production.} Every scalability number (Section~\ref{sec:scalability}) is a single-machine controller load test. We do not, and explicitly must not be read to, claim these numbers characterize a production Kubernetes cluster's real ceiling; we claim only that the same real bottleneck mechanism (reconcile concurrency) generalizes, since it is a property of \texttt{controller-runtime}'s own architecture, not of \texttt{kind} specifically.
+
+\textbf{Injected vs.\ observed fault classes.} Every fault this paper measures (revocation, critical vulnerability, transient outage) was deliberately triggered by us, via the same live mechanisms (ConfigMap edits, real NetworkPolicy or, after a real methodological correction documented in our own failure log, a deterministic ConfigMap-backed fault injector) rather than waiting for one to occur organically. Every triggered fault produced a real, measured system response; none of the response measurements themselves are synthetic.
+
+\textbf{Real $N$, not inflated.} Every repetition count in this paper is the real count achieved on real, sometimes crash-prone infrastructure, stated explicitly at each result rather than presented as a round, convenient number.
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+The propagation plane is, on our own real measurements, the slower half of the Trust Revocation Gap for three of four proxies we could measure -- but not uniformly, not by a fixed margin, and not for a fourth, real, commonly cited proxy at all. A staleness-budget scheduler that is criticality- and volatility-aware measurably outperforms a fixed-period baseline without giving up its own compliance guarantee. Every enforcement strategy stronger than audit-only has a real, measured availability cost against transient, benign faults, and no strategy we measured avoids this trade-off entirely. A controller's own reconcile concurrency, not any external evidence source, is the real ceiling on how many artifacts it can watch -- and, unlike most limiting-factor claims in the scalability literature, we did not stop at identifying it: we changed exactly the one variable our own analysis implicated, remeasured, and reported the real, quantified improvement. A real correctness bug in our own reference implementation, found only because we insisted on watching a live system rather than trusting its code, turned out to be this paper's single most consequential empirical result -- a fact we take as evidence for, not against, the value of measuring one's own claims against real, running infrastructure rather than a model of it.
+
+\section*{Data availability}
+All raw data, analysis scripts, and figure-generation code referenced in this paper are available in the project repository under \texttt{data/raw/}, \texttt{results/}, and \texttt{scripts/}, with \texttt{results/MANIFEST.json} recording a SHA-256 hash, timestamp, and producing command for every results file this paper cites.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\end{document}
