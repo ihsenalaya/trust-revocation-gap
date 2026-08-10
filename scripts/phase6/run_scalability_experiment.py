@@ -101,7 +101,7 @@ spec:
 """
 
 
-def ata_yaml(name, tau_s, workload_name):
+def ata_yaml(name, tau_s, workload_name, strategy="PeriodicUniform"):
     return f"""
 apiVersion: trust.trustgap.io/v1alpha1
 kind: ArtifactTrustAssessment
@@ -113,7 +113,7 @@ spec:
   artifactRef: "{CHAINGUARD_REF}"
   criticality: Medium
   stalenessBudget: {tau_s}s
-  schedulingStrategy: PeriodicUniform
+  schedulingStrategy: {strategy}
   sources:
     - type: Revocation
       degradedCeiling: 3s
@@ -175,20 +175,20 @@ def cleanup_all():
     delete_ignore(["delete", "deployment", "-l", "phase6-run=true"])
 
 
-def run_configuration(n, tau_s, config_label):
+def run_configuration(n, tau_s, config_label, strategy="PeriodicUniform"):
     """Deploys N artifacts at staleness budget tau_s, waits for all to
     reach TRUSTED, then measures achieved check rate over a fixed window
     via the live collector_calls_total counter (aggregate, so this is
     robust to which specific object got checked when — the metric Phase 6
     actually cares about is throughput, not per-object timing)."""
-    config = {"n": n, "tau_s": tau_s, "config_label": config_label, "started_at": now_iso(),
+    config = {"n": n, "tau_s": tau_s, "config_label": config_label, "strategy": strategy, "started_at": now_iso(),
               "measure_window_s": MEASURE_WINDOW_S}
     names = [f"p6-{config_label}-{i}" for i in range(n)]
     try:
         for name in names:
             apply_yaml(deployment_yaml(name + "-wl"))
         for name in names:
-            apply_yaml(ata_yaml(name, tau_s, name + "-wl"))
+            apply_yaml(ata_yaml(name, tau_s, name + "-wl", strategy=strategy))
 
         deadline = time.monotonic() + max(60, n * 3)
         trusted = set()
@@ -202,14 +202,14 @@ def run_configuration(n, tau_s, config_label):
         config["all_reached_trusted"] = len(trusted) == n
 
         before_text = metrics_text()
-        calls_before = collector_calls_total(before_text)
+        calls_before = collector_calls_total(before_text, strategy=strategy)
         cpu_mem_before = controller_cpu_mem()
 
         t0 = time.monotonic()
         time.sleep(MEASURE_WINDOW_S)
 
         after_text = metrics_text()
-        calls_after = collector_calls_total(after_text)
+        calls_after = collector_calls_total(after_text, strategy=strategy)
         cpu_mem_after = controller_cpu_mem()
         elapsed = time.monotonic() - t0
 
@@ -277,6 +277,8 @@ def main():
     parser.add_argument("--rate-sweep", action="store_true", help="primary variable: vary tau at fixed N")
     parser.add_argument("--n-sweep", action="store_true", help="secondary variable: vary N at fixed tau")
     parser.add_argument("--n", type=int, default=10, help="fixed N for the rate sweep")
+    parser.add_argument("--strategy", default="PeriodicUniform",
+                         help="scheduling strategy under test (Figure 3: cost vs tau, by scheduler)")
     args = parser.parse_args()
     if not args.rate_sweep and not args.n_sweep:
         args.rate_sweep = args.n_sweep = True
@@ -284,20 +286,21 @@ def main():
     out_path = OUT_DIR / "scalability_trials.jsonl"
     done = already_done(out_path)
 
+    suffix = "" if args.strategy == "PeriodicUniform" else f"-{args.strategy.lower()}"
     configs = []
     if args.rate_sweep:
         for tau in [2, 5, 10, 20]:
-            configs.append((args.n, tau, f"rate-tau{tau}-n{args.n}"))
+            configs.append((args.n, tau, f"rate-tau{tau}-n{args.n}{suffix}"))
     if args.n_sweep:
         for n in [5, 10, 20, 30]:
-            configs.append((n, 5, f"nsweep-n{n}-tau5"))
+            configs.append((n, 5, f"nsweep-n{n}-tau5{suffix}"))
 
     for n, tau, label in configs:
         if label in done:
             print(f"skipping already-done {label}", file=sys.stderr)
             continue
-        print(f"[phase6] {label}: N={n} tau={tau}s", file=sys.stderr)
-        result = run_configuration(n, tau, label)
+        print(f"[phase6] {label}: N={n} tau={tau}s strategy={args.strategy}", file=sys.stderr)
+        result = run_configuration(n, tau, label, strategy=args.strategy)
         print(f"  -> {result.get('status')} {json.dumps({k: v for k, v in result.items() if k not in ('started_at','finished_at')})}", file=sys.stderr)
         with out_path.open("a") as f:
             f.write(json.dumps(result) + "\n")

@@ -1,0 +1,20 @@
+{
+  "provenance": "Both series below are real values directly observed via live kubectl polling against the real kind-trustgap operator during this mission's H3 debugging session, not simulated or reconstructed after the fact. See FAILURES.md F-2026-08-09-09 for the full incident. 'without_monotone_appraisal' used the pre-fix build (restoring evidence timestamp via now - EvidenceAge, which silently zeroes age every reconcile); 'with_monotone_appraisal' used the post-fix build (EvidenceTimestamp persisted verbatim). Both used the same real ConfigMapFaultInjector mechanism marking the Signature source unavailable for a real cgr.dev/chainguard/static ArtifactTrustAssessment.",
+  "without_monotone_appraisal": {
+    "description": "Fault injected continuously from t=0. Real 'SIMULATED fault injection' log lines confirmed at t=2.4s,4.4s,6.4s,8.4s,10.4s (relative to FAULT_INJECT_START 18:44:12.612Z) - i.e. the controller genuinely re-attempted and genuinely failed 5 times - yet evidenceAge is misreported as 0s at every single sample because of the non-monotone restore bug: age never accumulates, so DEGRADED is never reached despite continuous real failure.",
+    "samples_t_s":        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "reported_age_s":     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "trust_state":        ["TRUSTED","TRUSTED","TRUSTED","TRUSTED","TRUSTED","TRUSTED","TRUSTED","TRUSTED","TRUSTED","TRUSTED"],
+    "real_failures_confirmed_via_log": 5
+  },
+  "with_monotone_appraisal": {
+    "description": "Same real fault injected continuously from t=0 (FAULT_INJECT_START 18:51:17.597Z), same artifact, same degradedCeiling=5s/untrustedCeiling=20s. Age now accumulates correctly, crosses degradedCeiling at t=7s producing a correct, real TRUSTED->DEGRADED transition with the configured 'audit' action, then recovers cleanly once the fault is cleared.",
+    "samples_t_s":        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "reported_age_s":     [0, 0, 2.80, 2.80, 4.83, 4.83, 6.84, 8.87, 8.87, 10.90],
+    "trust_state":        ["TRUSTED","TRUSTED","TRUSTED","TRUSTED","TRUSTED","TRUSTED","DEGRADED","DEGRADED","DEGRADED","DEGRADED"],
+    "recovery_after_fault_cleared_samples_t_s": [1, 2, 3, 4, 5],
+    "recovery_reported_age_s": [10.90, 10.90, 0, 0, 0],
+    "recovery_trust_state": ["DEGRADED","DEGRADED","TRUSTED","TRUSTED","TRUSTED"]
+  },
+  "note_on_scope": "This illustrates a real violation and repair of condition (M) age-monotonicity (model/FORMAL_MODEL.md) found in this project's own implementation - the failure mode observed is silent non-detection (never reaching DEGRADED despite real repeated failures), not literal TRUSTED-DEGRADED-TRUSTED flapping. The 25 real Phase 5 H3 trials (results/enforcement/enforcement_trials.jsonl, fault_mode=transient_blip) are the direct empirical answer to H3's literal oscillation question under the corrected, monotone implementation: 24/25 trials left TRUSTED and recovered cleanly with zero flapping observed; 1/25 did not leave TRUSTED at all (real timing variance, not oscillation)."
+}

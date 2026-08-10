@@ -1,0 +1,223 @@
+{
+  "generated_at": "2026-08-10T14:02:03.781737+00:00",
+  "generator": "scripts/build_manifest.py",
+  "n_entries": 24,
+  "entries": [
+    {
+      "path": "results/enforcement/enforcement_trials.jsonl",
+      "sha256": "55ca6dfcf7f0b15ef07f33283f987c763dee4aabfe38bbc3490581dfcb2879d4",
+      "size_bytes": 39293,
+      "mtime": "2026-08-09T20:26:55.993163+00:00",
+      "produced_by_script": "scripts/phase5/run_enforcement_experiment.py",
+      "command": "python3 scripts/phase5/run_enforcement_experiment.py --n 5",
+      "git_last_commit": "8a988cdec25af1af9b36acd43ae45eba5a1c2eaa"
+    },
+    {
+      "path": "results/enforcement/enforcement_trials.jsonl.pre_evidencetimestamp_fix.bak",
+      "sha256": "3acefc729750348bb4f705273b84f59fa46f2737d3352f5d5f828e526948c004",
+      "size_bytes": 35658,
+      "mtime": "2026-08-09T18:54:24.685900+00:00",
+      "produced_by_script": "scripts/phase5/run_enforcement_experiment.py",
+      "command": "backup taken before removing 21 invalid pre-fix transient_blip trials, see FAILURES.md F-2026-08-09-09",
+      "git_last_commit": "8a988cdec25af1af9b36acd43ae45eba5a1c2eaa"
+    },
+    {
+      "path": "results/phase4_baselines/baselines_summary.json",
+      "sha256": "c40183d4fed768e9abd2cf07b23537a4d0501c89f3b66a4aede3e7372b824f05",
+      "size_bytes": 4650,
+      "mtime": "2026-08-09T21:44:10.960578+00:00",
+      "produced_by_script": "manual live measurement, Kyverno/Trivy/Sigstore Policy Controller",
+      "command": "kubectl + helm commands, see CONFORMITE-P4.md",
+      "git_last_commit": "76e82eb3eef99d512a49471b17112211e24bb036"
+    },
+    {
+      "path": "results/phase4_baselines/kyverno_delta_rec.jsonl",
+      "sha256": "412fb3d01c82b67fbdc5aea9ea6a92c64f56f6a53aefcd09a95b604d62f5269d",
+      "size_bytes": 249,
+      "mtime": "2026-08-09T20:37:33.124396+00:00",
+      "produced_by_script": "manual live measurement script",
+      "command": "scripts/phase4/kyverno_full_trial.sh (scratchpad) x5",
+      "git_last_commit": "76e82eb3eef99d512a49471b17112211e24bb036"
+    },
+    {
+      "path": "results/phase4_baselines/phase1_smoke_test_backup.yaml",
+      "sha256": "7a950c3b4f511dbb99d326c42628262b149079587d9aada950ba24cc02d08d97",
+      "size_bytes": 5269,
+      "mtime": "2026-08-09T21:46:42.717939+00:00",
+      "produced_by_script": "kubectl get -o yaml",
+      "command": "kubectl get artifacttrustassessment phase1-smoke-test phase1-smoke-test-untrusted -o yaml",
+      "git_last_commit": "76e82eb3eef99d512a49471b17112211e24bb036"
+    },
+    {
+      "path": "results/phase4_baselines/trivy_time_to_first_report.jsonl",
+      "sha256": "f37da7a0bae0d138d81ebdc2678281b3be2330cfe7509bc336b0a6aa1cb4c91a",
+      "size_bytes": 179,
+      "mtime": "2026-08-09T21:38:31.811212+00:00",
+      "produced_by_script": "manual live measurement script",
+      "command": "scripts/phase4/trivy_timing.sh (scratchpad) x3",
+      "git_last_commit": "76e82eb3eef99d512a49471b17112211e24bb036"
+    },
+    {
+      "path": "results/phase7/figures/fig1_trg_decomposition_by_decay_class.pdf",
+      "sha256": "834f99ec83ebf4e2042affa712694ca91f2aa16ae0ebca69de378c355aab1402",
+      "size_bytes": 39778,
+      "mtime": "2026-08-10T13:28:23.498577+00:00",
+      "produced_by_script": "scripts/phase7/make_figures.py",
+      "command": "python3 scripts/phase7/make_figures.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase7/figures/fig1_trg_decomposition_by_decay_class.png",
+      "sha256": "8bb0b57266e45e084b5aabe23a7a38c792f4eb257b8bd19057644a29adfc36d5",
+      "size_bytes": 119352,
+      "mtime": "2026-08-10T13:28:24.099000+00:00",
+      "produced_by_script": "scripts/phase7/make_figures.py",
+      "command": "python3 scripts/phase7/make_figures.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase7/figures/fig2_ecdf_delta_pub_prop_by_source.pdf",
+      "sha256": "3cac145d5f23c1b2cab73855fde76651aeba50a95b15947e0905905123f8a865",
+      "size_bytes": 26345,
+      "mtime": "2026-08-10T13:28:33.436777+00:00",
+      "produced_by_script": "scripts/phase7/make_figures.py",
+      "command": "python3 scripts/phase7/make_figures.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase7/figures/fig2_ecdf_delta_pub_prop_by_source.png",
+      "sha256": "44a248f2707ac524f254acce085cabd70efb82ecfc628db8d9fa3edaefaea708",
+      "size_bytes": 130196,
+      "mtime": "2026-08-10T13:28:33.776658+00:00",
+      "produced_by_script": "scripts/phase7/make_figures.py",
+      "command": "python3 scripts/phase7/make_figures.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase7/figures/fig3_external_cost_vs_tau_by_scheduler.pdf",
+      "sha256": "4bcbaba2148e04d1aec4811e61b1c6f9da98ea2b6acc34c576f482eabe927a3c",
+      "size_bytes": 19145,
+      "mtime": "2026-08-10T13:28:34.080364+00:00",
+      "produced_by_script": "scripts/phase7/make_figures.py",
+      "command": "python3 scripts/phase7/make_figures.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase7/figures/fig3_external_cost_vs_tau_by_scheduler.png",
+      "sha256": "c362b50c91a07fd14ef7a57b6da117583352b32626b73700813310e50a8c2cc4",
+      "size_bytes": 112580,
+      "mtime": "2026-08-10T13:28:34.384783+00:00",
+      "produced_by_script": "scripts/phase7/make_figures.py",
+      "command": "python3 scripts/phase7/make_figures.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase7/figures/fig4_pareto_front_enforcement_strategies.pdf",
+      "sha256": "2a5374f0349da1208ba824d2199ab46109f5065d0f69d2c3111e8c8678c6cd19",
+      "size_bytes": 28800,
+      "mtime": "2026-08-10T13:28:34.689861+00:00",
+      "produced_by_script": "scripts/phase7/make_figures.py",
+      "command": "python3 scripts/phase7/make_figures.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase7/figures/fig4_pareto_front_enforcement_strategies.png",
+      "sha256": "9fef9aa5c430b9c51bb9e44af6f5579aa235c91ce57450cbf4060cfee73213c4",
+      "size_bytes": 181643,
+      "mtime": "2026-08-10T13:28:35.004856+00:00",
+      "produced_by_script": "scripts/phase7/make_figures.py",
+      "command": "python3 scripts/phase7/make_figures.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase7/figures/fig5_a3_monotone_vs_nonmonotone_appraisal.pdf",
+      "sha256": "0bd224f9ecfe44fb531b7f0bc109474294741a1f3c700d34ba32dfe553b2b4c6",
+      "size_bytes": 21487,
+      "mtime": "2026-08-10T13:28:35.417755+00:00",
+      "produced_by_script": "scripts/phase7/make_figures.py",
+      "command": "python3 scripts/phase7/make_figures.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase7/figures/fig5_a3_monotone_vs_nonmonotone_appraisal.png",
+      "sha256": "72582b6bcaeae05160f52c7198e1251b94165c9129db53f3c8be08bbef651f2d",
+      "size_bytes": 180696,
+      "mtime": "2026-08-10T13:28:35.838836+00:00",
+      "produced_by_script": "scripts/phase7/make_figures.py",
+      "command": "python3 scripts/phase7/make_figures.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase7/figures/fig6_scalability_limiting_factor.pdf",
+      "sha256": "4126cf55b935ec305db8f9253a4211327db4cb3d802956d5c055b1f5ede6a06b",
+      "size_bytes": 31399,
+      "mtime": "2026-08-10T13:28:36.179504+00:00",
+      "produced_by_script": "scripts/phase7/make_figures.py",
+      "command": "python3 scripts/phase7/make_figures.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase7/figures/fig6_scalability_limiting_factor.png",
+      "sha256": "aef48d7ece45ad09a89a0b1fc4e8b14e0f6d2b334f2971049f6637d748994ceb",
+      "size_bytes": 164170,
+      "mtime": "2026-08-10T13:28:36.546535+00:00",
+      "produced_by_script": "scripts/phase7/make_figures.py",
+      "command": "python3 scripts/phase7/make_figures.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase7/h3_monotonicity_illustration.json",
+      "sha256": "2aa804a6c4e678ae856692be9cdc3f9233cf2dbc68fbbe9df0567590c32be252",
+      "size_bytes": 3042,
+      "mtime": "2026-08-10T12:53:03.532526+00:00",
+      "produced_by_script": "manual transcription of live-observed values",
+      "command": "see FAILURES.md F-2026-08-09-09; values directly copied from real kubectl polling output during debugging, not regenerated by a script",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase7/statistical_analysis.json",
+      "sha256": "ce60d15232060553c208d66318f51961eb39e3da25237ed07179d64f8ad8a630",
+      "size_bytes": 13696,
+      "mtime": "2026-08-10T13:28:10.987234+00:00",
+      "produced_by_script": "scripts/phase7/analyze_and_plot.py",
+      "command": "python3 scripts/phase7/analyze_and_plot.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/propagation/CORPUS_METHODOLOGY.md",
+      "sha256": "98eda50a3c1e4b609d3ab527bccf16dd8c237f96b6d81c0731277c626b22717c",
+      "size_bytes": 4389,
+      "mtime": "2026-08-09T05:35:28.997608+00:00",
+      "produced_by_script": "scripts/phase2/collect_corpus.py",
+      "command": "python3 scripts/phase2/collect_corpus.py (+ manual methodology write-up)",
+      "git_last_commit": "4060b6231db6ac2e689214ef88c78015bfa022c5"
+    },
+    {
+      "path": "results/propagation/propagation_distributions.json",
+      "sha256": "02f4f6bbde65deec40adc5e6b7fd835155e922c4a50cffeb7c4d55effeee1dee",
+      "size_bytes": 5614,
+      "mtime": "2026-08-10T13:52:09.650916+00:00",
+      "produced_by_script": "scripts/phase2/analyze_propagation.py",
+      "command": "python3 scripts/phase2/analyze_propagation.py",
+      "git_last_commit": "1df7a5ae657cb390e3ebab47737ba1b5f90c7dd0"
+    },
+    {
+      "path": "results/scalability/scalability_trials.jsonl",
+      "sha256": "e82580bc7bf97c4ce6d7fc241bd5d0dc3ce748d7853d484917ed166844a3ba3a",
+      "size_bytes": 11552,
+      "mtime": "2026-08-10T13:24:58.821639+00:00",
+      "produced_by_script": "scripts/phase6/run_scalability_experiment.py",
+      "command": "python3 scripts/phase6/run_scalability_experiment.py --rate-sweep --n-sweep [--strategy X]",
+      "git_last_commit": "8bfc592d71f96b27b5c0a5b409b1ab6ce6e74625"
+    },
+    {
+      "path": "results/scheduling/scheduler_comparison.jsonl",
+      "sha256": "4f28df6794c21d6f34ae430d5e06c8f9a23d1cb4b470756fc3ad74d8d1984516",
+      "size_bytes": 20376,
+      "mtime": "2026-08-09T22:33:36.551631+00:00",
+      "produced_by_script": "scripts/phase4/run_scheduler_experiment.py",
+      "command": "python3 scripts/phase4/run_scheduler_experiment.py --n 10",
+      "git_last_commit": "76e82eb3eef99d512a49471b17112211e24bb036"
+    }
+  ]
+}
