@@ -1,0 +1,46 @@
+{
+  "campaign_id": "trg-v5-termination",
+  "role": "supplementary exploratory measurements; not used to replace manuscript trg-v4-final results",
+  "recorded_at": "2026-09-27T16:26:37.985622+00:00",
+  "retained_default_collection_utc": {
+    "start": "2026-09-27T15:42:29.634101+00:00",
+    "end": "2026-09-27T16:02:47.267972+00:00"
+  },
+  "design_deviation": "The corrected default profile was rerun as a block after the original interleaved campaign. Original campaign_metadata.json and run_order.jsonl describe that initial campaign, not the retained corrected ordering.",
+  "superseded_data": "results/phase10/e2e_trials_trg-v5-termination.jsonl.contaminated_bak",
+  "superseded_summary": "results/campaigns/trg-v5-termination/provenance/termination_analysis_before_correction.json",
+  "source_snapshot_note": "Source files captured during packaging, matching the scripts inspected by the preceding audit. The initial contaminated run used an earlier runner that was not preserved independently.",
+  "input_sha256": {
+    "results/phase10/e2e_trials_trg-v5-termination.jsonl": "ccac8f14eb0d9057e16ac2e0fdec60c7424bb16be95be974348f9531fcd73da5",
+    "results/phase10/e2e_trials_trg-v5-termination.jsonl.contaminated_bak": "6713099c949e2d4856d7bbca3f026e11ea6bc42f3682cf23b5d7bae3b5bd45df",
+    "results/phase10/e2e_trials_trg-v5-termination_grace0.jsonl": "f0ef46782ddf5babee4630f2371f9e36f38424e9f2d8829fbb9ffe4b48b82709",
+    "results/phase10/e2e_trials_trg-v5-termination_sigterm.jsonl": "f6071979974b5b92daf3f9d65be88fe39c9d8c8838ed695d14ad941daddfcc32"
+  },
+  "source_snapshot_sha256": {
+    "results/campaigns/trg-v5-termination/provenance/analyze_termination_campaign.py": "061f74883d095a86d322b94152f92c73228c3b08a22f9cbade500a74c0b3f141",
+    "results/campaigns/trg-v5-termination/provenance/run_digest_postcondition_experiment.py": "21ee1a07cb2b011b25f76b623d1c04856cbca5c6abb7f01d8fdda2fabeea700c",
+    "results/campaigns/trg-v5-termination/provenance/run_termination_campaign.py": "edd832737104aca4be5e48dae6af98686d7bee7fe7fc40463d854ef34d0cfa13"
+  },
+  "known_utc_stability_discrepancies": [
+    {
+      "profile": "default",
+      "rep": 8,
+      "endpoint": "runtime",
+      "elapsed_utc_s": 0.879157
+    },
+    {
+      "profile": "sigterm",
+      "rep": 13,
+      "endpoint": "api",
+      "elapsed_utc_s": 0.863614
+    }
+  ],
+  "limitations": [
+    "The two recorded UTC windows are below the declared 1 s threshold. The code used a monotonic timer, whose duration was not recorded. The discrepancy cannot be resolved retrospectively.",
+    "t_effective is API Pod absence, not the CRI container-stop endpoint. Runtime first-zero is backdated after a stability check, so distinguish it from confirmation time.",
+    "All watched nodes in the saved trials were trustgap-worker. The runtime watcher covers original workload nodes, not all cluster nodes.",
+    "Controller/API timestamps have 1 s resolution; state-to-delete=0 does not prove zero latency.",
+    "No raw sequence of CRI polls or monotonic durations was saved; independent retrospective verification of every poll is impossible.",
+    "Unadjusted pairwise p-values are exploratory; collection blocks and host drift prevent treating comparisons as a randomized interleaved experiment."
+  ]
+}

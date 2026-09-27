@@ -35,6 +35,14 @@ results and manuscript behind the paper.
 | `STATISTICAL_VALIDATION.md` | Statistical tests and validation notes |
 | `LIMITATIONS.md` | Known limitations and threats to validity |
 
+## Archival release
+
+Version 1.0.1 preserves the manuscript's `trg-v4-final` results and adds the
+September termination campaign as an explicitly qualified supplement. Start
+with [RELEASE_NOTES.md](RELEASE_NOTES.md) for scope and
+[REPRODUCIBILITY.md](REPRODUCIBILITY.md) for verification. Historical contaminated
+and superseded outputs are preserved for provenance and are not primary results.
+
 ## Reproducing the results
 
 See `RUNBOOK.md` for the full from-scratch procedure (cluster setup,

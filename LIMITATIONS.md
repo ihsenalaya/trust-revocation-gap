@@ -38,7 +38,7 @@ This machine runs other, unrelated kind clusters and is at 7.1GB total RAM. Any 
 
 While building Phase 3's F09 scenario, `VulnerabilityCollector` was first pointed at `docker.io/library/busybox`, which Phase 2's real `grype` scan independently found genuine High-severity CVEs for (e.g. `CVE-2026-38754`, NVD-CPE-matched). `VulnerabilityCollector`'s real, live OSV-based check nonetheless returned `TRUSTED` for the same image. This is not a bug: `syft` catalogs busybox's binary as artifact type `"binary"`, and `operator/internal/collector/sbom.go`'s `syftTypeToOSVEcosystem` map has no entry for `"binary"` — by design, an unmapped type is skipped rather than guessed at (see that file's comment). Since no package is ever submitted to OSV for a `"binary"`-typed artifact, OSV is structurally unable to report anything for it, regardless of what CVEs actually apply.
 
-**This is a real, general limitation of OSV-primary vulnerability scanning, not specific to this project's code:** OSV's ecosystem model covers language-package registries (npm, PyPI, Go modules, RubyGems, Maven, crates.io, Debian, Red Hat) but has no equivalent for "this specific compiled binary, not installed via any package manager, has known CVEs against its own upstream project" — which is exactly grype's NVD-CPE matcher's niche. `scan_vulnerabilities.py`'s corpus-wide scan uses grype (which includes NVD-CPE matching) precisely so this gap does not silently drop findings from the corpus-level vulnerability counts in `results/propagation/` — the gap specifically affects `VulnerabilityCollector`'s live, OSV-only, in-cluster behavior (Phase 1/3), not Phase 2's corpus statistics. F09's bench scenario was switched to `mongo-express` (real Critical-severity npm findings, an OSV-covered ecosystem) specifically because of this finding — see `operator/cmd/bench/scenarios.go`'s comment on `scenarioF09` and `FAILURES.md`.
+**This is a real, general limitation of OSV-primary vulnerability scanning, not specific to this project's code:** OSV's ecosystem model covers language-package registries (npm, PyPI, Go modules, RubyGems, Maven, crates.io, Debian, Red Hat) but has no equivalent for "this specific compiled binary, not installed via any package manager, has known CVEs against its own upstream project" — which is exactly grype's NVD-CPE matcher's niche. `scan_vulnerabilities.py`'s corpus-wide scan uses grype (which includes NVD-CPE matching) precisely so this gap does not silently drop findings from the corpus-level vulnerability counts in `results/propagation/` — the gap specifically affects `VulnerabilityCollector`'s live, OSV-only, in-cluster behavior (Phase 1/3), not Phase 2's corpus statistics. F09's bench scenario was switched to `mongo-express` (real Critical-severity npm findings, an OSV-covered ecosystem) specifically because of this finding — see `operator/cmd/bench/scenarios.go`'s comment on `scenarioF09`. The original session failure log is not part of this archive.
 
 ## L-07a — Rekor's hash-search API returns false positives for a degenerate all-zero query
 
@@ -49,3 +49,16 @@ While building Phase 3's F04 scenario ("no transparency proof exists"), the firs
 ## L-07 — `UNKNOWN` scoping is a deviation from the brief's literal wording
 
 See `DEVIATIONS.md` D-2026-08-08-01 and `model/FORMAL_MODEL.md` §1.2. Restated here because it is a limitation on how literally this implementation follows the brief, not just a design note.
+
+
+## September 2026 termination supplement
+
+The archived `trg-v5-termination` observations are exploratory and separate
+from the manuscript's `trg-v4-final` campaign. The corrected default profile
+was collected as a later block, and two recorded UTC stability windows fall
+below the configured one second without saved monotonic durations to resolve
+the discrepancy. API Pod absence must not be equated to container-runtime
+stop. All raw records, contaminated backups, exclusions and timestamps are
+retained; see `results/campaigns/trg-v5-termination/README.md` for the chronology
+and limits. Passing its archive validator checks data consistency with these
+disclosures, not independent proof of experimental validity.

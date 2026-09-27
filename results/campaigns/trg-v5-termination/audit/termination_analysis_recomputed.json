@@ -1,0 +1,202 @@
+{
+  "campaign_id": "trg-v5-termination",
+  "n_by_profile": {
+    "default": 30,
+    "grace0": 30,
+    "sigterm": 30
+  },
+  "default": {
+    "trg_total_s": {
+      "n": 30,
+      "median": 36.986278,
+      "iqr_low": 36.4703115,
+      "iqr_high": 37.737637250000006,
+      "mean": 37.11763023333333,
+      "p95": 38.16864275
+    },
+    "state_to_effective_s": {
+      "n": 30,
+      "median": 33.118888,
+      "iqr_low": 32.68766775,
+      "iqr_high": 33.552556749999994,
+      "mean": 33.2547742,
+      "p95": 34.02069145
+    },
+    "state_to_delete_request_s": {
+      "n": 30,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "mean": 0.0,
+      "p95": 0.0
+    },
+    "delete_request_to_pod_gone_s": {
+      "n": 30,
+      "median": 31.480215,
+      "iqr_low": 31.185110249999997,
+      "iqr_high": 31.861062999999998,
+      "mean": 31.579084366666667,
+      "p95": 32.4802459
+    },
+    "pod_gone_to_effective_s": {
+      "n": 30,
+      "median": 1.6627625,
+      "iqr_low": 1.59431525,
+      "iqr_high": 1.6961365000000002,
+      "mean": 1.6756898333333332,
+      "p95": 1.7957377499999998
+    },
+    "state_to_runtime_stop_s": {
+      "n": 30,
+      "median": 30.511598499999998,
+      "iqr_low": 30.320379000000003,
+      "iqr_high": 30.801935750000002,
+      "mean": 30.622446666666665,
+      "p95": 31.2837079
+    },
+    "grace_period_share_of_state_to_effective": {
+      "n": 30,
+      "median": 0.9502345899905784,
+      "iqr_low": 0.9487770818513485,
+      "iqr_high": 0.9518629548775447,
+      "mean": 0.9499040390748875,
+      "p95": 0.9603762913360322
+    }
+  },
+  "grace0": {
+    "trg_total_s": {
+      "n": 30,
+      "median": 6.528582,
+      "iqr_low": 6.3634027500000006,
+      "iqr_high": 6.78854675,
+      "mean": 6.583791066666667,
+      "p95": 7.137602300000001
+    },
+    "state_to_effective_s": {
+      "n": 30,
+      "median": 2.7497534999999997,
+      "iqr_low": 2.48989325,
+      "iqr_high": 3.0266505,
+      "mean": 2.7197343333333333,
+      "p95": 3.21661965
+    },
+    "state_to_delete_request_s": {
+      "n": 0
+    },
+    "delete_request_to_pod_gone_s": {
+      "n": 0
+    },
+    "pod_gone_to_effective_s": {
+      "n": 30,
+      "median": 1.6548405,
+      "iqr_low": 1.5634854999999999,
+      "iqr_high": 1.7024845,
+      "mean": 1.5889827,
+      "p95": 1.7757681000000003
+    },
+    "state_to_runtime_stop_s": {
+      "n": 30,
+      "median": 3.0050625,
+      "iqr_low": 2.8107485000000003,
+      "iqr_high": 3.166038,
+      "mean": 3.0062192,
+      "p95": 3.5764865500000003
+    }
+  },
+  "sigterm": {
+    "trg_total_s": {
+      "n": 30,
+      "median": 7.172067999999999,
+      "iqr_low": 7.01661075,
+      "iqr_high": 7.4550945,
+      "mean": 7.289259833333333,
+      "p95": 8.01054105
+    },
+    "state_to_effective_s": {
+      "n": 30,
+      "median": 3.439257,
+      "iqr_low": 3.1399957499999998,
+      "iqr_high": 3.7003137500000003,
+      "mean": 3.4339147666666667,
+      "p95": 4.24379905
+    },
+    "state_to_delete_request_s": {
+      "n": 28,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "mean": 0.0,
+      "p95": 0.0
+    },
+    "delete_request_to_pod_gone_s": {
+      "n": 28,
+      "median": 1.9244094999999999,
+      "iqr_low": 1.5281525,
+      "iqr_high": 2.066098,
+      "mean": 1.8776917499999999,
+      "p95": 2.4614015
+    },
+    "pod_gone_to_effective_s": {
+      "n": 30,
+      "median": 1.6060995,
+      "iqr_low": 1.5461245,
+      "iqr_high": 1.63908925,
+      "mean": 1.5927523,
+      "p95": 1.8139159
+    },
+    "state_to_runtime_stop_s": {
+      "n": 30,
+      "median": 0.989155,
+      "iqr_low": 0.7568097500000001,
+      "iqr_high": 1.2819635,
+      "mean": 1.0269492333333334,
+      "p95": 1.6490493000000002
+    }
+  },
+  "comparisons": {
+    "default_vs_grace0_state_to_effective": {
+      "n_a": 30,
+      "n_b": 30,
+      "u": 900.0,
+      "p": 3.019859359162157e-11,
+      "cliffs_delta": 1.0
+    },
+    "default_vs_sigterm_state_to_effective": {
+      "n_a": 30,
+      "n_b": 30,
+      "u": 900.0,
+      "p": 3.019859359162157e-11,
+      "cliffs_delta": 1.0
+    },
+    "grace0_vs_sigterm_state_to_effective": {
+      "n_a": 30,
+      "n_b": 30,
+      "u": 111.0,
+      "p": 5.599907101277584e-07,
+      "cliffs_delta": -0.7533333333333333
+    }
+  },
+  "_audit": {
+    "audited_at": "2026-09-27T16:12:00.062210+00:00",
+    "scope": "Offline recomputation from existing raw results; no campaign rerun and no modification of original data or analysis.",
+    "original_analysis_matches_contaminated_backup": true,
+    "input_sha256": {
+      "results/phase10/e2e_trials_trg-v5-termination.jsonl": "ccac8f14eb0d9057e16ac2e0fdec60c7424bb16be95be974348f9531fcd73da5",
+      "results/phase10/e2e_trials_trg-v5-termination_grace0.jsonl": "f0ef46782ddf5babee4630f2371f9e36f38424e9f2d8829fbb9ffe4b48b82709",
+      "results/phase10/e2e_trials_trg-v5-termination_sigterm.jsonl": "f6071979974b5b92daf3f9d65be88fe39c9d8c8838ed695d14ad941daddfcc32",
+      "scripts/phase10/analyze_termination_campaign.py": "061f74883d095a86d322b94152f92c73228c3b08a22f9cbade500a74c0b3f141",
+      "scripts/phase10/run_digest_postcondition_experiment.py": "21ee1a07cb2b011b25f76b623d1c04856cbca5c6abb7f01d8fdda2fabeea700c",
+      "scripts/phase10/run_termination_campaign.py": "edd832737104aca4be5e48dae6af98686d7bee7fe7fc40463d854ef34d0cfa13",
+      "results/campaigns/trg-v5-termination/campaign_metadata.json": "082270ec1c3b2997d88032429e01e20d3965232b0a53fd71ca88c20ba04e9693",
+      "results/campaigns/trg-v5-termination/run_order.jsonl": "86ef91a6cce9998baedd0e3ce9a0ae1b4a66e65d67ed5f32e6adb40863c24a50"
+    },
+    "warnings": [
+      "Descriptive recomputation, not an unconditional validation of the experimental design.",
+      "Corrected default was collected after both other profiles; retained data are no longer interleaved by round as recorded in original metadata.",
+      "t_effective/state_to_effective is the stable API Pod-absence endpoint; it is not the runtime container-stop endpoint.",
+      "grace_period_share_of_state_to_effective measures delete-request-to-Pod-removal divided by state-to-API-effective; includes more than the grace period alone.",
+      "API/controller timestamps have one-second resolution: observed state-to-delete=0 does not demonstrate zero latency.",
+      "Two recorded stability windows are less than 1 second in UTC timestamps (default rep=8 runtime 0.879157s, sigterm rep=13 API 0.863614s); monotonic durations are not persisted, so the discrepancy cannot be resolved from saved rows."
+    ]
+  }
+}

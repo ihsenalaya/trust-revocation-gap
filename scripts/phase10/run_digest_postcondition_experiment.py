@@ -4,7 +4,8 @@
 Runs the controlled evidence source against a real Deployment whose
 container image matches the revoked artifact digest. Success is never inferred
 from readyReplicas. A trial is successful only when the live cluster contains
-zero Running Pods using the revoked digest.
+zero Running Pods of the selected workload using the revoked digest.
+The later runtime instrumentation records a separate container-stop endpoint.
 """
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 
 BASE = pathlib.Path(__file__).resolve().parent.parent.parent
@@ -73,8 +74,8 @@ def get_json(kind: str, name: str, namespace=NAMESPACE):
 def list_pods(workload_name: str) -> list[dict]:
     result = run(["get", "pod", "-l", f"app={workload_name}", "-n", NAMESPACE, "-o", "json"], check=False)
     if result.returncode != 0:
-        return []
-    return json.loads(result.stdout).get("items", [])
+        raise RuntimeError(f"cannot observe workload Pods: {result.stderr}")
+    return json.loads(result.stdout)["items"]
 
 
 def pod_summary(pod: dict) -> dict:
@@ -98,11 +99,30 @@ def pod_uses_digest(pod: dict, digest: str) -> bool:
     return any(needle in (value or "") for value in summary["spec_images"] + summary["image_ids"])
 
 
+def is_fresh_running(pod: dict, digest: str) -> bool:
+    """Running, matches digest, AND not already terminating (no deletionTimestamp) -
+    excludes a straggler Pod from a PREVIOUS trial that has not fully exited yet
+    (a Terminating Pod still reports phase=Running until it actually stops), which
+    would otherwise contaminate this trial's pre-revocation baseline."""
+    return pod_uses_digest(pod, digest) and not pod.get("metadata", {}).get("deletionTimestamp")
+
+
 def running_pods_using_digest(workload_name: str, digest: str) -> list[dict]:
     return [pod_summary(p) for p in list_pods(workload_name) if pod_uses_digest(p, digest)]
 
 
-def deployment_yaml(name: str, image: str, replicas=2) -> str:
+# default: `sleep` as PID 1 ignores SIGTERM, so the kubelet waits the full
+# default 30 s grace period before SIGKILL (the trg-v4-final configuration).
+TERMINATION_PROFILES = {
+    "default": {"grace": None, "command": '["sleep", "3600"]'},
+    "grace0": {"grace": 0, "command": '["sleep", "3600"]'},
+    "sigterm": {"grace": None, "command": '["sh", "-c", "trap \'exit 0\' TERM; sleep 3600 & wait"]'},
+}
+
+
+def deployment_yaml(name: str, image: str, replicas=2, profile="default") -> str:
+    spec = TERMINATION_PROFILES[profile]
+    grace_line = "" if spec["grace"] is None else f"\n      terminationGracePeriodSeconds: {spec['grace']}"
     return f"""
 apiVersion: apps/v1
 kind: Deployment
@@ -122,12 +142,55 @@ spec:
       labels:
         app: {name}
         campaign: {CAMPAIGN_ID}
-    spec:
+    spec:{grace_line}
       containers:
       - name: app
         image: {image}
-        command: ["sleep", "3600"]
+        command: {spec["command"]}
 """
+
+
+def running_workload_containers(node: str, workload_name: str) -> list[dict]:
+    """Container-runtime view (crictl on the kind node) of running containers of the workload."""
+    result = subprocess.run(["docker", "exec", node, "crictl", "ps", "-o", "json"], capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"crictl ps on {node} failed: {result.stderr}")
+    found = []
+    for c in json.loads(result.stdout).get("containers", []):
+        labels = c.get("labels", {})
+        if (labels.get("io.kubernetes.pod.namespace") == NAMESPACE
+                and labels.get("io.kubernetes.pod.name", "").startswith(workload_name + "-")
+                and c.get("state") == "CONTAINER_RUNNING"):
+            found.append({"container_id": c["id"], "pod_name": labels.get("io.kubernetes.pod.name"),
+                          "pod_uid": labels.get("io.kubernetes.pod.uid")})
+    return found
+
+
+def runtime_watcher(nodes: list[str], workload_name: str, result: dict, stop_event: threading.Event):
+    """Records the first time, after start, that no workload container is running on any node
+    (held for STABLE_ZERO_S), independently of the API-server view of Pod objects."""
+    stable_start = None
+    first_zero_at = None
+    while not stop_event.is_set():
+        try:
+            running = [c for n in nodes for c in running_workload_containers(n, workload_name)]
+        except Exception as exc:
+            result["runtime_watch_error"] = str(exc)
+            return
+        now = now_iso()
+        if running:
+            result["t_last_runtime_container_running"] = now
+            stable_start = None
+            first_zero_at = None
+        else:
+            if stable_start is None:
+                stable_start = time.monotonic()
+                first_zero_at = now
+            if time.monotonic() - stable_start >= STABLE_ZERO_S:
+                result["t_first_no_runtime_container_running"] = first_zero_at
+                result["t_no_runtime_container_running"] = now
+                return
+        time.sleep(PROBE_INTERVAL_S)
 
 
 def ata_yaml(name: str, workload_name: str, artifact_ref: str) -> str:
@@ -218,17 +281,38 @@ def wait_for_available(workload_name: str):
     run(["wait", "--for=condition=Available", f"deployment/{workload_name}", "-n", NAMESPACE, "--timeout=90s"])
 
 
-def prepare_trial(ata_name: str, workload_name: str, artifact_ref: str):
+def wait_for_no_stale_terminating(workload_name: str, digest: str, timeout=60):
+    """Blocks until no Pod of this workload matching `digest` is still Terminating.
+    A prior trial's Pod can remain under its own termination grace period (up to
+    30 s in the default profile) after that trial has returned; without this wait,
+    the next trial's pre-revocation baseline could pick up that straggler (still
+    phase=Running) and its stale deletionTimestamp alongside the genuinely new
+    Pods, contaminating any measurement derived from `before`."""
+    start = time.monotonic()
+    while time.monotonic() - start < timeout:
+        pods = list_pods(workload_name)
+        stale = [p for p in pods if pod_uses_digest(p, digest) and p["metadata"].get("deletionTimestamp")]
+        if not stale:
+            return
+        time.sleep(PROBE_INTERVAL_S)
+    raise RuntimeError(f"stale terminating pod(s) of {workload_name} still present after {timeout}s")
+
+
+def prepare_trial(ata_name: str, workload_name: str, artifact_ref: str, profile="default"):
     subject_enc = urllib.parse.quote(artifact_ref, safe="")
     http_post_local(f"/admin/restore/{subject_enc}")
-    apply_yaml(deployment_yaml(workload_name, artifact_ref, replicas=2))
+    apply_yaml(deployment_yaml(workload_name, artifact_ref, replicas=2, profile=profile))
     run(["scale", "deployment", workload_name, "-n", NAMESPACE, "--replicas=2"], check=False)
     wait_for_available(workload_name)
+    digest = digest_from_ref(artifact_ref)
+    wait_for_no_stale_terminating(workload_name, digest)
     apply_yaml(ata_yaml(ata_name, workload_name, artifact_ref))
-    poll_until(
+    _, _, trusted = poll_until(
         lambda: (get_json("artifacttrustassessment", ata_name) or {}).get("status", {}).get("trustState") == "TRUSTED",
         timeout=45,
     )
+    if not trusted:
+        raise RuntimeError("ATA did not reach TRUSTED before the trial")
 
 
 def wait_for_digest_absence(workload_name: str, digest: str, timeout=90, last_running_at=None, last_matches=None):
@@ -265,35 +349,60 @@ def wait_for_original_pods_gone(workload_name: str, digest: str, before_uids: se
     reference = since if since is not None else start
     last_running_at = None
     last_matches = []
+    deletion = {}
     while time.monotonic() - start < timeout:
         pods = list_pods(workload_name)
         digest_matches = [pod_summary(p) for p in pods if pod_uses_digest(p, digest)]
         if digest_matches:
             last_running_at = now_iso()
             last_matches = digest_matches
+        for p in pods:
+            meta = p["metadata"]
+            if meta["uid"] in before_uids and meta.get("deletionTimestamp") and meta["uid"] not in deletion:
+                deletion[meta["uid"]] = {
+                    "deletion_timestamp": meta["deletionTimestamp"],
+                    "deletion_grace_period_s": meta.get("deletionGracePeriodSeconds"),
+                    "first_observed_deleting_at": now_iso(),
+                }
         if before_uids.isdisjoint({p["metadata"]["uid"] for p in pods}):
             return time.monotonic() - reference, now_iso(), {
                 "last_running_at": last_running_at,
                 "last_matches": last_matches,
+                "deletion": deletion,
             }
         time.sleep(PROBE_INTERVAL_S)
     return None, None, {
         "last_running_at": last_running_at,
         "last_matches": last_matches,
+        "deletion": deletion,
     }
 
 
-def run_trial(mode: str, rep: int, artifact_ref: str) -> dict:
-    digest = digest_from_ref(artifact_ref)
+def names_for(mode: str, profile: str) -> tuple[str, str]:
     prefix = "p10-final-e2e" if mode == "e2e" else "p10-final-evict"
-    ata_name = prefix
-    workload_name = prefix + "-wl"
+    if profile != "default":
+        prefix = f"p10-{profile}-{mode}"
+    return prefix, prefix + "-wl"
+
+
+def run_id_prefix(mode: str, profile: str) -> str:
+    return f"{CAMPAIGN_ID}-{mode}-" if profile == "default" else f"{CAMPAIGN_ID}-{mode}-{profile}-"
+
+
+def run_trial(mode: str, rep: int, artifact_ref: str, profile="default") -> dict:
+    digest = digest_from_ref(artifact_ref)
+    ata_name, workload_name = names_for(mode, profile)
     experiment_id = "E1-full-chain-strong" if mode == "e2e" else "E2-dedicated-eviction"
+    if profile != "default":
+        experiment_id += f"-{profile}"
     trial = {
         "campaign_id": CAMPAIGN_ID,
         "experiment_id": experiment_id,
-        "run_id": f"{CAMPAIGN_ID}-{mode}-{rep}",
+        "run_id": f"{run_id_prefix(mode, profile)}{rep}",
         "rep": rep,
+        "termination_profile": profile,
+        "termination_grace_period_configured_s": TERMINATION_PROFILES[profile]["grace"],
+        "workload_command": TERMINATION_PROFILES[profile]["command"],
         "artifact_ref": artifact_ref,
         "artifact_digest": digest,
         "target_digest": digest,
@@ -304,15 +413,26 @@ def run_trial(mode: str, rep: int, artifact_ref: str) -> dict:
         "started_at": now_iso(),
     }
     subject_enc = urllib.parse.quote(artifact_ref, safe="")
+    runtime_result = {}
+    runtime_stop = threading.Event()
+    runtime_thread = None
     try:
-        prepare_trial(ata_name, workload_name, artifact_ref)
-        before = running_pods_using_digest(workload_name, digest)
+        prepare_trial(ata_name, workload_name, artifact_ref, profile)
+        # Defense in depth beyond prepare_trial's wait_for_no_stale_terminating:
+        # exclude any Pod that already has deletionTimestamp set, so a straggler
+        # from a previous trial can never enter this trial's baseline.
+        before_pods = [p for p in list_pods(workload_name) if is_fresh_running(p, digest)]
+        nodes = sorted({p["spec"].get("nodeName") for p in before_pods if p["spec"].get("nodeName")})
+        trial["workload_nodes"] = nodes
+        trial["pod_termination_grace_period_s_before"] = sorted(
+            {p["spec"].get("terminationGracePeriodSeconds") for p in before_pods}, key=str)
+        before = [pod_summary(p) for p in before_pods]
         trial["all_matching_pods_before"] = before
         trial["revoked_digest_running_count_before"] = len(before)
         trial["revoked_digest_running_before"] = len(before) > 0
         trial["pod_uid_before"] = sorted(p["uid"] for p in before)
-        if not before:
-            raise RuntimeError("no Running pod used target digest before revocation")
+        if len(before) != 2:
+            raise RuntimeError(f"expected two fresh Running Pods before revocation, got {len(before)}")
 
         t0 = now_iso()
         t0_mono = time.monotonic()
@@ -322,6 +442,10 @@ def run_trial(mode: str, rep: int, artifact_ref: str) -> dict:
         trial["t_pub"] = revoke_resp["statement"]["issued_at"]
         trial["server_committed_at"] = revoke_resp.get("server_committed_at")
         trial["revoke_statement"] = revoke_resp["statement"]
+
+        runtime_thread = threading.Thread(
+            target=runtime_watcher, args=(nodes, workload_name, runtime_result, runtime_stop), daemon=True)
+        runtime_thread.start()
 
         prober_result = {}
         stop_event = threading.Event()
@@ -357,6 +481,26 @@ def run_trial(mode: str, rep: int, artifact_ref: str) -> dict:
         before_uids = set(trial["pod_uid_before"])
         _, gone_at, gone_digest_context = wait_for_original_pods_gone(workload_name, digest, before_uids, timeout=75, since=t0_mono)
         trial["t_original_pod_gone"] = gone_at
+        deletion = gone_digest_context.get("deletion", {})
+        trial["original_pod_deletion"] = deletion
+        trial["deletion_grace_period_s_observed"] = sorted(
+            {d.get("deletion_grace_period_s") for d in deletion.values()}, key=str)
+        requests = [
+            parse_iso(d["deletion_timestamp"]) - timedelta(seconds=d["deletion_grace_period_s"])
+            for d in deletion.values() if d.get("deletion_grace_period_s") is not None
+        ]
+        if requests:
+            # deletionTimestamp is set to (request time + grace period) by the API server.
+            trial["t_original_pod_delete_request"] = min(requests).isoformat()
+            trial["t_original_pod_delete_request_basis"] = (
+                "min over original Pods of metadata.deletionTimestamp - deletionGracePeriodSeconds "
+                "(API-server time, 1 s resolution)")
+            trial["unobservable_timestamps"] = {}
+        elif gone_at:
+            trial["unobservable_timestamps"] = {
+                "t_original_pod_delete_request": "original Pods left the API before any poll observed a "
+                                                 "deletionTimestamp (no observable terminating phase)"
+            }
 
         absence = wait_for_digest_absence(
             workload_name,
@@ -379,6 +523,12 @@ def run_trial(mode: str, rep: int, artifact_ref: str) -> dict:
         trial["revoked_digest_running_after"] = False
         trial["pod_uid_after"] = []
 
+        runtime_thread.join(timeout=90)
+        trial.update(runtime_result)
+        if "t_no_runtime_container_running" not in runtime_result:
+            raise RuntimeError("runtime check did not confirm container stop: "
+                               + runtime_result.get("runtime_watch_error", "timeout"))
+
         t_event = parse_iso(trial["t0"])
         t_pub = parse_iso(trial["t_pub"])
         t_avail = parse_iso(trial["t_available"])
@@ -397,11 +547,25 @@ def run_trial(mode: str, rep: int, artifact_ref: str) -> dict:
             trial["delta_state_to_effective_s"] = (t_eff - t_state).total_seconds()
         if t_event and t_eff:
             trial["delta_t0_to_effective_s"] = (t_eff - t_event).total_seconds()
+        t_del = parse_iso(trial.get("t_original_pod_delete_request"))
+        t_gone = parse_iso(trial.get("t_original_pod_gone"))
+        t_rt_stop = parse_iso(trial.get("t_first_no_runtime_container_running"))
+        if t_state and t_del:
+            trial["delta_state_to_delete_request_s"] = (t_del - t_state).total_seconds()
+        if t_del and t_gone:
+            trial["delta_delete_request_to_pod_gone_s"] = (t_gone - t_del).total_seconds()
+        if t_gone and t_eff:
+            trial["delta_pod_gone_to_effective_s"] = (t_eff - t_gone).total_seconds()
+        if t_state and t_rt_stop:
+            trial["delta_state_to_runtime_stop_s"] = (t_rt_stop - t_state).total_seconds()
+        if t_event and t_rt_stop:
+            trial["delta_t0_to_runtime_stop_s"] = (t_rt_stop - t_event).total_seconds()
         trial["status"] = "ok"
     except Exception as exc:
         trial["status"] = "error"
         trial["error"] = str(exc)
     finally:
+        runtime_stop.set()
         try:
             http_post_local(f"/admin/restore/{subject_enc}")
             run(["scale", "deployment", workload_name, "-n", NAMESPACE, "--replicas=2"], check=False)
@@ -411,10 +575,13 @@ def run_trial(mode: str, rep: int, artifact_ref: str) -> dict:
     return trial
 
 
-def completed_reps(out_path: pathlib.Path, mode: str) -> set[int]:
+def completed_reps(out_path: pathlib.Path, mode: str, profile="default") -> set[int]:
     done = set()
+    prefix = run_id_prefix(mode, profile)
     for rec in load_existing(out_path):
-        if rec.get("campaign_id") == CAMPAIGN_ID and rec.get("status") == "ok" and rec.get("run_id", "").startswith(f"{CAMPAIGN_ID}-{mode}-"):
+        if (rec.get("campaign_id") == CAMPAIGN_ID and rec.get("status") == "ok"
+                and rec.get("run_id", "").startswith(prefix)
+                and rec.get("termination_profile", "default") == profile):
             done.add(int(rec.get("rep")))
     return done
 
@@ -423,16 +590,17 @@ def load_existing(path: pathlib.Path) -> list[dict]:
     if not path.exists():
         return []
     rows = []
-    for line in path.read_text().splitlines():
+    for lineno, line in enumerate(path.read_text().splitlines(), 1):
         if line.strip():
             try:
                 rows.append(json.loads(line))
-            except Exception:
-                pass
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"invalid existing result at {path}:{lineno}") from exc
     return rows
 
 
 def main() -> int:
+    global CAMPAIGN_ID
     import argparse
 
     parser = argparse.ArgumentParser()
@@ -440,38 +608,54 @@ def main() -> int:
     parser.add_argument("--n", type=int, default=30)
     parser.add_argument("--artifact-ref", default=TARGET_REF)
     parser.add_argument("--out", default=None)
+    parser.add_argument("--termination-profile", choices=sorted(TERMINATION_PROFILES), default="default")
+    parser.add_argument("--campaign-id", default=CAMPAIGN_ID)
     args = parser.parse_args()
 
+    CAMPAIGN_ID = args.campaign_id
+    profile = args.termination_profile
+    suffix = "" if profile == "default" else f"_{profile}"
     if args.out:
         out_path = pathlib.Path(args.out)
         if not out_path.is_absolute():
             out_path = BASE / args.out
     elif args.mode == "e2e":
-        out_path = PHASE10_OUT / f"e2e_trials_{CAMPAIGN_ID}.jsonl"
+        out_path = PHASE10_OUT / f"e2e_trials_{CAMPAIGN_ID}{suffix}.jsonl"
     else:
-        out_path = ENFORCEMENT_OUT / f"eviction_trials_{CAMPAIGN_ID}.jsonl"
+        out_path = ENFORCEMENT_OUT / f"eviction_trials_{CAMPAIGN_ID}{suffix}.jsonl"
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    done = completed_reps(out_path, args.mode)
+    done = completed_reps(out_path, args.mode, profile)
     pf = port_forward()
+    failures = 0
     try:
         for rep in range(args.n):
             if rep in done:
-                print(f"[{args.mode}] skipping completed rep={rep}", file=sys.stderr)
+                print(f"[{args.mode}/{profile}] skipping completed rep={rep}", file=sys.stderr)
                 continue
-            print(f"[{args.mode}] rep={rep + 1}/{args.n}", file=sys.stderr)
-            trial = run_trial(args.mode, rep, args.artifact_ref)
-            print(f"  -> {trial.get('status')} count_before={trial.get('revoked_digest_running_count_before')} count_after={trial.get('revoked_digest_running_count_after')}", file=sys.stderr)
+            print(f"[{args.mode}/{profile}] rep={rep + 1}/{args.n}", file=sys.stderr)
+            trial = run_trial(args.mode, rep, args.artifact_ref, profile)
+            print(f"  -> {trial.get('status')} {trial.get('error', '')} "
+                  f"state->eff={trial.get('delta_state_to_effective_s')} "
+                  f"del->gone={trial.get('delta_delete_request_to_pod_gone_s')} "
+                  f"state->runtime_stop={trial.get('delta_state_to_runtime_stop_s')}", file=sys.stderr)
+            if trial.get("status") != "ok":
+                failures += 1
             with out_path.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps(trial) + "\n")
     finally:
+        # Another profile's assessment on the same artifact would also be revoked
+        # at t0 and evict its own workload concurrently, so remove this run's objects.
+        ata_name, workload_name = names_for(args.mode, profile)
+        delete_ignore(["delete", "artifacttrustassessment", ata_name, "-n", NAMESPACE])
+        delete_ignore(["delete", "deployment", workload_name, "-n", NAMESPACE])
         pf.terminate()
         try:
             pf.wait(timeout=5)
         except subprocess.TimeoutExpired:
             pf.kill()
     print(f"done. results written to {out_path}", file=sys.stderr)
-    return 0
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

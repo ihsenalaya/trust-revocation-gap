@@ -1,40 +1,157 @@
 {
-  "generated_at": "2026-09-27T10:37:55.121016+00:00",
+  "generated_at": "2026-09-27T16:30:18.114150+00:00",
   "generator": "scripts/build_manifest.py",
-  "n_entries": 46,
+  "n_entries": 63,
   "entries": [
     {
       "path": "results/campaigns/trg-v4-final/campaign_metadata.json",
       "sha256": "655a09ea03b1ce681fd0c491115dbae943c516382165fc19b2a2041659f3d45e",
       "size_bytes": 2193,
-      "mtime": "2026-09-27T10:04:54.293657+00:00",
+      "mtime": "2026-09-27T10:41:27.682806+00:00",
       "produced_by_script": "manual campaign initialization",
       "command": "kubectl/docker/git inventory captured before final continuation campaign",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/campaigns/trg-v4-final/final_summary.json",
       "sha256": "534db1a65a7f33dc151ca16b2af7679969bfccdd443b3f942d7b60a7a100a674",
       "size_bytes": 28408,
-      "mtime": "2026-09-27T10:04:54.325218+00:00",
+      "mtime": "2026-09-27T10:41:27.702841+00:00",
       "produced_by_script": "scripts/summarize_trg_v4_final.py",
       "command": "python3 scripts/summarize_trg_v4_final.py",
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
+    },
+    {
+      "path": "results/campaigns/trg-v5-termination/README.md",
+      "sha256": "98dae21e2a9f9539157c46f891c1d50c9f8b3eb56a8e8fdd47d23242f90575db",
+      "size_bytes": 4829,
+      "mtime": "2026-09-27T16:29:09.198750+00:00",
+      "produced_by_script": "archival preparation from preserved observations",
+      "command": "manual chronology and limitation disclosure; hashes verified by scripts/validate_termination_campaign.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/campaigns/trg-v5-termination/audit/termination_analysis_recomputed.json",
+      "sha256": "cb57043a0a1d826b9e00a46ae916a33ac336caf6e37a212b48e24c2a2376f29f",
+      "size_bytes": 6541,
+      "mtime": "2026-09-27T16:12:00.295502+00:00",
+      "produced_by_script": "initial audit of existing results",
+      "command": "offline audit and recomputation before packaging; historical snapshot, not current analysis",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/campaigns/trg-v5-termination/audit/verification_report.md",
+      "sha256": "536e071d89d0703e9fd6fd25d8918640f3f85d7441da03138edb49019a01eedc",
+      "size_bytes": 7567,
+      "mtime": "2026-09-27T16:12:47.051246+00:00",
+      "produced_by_script": "initial audit of existing results",
+      "command": "offline audit and recomputation before packaging; historical snapshot, not current analysis",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/campaigns/trg-v5-termination/campaign.log",
+      "sha256": "743c5fefb50da3453d3ddb080aab38557643b39dbf8ca11becc91877c5b053b7",
+      "size_bytes": 75753,
+      "mtime": "2026-09-27T15:39:36.659883+00:00",
+      "produced_by_script": "scripts/phase10/run_termination_campaign.py",
+      "command": "python3 scripts/phase10/run_termination_campaign.py --rounds 30 --campaign-id trg-v5-termination (original campaign, before corrected default rerun)",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/campaigns/trg-v5-termination/campaign_metadata.json",
+      "sha256": "082270ec1c3b2997d88032429e01e20d3965232b0a53fd71ca88c20ba04e9693",
+      "size_bytes": 2951,
+      "mtime": "2026-09-27T15:04:16.189272+00:00",
+      "produced_by_script": "scripts/phase10/run_termination_campaign.py",
+      "command": "python3 scripts/phase10/run_termination_campaign.py --rounds 30 --campaign-id trg-v5-termination (original campaign, before corrected default rerun)",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/campaigns/trg-v5-termination/provenance/analyze_termination_campaign.py",
+      "sha256": "061f74883d095a86d322b94152f92c73228c3b08a22f9cbade500a74c0b3f141",
+      "size_bytes": 4985,
+      "mtime": "2026-09-27T15:06:16+00:00",
+      "produced_by_script": "audit-time source snapshot",
+      "command": "byte-preserving copy of scripts/phase10/analyze_termination_campaign.py before packaging changes",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/campaigns/trg-v5-termination/provenance/run_digest_postcondition_experiment.py",
+      "sha256": "21ee1a07cb2b011b25f76b623d1c04856cbca5c6abb7f01d8fdda2fabeea700c",
+      "size_bytes": 27205,
+      "mtime": "2026-09-27T15:41:59+00:00",
+      "produced_by_script": "audit-time source snapshot",
+      "command": "byte-preserving copy of scripts/phase10/run_digest_postcondition_experiment.py before packaging changes",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/campaigns/trg-v5-termination/provenance/run_termination_campaign.py",
+      "sha256": "edd832737104aca4be5e48dae6af98686d7bee7fe7fc40463d854ef34d0cfa13",
+      "size_bytes": 4816,
+      "mtime": "2026-09-27T15:04:03+00:00",
+      "produced_by_script": "audit-time source snapshot",
+      "command": "byte-preserving copy of scripts/phase10/run_termination_campaign.py before packaging changes",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/campaigns/trg-v5-termination/provenance/termination_analysis_before_correction.json",
+      "sha256": "1c1d2f623fb738a4b8113727bb4823328b0332a164154ec1153a58fa0ceff79f",
+      "size_bytes": 4256,
+      "mtime": "2026-09-27T15:39:54+00:00",
+      "produced_by_script": "original analysis on contaminated default data",
+      "command": "byte-preserving copy of the stale original summary; excluded from active analysis",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/campaigns/trg-v5-termination/rerun_default.log",
+      "sha256": "8997d1058da4230eb01de0afc81a73dd1de25ec563cdc5610062203541f60d60",
+      "size_bytes": 3237,
+      "mtime": "2026-09-27T16:02:47.797922+00:00",
+      "produced_by_script": "scripts/phase10/run_digest_postcondition_experiment.py",
+      "command": "corrected default runner stderr; command documented in campaign README",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/campaigns/trg-v5-termination/retained_dataset_provenance.json",
+      "sha256": "bc461d500383f30244f1deec210fb6a09bd3e793b6e924b6aef8723f64ec2fb1",
+      "size_bytes": 3273,
+      "mtime": "2026-09-27T16:26:38.126193+00:00",
+      "produced_by_script": "archival preparation from preserved observations",
+      "command": "manual chronology and limitation disclosure; hashes verified by scripts/validate_termination_campaign.py",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/campaigns/trg-v5-termination/run_order.jsonl",
+      "sha256": "86ef91a6cce9998baedd0e3ce9a0ae1b4a66e65d67ed5f32e6adb40863c24a50",
+      "size_bytes": 7683,
+      "mtime": "2026-09-27T15:38:54.194956+00:00",
+      "produced_by_script": "scripts/phase10/run_termination_campaign.py",
+      "command": "python3 scripts/phase10/run_termination_campaign.py --rounds 30 --campaign-id trg-v5-termination (original campaign, before corrected default rerun)",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/campaigns/trg-v5-termination/termination_analysis.json",
+      "sha256": "d5151caeb62486b7f8e464c36752a6e3aa14c78fbab56b3fd7d15ddae0af5c5a",
+      "size_bytes": 4944,
+      "mtime": "2026-09-27T16:26:39.351617+00:00",
+      "produced_by_script": "scripts/phase10/analyze_termination_campaign.py",
+      "command": "python3 scripts/phase10/analyze_termination_campaign.py",
       "git_last_commit": null
     },
     {
       "path": "results/enforcement/enforcement_behavioral_tests_n30.jsonl",
       "sha256": "8e64c507d3c3871c03ab2253830958b34bc3864e1b784c8bfcfd5bd466f6dd7b",
       "size_bytes": 32004,
-      "mtime": "2026-09-27T10:04:54.387305+00:00",
+      "mtime": "2026-09-27T10:41:27.719657+00:00",
       "produced_by_script": "scripts/phase5/run_enforcement_behavioral_tests.py",
       "command": "python3 scripts/phase5/run_enforcement_behavioral_tests.py --n 30 --out enforcement_behavioral_tests_n30.jsonl (resumed after an environment-level shell fault at rep 13/30; final file is 90/90 trials, 0 errors)",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/enforcement/enforcement_trials.jsonl",
       "sha256": "55ca6dfcf7f0b15ef07f33283f987c763dee4aabfe38bbc3490581dfcb2879d4",
       "size_bytes": 39293,
-      "mtime": "2026-08-09T20:26:55.993163+00:00",
+      "mtime": "2026-09-27T10:04:43.301988+00:00",
       "produced_by_script": "scripts/phase5/run_enforcement_experiment.py",
       "command": "python3 scripts/phase5/run_enforcement_experiment.py --n 5",
       "git_last_commit": "8a988cdec25af1af9b36acd43ae45eba5a1c2eaa"
@@ -43,88 +160,124 @@
       "path": "results/enforcement/enforcement_trials_real_postcondition.jsonl",
       "sha256": "15788ecbaebd3b110d62c531b8d6bd513ece7d55ad5081d07e3d3f497927b144",
       "size_bytes": 27158,
-      "mtime": "2026-09-27T10:04:54.418281+00:00",
+      "mtime": "2026-09-27T10:41:27.729979+00:00",
       "produced_by_script": "scripts/phase5/run_enforcement_experiment.py",
       "command": "python3 scripts/phase5/run_enforcement_experiment.py --n 5 --out enforcement_trials_real_postcondition.jsonl",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/enforcement/eviction_trials_trg-v4-final.jsonl",
       "sha256": "5c635713c31b7420eab6a2e74fa3c220c63c6fc969c33fc485d6831d556745d5",
       "size_bytes": 122493,
-      "mtime": "2026-09-27T10:04:54.478271+00:00",
+      "mtime": "2026-09-27T10:41:27.745761+00:00",
       "produced_by_script": "scripts/phase10/run_digest_postcondition_experiment.py",
       "command": "python3 scripts/phase10/run_digest_postcondition_experiment.py --mode eviction --n 30",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/enforcement/quarantine_stable_trials_trg-v4-final.jsonl",
       "sha256": "7f107e63b7982fc4deb4cf23c2885cfb21838ecd358dffa7db9c1c7721e96f1f",
       "size_bytes": 51130,
-      "mtime": "2026-09-27T10:04:54.507246+00:00",
+      "mtime": "2026-09-27T10:41:27.750917+00:00",
       "produced_by_script": "scripts/phase5/run_quarantine_stable_experiment.py",
       "command": "python3 scripts/phase5/run_quarantine_stable_experiment.py --n 30",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase10/e2e_trials.jsonl",
       "sha256": "deba1da3f919cb88038711af23a4b999a83553368dded77e404cd9d1c75e0505",
       "size_bytes": 36943,
-      "mtime": "2026-09-27T10:04:54.528385+00:00",
+      "mtime": "2026-09-27T10:41:27.771265+00:00",
       "produced_by_script": "scripts/phase10/run_e2e_experiment.py",
       "command": "python3 scripts/phase10/run_e2e_experiment.py --n 50 (2026-08-11 rerun at N>=30)",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase10/e2e_trials_full_chain.jsonl",
       "sha256": "e4a0beb0aefd2398f91a43f3d445895b5e6c8480860a1abfc14574ee010ecb4c",
       "size_bytes": 34963,
-      "mtime": "2026-09-27T10:04:54.559988+00:00",
+      "mtime": "2026-09-27T10:41:27.790542+00:00",
       "produced_by_script": "scripts/phase10/run_e2e_experiment.py",
       "command": "python3 scripts/phase10/run_e2e_experiment.py --n 30 --out e2e_trials_full_chain.jsonl (terminated by an external `timeout` wrapper after rep 27/30; every completed trial written atomically, 27/27 status=ok)",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase10/e2e_trials_n5_pilot.jsonl",
       "sha256": "807f80986eeb6ef4dece413de93f3f7b7f349858c5e569c4b13bebb07659ed8f",
       "size_bytes": 3691,
-      "mtime": "2026-09-27T10:04:54.591486+00:00",
+      "mtime": "2026-09-27T10:41:27.801196+00:00",
       "produced_by_script": "scripts/phase10/run_e2e_experiment.py",
       "command": "python3 scripts/phase10/run_e2e_experiment.py --n 5 (initial pilot, superseded by the N=50 run)",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase10/e2e_trials_trg-v4-final.jsonl",
       "sha256": "e936c3b09f49cdbc3da22db1804525a487cde155416546f914a28a2d0d0035cf",
       "size_bytes": 121332,
-      "mtime": "2026-09-27T10:04:54.611613+00:00",
+      "mtime": "2026-09-27T10:41:27.808730+00:00",
       "produced_by_script": "scripts/phase10/run_digest_postcondition_experiment.py",
       "command": "python3 scripts/phase10/run_digest_postcondition_experiment.py --mode e2e --n 30",
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
+    },
+    {
+      "path": "results/phase10/e2e_trials_trg-v5-termination.jsonl",
+      "sha256": "ccac8f14eb0d9057e16ac2e0fdec60c7424bb16be95be974348f9531fcd73da5",
+      "size_bytes": 157732,
+      "mtime": "2026-09-27T16:02:47.327976+00:00",
+      "produced_by_script": "scripts/phase10/run_digest_postcondition_experiment.py",
+      "command": "python3 scripts/phase10/run_digest_postcondition_experiment.py --mode e2e --n 30 --termination-profile default --campaign-id trg-v5-termination (see retained_dataset_provenance.json for original order and corrected default rerun)",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase10/e2e_trials_trg-v5-termination.jsonl.contaminated_bak",
+      "sha256": "6713099c949e2d4856d7bbca3f026e11ea6bc42f3682cf23b5d7bae3b5bd45df",
+      "size_bytes": 174542,
+      "mtime": "2026-09-27T15:39:36.146051+00:00",
+      "produced_by_script": "historical pre-correction runner",
+      "command": "original default series; preserved backup, excluded from active analysis",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase10/e2e_trials_trg-v5-termination_grace0.jsonl",
+      "sha256": "f0ef46782ddf5babee4630f2371f9e36f38424e9f2d8829fbb9ffe4b48b82709",
+      "size_bytes": 121508,
+      "mtime": "2026-09-27T15:38:53.629233+00:00",
+      "produced_by_script": "scripts/phase10/run_digest_postcondition_experiment.py",
+      "command": "python3 scripts/phase10/run_digest_postcondition_experiment.py --mode e2e --n 30 --termination-profile grace0 --campaign-id trg-v5-termination (see retained_dataset_provenance.json for original order and corrected default rerun)",
+      "git_last_commit": null
+    },
+    {
+      "path": "results/phase10/e2e_trials_trg-v5-termination_sigterm.jsonl",
+      "sha256": "f6071979974b5b92daf3f9d65be88fe39c9d8c8838ed695d14ad941daddfcc32",
+      "size_bytes": 141125,
+      "mtime": "2026-09-27T15:38:38.981274+00:00",
+      "produced_by_script": "scripts/phase10/run_digest_postcondition_experiment.py",
+      "command": "python3 scripts/phase10/run_digest_postcondition_experiment.py --mode e2e --n 30 --termination-profile sigterm --campaign-id trg-v5-termination (see retained_dataset_provenance.json for original order and corrected default rerun)",
       "git_last_commit": null
     },
     {
       "path": "results/phase10/propagation_trials.jsonl",
       "sha256": "d1b843b4396712fb1c2bed301a57d97a1243246e4064d203cd0e79c794d99599",
       "size_bytes": 61774,
-      "mtime": "2026-09-27T10:04:54.638856+00:00",
+      "mtime": "2026-09-27T10:41:27.824741+00:00",
       "produced_by_script": "scripts/phase10/run_propagation_experiment.py",
       "command": "python3 scripts/phase10/run_propagation_experiment.py --n-normal 50 --n-fault 10",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase4_baselines/baselines_summary.json",
       "sha256": "8c8256309dc3a1d6e3396c3a587b1dfebaf4eb91af8807d0062e05b0d7cd7139",
       "size_bytes": 5456,
-      "mtime": "2026-09-27T10:04:54.670510+00:00",
+      "mtime": "2026-09-27T10:41:27.846000+00:00",
       "produced_by_script": "manual live measurement, Kyverno/Trivy/Sigstore Policy Controller",
       "command": "kubectl + helm commands (versions and settings recorded in the file itself)",
-      "git_last_commit": "76e82eb3eef99d512a49471b17112211e24bb036"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase4_baselines/kyverno_delta_rec.jsonl",
       "sha256": "412fb3d01c82b67fbdc5aea9ea6a92c64f56f6a53aefcd09a95b604d62f5269d",
       "size_bytes": 249,
-      "mtime": "2026-08-09T20:37:33.124396+00:00",
+      "mtime": "2026-09-27T10:04:43.319696+00:00",
       "produced_by_script": "manual live measurement script",
       "command": "short ad hoc kubectl/helm measurement script, 5 trials (not packaged)",
       "git_last_commit": "76e82eb3eef99d512a49471b17112211e24bb036"
@@ -133,7 +286,7 @@
       "path": "results/phase4_baselines/phase1_smoke_test_backup.yaml",
       "sha256": "7a950c3b4f511dbb99d326c42628262b149079587d9aada950ba24cc02d08d97",
       "size_bytes": 5269,
-      "mtime": "2026-08-09T21:46:42.717939+00:00",
+      "mtime": "2026-09-27T10:04:43.319696+00:00",
       "produced_by_script": "kubectl get -o yaml",
       "command": "kubectl get artifacttrustassessment phase1-smoke-test phase1-smoke-test-untrusted -o yaml",
       "git_last_commit": "76e82eb3eef99d512a49471b17112211e24bb036"
@@ -142,7 +295,7 @@
       "path": "results/phase4_baselines/trivy_time_to_first_report.jsonl",
       "sha256": "f37da7a0bae0d138d81ebdc2678281b3be2330cfe7509bc336b0a6aa1cb4c91a",
       "size_bytes": 179,
-      "mtime": "2026-08-09T21:38:31.811212+00:00",
+      "mtime": "2026-09-27T10:04:43.335664+00:00",
       "produced_by_script": "manual live measurement script",
       "command": "short ad hoc kubectl/helm measurement script, 3 trials (not packaged)",
       "git_last_commit": "76e82eb3eef99d512a49471b17112211e24bb036"
@@ -151,70 +304,70 @@
       "path": "results/phase7/figures/fig1_trg_decomposition_by_decay_class.pdf",
       "sha256": "25a181afb11ac0858f382d124b43f83cd416d80d82d58e93f04222eb5455eb3a",
       "size_bytes": 41195,
-      "mtime": "2026-09-27T10:31:26.313327+00:00",
+      "mtime": "2026-09-27T10:41:27.879911+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
-      "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/figures/fig1_trg_decomposition_by_decay_class.png",
       "sha256": "5f43b812039a90dd7bb074027f285826ffef90e5c6d612568d28b41c47a273a9",
       "size_bytes": 121847,
-      "mtime": "2026-09-27T10:31:26.853585+00:00",
+      "mtime": "2026-09-27T10:41:27.911154+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
-      "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/figures/fig2_ecdf_delta_pub_prop_by_source.pdf",
       "sha256": "1ae8d880e1754d675f5cae6e127677c1a404df313b30784b6fd20332eef5d1ff",
       "size_bytes": 26394,
-      "mtime": "2026-09-27T10:31:35.321682+00:00",
+      "mtime": "2026-09-27T10:41:27.931159+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
-      "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/figures/fig2_ecdf_delta_pub_prop_by_source.png",
       "sha256": "886d5146e578a472c3126fdb43400f5560ae8b04f63a698d6b7238f8db0ff027",
       "size_bytes": 127978,
-      "mtime": "2026-09-27T10:31:35.683272+00:00",
+      "mtime": "2026-09-27T10:41:27.961255+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
-      "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/figures/fig3_external_cost_vs_tau_by_scheduler.pdf",
       "sha256": "0b88551584e897f3c53cdc05e37161e4c4a543e259bdb7d44e72d6f858bd5a49",
       "size_bytes": 18370,
-      "mtime": "2026-09-27T10:31:35.932553+00:00",
+      "mtime": "2026-09-27T10:41:27.983530+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
-      "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/figures/fig3_external_cost_vs_tau_by_scheduler.png",
       "sha256": "1a87601ef3d43648a1e09d41c0a19302ce194c3111e453791bbc96844f9aa287",
       "size_bytes": 111554,
-      "mtime": "2026-09-27T10:31:36.167588+00:00",
+      "mtime": "2026-09-27T10:41:28.023093+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
-      "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/figures/fig4_pareto_front_enforcement_strategies.pdf",
       "sha256": "7c952e2d13b96ecca35ecf9da0950ae1bccba2b1174a2cd8556564235d702dda",
       "size_bytes": 28800,
-      "mtime": "2026-09-27T10:31:36.483835+00:00",
+      "mtime": "2026-09-27T10:41:28.058673+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
-      "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/figures/fig4_pareto_front_enforcement_strategies.png",
       "sha256": "9fef9aa5c430b9c51bb9e44af6f5579aa235c91ce57450cbf4060cfee73213c4",
       "size_bytes": 181643,
-      "mtime": "2026-09-27T10:31:36.938941+00:00",
+      "mtime": "2026-09-27T10:04:43.437997+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
       "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
@@ -223,70 +376,70 @@
       "path": "results/phase7/figures/fig5_a3_monotone_vs_nonmonotone_appraisal.pdf",
       "sha256": "65f9694dcee60db4203de36223b1748c9c43eee3e796f9993e2b1dd5aadd899e",
       "size_bytes": 21158,
-      "mtime": "2026-09-27T10:31:37.407309+00:00",
+      "mtime": "2026-09-27T10:41:28.085554+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
-      "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/figures/fig5_a3_monotone_vs_nonmonotone_appraisal.png",
       "sha256": "7dd22dff702da765c151eee8bf4eb6872fb4c1a879f141ffac6a0e7cea772da1",
       "size_bytes": 199143,
-      "mtime": "2026-09-27T10:31:37.852453+00:00",
+      "mtime": "2026-09-27T10:41:28.143579+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
-      "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/figures/fig6_scalability_limiting_factor.pdf",
       "sha256": "85b230f55be628fb38d512e71ed470af5e37e4265adc8612c00cfd3df2f1f758",
       "size_bytes": 31196,
-      "mtime": "2026-09-27T10:31:38.166585+00:00",
+      "mtime": "2026-09-27T10:41:28.181181+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
-      "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/figures/fig6_scalability_limiting_factor.png",
       "sha256": "de83c663fd8a06a27cf043b609e6f8efdf51e3cc251d5874c49bd9b9424fdf09",
       "size_bytes": 169654,
-      "mtime": "2026-09-27T10:31:38.485664+00:00",
+      "mtime": "2026-09-27T10:41:28.236269+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
-      "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/figures/fig7_cost_latency_tradeoff.pdf",
       "sha256": "0a1f0e5e8c099b04d92d9b22a8e3129d9daa49c38f48227e83e4a25c2ed22612",
       "size_bytes": 18034,
-      "mtime": "2026-09-27T10:31:38.851134+00:00",
+      "mtime": "2026-09-27T10:41:28.267434+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/figures/fig7_cost_latency_tradeoff.png",
       "sha256": "ae52d7ddbea1a0a254a0ad3c5011dedf8168417e48a5c1cc6ce9a3372c15618d",
       "size_bytes": 92135,
-      "mtime": "2026-09-27T10:31:39.199463+00:00",
+      "mtime": "2026-09-27T10:41:28.299104+00:00",
       "produced_by_script": "scripts/phase7/make_figures.py",
       "command": "python3 scripts/phase7/make_figures.py",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/h3_fault_coverage.jsonl",
       "sha256": "26f12505fc58eb19670e699b671f4484700e727a93e8f95fd592f1a27635079d",
       "size_bytes": 26072,
-      "mtime": "2026-09-27T10:04:55.267606+00:00",
+      "mtime": "2026-09-27T10:41:28.317819+00:00",
       "produced_by_script": "scripts/phase5/run_h3_fault_coverage.py",
       "command": "python3 scripts/phase5/run_h3_fault_coverage.py (4th attempt after 3 diagnosed test-harness issues on earlier attempts, described in the paper)",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/h3_monotonicity_illustration.json",
       "sha256": "2aa804a6c4e678ae856692be9cdc3f9233cf2dbc68fbbe9df0567590c32be252",
       "size_bytes": 3042,
-      "mtime": "2026-08-10T12:53:03.532526+00:00",
+      "mtime": "2026-09-27T10:04:43.492879+00:00",
       "produced_by_script": "manual transcription of live-observed values",
       "command": "values copied directly from real kubectl polling output while debugging the age-monotonicity bug, not regenerated by a script - kept as the historical illustration of a bug that no longer exists in the code",
       "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
@@ -295,25 +448,25 @@
       "path": "results/phase7/h3_trace_automated.jsonl",
       "sha256": "53ac299e334ee0ceac9a76d144eb6ac77ba01dfc0dd8a1d2b3e6f7d553cf366e",
       "size_bytes": 8214,
-      "mtime": "2026-09-27T10:04:55.301674+00:00",
+      "mtime": "2026-09-27T10:41:28.337471+00:00",
       "produced_by_script": "scripts/phase5/run_enforcement_experiment.py",
       "command": "python3 scripts/phase5/run_enforcement_experiment.py --h3-trace --h3-trace-reps 3",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/phase7/statistical_analysis.json",
       "sha256": "b9369925ba5f438a6d99bd20ab5afddd793cbdb2e07663810c838d59bd374c3e",
       "size_bytes": 28915,
-      "mtime": "2026-09-27T10:04:55.334574+00:00",
+      "mtime": "2026-09-27T10:41:28.362482+00:00",
       "produced_by_script": "scripts/phase7/analyze_and_plot.py",
       "command": "python3 scripts/phase7/analyze_and_plot.py",
-      "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/propagation/CORPUS_METHODOLOGY.md",
       "sha256": "98eda50a3c1e4b609d3ab527bccf16dd8c237f96b6d81c0731277c626b22717c",
       "size_bytes": 4389,
-      "mtime": "2026-08-09T05:35:28.997608+00:00",
+      "mtime": "2026-09-27T10:04:43.508621+00:00",
       "produced_by_script": "scripts/phase2/collect_corpus.py",
       "command": "python3 scripts/phase2/collect_corpus.py (+ manual methodology write-up)",
       "git_last_commit": "4060b6231db6ac2e689214ef88c78015bfa022c5"
@@ -322,7 +475,7 @@
       "path": "results/propagation/propagation_distributions.json",
       "sha256": "02f4f6bbde65deec40adc5e6b7fd835155e922c4a50cffeb7c4d55effeee1dee",
       "size_bytes": 5614,
-      "mtime": "2026-08-10T13:52:09.650916+00:00",
+      "mtime": "2026-09-27T10:04:43.515625+00:00",
       "produced_by_script": "scripts/phase2/analyze_propagation.py",
       "command": "python3 scripts/phase2/analyze_propagation.py",
       "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
@@ -331,25 +484,25 @@
       "path": "results/scalability/phase_decomposition_n30_tau5.json",
       "sha256": "cc775ad43cfc7a467e024760b06cd631d1b7362ec425c1540959b481331cbcab",
       "size_bytes": 908,
-      "mtime": "2026-09-27T10:04:55.375335+00:00",
+      "mtime": "2026-09-27T10:41:28.399977+00:00",
       "produced_by_script": "scripts/phase6/run_phase_decomposition_experiment.py",
       "command": "python3 scripts/phase6/run_phase_decomposition_experiment.py --n 30 --tau-s 5 --out phase_decomposition_n30_tau5.json",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/scalability/scalability_matrix_trg-v4-final.jsonl",
       "sha256": "4d89276d997bdec87cf6ffa581435f17aef1f7142f6a11f1dd01cb2b1863cd80",
       "size_bytes": 131220,
-      "mtime": "2026-09-27T10:04:55.407752+00:00",
+      "mtime": "2026-09-27T10:41:28.428120+00:00",
       "produced_by_script": "scripts/phase6/run_final_scalability_matrix.py",
       "command": "python3 scripts/phase6/run_final_scalability_matrix.py --workers 1 2 4 8 --resources 10 20 40 80 --reps 10 --measure-window-s 10",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/scalability/scalability_trials.jsonl",
       "sha256": "e82580bc7bf97c4ce6d7fc241bd5d0dc3ce748d7853d484917ed166844a3ba3a",
       "size_bytes": 11552,
-      "mtime": "2026-08-10T13:24:58.821639+00:00",
+      "mtime": "2026-09-27T10:04:43.523627+00:00",
       "produced_by_script": "scripts/phase6/run_scalability_experiment.py",
       "command": "python3 scripts/phase6/run_scalability_experiment.py --rate-sweep --n-sweep [--strategy X] (2026-08-09, pre-strict-tau code; kept for its own real, disclosed comparison)",
       "git_last_commit": "da04e1c25a1e94268107aafd124673ac04683268"
@@ -358,64 +511,64 @@
       "path": "results/scalability/scalability_trials_v2.jsonl",
       "sha256": "d2a6073169bf766b8d6d4cd9e488b42f87135a2dfd439f548b226d7bd592d334",
       "size_bytes": 11453,
-      "mtime": "2026-09-27T10:04:55.435810+00:00",
+      "mtime": "2026-09-27T10:41:28.449842+00:00",
       "produced_by_script": "scripts/phase6/run_scalability_experiment.py",
       "command": "python3 scripts/phase6/run_scalability_experiment.py --out scalability_trials_v2.jsonl (2026-08-11, strict-tau rerun) + a direct run_configuration(30,5,'nsweep-n30-tau5-concurrency4-v2') call with the manager at --max-concurrent-reconciles=4",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/scheduling/matched_budget_scheduler_trg-v4-final.jsonl",
       "sha256": "9d3cef84d6ed874cd5fc243918bfa452d1a4367bda7868e26bc872118b6f4536",
       "size_bytes": 131592,
-      "mtime": "2026-09-27T10:04:55.468687+00:00",
+      "mtime": "2026-09-27T10:41:28.482311+00:00",
       "produced_by_script": "scripts/phase4/run_matched_budget_scheduler_experiment.py",
       "command": "python3 scripts/phase4/run_matched_budget_scheduler_experiment.py --n 30 --budgets 6.0 12.0",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/scheduling/scheduler_comparison.jsonl",
       "sha256": "360ed8a6a40b4ee49bf44bb161ee7407861cb2ff23afb9fc749ae7673e24e6c5",
       "size_bytes": 25276,
-      "mtime": "2026-09-27T10:04:55.496845+00:00",
+      "mtime": "2026-09-27T10:41:28.509612+00:00",
       "produced_by_script": "scripts/phase4/run_scheduler_experiment.py",
       "command": "python3 scripts/phase4/run_scheduler_experiment.py --n 10",
-      "git_last_commit": "76e82eb3eef99d512a49471b17112211e24bb036"
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/scheduling/scheduler_comparison_deduped_n10.json",
       "sha256": "1c2e8ec846651aff6d56ca52201b006a17e4b35b29dccb7d332312c7c3928c00",
       "size_bytes": 1473,
-      "mtime": "2026-09-27T10:21:46.661254+00:00",
+      "mtime": "2026-09-27T10:41:28.525667+00:00",
       "produced_by_script": "scripts/phase4/dedupe_scheduler_trials.py",
       "command": "python3 scripts/phase4/dedupe_scheduler_trials.py",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/scheduling/scheduler_comparison_deduped_n30.json",
       "sha256": "1d0ac47c34334b1aab1fe06d2d8903962d63bd523a46ec0f5c00f5b648e33f22",
       "size_bytes": 1479,
-      "mtime": "2026-09-27T10:21:46.675885+00:00",
+      "mtime": "2026-09-27T10:41:28.541394+00:00",
       "produced_by_script": "scripts/phase4/run_scheduler_experiment.py",
       "command": "python3 scripts/phase4/run_scheduler_experiment.py",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/scheduling/scheduler_comparison_deduped_n30.jsonl",
       "sha256": "411339e66a1fe7fee76e9387103e79065778c070e28f5930eb891edd91b19817",
       "size_bytes": 62961,
-      "mtime": "2026-09-27T10:04:55.593651+00:00",
+      "mtime": "2026-09-27T10:41:28.561263+00:00",
       "produced_by_script": "scripts/phase4/dedupe_scheduler_trials.py",
       "command": "python3 scripts/phase4/dedupe_scheduler_trials.py --raw scheduler_comparison_n30.jsonl --out scheduler_comparison_deduped_n30.json --out-flat scheduler_comparison_deduped_n30.jsonl",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     },
     {
       "path": "results/scheduling/scheduler_comparison_n30.jsonl",
       "sha256": "411339e66a1fe7fee76e9387103e79065778c070e28f5930eb891edd91b19817",
       "size_bytes": 62961,
-      "mtime": "2026-09-27T10:04:55.604741+00:00",
+      "mtime": "2026-09-27T10:41:28.581950+00:00",
       "produced_by_script": "scripts/phase4/run_scheduler_experiment.py",
       "command": "python3 scripts/phase4/run_scheduler_experiment.py --n 30 --out scheduler_comparison_n30.jsonl",
-      "git_last_commit": null
+      "git_last_commit": "bca220d23be917ca258c374c0cb0385f93516b3f"
     }
   ]
 }

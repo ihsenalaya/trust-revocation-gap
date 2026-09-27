@@ -100,7 +100,7 @@ def summarize_e5(rows: list[dict]) -> dict:
     return out
 
 
-def main() -> int:
+def build_summary() -> dict:
     summary = {
         "campaign_id": CAMPAIGN_ID,
         "sources": {key: str(path.relative_to(BASE)) for key, path in PATHS.items()},
@@ -110,6 +110,21 @@ def main() -> int:
         "E4_matched_budget_scheduler": summarize_e4(load_jsonl(PATHS["e4"])),
         "E5_scalability_matrix": summarize_e5(load_jsonl(PATHS["e5"])),
     }
+    return summary
+
+
+def main() -> int:
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    summary = build_summary()
+    if args.check:
+        if not OUT_PATH.exists() or json.loads(OUT_PATH.read_text()) != summary:
+            print("FAIL: v4 summary is missing or stale")
+            return 1
+        print("PASS: v4 summary matches archived observations")
+        return 0
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(OUT_PATH.relative_to(BASE))

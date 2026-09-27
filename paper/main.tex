@@ -7,7 +7,6 @@
 \usepackage{array}
 \usepackage{multirow}
 \usepackage{microtype}
-\usepackage{siunitx}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
 \usepackage{xcolor}
@@ -20,7 +19,6 @@
 \journal{Computers \& Security}
 \biboptions{sort&compress}
 \setlength{\bibsep}{0pt}
-\sisetup{detect-all,round-mode=places,round-precision=2}
 \setlength{\tabcolsep}{5pt}
 \emergencystretch=2em
 \newcommand{\TRG}{\mathrm{TRG}}
@@ -574,7 +572,7 @@ To answer RQ5, we evaluate controller performance across the full $4\times4$ mat
 Workers & Total (ms) & Queue (ms) & Collector (ms) & CPU (m) & Memory (MiB) \\
 \midrule
 1 & 36.15 & 16.85 & 6.28 & 99.0 & 19.0 \\
-2 & 20.13 & 0.19 & 6.12 & 90.0 & 18.0 \\
+2 & 20.13 & 0.19 & 6.11 & 90.0 & 18.0 \\
 4 & 20.08 & 0.04 & 6.14 & 83.5 & 18.0 \\
 8 & 20.66 & 0.04 & 6.24 & 110.5 & 18.5 \\
 \bottomrule
@@ -648,7 +646,7 @@ Additional workers provide diminishing latency reduction after queue wait is min
 
 \textbf{Platform-dependent timing.} The controlled campaigns were executed on the WSL2 and two-node \texttt{kind} environment specified in Section~\ref{sec:environment}. Absolute intervals that include Kubernetes scheduling, object propagation, container-runtime activity, networking, and controller execution are consequently properties of the evaluated platform configuration. The TRG event definitions and temporal decomposition do not depend on WSL2 or \texttt{kind}; absolute latency values are reported for the measured environment rather than as platform-independent constants.
 
-\textbf{Workload termination configuration.} Eviction latency depends on the termination behavior of the evaluated workload. All eviction measurements used a BusyBox container running \texttt{sleep} under the default 30~s grace period. The absolute enforcement tail is therefore specific to this configuration; it was not measured under shorter grace periods or with workloads that handle \texttt{SIGTERM}.
+\textbf{Workload termination configuration.} Eviction latency depends on the termination behavior of the evaluated workload. All eviction measurements in the main evaluation used a BusyBox container running \texttt{sleep} under the default 30~s grace period. The absolute enforcement tail is therefore specific to this configuration; the main evaluation did not measure shorter grace periods or workloads that handle \texttt{SIGTERM}. The software archive also includes a later exploratory termination-profile supplement, with separate API and container-runtime endpoints. Its corrected default profile was collected after the other profiles, and two recorded UTC stability windows remain unresolved. These supplementary observations are not pooled with the main evaluation.
 
 \textbf{Timestamp resolution.} Controller observation and state timestamps obtained from Kubernetes server-side state have coarser resolution than the local microsecond timestamps used by the experiment process. One $t_{avail}\rightarrow t_{obs}$ sample is therefore negative by less than one second. The raw value is retained, the minimum is not used as a causal latency estimate, and the principal conclusions use medians and the continuously recorded $t_0\rightarrow t_{eff}$ intervals.
 

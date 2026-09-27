@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Verifies results/MANIFEST.json against the real files on disk (every
 SHA-256 recomputed, not trusted from the manifest itself), and
-cross-checks every results path cited in paper/TRACEABILITY.md against a
+cross-checks every results path cited in RESULT_TRACEABILITY.md against a
 manifest entry.
 
 Exit code 0 only if every check passes. If paper/main.tex or
-paper/TRACEABILITY.md is missing, the paper cross-check is reported as
-NOT_RUN rather than silently skipped.
+RESULT_TRACEABILITY.md is missing, the paper cross-check fails rather than silently skipping coverage.
 """
 import hashlib
 import json
@@ -16,7 +15,7 @@ import sys
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST_PATH = BASE / "results" / "MANIFEST.json"
-TRACEABILITY_PATH = BASE / "paper" / "TRACEABILITY.md"
+TRACEABILITY_PATH = BASE / "RESULT_TRACEABILITY.md"
 PAPER_PATH = BASE / "paper" / "main.tex"
 
 
@@ -51,7 +50,7 @@ def verify_no_orphan_result_files(manifest):
 def verify_paper_claims_against_manifest():
     """Reports NOT_RUN (not a failure) if the paper files are missing."""
     if not PAPER_PATH.exists() or not TRACEABILITY_PATH.exists():
-        return "NOT_RUN", ["paper/main.tex and/or paper/TRACEABILITY.md not found - this check is not applicable, not a failure."]
+        return "FAIL", ["paper/main.tex and/or RESULT_TRACEABILITY.md not found - required traceability input is missing."]
     manifest = json.loads(MANIFEST_PATH.read_text())
     manifest_paths = {e["path"] for e in manifest["entries"]}
     traceability_text = TRACEABILITY_PATH.read_text()

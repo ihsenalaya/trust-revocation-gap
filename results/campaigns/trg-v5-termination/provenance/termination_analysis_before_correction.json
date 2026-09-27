@@ -1,0 +1,179 @@
+{
+  "campaign_id": "trg-v5-termination",
+  "n_by_profile": {
+    "default": 30,
+    "grace0": 30,
+    "sigterm": 30
+  },
+  "default": {
+    "trg_total_s": {
+      "n": 30,
+      "median": 36.966538,
+      "iqr_low": 36.67483925,
+      "iqr_high": 37.22660875,
+      "mean": 36.949591866666665,
+      "p95": 37.47037445
+    },
+    "state_to_effective_s": {
+      "n": 30,
+      "median": 33.1453735,
+      "iqr_low": 32.50656175,
+      "iqr_high": 33.551761500000005,
+      "mean": 33.07594413333333,
+      "p95": 33.788768600000004
+    },
+    "state_to_delete_request_s": {
+      "n": 30,
+      "median": 0.0,
+      "iqr_low": -10.0,
+      "iqr_high": 0.0,
+      "mean": -6.466666666666667,
+      "p95": 0.0
+    },
+    "delete_request_to_pod_gone_s": {
+      "n": 30,
+      "median": 31.801376,
+      "iqr_low": 31.3876035,
+      "iqr_high": 41.397048,
+      "mean": 38.02392306666667,
+      "p95": 55.6851458
+    },
+    "pod_gone_to_effective_s": {
+      "n": 30,
+      "median": 1.5893875,
+      "iqr_low": 1.2951407499999998,
+      "iqr_high": 1.6612635,
+      "mean": 1.5186877333333333,
+      "p95": 1.73033935
+    },
+    "state_to_runtime_stop_s": {
+      "n": 30,
+      "median": 30.7328915,
+      "iqr_low": 30.576421250000003,
+      "iqr_high": 31.01866925,
+      "mean": 30.800879966666667,
+      "p95": 31.5270614
+    },
+    "grace_period_share_of_state_to_effective": {
+      "n": 30,
+      "median": 0.9597455400181016,
+      "iqr_low": 0.9502336483911216,
+      "iqr_high": 1.265587035218454,
+      "mean": 1.1503659175959904,
+      "p95": 1.6911693361396396
+    }
+  },
+  "grace0": {
+    "trg_total_s": {
+      "n": 30,
+      "median": 6.528582,
+      "iqr_low": 6.3634027500000006,
+      "iqr_high": 6.78854675,
+      "mean": 6.583791066666667,
+      "p95": 7.137602300000001
+    },
+    "state_to_effective_s": {
+      "n": 30,
+      "median": 2.7497534999999997,
+      "iqr_low": 2.48989325,
+      "iqr_high": 3.0266505,
+      "mean": 2.7197343333333333,
+      "p95": 3.21661965
+    },
+    "state_to_delete_request_s": {
+      "n": 0
+    },
+    "delete_request_to_pod_gone_s": {
+      "n": 0
+    },
+    "pod_gone_to_effective_s": {
+      "n": 30,
+      "median": 1.6548405,
+      "iqr_low": 1.5634854999999999,
+      "iqr_high": 1.7024845,
+      "mean": 1.5889827,
+      "p95": 1.7757681000000003
+    },
+    "state_to_runtime_stop_s": {
+      "n": 30,
+      "median": 3.0050625,
+      "iqr_low": 2.8107485000000003,
+      "iqr_high": 3.166038,
+      "mean": 3.0062192,
+      "p95": 3.5764865500000003
+    }
+  },
+  "sigterm": {
+    "trg_total_s": {
+      "n": 30,
+      "median": 7.172067999999999,
+      "iqr_low": 7.01661075,
+      "iqr_high": 7.4550945,
+      "mean": 7.289259833333333,
+      "p95": 8.01054105
+    },
+    "state_to_effective_s": {
+      "n": 30,
+      "median": 3.439257,
+      "iqr_low": 3.1399957499999998,
+      "iqr_high": 3.7003137500000003,
+      "mean": 3.4339147666666667,
+      "p95": 4.24379905
+    },
+    "state_to_delete_request_s": {
+      "n": 28,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "mean": 0.0,
+      "p95": 0.0
+    },
+    "delete_request_to_pod_gone_s": {
+      "n": 28,
+      "median": 1.9244094999999999,
+      "iqr_low": 1.5281525,
+      "iqr_high": 2.066098,
+      "mean": 1.8776917499999999,
+      "p95": 2.4614015
+    },
+    "pod_gone_to_effective_s": {
+      "n": 30,
+      "median": 1.6060995,
+      "iqr_low": 1.5461245,
+      "iqr_high": 1.63908925,
+      "mean": 1.5927523,
+      "p95": 1.8139159
+    },
+    "state_to_runtime_stop_s": {
+      "n": 30,
+      "median": 0.989155,
+      "iqr_low": 0.7568097500000001,
+      "iqr_high": 1.2819635,
+      "mean": 1.0269492333333334,
+      "p95": 1.6490493000000002
+    }
+  },
+  "comparisons": {
+    "default_vs_grace0_state_to_effective": {
+      "n_a": 30,
+      "n_b": 30,
+      "u": 900.0,
+      "p": 3.019859359162157e-11,
+      "cliffs_delta": 1.0
+    },
+    "default_vs_sigterm_state_to_effective": {
+      "n_a": 30,
+      "n_b": 30,
+      "u": 900.0,
+      "p": 3.019859359162157e-11,
+      "cliffs_delta": 1.0
+    },
+    "grace0_vs_sigterm_state_to_effective": {
+      "n_a": 30,
+      "n_b": 30,
+      "u": 111.0,
+      "p": 5.599907101277584e-07,
+      "cliffs_delta": -0.7533333333333333
+    }
+  }
+}

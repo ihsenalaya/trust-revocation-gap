@@ -1,0 +1,43 @@
+# In-cluster deployment of the controlled evidence source (evidence_source.py).
+# Build and load the image first:
+#   docker build -t phase10-evidence-source:local scripts/phase10/
+#   kind load docker-image phase10-evidence-source:local --name trustgap
+# After the Pod is Ready, pin its public key in the operator's ConfigMap
+# (trustgap-controlled-evidence, same namespace as the ArtifactTrustAssessments):
+#   baseURL=http://phase10-evidence-source.default.svc.cluster.local:8765
+#   trustedPublicKeyB64=<public_key_b64 returned by GET /pubkey>
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: phase10-evidence-source
+  namespace: default
+  labels:
+    app: phase10-evidence-source
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: phase10-evidence-source
+  template:
+    metadata:
+      labels:
+        app: phase10-evidence-source
+    spec:
+      containers:
+      - name: evidence-source
+        image: phase10-evidence-source:local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8765
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: phase10-evidence-source
+  namespace: default
+spec:
+  selector:
+    app: phase10-evidence-source
+  ports:
+  - port: 8765
+    targetPort: 8765

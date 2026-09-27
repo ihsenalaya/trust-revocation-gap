@@ -30,7 +30,7 @@ SCHED_PATH = BASE / "results" / "scheduling" / f"matched_budget_scheduler_{CAMPA
 SCALE_PATH = BASE / "results" / "scalability" / f"scalability_matrix_{CAMPAIGN_ID}.jsonl"
 
 PAPER = BASE / "paper" / "main.tex"
-PAPER_TRACE = BASE / "paper" / "TRACEABILITY.md"
+PAPER_TRACE = BASE / "RESULT_TRACEABILITY.md"
 
 
 def load_jsonl(path: pathlib.Path) -> list[dict]:
@@ -393,6 +393,12 @@ def main() -> int:
         metadata_path.exists() and json.loads(metadata_path.read_text()).get("campaign_id") == CAMPAIGN_ID,
         f"campaign metadata at {metadata_path.relative_to(BASE)}",
     )
+    for path, expected in [(E2E_PATH, 30), (EVICT_PATH, 30), (QUAR_PATH, 30), (SCHED_PATH, 120), (SCALE_PATH, 160)]:
+        rows = load_jsonl(path)
+        ids = [r.get("run_id") for r in rows]
+        valid = (len(rows) == expected and len(set(ids)) == expected and None not in ids
+                 and all(r.get("status") == "ok" and r.get("campaign_id") == CAMPAIGN_ID for r in rows))
+        g.gate("GATE-ACCOUNTING-" + path.stem, valid, "exact sample count, unique run IDs, successful current-campaign records")
     gate_e2e(g)
     gate_eviction(g)
     gate_quarantine(g)

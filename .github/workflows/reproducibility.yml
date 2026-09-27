@@ -1,39 +1,42 @@
 name: Reproducibility check
 
-# Deterministic, network-independent reproducibility checks that can run on
-# a hosted runner: operator unit tests, the offline fault-bench replay
-# (bench/traces/*.json, no network dependency by construction), and the
-# traceability manifest check. The live kind-cluster experiments
-# (scripts/phase2, phase4-6, phase10) are deliberately not re-run here: they
-# require a multi-hour session against live external APIs and a real
-# cluster, and re-running them on a hosted runner would not add
-# reproducibility evidence beyond the recorded traces and results/.
-
 on:
   workflow_dispatch: {}
   push:
     branches: [main]
+  pull_request: {}
 
 jobs:
   reproducibility:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-go@v5
         with:
           go-version: '1.25'
-
-      - name: Unit tests (operator)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install analysis dependencies
+        run: python -m pip install -r requirements-analysis.txt
+      - name: Install isolated controller-test assets
+        run: python scripts/setup_envtest.py
+      - name: Operator tests (isolated envtest, no experiment cluster)
         working-directory: operator
         run: go test ./...
-
-      - name: Offline fault-bench replay (F01-F19, no network)
+      - name: Offline fault-bench replay (F01-F19)
         working-directory: operator
         run: |
-          for f in ../bench/traces/*.json; do
-            go run ./cmd/bench replay "$f"
-          done
-
-      - name: Traceability check
-        run: python3 scripts/verify_traceability.py
+          go build -o bin/trg-bench ./cmd/bench
+          for f in ../bench/traces/*.json; do bin/trg-bench replay "$f" || exit 1; done
+      - name: Signed evidence-source test
+        run: python scripts/phase10/test_evidence_source.py
+      - name: Validator regression tests
+        run: python -m unittest discover -s scripts/tests -v
+      - name: Archived data and manuscript checks
+        run: |
+          python scripts/verify_traceability.py
+          python scripts/validate_final_campaign.py
+          python scripts/summarize_trg_v4_final.py --check
+          python scripts/validate_termination_campaign.py
+          python scripts/phase10/analyze_termination_campaign.py --check

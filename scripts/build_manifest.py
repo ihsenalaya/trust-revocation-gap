@@ -52,6 +52,35 @@ PRODUCER_MAP = {
     "results/scheduling/matched_budget_scheduler_trg-v4-final.jsonl": ("scripts/phase4/run_matched_budget_scheduler_experiment.py", "python3 scripts/phase4/run_matched_budget_scheduler_experiment.py --n 30 --budgets 6.0 12.0"),
     "results/scalability/scalability_matrix_trg-v4-final.jsonl": ("scripts/phase6/run_final_scalability_matrix.py", "python3 scripts/phase6/run_final_scalability_matrix.py --workers 1 2 4 8 --resources 10 20 40 80 --reps 10 --measure-window-s 10"),
 }
+# v5 provenance is explicit: original records are not silently regenerated.
+V5 = "results/campaigns/trg-v5-termination/"
+RUNNER = "scripts/phase10/run_digest_postcondition_experiment.py"
+for profile in ["default", "grace0", "sigterm"]:
+    suffix = "" if profile == "default" else "_" + profile
+    PRODUCER_MAP[f"results/phase10/e2e_trials_trg-v5-termination{suffix}.jsonl"] = (
+        RUNNER, f"python3 {RUNNER} --mode e2e --n 30 --termination-profile {profile} --campaign-id trg-v5-termination (see retained_dataset_provenance.json for original order and corrected default rerun)")
+PRODUCER_MAP["results/phase10/e2e_trials_trg-v5-termination.jsonl.contaminated_bak"] = (
+    "historical pre-correction runner", "original default series; preserved backup, excluded from active analysis")
+PRODUCER_MAP[V5 + "termination_analysis.json"] = (
+    "scripts/phase10/analyze_termination_campaign.py", "python3 scripts/phase10/analyze_termination_campaign.py")
+for name in ["campaign.log", "campaign_metadata.json", "run_order.jsonl"]:
+    PRODUCER_MAP[V5 + name] = ("scripts/phase10/run_termination_campaign.py",
+        "python3 scripts/phase10/run_termination_campaign.py --rounds 30 --campaign-id trg-v5-termination (original campaign, before corrected default rerun)")
+PRODUCER_MAP[V5 + "rerun_default.log"] = (RUNNER,
+    "corrected default runner stderr; command documented in campaign README")
+for name in ["README.md", "retained_dataset_provenance.json"]:
+    PRODUCER_MAP[V5 + name] = ("archival preparation from preserved observations",
+        "manual chronology and limitation disclosure; hashes verified by scripts/validate_termination_campaign.py")
+for name in ["audit/verification_report.md", "audit/termination_analysis_recomputed.json"]:
+    PRODUCER_MAP[V5 + name] = ("initial audit of existing results",
+        "offline audit and recomputation before packaging; historical snapshot, not current analysis")
+for name in ["run_digest_postcondition_experiment.py", "run_termination_campaign.py", "analyze_termination_campaign.py"]:
+    PRODUCER_MAP[V5 + "provenance/" + name] = ("audit-time source snapshot",
+        "byte-preserving copy of scripts/phase10/" + name + " before packaging changes")
+PRODUCER_MAP[V5 + "provenance/termination_analysis_before_correction.json"] = (
+    "original analysis on contaminated default data", "byte-preserving copy of the stale original summary; excluded from active analysis")
+
+
 FIGURE_PRODUCER = ("scripts/phase7/make_figures.py", "python3 scripts/phase7/make_figures.py")
 
 
