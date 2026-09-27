@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Phase 2 step 2: enumerate real vulnerabilities per corpus image using the
-real, installed `grype` binary (version pinned in CAPABILITIES.md) against
+real, installed `grype` binary (version listed in README.md) against
 each image's digest-pinned reference (never a floating tag, so results are
 reproducible against the exact bytes scanned).
 
@@ -8,8 +8,8 @@ This step's job is discovery (which vulnerability IDs affect which images),
 not timestamps — per-vulnerability multi-source timestamps are collected
 separately (collect_vuln_timestamps.py) by querying OSV/NVD/GHSA directly,
 because copying dates out of grype's local vulnerability DB would be
-trusting a secondary mirror's snapshot, not "querying the API" as the
-mission requires.
+trusting a secondary mirror's snapshot rather than querying the source
+APIs directly.
 
 Grype's own DB version/build date is recorded once per run (not per image)
 so any later claim of the form "found by the scanner used" is traceable to

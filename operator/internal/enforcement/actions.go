@@ -1,5 +1,4 @@
-// Package enforcement implements the five actions named in the mission
-// brief: audit, block-new-replicas, prevent-rollout, quarantine, evict.
+// Package enforcement implements the five enforcement actions: audit, block-new-replicas, prevent-rollout, quarantine, evict.
 // Each is a real Kubernetes API operation — there is no "simulate eviction"
 // mode; if the API call fails, Apply returns the real error.
 package enforcement
@@ -21,8 +20,9 @@ import (
 )
 
 const (
-	labelQuarantined = "trustgap.io/quarantined"
-	annBlockScaleUp  = "trustgap.io/block-new-replicas"
+	labelQuarantined  = "trustgap.io/quarantined"
+	annBlockScaleUp   = "trustgap.io/block-new-replicas"
+	annEvictScaleZero = "trustgap.io/evict-scaled-to-zero"
 )
 
 // Executor applies enforcement actions against the workload named by a
@@ -71,8 +71,7 @@ func (e Executor) getDeployment(ctx context.Context, w trustv1alpha1.WorkloadRef
 // running (and functioning) replicas untouched.
 //
 // It deliberately does NOT use dep.Status.ReadyReplicas: a first version
-// did, and a real run against a real kind cluster (FAILURES.md
-// F-2026-08-08-07) caught that field reading 0 immediately after the
+// did, and a real run against a real kind cluster caught that field reading 0 immediately after the
 // Deployment had already reported Available — most likely a controller-
 // runtime informer-cache lag on a freshly-started manager — which patched
 // spec.Replicas to 0 and terminated a genuinely healthy workload. That is
@@ -157,20 +156,39 @@ func (e Executor) quarantine(ctx context.Context, w trustv1alpha1.WorkloadRef) e
 	return nil
 }
 
-// evict calls the real Eviction subresource (policy/v1) for every pod
-// belonging to the workload — the same API `kubectl drain` uses, which
-// respects PodDisruptionBudgets rather than force-deleting.
+// evict removes the revoked artifact from a Deployment rather than only
+// deleting the current Pod objects. A plain Eviction against a Deployment is
+// insufficient for a digest-based security postcondition: the Deployment
+// controller can immediately create replacement Pods using the same revoked
+// image. Therefore this action first scales the Deployment to zero desired
+// replicas, then calls the real Eviction subresource for the Pods observed
+// before the scale-down. The result is the security-relevant postcondition
+// the eviction experiment checks: no Running Pod remains using the revoked digest.
 func (e Executor) evict(ctx context.Context, w trustv1alpha1.WorkloadRef) error {
 	pods, err := e.listWorkloadPods(ctx, w)
 	if err != nil {
 		return err
+	}
+	dep, err := e.getDeployment(ctx, w)
+	if err != nil {
+		return err
+	}
+	patch := client.MergeFrom(dep.DeepCopy())
+	zero := int32(0)
+	dep.Spec.Replicas = &zero
+	if dep.Annotations == nil {
+		dep.Annotations = map[string]string{}
+	}
+	dep.Annotations[annEvictScaleZero] = "true"
+	if err := e.Client.Patch(ctx, dep, patch); err != nil {
+		return fmt.Errorf("scaling deployment %s/%s to zero before eviction: %w", w.Namespace, w.Name, err)
 	}
 	for i := range pods {
 		p := &pods[i]
 		eviction := &policyv1.Eviction{
 			ObjectMeta: metav1.ObjectMeta{Name: p.Name, Namespace: p.Namespace},
 		}
-		if err := e.Client.SubResource("eviction").Create(ctx, p, eviction); err != nil {
+		if err := e.Client.SubResource("eviction").Create(ctx, p, eviction); err != nil && !apierrors.IsNotFound(err) {
 			return fmt.Errorf("evicting pod %s/%s: %w", p.Namespace, p.Name, err)
 		}
 	}

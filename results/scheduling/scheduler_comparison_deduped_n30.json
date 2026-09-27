@@ -1,0 +1,46 @@
+{
+  "_method": "For each (strategy, rep), the last record in the raw JSONL wins (a retry after a real infra error supersedes that error, including one caused by a real etcd timeout crash mid-run, resumed rather than restarted). Raw file is untouched.",
+  "_source": "results/scheduling/scheduler_comparison_n30.jsonl",
+  "strategies": {
+    "PeriodicUniform": {
+      "n_trials": 30,
+      "n_infra_errors_superseded_by_retry": 0,
+      "detected": "30/30",
+      "tau_compliant": "10/30",
+      "median_delta_rec_s": 5.45,
+      "mean_excess_over_tau_s": 0.425
+    },
+    "NaiveRecheckAll": {
+      "n_trials": 30,
+      "n_infra_errors_superseded_by_retry": 0,
+      "detected": "30/30",
+      "tau_compliant": "0/30",
+      "median_delta_rec_s": 30.12,
+      "mean_excess_over_tau_s": 25.15
+    },
+    "Hybrid": {
+      "n_trials": 30,
+      "n_infra_errors_superseded_by_retry": 0,
+      "detected": "30/30",
+      "tau_compliant": "0/30",
+      "median_delta_rec_s": 50.25,
+      "mean_excess_over_tau_s": 45.504
+    },
+    "Adaptive": {
+      "n_trials": 30,
+      "n_infra_errors_superseded_by_retry": 0,
+      "detected": "30/30",
+      "tau_compliant": "20/30",
+      "median_delta_rec_s": 3.75,
+      "mean_excess_over_tau_s": 0.689
+    },
+    "EventDriven": {
+      "n_trials": 30,
+      "n_infra_errors_superseded_by_retry": 0,
+      "detected": "0/30",
+      "tau_compliant": "n/a",
+      "median_delta_rec_s": null,
+      "mean_excess_over_tau_s": null
+    }
+  }
+}

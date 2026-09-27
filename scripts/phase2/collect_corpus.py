@@ -53,8 +53,8 @@ def fetch(url, dest_stub):
     raw_path = RAW_DIR / f"{dest_stub}.json"
     meta_path = RAW_DIR / f"{dest_stub}.meta.json"
     if raw_path.exists() and meta_path.exists():
-        # Already collected in a previous run — respect the cache, per the
-        # mission's quota-management rule, rather than re-fetching.
+        # Already collected in a previous run — respect the cache (API quota
+        # management) rather than re-fetching.
         return json.loads(raw_path.read_text())
 
     req = urllib.request.Request(url, headers={"User-Agent": "trust-revocation-gap-research/1.0"})

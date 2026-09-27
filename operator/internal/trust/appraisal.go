@@ -81,7 +81,7 @@ func (s *Source) RecordSuccess(ev Evidence) {
 func (s *Source) RecordFailure() {}
 
 // Observation is a per-source appraisal result, carrying enough information
-// for the mandatory instrumentation required by the mission brief: which
+// for the mandatory transition instrumentation: which
 // source produced the binding (most conservative) verdict, and how old its
 // evidence was when the decision was made.
 type Observation struct {
@@ -126,7 +126,7 @@ func (s *Source) Appraise(now time.Time, policy StalenessPolicy) Observation {
 // CompositeWithExplanation folds Meet over all observations and additionally
 // identifies the binding observation — the (first, in input order)
 // observation whose State equals the composite — so the caller can emit the
-// instrumentation event the mission requires: "transitioned to X because
+// instrumentation event: "transitioned to X because
 // source S reported state Y at evidence age A". Ties are broken by input
 // order deterministically; when several sources are equally conservative,
 // the first one supplied is reported as binding.

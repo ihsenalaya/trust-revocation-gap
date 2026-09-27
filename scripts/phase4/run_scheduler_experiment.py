@@ -84,6 +84,47 @@ def poll_until(predicate, timeout, interval=POLL_INTERVAL, since=None):
     return None, None
 
 
+def parse_iso(s):
+    if not s:
+        return None
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def wait_proc_split(ata_obj, fault_start_iso):
+    """Timepoint decomposition (model/TIMEPOINT_DECOMPOSITION_ASSESSMENT.md): splits
+    delta_rec's scheduling-cadence component out as delta_wait
+    (t_observed - t_available), using sourceStates[].evidenceTimestamp as
+    t_observed (the collector stamps Evidence.Timestamp at its own fetch
+    time - operator/internal/collector/revocation.go) and the fault-inject
+    instant as t_available (valid for this ConfigMap-backed fault: no real
+    external propagation stage, see the assessment doc). Returns None if
+    the field is missing rather than guessing.
+
+    delta_proc (t_state - t_observed) was attempted and DROPPED: a smoke
+    test found status.lastTransition.timestamp uses the reconcile's own
+    *start*-time (`now := time.Now()` at
+    operator/internal/controller/artifacttrustassessment_controller.go:130),
+    captured before that reconcile's per-source collector fetch runs - so
+    it is structurally earlier than evidenceTimestamp for the very source
+    that caused the transition, making a naive t_state - t_observed
+    negative by construction, not by measurement. Reporting it would be
+    exactly the kind of unexamined number this study does not report. Fixing this for real needs a new field written right before
+    the status write (or moving the `now` capture), which is an operator
+    code change out of scope for this rerun; recorded as a disclosed
+    instrumentation gap rather than papered over with a fabricated number.
+    """
+    status = (ata_obj or {}).get("status", {})
+    t_available = parse_iso(fault_start_iso)
+    t_observed = None
+    for src in status.get("sourceStates", []):
+        if src.get("type") == "Revocation":
+            t_observed = parse_iso(src.get("evidenceTimestamp"))
+            break
+    if t_available is None or t_observed is None:
+        return None
+    return (t_observed - t_available).total_seconds()
+
+
 def set_revoked_identity(identity, revoked):
     cm = get_json("configmap", "trustgap-revoked-identities")
     data = cm.get("data") or {}
@@ -149,7 +190,7 @@ def metrics_text():
     """Reads the operator's live /metrics via a short-lived port-forward.
     A fresh port-forward per read (not held open) avoids leaking
     background processes across trials — the same crash-safety concern
-    already logged for this session's long-running jobs (FAILURES.md)."""
+    that applies to every long-running experiment job."""
     pod = run(["-n", "operator-system", "get", "pod", "-l", "control-plane=controller-manager",
                "-o", "jsonpath={.items[0].metadata.name}"]).stdout.strip()
     proc = subprocess.Popen(
@@ -206,25 +247,40 @@ def run_trial(strategy, rep):
         calls_before = collector_calls_total(before_text, strategy)
 
         fault_start = time.monotonic()
+        fault_start_iso = now_iso()
         set_revoked_identity(CHAINGUARD_IDENTITY, revoked=True)
 
-        elapsed_detect, _ = poll_until(
-            lambda: (get_json("artifacttrustassessment", name) or {}).get("status", {}).get("trustState") == "REVOKED",
-            timeout=detect_timeout, since=fault_start)
+        def check_revoked():
+            obj = get_json("artifacttrustassessment", name)
+            if obj and obj.get("status", {}).get("trustState") == "REVOKED":
+                return obj
+            return None
+
+        elapsed_detect, detected_obj = poll_until(check_revoked, timeout=detect_timeout, since=fault_start)
         trial["delta_rec_s"] = elapsed_detect
         trial["detected"] = elapsed_detect is not None
+        if detected_obj is not None:
+            trial["delta_wait_s"] = wait_proc_split(detected_obj, fault_start_iso)
 
         after_text = metrics_text()
         calls_after = collector_calls_total(after_text, strategy)
         trial["external_calls_during_trial"] = calls_after - calls_before
 
         tau = float(STALENESS_BUDGET.rstrip("s"))
+        # Strict compliance: compliant iff
+        # measured_age <= tau, full stop. No silent slack (2*tau, 1.5*tau,
+        # etc.) is applied here. Any real excess over tau is a separately
+        # measured, separately reported quantity (excess_over_tau_s below)
+        # - it is never folded back into tau itself.
         if strategy == "EventDriven":
             trial["tau_compliant"] = None  # no periodic component; tau-compliance is not a claim this strategy makes
+            trial["excess_over_tau_s"] = None
         elif elapsed_detect is not None:
-            trial["tau_compliant"] = elapsed_detect <= tau * 2  # generous slack for real collector latency, not just the scheduler timer
+            trial["tau_compliant"] = elapsed_detect <= tau
+            trial["excess_over_tau_s"] = max(0.0, elapsed_detect - tau)
         else:
             trial["tau_compliant"] = False
+            trial["excess_over_tau_s"] = None
 
         trial["status"] = "ok"
     except Exception as e:
@@ -259,9 +315,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--n", type=int, default=10)
     parser.add_argument("--strategies", nargs="*", default=STRATEGIES)
+    parser.add_argument("--out", type=str, default="scheduler_comparison.jsonl")
     args = parser.parse_args()
 
-    out_path = OUT_DIR / "scheduler_comparison.jsonl"
+    out_path = OUT_DIR / args.out
     done = already_done(out_path)
     if done:
         print(f"resuming: {len(done)} (strategy, rep) combinations already completed, will be skipped", file=sys.stderr)

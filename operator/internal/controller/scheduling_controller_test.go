@@ -172,7 +172,7 @@ var _ = Describe("Scheduling strategies (Phase 4)", func() {
 	})
 
 	It("NaiveRecheckAll: rechecks every fixed tick (NaiveTickInterval), unlike Adaptive which stretches the interval", func() {
-		// "Every cycle" (mission wording) means every fixed tick this
+		// "Every cycle" means every fixed tick this
 		// strategy uses (scheduling.NaiveTickInterval, 30s) — which is
 		// also what RequeueAfter schedules it to in production, so real
 		// reconciles are naturally spaced ~30s apart. Calling Reconcile

@@ -96,6 +96,37 @@ func TestNoSpuriousOscillationUnderTransientOutage(t *testing.T) {
 	}
 }
 
+// TestP2PrimeReachesDegradedByCeiling checks the P2' corollary added to
+// model/FORMAL_MODEL.md §4.1: P2 alone only proves the appraised state never *rises*
+// without new evidence during an outage (a safety property); it says
+// nothing about whether the state is ever actually *required* to fall. This
+// checks the liveness half: once a source has been failing for at least
+// its own DegradedCeiling with no successful fetch, the appraised state
+// must have reached DEGRADED-or-below by then — silence past the ceiling
+// cannot be reported as TRUSTED.
+func TestP2PrimeReachesDegradedByCeiling(t *testing.T) {
+	f := func(verdict ChainState, policy StalenessPolicy, extraSeconds uint16) bool {
+		if policy.DegradedCeiling <= 0 {
+			return true // degenerate policy, nothing to check
+		}
+		start := time.Now()
+		src := NewSource("sig")
+		src.RecordSuccess(Evidence{Verdict: verdict, Timestamp: start})
+
+		// Outage lasts at least DegradedCeiling past the last success, plus
+		// a random extra margin, with zero successful fetches in between.
+		outage := policy.DegradedCeiling + time.Duration(extraSeconds)*time.Second
+		src.RecordFailure()
+		at := start.Add(outage)
+
+		got := src.Appraise(at, policy).State
+		return got <= Degraded // "⊑ DEGRADED" per the corollary's statement
+	}
+	if err := quick.Check(f, &quick.Config{MaxCount: 20000}); err != nil {
+		t.Errorf("P2' liveness check failed: %v", err)
+	}
+}
+
 // naiveFlappyAppraise is a deliberately non-compliant implementation that
 // treats a fetch *failure* itself as a negative signal — the exact H3 bug
 // pattern (model/FORMAL_MODEL.md §2.4). It exists to demonstrate that the

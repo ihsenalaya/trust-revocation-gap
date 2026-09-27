@@ -97,9 +97,9 @@ spec:
           # subprocesses, which share this container's cgroup memory limit
           # with the manager binary itself. 128Mi OOM-killed the manager
           # (exit 137) the first time it ran `syft` against a real image —
-          # see FAILURES.md. These limits are a Phase 1 smoke-test-derived
-          # floor, not a tuned production value; Phase 4/6 measure actual
-          # controller memory cost properly.
+          # these limits are a smoke-test-derived floor, not a tuned
+          # production value; the scalability experiments measure actual
+          # controller memory cost.
           limits:
             cpu: 1000m
             memory: 768Mi

@@ -7,8 +7,8 @@ import (
 	"strings"
 )
 
-// fakeRunner and fakeHTTPDoer exist ONLY in _test.go files, per the
-// mission's rule that mock/stub/fake are permitted solely in unit tests of
+// fakeRunner and fakeHTTPDoer exist ONLY in _test.go files: mocks, stubs
+// and fakes are permitted solely in unit tests of
 // the code, never in the measurement path (collector.go's ExecRunner and
 // TransparencyCollector's *http.Client are what production actually uses).
 type fakeRunner struct {

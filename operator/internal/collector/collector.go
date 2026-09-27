@@ -1,8 +1,8 @@
-// Package collector implements the evidence collectors named in the
-// mission brief's Phase 1: signature/identity (cosign/Sigstore),
+// Package collector implements the evidence collectors used by the
+// operator: signature/identity (cosign/Sigstore),
 // transparency (Rekor), provenance (SLSA/in-toto), SBOM, vulnerability
 // (OSV first, NVD only if a key is configured — none is in this
-// environment, see CAPABILITIES.md), and revocation.
+// environment), and revocation.
 //
 // Every collector returns a trust.Evidence with a real timestamp and a
 // verdict derived from something actually observed (an exit code, an HTTP
@@ -33,8 +33,7 @@ type Collector interface {
 // CommandRunner abstracts process execution so collectors that shell out to
 // cosign/syft can be unit-tested without invoking a real binary. In
 // production, ExecRunner below runs the real command — this is the one
-// place "fake" is permitted, per the mission's rule that mock/stub/fake are
-// allowed only in unit tests of the code, never in the measurement path.
+// place "fake" is permitted: mocks, stubs and fakes are allowed only in unit tests of the code, never in the measurement path.
 type CommandRunner interface {
 	Run(ctx context.Context, name string, args ...string) (stdout, stderr []byte, err error)
 }
@@ -84,7 +83,7 @@ func bytesReader(b []byte) *bytes.Reader { return bytes.NewReader(b) }
 
 // nonEmptyOr returns v if non-empty, else fallback. cosign v3.1.3 requires
 // an identity constraint in keyless mode (a behavior change from earlier
-// versions, discovered empirically — see FAILURES.md); ".*" preserves the
+// versions, discovered empirically); ".*" preserves the
 // permissive "accept any keyless signature" default this project's
 // collectors document, rather than omitting the flag and erroring.
 func nonEmptyOr(v, fallback string) string {

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Phase 2 step 1b: select the final corpus from corpus_candidates.json and
 resolve each image to a real, immutable digest via the real `crane` binary
-(installed and version-pinned per CAPABILITIES.md).
+(version listed in README.md).
 
 Selection rule (deterministic, documented): ALL 180 official images +
 the top 120 non-official images by pull_count from the candidate list,
-for a target of 300 — comfortably above the mission's 200-image floor,
+for a target of 300 — comfortably above the study's 200-image floor,
 leaving margin for images whose digest resolution fails (e.g. a tag
 renamed/removed since the candidate list was built) without dropping
 below 200 usable images.

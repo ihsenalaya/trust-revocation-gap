@@ -67,6 +67,15 @@ const ForbiddenPackagesConfigMap = "trustgap-forbidden-packages"
 // this replaced a real NetworkPolicy-based network partition.
 const FaultInjectionConfigMap = "trustgap-fault-injection"
 
+// ControlledEvidenceConfigMap is the well-known ConfigMap
+// collector.ControlledEvidenceCollector reads its target service's
+// baseURL and trustedPublicKeyB64 keys from — kept
+// out of the CRD spec itself, matching how Revocation/Provenance/SBOM's
+// registries are also ConfigMap-backed rather than inline spec fields, so
+// this evidence source's own address/key rotation does not require
+// touching every ArtifactTrustAssessment that uses it.
+const ControlledEvidenceConfigMap = "trustgap-controlled-evidence"
+
 // ArtifactTrustAssessmentReconciler reconciles a ArtifactTrustAssessment object
 type ArtifactTrustAssessmentReconciler struct {
 	client.Client
@@ -114,7 +123,7 @@ type ArtifactTrustAssessmentReconciler struct {
 // Reconcile computes CT(a,t) for one ArtifactTrustAssessment by running each
 // configured collector, folding the results with trust.CompositeWithExplanation,
 // and — if the composite state changed — recording the mandatory
-// instrumentation (model/FORMAL_MODEL.md, mission Phase 1 pt.4) and applying
+// instrumentation (model/FORMAL_MODEL.md) and applying
 // the configured enforcement action.
 func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
 	logger := log.FromContext(ctx)
@@ -128,6 +137,17 @@ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req c
 	}
 
 	now := time.Now()
+	reconcileStart := now
+	var collectorPhaseDuration, verificationPhaseDuration, statusPhaseDuration time.Duration
+	// Phase durations are recorded via defer so every exit path (including early error
+	// returns) reports whatever partial phase durations it actually
+	// accumulated, rather than only the success path.
+	defer func() {
+		reconcilePhaseDurationSeconds.WithLabelValues("collector").Observe(collectorPhaseDuration.Seconds())
+		reconcilePhaseDurationSeconds.WithLabelValues("verification").Observe(verificationPhaseDuration.Seconds())
+		reconcilePhaseDurationSeconds.WithLabelValues("status_update").Observe(statusPhaseDuration.Seconds())
+		reconcilePhaseDurationSeconds.WithLabelValues("reconcile_total").Observe(time.Since(reconcileStart).Seconds())
+	}()
 	prevBySource := indexSourceStatus(ata.Status.SourceStates)
 
 	strategy := scheduling.Strategy(ata.Spec.SchedulingStrategy)
@@ -193,6 +213,7 @@ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req c
 
 		checkedNow := lastChecked
 		if isDue {
+			collectorPhaseStart := time.Now()
 			injector := r.FaultInjector
 			if injector == nil {
 				injector = collector.ConfigMapFaultInjector{Client: r.Client, ConfigMapName: FaultInjectionConfigMap, Namespace: ata.Namespace}
@@ -225,8 +246,7 @@ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req c
 				// upstream) does not fail — it hangs for however long the
 				// underlying OS/DNS/TCP stack takes to give up on its own,
 				// which this project measured directly at upward of 60s for a
-				// real cosign call under a full egress block (see
-				// FAILURES.md) — long enough to outlast any reasonable
+				// real cosign call under a full egress block — long enough to outlast any reasonable
 				// fault-injection window and mask a real, in-progress
 				// staleness event behind stale-but-still-fresh status.
 				// collectorTimeout makes the failure deterministic and fast
@@ -243,15 +263,18 @@ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req c
 				}
 			}
 			checkedNow = now
+			collectorPhaseDuration += time.Since(collectorPhaseStart)
 		} else {
 			collectorCallsSkippedTotal.WithLabelValues(string(spec.Type), string(strategy)).Inc()
 		}
 
+		verificationPhaseStart := time.Now()
 		stalenessPolicy := trust.StalenessPolicy{
 			DegradedCeiling:  spec.DegradedCeiling.Duration,
 			UntrustedCeiling: spec.UntrustedCeiling.Duration,
 		}
 		obs := src.Appraise(now, stalenessPolicy)
+		verificationPhaseDuration += time.Since(verificationPhaseStart)
 		observations = append(observations, obs)
 		evidenceTimestamp, _ := src.EvidenceTimestamp() // zero value if !obs.Observed, which is correct
 		newSourceStatus = append(newSourceStatus, trustv1alpha1.SourceStatus{
@@ -269,7 +292,9 @@ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req c
 
 	ata.Status.LastWorkloadGeneration = currentWorkloadGeneration
 
+	compositeStart := time.Now()
 	composite, binding := trust.CompositeWithExplanation(observations)
+	verificationPhaseDuration += time.Since(compositeStart)
 	newTrustState := trustStateToAPI(composite)
 	prevTrustState := ata.Status.TrustState
 	if prevTrustState == "" {
@@ -308,8 +333,11 @@ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req c
 			"%s -> %s (binding source=%s age=%s)", prevTrustState, newTrustState, record.BindingSource, binding.Age)
 	}
 
-	if err := r.Status().Update(ctx, &ata); err != nil {
-		return ctrl.Result{}, err
+	statusPhaseStart := time.Now()
+	statusErr := r.Status().Update(ctx, &ata)
+	statusPhaseDuration += time.Since(statusPhaseStart)
+	if statusErr != nil {
+		return ctrl.Result{}, statusErr
 	}
 
 	if len(nextDueAt) == 0 {
@@ -423,6 +451,15 @@ func (r *ArtifactTrustAssessmentReconciler) buildCollector(t trustv1alpha1.Sourc
 				Namespace:     namespace,
 			},
 		}, nil
+	case trustv1alpha1.SourceTypeControlledEvidence:
+		return collector.ControlledEvidenceCollector{
+			Client: httpClient,
+			Config: collector.ConfigMapControlledEvidenceConfig{
+				Client:        r.Client,
+				ConfigMapName: ControlledEvidenceConfigMap,
+				Namespace:     namespace,
+			},
+		}, nil
 	default:
 		return nil, fmt.Errorf("no collector registered for source type %q", t)
 	}
@@ -486,8 +523,7 @@ func trustStateToAPI(s trust.ChainState) trustv1alpha1.TrustState {
 // manager rather than only in direct-call tests: without a watch on the
 // referenced workload, nothing ever wakes up a reconcile when that
 // workload changes — this was a real gap found only by observing the live
-// manager's logs during a Phase 5 experiment (FAILURES.md
-// F-2026-08-09-08), not by any unit test, because every existing test
+// manager's logs during an enforcement experiment, not by any unit test, because every existing test
 // (including the scheduling-strategy envtest suite) called Reconcile
 // directly and so never exercised whether a watch event fires it.
 func (r *ArtifactTrustAssessmentReconciler) mapWorkloadToAssessments(ctx context.Context, obj client.Object) []reconcile.Request {

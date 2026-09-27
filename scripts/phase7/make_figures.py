@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Phase 7: the six mandatory figures, generated from real data only (see
+"""The paper's figures, generated from real data only (see
 analyze_and_plot.py for provenance of every number). PDF (vector, for
 LaTeX) + PNG (quick review) for each. Print-readable fonts; every series
-distinguished by linestyle/marker/hatch as well as color, since the
-mission requires figures to remain legible in black-and-white print.
+distinguished by linestyle/marker/hatch as well as color, so that
+figures remain legible in black-and-white print.
 """
 import json
 import pathlib
@@ -55,8 +55,14 @@ def fig1_trg_decomposition():
     rec_enf_vuln = np.array([t["delta_rec_plus_enf_s"] for t in enf if t["fault_mode"] == "critical_vuln" and t["status"] == "ok" and t.get("delta_rec_plus_enf_s") is not None])
 
     fig, ax = plt.subplots(figsize=(8, 5))
-    data = [cert_validity, rec_enf_revoked, ghsa_lag, rec_enf_vuln]
-    labels = ["Fulcio cert\nvalidity\n(Δ_prop proxy)", "Δ_rec+Δ_enf\n(revocation)",
+    # Fulcio certificate validity is deliberately NOT plotted here: it is a
+    # credential-validity window, not a propagation-latency measurement
+    # (Sigstore's Fulcio issues short-lived certs specifically to avoid
+    # conventional revocation - a valid signature does not mean the
+    # identity remains authorized). Rekor's certificate-to-log interval is
+    # a historical transparency-log timing proxy, not direct Delta_prop.
+    data = [inclusion, rec_enf_revoked, ghsa_lag, rec_enf_vuln]
+    labels = ["Rekor cert→log\ninterval\n(proxy)", "Δ_rec+Δ_enf\n(revocation)",
               "GHSA−OSV lag\n(Δ_pub proxy)", "Δ_rec+Δ_enf\n(critical vuln)"]
     positions = [1, 2, 3.5, 4.5]
     bp = ax.boxplot(data, positions=positions, widths=0.7, patch_artist=True, showfliers=True)
@@ -77,16 +83,30 @@ def fig1_trg_decomposition():
 
 
 def fig2_ecdf():
+    # Fulcio certificate validity is deliberately excluded here - it is a
+    # credential-validity window, not a Delta_prop measurement (see
+    # fig1_trg_decomposition's comment). NVD-OSV and GHSA-OSV lag are
+    # plotted here as |lag| ONLY because a log-scale x-axis cannot
+    # represent zero or negative values - the real signed breakdown
+    # (0% negative / 43% exactly zero for NVD-OSV; 1.3% negative for
+    # GHSA-OSV) is computed and reported separately in
+    # statistical_analysis.json's sign_breakdown_* keys and stated in the
+    # figure's own caption, never silently dropped or hidden (Part E1).
     cert_validity, inclusion = A.load_rekor_fulcio_raw()
     nvd_lag, ghsa_lag = A.load_multisource_lag_raw()
+    nvd_sign = A.sign_breakdown(nvd_lag, "nvd")
+    ghsa_sign = A.sign_breakdown(ghsa_lag, "ghsa")
     series = [
-        ("Fulcio cert validity (Δ_prop)", cert_validity),
-        ("Rekor inclusion latency (Δ_prop)", inclusion),
-        ("NVD−OSV publication lag (Δ_pub proxy)", np.abs(nvd_lag[nvd_lag != 0]) if len(nvd_lag) else nvd_lag),
-        ("GHSA−OSV publication lag, excl. backfill (Δ_pub proxy)", np.abs(ghsa_lag[ghsa_lag != 0]) if len(ghsa_lag) else ghsa_lag),
+        ("Rekor cert→log integration interval (timing proxy)", inclusion),
+        (f"NVD−OSV |lag|, {nvd_sign['frac_zero']*100:.0f}% exact-zero entries excluded (Δ_pub proxy)", np.abs(nvd_lag)),
+        (f"GHSA−OSV |lag|, {ghsa_sign['frac_negative']*100:.1f}% negative entries folded in (Δ_pub proxy)", np.abs(ghsa_lag)),
     ]
     fig, ax = plt.subplots(figsize=(8, 5.5))
     for i, (label, x) in enumerate(series):
+        # x=0 cannot be placed on a log-scale axis - excluded from this
+        # PLOT only (a real, stated technical constraint, not a silent
+        # drop); the exact fraction this affects is in the label above
+        # and the full signed breakdown is in statistical_analysis.json.
         x = np.sort(x[x > 0])
         if len(x) == 0:
             continue
@@ -96,7 +116,7 @@ def fig2_ecdf():
     ax.set_xscale("log")
     ax.set_xlabel("Seconds (log scale)")
     ax.set_ylabel("Empirical CDF")
-    ax.set_title("Empirical CDFs: Δ_pub and Δ_prop, by source")
+    ax.set_title("Empirical CDFs: external evidence timing variables")
     ax.legend(loc="lower right", fontsize=9)
     ax.grid(alpha=0.3)
     save(fig, "fig2_ecdf_delta_pub_prop_by_source")
@@ -178,13 +198,12 @@ def fig4_pareto_front():
 def fig5_a3_monotone_appraisal():
     d = json.loads((OUT / "h3_monotonicity_illustration.json").read_text())
     without = d["without_monotone_appraisal"]
-    with_ = d["with_monotone_appraisal"]
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5), sharey=False)
 
     ax = axes[0]
     ax.plot(without["samples_t_s"], without["reported_age_s"], marker="o", color="C3", linewidth=2)
     ax.axhline(5, color="gray", linestyle=":", label="degradedCeiling=5s")
-    ax.set_title("Without monotone appraisal\n(real bug, FAILURES.md F-2026-08-09-09)")
+    ax.set_title("Without monotone appraisal\n(age-monotonicity bug, since fixed)")
     ax.set_xlabel("Time since fault injected (s)")
     ax.set_ylabel("Reported evidence age (s)")
     ax.set_ylim(-1, 12)
@@ -193,26 +212,39 @@ def fig5_a3_monotone_appraisal():
     ax.legend(fontsize=9)
     ax.grid(alpha=0.3)
 
+    # The right panel plots rep 0 of the
+    # automated H3 trace pipeline (results/phase7/h3_trace_automated.jsonl,
+    # scripts/phase5/run_enforcement_experiment.py --h3-trace) - every
+    # value here is a direct, real-time poll of the live CRD's own
+    # status.sourceStates[].evidenceAge, not a manually transcribed number.
+    # The left panel's bug illustration is left as the historical,
+    # disclosed-as-manual data it always was (see that file's own
+    # provenance field) - the bug it shows no longer exists in the code to
+    # regenerate automatically without deliberately reintroducing a fixed
+    # defect.
+    trace = json.loads((OUT / "h3_trace_automated.jsonl").read_text().splitlines()[0])
+    samples = trace["samples"]
+    t = [s["t_s"] for s in samples]
+    age = [s["evidence_age_s"] for s in samples]
+    states = [s["trust_state"] for s in samples]
+    fault_cleared_t = trace["blip_duration_s_configured"]
     ax = axes[1]
-    t = with_["samples_t_s"] + [10 + x for x in with_["recovery_after_fault_cleared_samples_t_s"]]
-    age = with_["reported_age_s"] + with_["recovery_reported_age_s"]
-    states = with_["trust_state"] + with_["recovery_trust_state"]
     colors = ["C0" if st == "TRUSTED" else "C1" for st in states]
     ax.plot(t, age, color="black", linewidth=1.5, zorder=1)
     ax.scatter(t, age, c=colors, s=60, zorder=2, edgecolor="black")
-    ax.axhline(5, color="gray", linestyle=":", label="degradedCeiling=5s")
-    ax.axvline(10, color="gray", linestyle="--", linewidth=1, label="fault cleared")
+    ax.axhline(trace["degraded_ceiling_s"], color="gray", linestyle=":", label=f"degradedCeiling={trace['degraded_ceiling_s']}s")
+    ax.axvline(fault_cleared_t, color="gray", linestyle="--", linewidth=1, label="fault cleared")
     ax.set_title("With monotone appraisal (fixed)\nsame real fault, same artifact")
     ax.set_xlabel("Time (s)")
     ax.set_ylabel("Reported evidence age (s)")
     from matplotlib.lines import Line2D
     handles = [Line2D([0], [0], marker="o", color="w", markerfacecolor="C0", markersize=8, label="TRUSTED"),
                Line2D([0], [0], marker="o", color="w", markerfacecolor="C1", markersize=8, label="DEGRADED"),
-               Line2D([0], [0], color="gray", linestyle=":", label="degradedCeiling=5s")]
+               Line2D([0], [0], color="gray", linestyle=":", label=f"degradedCeiling={trace['degraded_ceiling_s']}s")]
     ax.legend(handles=handles, fontsize=9)
     ax.grid(alpha=0.3)
 
-    fig.suptitle("Real, measured behavior under continuous source unavailability (H3-adjacent)", y=1.02)
+    fig.suptitle("Real, measured behavior under continuous source unavailability (H3-adjacent)\nRight panel: automated pipeline, no manual transcription", y=1.08)
     save(fig, "fig5_a3_monotone_vs_nonmonotone_appraisal")
 
 
@@ -230,12 +262,12 @@ def fig6_scalability_limiting_factor():
     ax.plot(ns, sats, marker="o", color="C0", linewidth=2, markersize=8)
     ax.set_xlabel("Number of artifacts N (τ=5s)")
     ax.set_ylabel("Achieved / ideal check rate (%)")
-    ax.set_title("Saturation grows with N\n(single-worker reconcile queue)")
+    ax.set_title("Achieved/ideal ratio falls as N grows\n(single-worker reconcile queue)")
     ax.grid(alpha=0.3)
 
     ax = axes[1]
     before = [t for t in scal if t.get("config_label") == "nsweep-n30-tau5" and t["status"] == "ok"]
-    after = [t for t in scal if t.get("config_label") == "nsweep-n30-tau5-concurrency4" and t["status"] == "ok"]
+    after = [t for t in scal if t.get("config_label") == "nsweep-n30-tau5-concurrency4-v2" and t["status"] == "ok"]
     labels = ["1 worker\n(default)", "4 workers"]
     values = [before[-1]["saturation_ratio"] * 100 if before else 0, after[-1]["saturation_ratio"] * 100 if after else 0]
     bars = ax.bar(labels, values, color=["C3", "C2"], edgecolor="black", hatch="//")
@@ -250,6 +282,30 @@ def fig6_scalability_limiting_factor():
     save(fig, "fig6_scalability_limiting_factor")
 
 
+def fig7_cost_latency_tradeoff():
+    """Latency-vs-cost tradeoff, using the non-circular steady-state
+    cost metric (see analyze_and_plot.py's own comment on why a
+    detection-window call count is circular with latency and was rejected).
+    """
+    import json as _json
+    stats_path = OUT / "statistical_analysis.json"
+    data = _json.loads(stats_path.read_text())["J_cost_normalized_scheduler_comparison_tau5"]
+
+    fig, ax = plt.subplots(figsize=(6.5, 5.5))
+    colors = {"PeriodicUniform": "C0", "NaiveRecheckAll": "C1", "Adaptive": "C2"}
+    for s, vals in data.items():
+        ax.scatter(vals["steady_state_calls_per_min_tau5"], vals["median_delta_rec_s_tau5"],
+                   s=160, color=colors.get(s, "C3"), edgecolor="black", zorder=3, label=s)
+        ax.annotate(s, (vals["steady_state_calls_per_min_tau5"], vals["median_delta_rec_s_tau5"]),
+                    textcoords="offset points", xytext=(8, 8), fontsize=10)
+    ax.set_xlabel("Steady-state query cost (calls/minute, τ=5s)")
+    ax.set_ylabel("Median detection latency Δ_rec (s)")
+    ax.set_yscale("log")
+    ax.set_title("Fair latency-vs-cost tradeoff\ncost measured independently of any detection event")
+    ax.grid(alpha=0.3)
+    save(fig, "fig7_cost_latency_tradeoff")
+
+
 def main():
     fig1_trg_decomposition()
     fig2_ecdf()
@@ -257,6 +313,7 @@ def main():
     fig4_pareto_front()
     fig5_a3_monotone_appraisal()
     fig6_scalability_limiting_factor()
+    fig7_cost_latency_tradeoff()
 
 
 if __name__ == "__main__":

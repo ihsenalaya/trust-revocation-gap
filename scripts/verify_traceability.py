@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
 """Verifies results/MANIFEST.json against the real files on disk (every
-SHA-256 recomputed, not trusted from the manifest itself), and, once
-paper/TRACEABILITY.md exists, cross-checks every quantitative claim in
-the paper against a manifest entry. Per the mission: "un script
-scripts/verify_traceability.py verifie automatiquement cette
-correspondance et doit passer avant la livraison finale."
+SHA-256 recomputed, not trusted from the manifest itself), and
+cross-checks every results path cited in paper/TRACEABILITY.md against a
+manifest entry.
 
-Exit code 0 only if every check that is currently applicable passes.
-Checks that are not yet applicable (the paper does not exist yet, this is
-Phase 7) are reported as NOT_RUN, not silently skipped and not
-counted as failures - consistent with this mission's NOT_RUN.md
-convention.
+Exit code 0 only if every check passes. If paper/main.tex or
+paper/TRACEABILITY.md is missing, the paper cross-check is reported as
+NOT_RUN rather than silently skipped.
 """
 import hashlib
 import json
@@ -53,10 +49,9 @@ def verify_no_orphan_result_files(manifest):
 
 
 def verify_paper_claims_against_manifest():
-    """Phase 8 deliverable. Reports NOT_RUN (not a failure) if the paper
-    does not exist yet."""
+    """Reports NOT_RUN (not a failure) if the paper files are missing."""
     if not PAPER_PATH.exists() or not TRACEABILITY_PATH.exists():
-        return "NOT_RUN", ["paper/main.tex and/or paper/TRACEABILITY.md do not exist yet (Phase 8 not started) - this check is not yet applicable, not a failure."]
+        return "NOT_RUN", ["paper/main.tex and/or paper/TRACEABILITY.md not found - this check is not applicable, not a failure."]
     manifest = json.loads(MANIFEST_PATH.read_text())
     manifest_paths = {e["path"] for e in manifest["entries"]}
     traceability_text = TRACEABILITY_PATH.read_text()
@@ -96,7 +91,7 @@ def main():
     if all_failures or paper_status == "FAIL":
         print("\nFAIL: traceability check did not pass.", file=sys.stderr)
         sys.exit(1)
-    note = " (paper/main.tex + TRACEABILITY.md not yet written)" if paper_status == "NOT_RUN" else ""
+    note = " (paper/main.tex + TRACEABILITY.md not found)" if paper_status == "NOT_RUN" else ""
     print(f"\nPASS{note}.", file=sys.stderr)
     sys.exit(0)
 

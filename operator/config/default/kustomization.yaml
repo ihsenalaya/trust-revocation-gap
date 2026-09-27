@@ -31,11 +31,9 @@ patches:
 # If you want your controller-manager to expose the /metrics
 # endpoint w/o any authn/z, please comment the following line.
 # Commented out for this project: the pinned kube-rbac-proxy image
-# (gcr.io/kubebuilder/kube-rbac-proxy:v0.15.0) no longer resolves (see
-# FAILURES.md). This is a kind-only research bench, not internet-exposed,
+# (gcr.io/kubebuilder/kube-rbac-proxy:v0.15.0) no longer resolves. This is a kind-only research bench, not internet-exposed,
 # so metrics are left unauthenticated rather than chasing a moving image
-# tag for a sidecar unrelated to this mission's measurements — see
-# DEVIATIONS.md.
+# tag for a sidecar unrelated to the measurements.
 # - path: manager_auth_proxy_patch.yaml
 
 # [WEBHOOK] To enable webhook, uncomment all the sections with [WEBHOOK] prefix including the one in

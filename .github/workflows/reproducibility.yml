@@ -1,15 +1,13 @@
 name: Reproducibility check
 
-# Per the mission brief section 5: GitHub Actions is used for the
-# deterministic, network-independent reproducibility proof this project
-# can actually run on a hosted runner - unit tests, the offline fault-bench
-# replay (bench/traces/*.json, no network dependency by construction), and
-# the traceability manifest check. It deliberately does NOT re-run the live
-# kind-cluster experiments (Phase 2/4/5/6): those require a real, long-lived
-# multi-hour session against live external APIs and a real cluster, which a
-# hosted Actions runner is not provisioned for in this project, and running
-# them there would not add reproducibility evidence beyond what the
-# recorded, replayable traces and results/ already provide.
+# Deterministic, network-independent reproducibility checks that can run on
+# a hosted runner: operator unit tests, the offline fault-bench replay
+# (bench/traces/*.json, no network dependency by construction), and the
+# traceability manifest check. The live kind-cluster experiments
+# (scripts/phase2, phase4-6, phase10) are deliberately not re-run here: they
+# require a multi-hour session against live external APIs and a real
+# cluster, and re-running them on a hosted runner would not add
+# reproducibility evidence beyond the recorded traces and results/.
 
 on:
   workflow_dispatch: {}

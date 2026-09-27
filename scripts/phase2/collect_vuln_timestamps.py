@@ -4,13 +4,13 @@ scan_vulnerabilities.py, collect real publication/enrichment timestamps
 directly from OSV, NVD, and GitHub Security Advisories.
 
 Why a sample, not every distinct vulnerability: NVD's public API without an
-API key (this environment has none — CAPABILITIES.md) is rate-limited to
+API key (none was available in the measurement environment) is rate-limited to
 roughly 5 requests / rolling 30s window. The corpus produced far more
 distinct CVE/GHSA IDs than could be run through that limit in the time
-available for this mission (see the printed count this script logs before
-sampling, and DEVIATIONS.md for the exact number and the sample size
-chosen). This is the anticipated consequence of the keyless-NVD constraint
-already flagged in CAPABILITIES.md §6, not a new, undisclosed cut.
+available (see the printed count this script logs before sampling, and
+results/propagation/CORPUS_METHODOLOGY.md for the sample size chosen).
+This is the anticipated consequence of the keyless-NVD constraint, not an
+undisclosed cut.
 
 Every request is cached to data/raw/{osv,nvd,ghsa}/<id>.json the first time
 it succeeds; a re-run resumes rather than re-querying. A failed lookup
@@ -159,7 +159,7 @@ def main():
         sample = random.sample(cve_ids, SAMPLE_SIZE)
     else:
         sample = cve_ids
-    print(f"sampling {len(sample)} of {len(cve_ids)} distinct CVE IDs for multi-source timestamp collection (see DEVIATIONS.md)", file=sys.stderr)
+    print(f"sampling {len(sample)} of {len(cve_ids)} distinct CVE IDs for multi-source timestamp collection", file=sys.stderr)
 
     (BASE / "data" / "raw" / "vuln_timestamp_sample.json").write_text(json.dumps({
         "generated_at": now_iso(),

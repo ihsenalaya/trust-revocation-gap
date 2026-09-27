@@ -34,8 +34,8 @@ import (
 
 // fakeCommandRunner and fakeHTTPDoer stand in for the real cosign/syft/OSV
 // calls the collectors would otherwise make. This is exactly the boundary
-// the mission's rule permits fakes at ("mock/stub/fake... permitted only in
-// unit tests of the code, never in the measurement path") — the real
+// fakes are permitted at (only in unit tests of the code, never in the
+// measurement path) — the real
 // controller wiring in cmd/main.go never sets these fields, so production
 // always uses the genuine collector.ExecRunner / http.DefaultClient.
 type fakeCommandRunner struct{}

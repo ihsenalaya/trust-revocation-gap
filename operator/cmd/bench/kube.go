@@ -9,7 +9,8 @@ import (
 
 // newClusterClient builds a real controller-runtime client against the
 // named kubeconfig context — always explicit (never the ambient
-// current-context), per FAILURES.md F-2026-08-08-03.
+// current-context), so that a shared machine running other kind clusters
+// can never be targeted by mistake.
 func newClusterClient(kubeContext string) (client.Client, error) {
 	loadingRules := clientcmd.NewDefaultClientConfigLoadingRules()
 	cfg, err := clientcmd.NewNonInteractiveDeferredLoadingClientConfig(

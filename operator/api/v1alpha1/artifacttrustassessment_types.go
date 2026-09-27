@@ -21,8 +21,8 @@ import (
 )
 
 // SourceType enumerates the evidence collectors described in
-// model/FORMAL_MODEL.md §2.1 and the mission's Phase 1 collector list.
-// +kubebuilder:validation:Enum=Signature;Transparency;Provenance;SBOM;Vulnerability;Revocation
+// model/FORMAL_MODEL.md §2.1.
+// +kubebuilder:validation:Enum=Signature;Transparency;Provenance;SBOM;Vulnerability;Revocation;ControlledEvidence
 type SourceType string
 
 const (
@@ -32,6 +32,13 @@ const (
 	SourceTypeSBOM          SourceType = "SBOM"           // syft-produced SBOM freshness
 	SourceTypeVulnerability SourceType = "Vulnerability"  // OSV (priority) / NVD (if keyed)
 	SourceTypeRevocation    SourceType = "Revocation"     // explicit revocation feed
+	// SourceTypeControlledEvidence is the controlled
+	// signed evidence source (scripts/phase10/evidence_source.py) - a real,
+	// network-retrieved, Ed25519-signed, monotonically versioned feed this
+	// operator can drive end to end with a single real event, unlike every
+	// other source above (each either an internet-scale retrospective
+	// dataset or a ConfigMap-backed synthetic trigger).
+	SourceTypeControlledEvidence SourceType = "ControlledEvidence"
 )
 
 // TrustState mirrors internal/trust.ChainState as a CRD-serializable string.
@@ -52,8 +59,7 @@ const (
 	TrustStateTrusted   TrustState = "TRUSTED"
 )
 
-// EnforcementAction enumerates the actions from the mission's Phase 1/5
-// enforcement list, ordered here from least to most disruptive for
+// EnforcementAction enumerates the supported enforcement actions, ordered here from least to most disruptive for
 // readability only (this ordering is not a lattice and carries no
 // composition semantics).
 // +kubebuilder:validation:Enum=audit;block-new-replicas;prevent-rollout;quarantine;evict
@@ -150,7 +156,7 @@ type ArtifactTrustAssessmentSpec struct {
 }
 
 // SourceStatus is the observed per-source state, carrying exactly the
-// instrumentation the mission requires: state, evidence age, and whether
+// instrumentation the measurement study needs: state, evidence age, and whether
 // the source has ever been observed.
 type SourceStatus struct {
 	Type SourceType `json:"type"`
@@ -174,8 +180,7 @@ type SourceStatus struct {
 	// written. That exact bug meant age computed from repeated collector
 	// failures reset to ~0 every reconcile instead of accumulating,
 	// making DEGRADED unreachable through real staleness (found live
-	// while validating Phase 5's H3 fault-injection trials; see
-	// FAILURES.md).
+	// while validating the H3 fault-injection trials).
 	// +optional
 	EvidenceTimestamp metav1.Time `json:"evidenceTimestamp,omitempty"`
 }
@@ -188,8 +193,7 @@ type ChainStateValue string
 
 // TransitionRecord is the mandatory instrumentation event for every state
 // transition: which source's evidence was binding (the argmin of the meet),
-// how old it was, and when the decision was made. Without this, the mission
-// notes, no measurement of Δ_rec or Δ_enf is possible.
+// how old it was, and when the decision was made. Without this, no measurement of Δ_rec or Δ_enf is possible.
 type TransitionRecord struct {
 	From              TrustState        `json:"from"`
 	To                TrustState        `json:"to"`

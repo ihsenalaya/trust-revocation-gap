@@ -3,7 +3,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.14.0
+    controller-gen.kubebuilder.io/version: v0.16.5
   name: artifacttrustassessments.trust.trustgap.io
 spec:
   group: trust.trustgap.io
@@ -78,8 +78,7 @@ spec:
                 properties:
                   onDegraded:
                     description: |-
-                      EnforcementAction enumerates the actions from the mission's Phase 1/5
-                      enforcement list, ordered here from least to most disruptive for
+                      EnforcementAction enumerates the supported enforcement actions, ordered here from least to most disruptive for
                       readability only (this ordering is not a lattice and carries no
                       composition semantics).
                     enum:
@@ -91,8 +90,7 @@ spec:
                     type: string
                   onRevoked:
                     description: |-
-                      EnforcementAction enumerates the actions from the mission's Phase 1/5
-                      enforcement list, ordered here from least to most disruptive for
+                      EnforcementAction enumerates the supported enforcement actions, ordered here from least to most disruptive for
                       readability only (this ordering is not a lattice and carries no
                       composition semantics).
                     enum:
@@ -104,8 +102,7 @@ spec:
                     type: string
                   onUntrusted:
                     description: |-
-                      EnforcementAction enumerates the actions from the mission's Phase 1/5
-                      enforcement list, ordered here from least to most disruptive for
+                      EnforcementAction enumerates the supported enforcement actions, ordered here from least to most disruptive for
                       readability only (this ordering is not a lattice and carries no
                       composition semantics).
                     enum:
@@ -158,6 +155,7 @@ spec:
                       - SBOM
                       - Vulnerability
                       - Revocation
+                      - ControlledEvidence
                       type: string
                     untrustedCeiling:
                       description: |-
@@ -212,16 +210,8 @@ spec:
             properties:
               conditions:
                 items:
-                  description: "Condition contains details for one aspect of the current
-                    state of this API Resource.\n---\nThis struct is intended for
-                    direct use as an array at the field path .status.conditions.  For
-                    example,\n\n\n\ttype FooStatus struct{\n\t    // Represents the
-                    observations of a foo's current state.\n\t    // Known .status.conditions.type
-                    are: \"Available\", \"Progressing\", and \"Degraded\"\n\t    //
-                    +patchMergeKey=type\n\t    // +patchStrategy=merge\n\t    // +listType=map\n\t
-                    \   // +listMapKey=type\n\t    Conditions []metav1.Condition `json:\"conditions,omitempty\"
-                    patchStrategy:\"merge\" patchMergeKey:\"type\" protobuf:\"bytes,1,rep,name=conditions\"`\n\n\n\t
-                    \   // other fields\n\t}"
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
                   properties:
                     lastTransitionTime:
                       description: |-
@@ -262,12 +252,7 @@ spec:
                       - Unknown
                       type: string
                     type:
-                      description: |-
-                        type of condition in CamelCase or in foo.example.com/CamelCase.
-                        ---
-                        Many .condition.type values are consistent across resources like Available, but because arbitrary conditions can be
-                        useful (see .node.status.conditions), the ability to deconflict is important.
-                        The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
                       maxLength: 316
                       pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
                       type: string
@@ -281,8 +266,7 @@ spec:
                 type: array
               currentEnforcementAction:
                 description: |-
-                  EnforcementAction enumerates the actions from the mission's Phase 1/5
-                  enforcement list, ordered here from least to most disruptive for
+                  EnforcementAction enumerates the supported enforcement actions, ordered here from least to most disruptive for
                   readability only (this ordering is not a lattice and carries no
                   composition semantics).
                 enum:
@@ -305,7 +289,7 @@ spec:
                   bindingSource:
                     description: |-
                       SourceType enumerates the evidence collectors described in
-                      model/FORMAL_MODEL.md §2.1 and the mission's Phase 1 collector list.
+                      model/FORMAL_MODEL.md §2.1.
                     enum:
                     - Signature
                     - Transparency
@@ -313,11 +297,11 @@ spec:
                     - SBOM
                     - Vulnerability
                     - Revocation
+                    - ControlledEvidence
                     type: string
                   enforcementAction:
                     description: |-
-                      EnforcementAction enumerates the actions from the mission's Phase 1/5
-                      enforcement list, ordered here from least to most disruptive for
+                      EnforcementAction enumerates the supported enforcement actions, ordered here from least to most disruptive for
                       readability only (this ordering is not a lattice and carries no
                       composition semantics).
                     enum:
@@ -387,7 +371,7 @@ spec:
                 items:
                   description: |-
                     SourceStatus is the observed per-source state, carrying exactly the
-                    instrumentation the mission requires: state, evidence age, and whether
+                    instrumentation the measurement study needs: state, evidence age, and whether
                     the source has ever been observed.
                   properties:
                     evidenceAge:
@@ -410,8 +394,7 @@ spec:
                         written. That exact bug meant age computed from repeated collector
                         failures reset to ~0 every reconcile instead of accumulating,
                         making DEGRADED unreachable through real staleness (found live
-                        while validating Phase 5's H3 fault-injection trials; see
-                        FAILURES.md).
+                        while validating the H3 fault-injection trials).
                       format: date-time
                       type: string
                     lastCheckedAt:
@@ -439,7 +422,7 @@ spec:
                     type:
                       description: |-
                         SourceType enumerates the evidence collectors described in
-                        model/FORMAL_MODEL.md §2.1 and the mission's Phase 1 collector list.
+                        model/FORMAL_MODEL.md §2.1.
                       enum:
                       - Signature
                       - Transparency
@@ -447,6 +430,7 @@ spec:
                       - SBOM
                       - Vulnerability
                       - Revocation
+                      - ControlledEvidence
                       type: string
                   required:
                   - evidenceAge

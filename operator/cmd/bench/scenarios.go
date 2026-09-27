@@ -1,12 +1,11 @@
-// Scenarios F01-F19 from the mission's Phase 3. Every scenario declares,
+// Fault-bench scenarios F01-F19. Every scenario declares,
 // per source, exactly what is real (a live call against a real artifact or
 // a real cluster) versus a disclosed, labeled test double — never silently
 // one or the other. F07 and F10 required adding real features
 // (ProvenanceCollector builder-allowlist checking, SBOMCollector
-// forbidden-dependency checking) that did not exist before this phase —
-// see FAILURES.md F-2026-08-09-04 and the collector packages themselves.
-// See DEVIATIONS.md for scenarios exercised via a documented proxy
-// mechanism rather than the literal artifact the mission text describes.
+// forbidden-dependency checking); see the collector packages themselves.
+// Scenarios exercised via a documented proxy mechanism, rather than the
+// literal artifact the scenario names, say so in their own comments.
 package main
 
 import (
@@ -34,7 +33,7 @@ const (
 	// (`cosign verify -o json`) immediately before writing this constant,
 	// because a first attempt at this constant omitted the real
 	// "@refs/heads/main" suffix and silently caused F05/F06 to never
-	// actually match a revocation entry (FAILURES.md F-2026-08-09-03).
+	// actually match a revocation entry.
 	chainguardIdentity = "https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main"
 	busyboxRef         = "docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662"
 	// mongoExpressRef's digest is exactly what Phase 2's corpus resolution
@@ -45,8 +44,8 @@ const (
 	// Python's secrets.token_hex(32)) verified directly against Rekor's
 	// live API to return an empty search result. An earlier version of
 	// this constant used a degenerate all-zero digest, which turned out
-	// NOT to be a valid proxy for "nonexistent" — see DEVIATIONS.md and
-	// LIMITATIONS.md for the real finding that motivated this change.
+	// NOT to be a valid proxy for "nonexistent" — see docs/LIMITATIONS.md
+	// for the real finding that motivated this change.
 	nonexistentDigestRef = "docker.io/library/busybox@sha256:8fea6e2e3f76cb4cbac969dcb862d26f6a329f63ecf5d86f55679561d79ee590"
 )
 
@@ -121,7 +120,7 @@ func scenarioF04(ctx context.Context) (bench.Scenario, error) {
 	c := collector.TransparencyCollector{Client: httpClientForBench()}
 	ev := recordEvent(ctx, "transparency", c, nonexistentDigestRef)
 	return oneStepScenario("F04", "control: no transparency proof exists for this artifact (real, empty Rekor search result)",
-		"transparency", "real: Rekor index/retrieve search against a real, well-formed, non-existent digest — genuinely empty result, not a crafted invalid-proof structure (scope note: this tests absence of proof, not structural invalidity of a present proof — see DEVIATIONS.md)", ev), nil
+		"transparency", "real: Rekor index/retrieve search against a real, well-formed, non-existent digest — genuinely empty result, not a crafted invalid-proof structure (scope note: this tests absence of proof, not structural invalidity of a present proof)", ev), nil
 }
 
 // --- Core scientific ----------------------------------------------------
@@ -129,8 +128,8 @@ func scenarioF04(ctx context.Context) (bench.Scenario, error) {
 // scenarioF05F06 covers signer revocation and workflow-identity revocation
 // together: in this system's model (model/FORMAL_MODEL.md §2.1) both
 // manifest identically, because Sigstore's GitHub-Actions-OIDC identity
-// IS the workflow reference — see DEVIATIONS.md for why these two mission
-// scenarios share one live test rather than two independent ones.
+// IS the workflow reference, which is why these two scenarios share one
+// live test rather than two independent ones.
 func scenarioF05F06(ctx context.Context, cl client.Client, namespace, cmName string) (bench.Scenario, error) {
 	runner := collector.ExecRunner{}
 	registry := collector.ConfigMapRevocationRegistry{Client: cl, ConfigMapName: cmName, Namespace: namespace}
@@ -171,15 +170,14 @@ func scenarioF05F06(ctx context.Context, cl client.Client, namespace, cmName str
 // verify-attestation extracts from cgr.dev/chainguard/static's actual SLSA
 // v1.0 provenance attestation — re-confirmed directly
 // (`cosign verify-attestation --type slsaprovenance1 -o json`) before
-// being hard-coded here, following the exact lesson of
-// FAILURES.md F-2026-08-09-03 (an earlier identity constant went stale
+// being hard-coded here, following the exact lesson of chainguardIdentity
+// above (an earlier identity constant went stale
 // relative to the real cosign output and silently broke a scenario).
 const realChainguardBuilderID = "https://github.com/chainguard-dev/terraform-provider-apko"
 
 // scenarioF07 is the live, real counterpart to F05/F06 for the builder
 // allow-list: same mechanism (a ConfigMap toggled live in kind-trustgap),
-// applied to ProvenanceCollector's real, newly-added builder extraction
-// (FAILURES.md F-2026-08-09-04) instead of RevocationCollector's signer
+// applied to ProvenanceCollector's real builder extraction instead of RevocationCollector's signer
 // identity.
 func scenarioF07(ctx context.Context, cl client.Client, namespace, cmName string) (bench.Scenario, error) {
 	runner := collector.ExecRunner{}
@@ -218,8 +216,7 @@ func scenarioF07(ctx context.Context, cl client.Client, namespace, cmName string
 }
 
 // scenarioF10 is the real, live counterpart using SBOMCollector's new
-// forbidden-dependency check (FAILURES.md-adjacent feature added at the
-// user's request instead of declaring F10 out of scope): a real npm
+// forbidden-dependency check: a real npm
 // package name found by Phase 2's real grype scan of mongo-express
 // ("tar", which that scan independently found real Critical-severity GHSA
 // advisories for) is marked forbidden live in a real ConfigMap.
@@ -262,8 +259,7 @@ func scenarioF10(ctx context.Context, cl client.Client, namespace, cmName string
 }
 
 // scenarioF08 models "provenance policy modified after deployment" via the
-// mechanically identical identity-policy mechanism used for F02 — see
-// DEVIATIONS.md: no confirmed-real, publicly verifiable SLSA-attested test
+// mechanically identical identity-policy mechanism used for F02: no confirmed-real, publicly verifiable SLSA-attested test
 // image was sourced in the time available, so this uses Signature's
 // identity-policy change (same underlying cosign identity-constraint
 // mechanism ProvenanceCollector also uses) rather than leaving the
@@ -279,7 +275,7 @@ func scenarioF08(ctx context.Context) (bench.Scenario, error) {
 		ID:          "F08",
 		Description: "core: identity/provenance policy tightened after deployment, real artifact re-evaluated under the new policy",
 		RealOrSimulated: map[trust.SourceID]string{
-			"sig": "real cosign verify calls; the policy itself (identity regexp) is changed between the two calls to model an admin editing policy after deployment — see DEVIATIONS.md for why this proxies Provenance's OIDC-issuer policy via Signature's identity policy",
+			"sig": "real cosign verify calls; the policy itself (identity regexp) is changed between the two calls to model an admin editing policy after deployment; this proxies Provenance's OIDC-issuer policy via Signature's identity policy (same cosign identity-constraint mechanism)",
 		},
 		StalenessPolicies: map[trust.SourceID]trust.StalenessPolicy{"sig": stdCeiling()},
 		EnforcementPolicy: stdEnforcement(),
@@ -294,8 +290,8 @@ func scenarioF08(ctx context.Context) (bench.Scenario, error) {
 // vulnerability (mongo-express, found by Phase 2's real grype scan to
 // bundle @babel/traverse / tar versions with real GHSA-published Critical
 // advisories) rather than a live transition — forcing a genuine new CVE to
-// appear on a specific image within this mission's timeframe is not
-// possible. See DEVIATIONS.md.
+// appear on a specific image within the study's timeframe is not
+// possible.
 //
 // An earlier version of this scenario used docker.io/library/busybox,
 // which grype (NVD-CPE matching) also finds real High-severity CVEs for —
@@ -310,7 +306,7 @@ func scenarioF08(ctx context.Context) (bench.Scenario, error) {
 func scenarioF09(ctx context.Context) (bench.Scenario, error) {
 	c := collector.VulnerabilityCollector{Runner: collector.ExecRunner{}, Client: httpClientForBench()}
 	ev := recordEvent(ctx, "vuln", c, mongoExpressRef)
-	return oneStepScenario("F09", "core: real Critical-severity vulnerability correctly reflected (real pre-existing CVE, not a live transition — see DEVIATIONS.md)",
+	return oneStepScenario("F09", "core: real Critical-severity vulnerability correctly reflected (real pre-existing CVE, not a live transition)",
 		"vuln", "real: syft SBOM + real OSV querybatch against mongo-express, which Phase 2's corpus scan independently found real Critical-severity npm advisories for (@babel/traverse, tar)", ev), nil
 }
 
@@ -352,7 +348,7 @@ func scenarioF12(ctx context.Context) (bench.Scenario, error) {
 
 func scenarioF13(ctx context.Context) (bench.Scenario, error) {
 	c := collector.ProvenanceCollector{Runner: collector.ExecRunner{}}
-	return scenarioStaleness(ctx, "F13", "core: provenance evidence staleness (real result for available test images was UNTRUSTED — no verifiable SLSA attestation found; staleness decay from an already-UNTRUSTED base is therefore not independently visible in this run, disclosed rather than hidden — see DEVIATIONS.md)", "provenance", c, chainguardStaticRef,
+	return scenarioStaleness(ctx, "F13", "core: provenance evidence staleness (real result for available test images was UNTRUSTED — no verifiable SLSA attestation found; staleness decay from an already-UNTRUSTED base is therefore not independently visible in this run, disclosed rather than hidden)", "provenance", c, chainguardStaticRef,
 		"real: cosign verify-attestation against cgr.dev/chainguard/static")
 }
 
@@ -455,8 +451,8 @@ func scenarioF16(ctx context.Context) (bench.Scenario, error) {
 // Rekor's IP range is impractical (DNS-based egress control is not
 // natively supported by NetworkPolicy), so this denies ALL egress from a
 // dedicated real pod and runs a REAL network call to Rekor from inside it
-// via kubectl exec, observing the genuine failure — see FAILURES.md-style
-// verification already performed manually for this mechanism.
+// via kubectl exec, observing the genuine failure (this mechanism was
+// also verified manually beforehand).
 func scenarioF17(ctx context.Context, cl client.Client, namespace string, execRekorCheck func() (bool, string)) (bench.Scenario, error) {
 	beforeOK, beforeMsg := execRekorCheck()
 
@@ -475,7 +471,7 @@ func scenarioF17(ctx context.Context, cl client.Client, namespace string, execRe
 	// actually returned, which silently decoupled the recorded verdict from
 	// the real in-pod test it was supposed to reflect. Caught by noticing
 	// beforeOK was false even before the partition was applied (a real,
-	// separate cluster-networking incident — see FAILURES.md), which would
+	// separate cluster-networking incident), which would
 	// have been invisible if the hardcoded evBefore had been trusted.
 	toEvent := func(ok bool) bench.SourceEvent {
 		if !ok {

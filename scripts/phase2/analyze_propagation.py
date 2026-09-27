@@ -7,8 +7,8 @@ script's outputs are referenced from.
 
 No missing value is ever imputed. If a CVE has no NVD entry, it is excluded
 from NVD-dependent statistics and counted in a "coverage" table instead —
-absence is data (that IS one of the mission's explicit measurements:
-inter-source disagreement/coverage), not a gap to fill in.
+absence is data (inter-source disagreement/coverage is itself one of
+the measurements), not a gap to fill in.
 """
 import json
 import pathlib
@@ -45,8 +45,7 @@ def parse_iso(s):
 
 
 def describe(values, unit="seconds"):
-    """Full distribution, not just a mean — per the mission's explicit
-    requirement (§Phase 2 pt.5, §Phase 7)."""
+    """Full distribution, not just a mean."""
     if not values:
         return {"n": 0}
     v = sorted(values)

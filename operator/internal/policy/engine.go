@@ -1,6 +1,5 @@
 // Package policy implements the mapping from a composite trust state to an
-// enforcement action — the "moteur de politique" component named in the
-// mission brief. It is deliberately a single small pure function: the
+// enforcement action (the policy engine). It is deliberately a single small pure function: the
 // policy itself (which action for which state) is operator-configured data
 // (ArtifactTrustAssessmentSpec.EnforcementPolicy), not logic baked in here.
 package policy

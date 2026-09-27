@@ -5,11 +5,10 @@ artifact) as the primary variable, and the number of artifacts (N) as the
 secondary variable, against the REAL, live operator (kind-trustgap) — no
 simulated controller, no model-derived numbers.
 
-Honesty required by the mission brief, restated here: kind on a single
-machine is not a production cluster. The N values below are a controller
-LOAD TEST, never presented as a production scalability proof — this
-script's own output and CONFORMITE-P6.md say so explicitly, and the same
-point belongs in the paper's Threats to Validity section.
+Stated plainly: kind on a single machine is not a production cluster. The
+N values below are a controller LOAD TEST, never presented as a production
+scalability proof — this script's own output says so explicitly, and so
+does the paper's Threats to Validity section.
 
 Structural hypothesis, stated in advance of running this (matching this
 project's own practice of predicting before measuring — see
@@ -218,11 +217,13 @@ def run_configuration(n, tau_s, config_label, strategy="PeriodicUniform"):
         achieved_rate_per_object_hz = (calls_delta / n) / elapsed if n > 0 else 0
         ideal_rate_per_object_hz = 1.0 / tau_s
 
-        # tau-violation snapshot: any object whose evidence is already
-        # older than its own tau at the end of the window is a real,
-        # observed staleness-budget miss, not a model prediction.
+        # tau-violation snapshot, strict semantics: violation iff
+        # age > tau, full stop. No silent slack. Any real excess over tau
+        # for a violating object is separately recorded (excess_over_tau_s
+        # list below), never folded back into the tau threshold itself.
         items = list_json("artifacttrustassessment", "phase6-run=true").get("items", [])
         violations = 0
+        excess_over_tau_s = []
         for it in items:
             states = it.get("status", {}).get("sourceStates", [])
             if not states:
@@ -230,8 +231,10 @@ def run_configuration(n, tau_s, config_label, strategy="PeriodicUniform"):
                 continue
             age = states[0].get("evidenceAge", "0s")
             age_s = float(age.rstrip("s")) if isinstance(age, str) and age.endswith("s") else None
-            if age_s is None or age_s > tau_s * 1.5:  # 50% slack for real collector/reconcile latency
+            if age_s is None or age_s > tau_s:
                 violations += 1
+                if age_s is not None:
+                    excess_over_tau_s.append(age_s - tau_s)
 
         config.update({
             "calls_delta": calls_delta,
@@ -241,6 +244,8 @@ def run_configuration(n, tau_s, config_label, strategy="PeriodicUniform"):
             "saturation_ratio": achieved_rate_per_object_hz / ideal_rate_per_object_hz if ideal_rate_per_object_hz > 0 else None,
             "tau_violations": violations,
             "tau_violation_rate": violations / n if n else None,
+            "excess_over_tau_s_mean": (sum(excess_over_tau_s) / len(excess_over_tau_s)) if excess_over_tau_s else None,
+            "excess_over_tau_s_max": max(excess_over_tau_s) if excess_over_tau_s else None,
             "controller_cpu_m_before": cpu_mem_before["cpu_m"],
             "controller_cpu_m_after": cpu_mem_after["cpu_m"],
             "controller_memory_Mi_after": cpu_mem_after["memory_Mi"],
@@ -279,11 +284,15 @@ def main():
     parser.add_argument("--n", type=int, default=10, help="fixed N for the rate sweep")
     parser.add_argument("--strategy", default="PeriodicUniform",
                          help="scheduling strategy under test (Figure 3: cost vs tau, by scheduler)")
+    parser.add_argument("--out", type=str, default="scalability_trials.jsonl",
+                         help="output filename under results/scalability/ - use a fresh name when re-running "
+                              "under a fixed measurement bug (e.g. the strict-tau fix) so "
+                              "already_done() does not skip old-schema/old-semantics configs by label match")
     args = parser.parse_args()
     if not args.rate_sweep and not args.n_sweep:
         args.rate_sweep = args.n_sweep = True
 
-    out_path = OUT_DIR / "scalability_trials.jsonl"
+    out_path = OUT_DIR / args.out
     done = already_done(out_path)
 
     suffix = "" if args.strategy == "PeriodicUniform" else f"-{args.strategy.lower()}"

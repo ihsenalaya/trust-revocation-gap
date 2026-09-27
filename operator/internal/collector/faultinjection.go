@@ -31,7 +31,7 @@ type FaultInjector interface {
 // recorded during the fault window at all; and a real `cosign verify`
 // call under a full egress block was independently measured (live, from
 // inside the operator pod) to hang upward of 60s without erroring, far
-// longer than any reasonable fault-injection window (see FAILURES.md).
+// longer than any reasonable fault-injection window.
 // This mechanism isolates exactly the one thing H3 needs to vary — "is
 // source S reachable" — from everything else the controller depends on,
 // and fails deterministically and instantly instead of at the mercy of

@@ -20,7 +20,7 @@ type Strategy string
 const (
 	// PeriodicUniform checks every source exactly every τ — what the
 	// operator already did before Phase 4 (RequeueAfter = τ). The
-	// mission's own "don't compare arbitrary periods" bar is met because
+	// "don't compare arbitrary periods" requirement is met because
 	// this is one specific, named, principled strategy, not an arbitrary
 	// interval.
 	PeriodicUniform Strategy = "PeriodicUniform"

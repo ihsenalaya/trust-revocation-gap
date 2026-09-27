@@ -15,7 +15,7 @@ import (
 // identity by adding it to this ConfigMap.
 //
 // The key is sha256(identity) in hex, not the identity string itself — a
-// real, live-cluster test (bench F05/F06, FAILURES.md F-2026-08-09-02)
+// real, live-cluster test (bench scenarios F05/F06)
 // found that Kubernetes rejects ConfigMap keys outside
 // `[-._a-zA-Z0-9]+`, which a real Sigstore identity (a URL, containing
 // `://` and `/`) always violates. The value holds the real identity
@@ -71,7 +71,7 @@ func (r ConfigMapBuilderAllowlist) IsAllowed(ctx context.Context, builderID stri
 // (F10): keyed by IdentityKey(package name) — package names in some
 // ecosystems (npm scoped packages like "@babel/traverse") contain
 // characters Kubernetes ConfigMap keys reject, the same real constraint
-// found for identities (FAILURES.md F-2026-08-09-02). Matching is by
+// found for identities (see IdentityKey). Matching is by
 // package name only, not name+version: "forbidden dependency" as a policy
 // concept is normally about a package being untrusted at all, not one
 // specific version of it.

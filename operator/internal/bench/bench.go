@@ -1,4 +1,4 @@
-// Package bench implements the mission's replayable fault-injection bench
+// Package bench implements the replayable fault-injection bench
 // (Phase 3): a deterministic core that computes trust-state verdicts from a
 // sequence of per-source events, plus a JSON trace format that separates
 // "what was fed to the system" (real, recorded once, live) from "what
@@ -83,7 +83,7 @@ type Scenario struct {
 
 // Run executes a Scenario deterministically from a fixed start time. Two
 // calls with the same (scenario, start) always produce the same Trace —
-// this is the property CONFORMITE-P3.md's offline-replay check verifies.
+// this is the property the offline replay (cmd/bench replay) verifies.
 func Run(s Scenario, start time.Time) []Verdict {
 	sources := map[trust.SourceID]*trust.Source{}
 	getSource := func(id trust.SourceID) *trust.Source {

@@ -18,8 +18,8 @@ large uniform sample gives a real empirical distribution.
 
 Two real quantities are recorded per matched entry:
   - cert_validity_seconds = NotAfter - NotBefore (Fulcio's issued cert
-    lifetime, an empirical measurement of the "durée de vie effective des
-    identités Fulcio" the mission asks for).
+    lifetime, an empirical measurement of the effective lifetime of
+    Fulcio identities).
   - cert_to_log_seconds = integratedTime - NotBefore (a real proxy for
     signing-to-inclusion latency: NotBefore is set at cert issuance, which
     happens immediately before the signing operation that this same
@@ -138,8 +138,8 @@ def main():
             for cert_pem in certs:
                 try:
                     cert = x509.load_pem_x509_certificate(cert_pem)
-                    # cryptography 3.4.8 (installed here, per CAPABILITIES.md-
-                    # style version pinning) predates the tz-aware
+                    # cryptography 3.4.8 (the version installed in the
+                    # measurement environment) predates the tz-aware
                     # not_valid_before_utc/not_valid_after_utc properties
                     # (added in 42.0); these values are documented by RFC
                     # 5280 / this library to be UTC, so the naive datetimes

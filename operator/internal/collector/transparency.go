@@ -14,14 +14,13 @@ import (
 )
 
 // HTTPDoer is satisfied by *http.Client. Injected so tests can substitute a
-// fake transport without a real network call, per the mission's rule that
-// fakes are permitted only in unit tests, never in the measurement path.
+// fake transport without a real network call; fakes are permitted only in unit tests, never in the measurement path.
 type HTTPDoer interface {
 	Do(req *http.Request) (*http.Response, error)
 }
 
 // TransparencyCollector queries Rekor's real public search API
-// (rekor.sigstore.dev, confirmed reachable in CAPABILITIES.md) for log
+// (rekor.sigstore.dev) for log
 // entries indexed under the artifact's digest. A non-empty result is
 // evidence that a signing/attestation event for this exact digest was
 // publicly logged; an empty result is evidence that none was found in the

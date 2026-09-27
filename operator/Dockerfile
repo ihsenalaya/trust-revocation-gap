@@ -26,7 +26,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -a -o ma
 # The collectors in internal/collector shell out to real cosign/syft
 # binaries (model/FORMAL_MODEL.md §2.1) — these must be present in the
 # image the manager actually runs in, not just on the dev machine. Pinned
-# to the same versions recorded in CAPABILITIES.md.
+# to the tool versions used for every measurement in this repository.
 FROM debian:bookworm-slim AS tools
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl tar && rm -rf /var/lib/apt/lists/*
 RUN curl -sSL -o /usr/local/bin/cosign "https://github.com/sigstore/cosign/releases/download/v3.1.3/cosign-linux-amd64" \

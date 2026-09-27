@@ -3,7 +3,7 @@
     "id": "F08",
     "description": "core: identity/provenance policy tightened after deployment, real artifact re-evaluated under the new policy",
     "realOrSimulated": {
-      "sig": "real cosign verify calls; the policy itself (identity regexp) is changed between the two calls to model an admin editing policy after deployment — see DEVIATIONS.md for why this proxies Provenance's OIDC-issuer policy via Signature's identity policy"
+      "sig": "real cosign verify calls; the policy itself (identity regexp) is changed between the two calls to model an admin editing policy after deployment; this proxies Provenance's OIDC-issuer policy via Signature's identity policy (same cosign identity-constraint mechanism)"
     },
     "stalenessPolicies": {
       "sig": {

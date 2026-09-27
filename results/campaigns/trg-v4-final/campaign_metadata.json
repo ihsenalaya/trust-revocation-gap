@@ -1,0 +1,58 @@
+{
+  "campaign_id": "trg-v4-final",
+  "created_at": "2026-08-11T17:50:26+02:00",
+  "git_commit": "e032acb1579f9c35f91c3c06b6ba3708177623b3",
+  "workspace_state": "dirty; previous campaign files preserved unchanged before trg-v4-final continuation",
+  "kubernetes": {
+    "context": "kind-trustgap",
+    "server_version": "v1.35.0",
+    "client_version": "v1.34.1",
+    "nodes": [
+      {
+        "name": "trustgap-control-plane",
+        "role": "control-plane",
+        "version": "v1.35.0",
+        "internal_ip": "172.19.0.2",
+        "os_image": "Debian GNU/Linux 12 (bookworm)",
+        "kernel": "6.6.87.2-microsoft-standard-WSL2",
+        "container_runtime": "containerd://2.2.0"
+      },
+      {
+        "name": "trustgap-worker",
+        "role": "worker",
+        "version": "v1.35.0",
+        "internal_ip": "172.19.0.3",
+        "os_image": "Debian GNU/Linux 12 (bookworm)",
+        "kernel": "6.6.87.2-microsoft-standard-WSL2",
+        "container_runtime": "containerd://2.2.0"
+      }
+    ],
+    "cni": "kindnet docker.io/kindest/kindnetd:v20251212-v0.29.0-alpha-105-g20ccfc88",
+    "scheduler": "kube-scheduler v1.35.0"
+  },
+  "operator": {
+    "deployment_image": "trustgap-operator:phase10",
+    "running_image_id": "sha256:78dde65164290431b33a46b3108bd56fc0a7d90dd6ffaa9cdd509c711bdc93ea",
+    "max_concurrent_reconciles": 1
+  },
+  "host": {
+    "cpu": "AMD Ryzen 7 PRO 7840U w/ Radeon 780M Graphics, 16 logical CPUs",
+    "ram": "9.7GiB total, 4.1GiB available at campaign creation",
+    "swap": "4.0GiB total"
+  },
+  "defaults": {
+    "tau": "5s unless a trial record overrides it",
+    "worker_count": 1,
+    "random_seed": "recorded per experiment where randomized"
+  },
+  "preserved_latest_campaign_files": [
+    "results/phase10/e2e_trials.jsonl",
+    "results/phase10/e2e_trials_full_chain.jsonl",
+    "results/phase10/propagation_trials.jsonl",
+    "results/enforcement/enforcement_behavioral_tests_n30.jsonl",
+    "results/enforcement/enforcement_trials_real_postcondition.jsonl",
+    "results/scheduling/scheduler_comparison_deduped_n30.jsonl",
+    "results/scalability/scalability_trials_v2.jsonl",
+    "results/scalability/phase_decomposition_n30_tau5.json"
+  ]
+}
