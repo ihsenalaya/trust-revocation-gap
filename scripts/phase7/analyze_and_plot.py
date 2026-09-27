@@ -388,7 +388,7 @@ def main():
     # results/phase10/propagation_trials.jsonl, 90 real trials across 5
     # conditions (normal/added_latency/intermittent_timeout/outage/recovery).
     # Aggregated here (not hand-computed in the paper) so
-    # scripts/verify_table_numbers.py can check the prose against this same
+    # scripts/verify_result_statistics.py can check statistics against this same
     # JSON, the same discipline already applied to Tables 1 and 2.
     prop = load_jsonl(RESULTS / "phase10" / "propagation_trials.jsonl")
     prop_by_condition = {}

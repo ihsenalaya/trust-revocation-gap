@@ -1,9 +1,9 @@
 # Reproducibility
 
-The manuscript uses `trg-v4-final` (11 August 2026). The September
+The primary experiment campaign is `trg-v4-final` (11 August 2026). The September
 `trg-v5-termination` campaign is an exploratory supplement, with a corrected
 `default` rerun and disclosed measurement limits. It does not replace or pool
-with the manuscript's observations. See `results/campaigns/trg-v5-termination/README.md`.
+with the primary observations. See `results/campaigns/trg-v5-termination/README.md`.
 
 ## Verify the archive without a live cluster
 
@@ -13,7 +13,7 @@ Use Python 3.10+ and install the pinned analysis dependencies in a virtual envir
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-analysis.txt
 .venv/bin/python scripts/verify_traceability.py
-.venv/bin/python scripts/verify_table_numbers.py
+.venv/bin/python scripts/verify_result_statistics.py
 .venv/bin/python scripts/validate_final_campaign.py
 .venv/bin/python scripts/summarize_trg_v4_final.py --check
 .venv/bin/python scripts/validate_termination_campaign.py
@@ -21,10 +21,9 @@ python3 -m venv .venv
 ```
 
 These commands are read-only. They verify preserved observations, not a new
-execution of the Kubernetes experiments. The manuscript check recomputes the
-five numerical result tables and abstract from raw files, with tolerance equal
-to half the last displayed decimal place. It does not claim to verify every
-sentence or validate the scientific model.
+execution of the Kubernetes experiments. The statistics check recomputes the
+v4 summary, recorded E1/E2 intervals and three historical evidence-plane
+comparisons from raw inputs. It has no dependency on an article or PDF.
 
 ## Operator and evidence-source tests
 
@@ -43,16 +42,6 @@ python3 scripts/phase10/test_evidence_source.py
 
 Dependency installation needs network access. Once dependencies and test
 assets are installed, the verification, replay and isolated tests run locally.
-
-## Build the manuscript
-
-Install a TeX Live distribution with `elsarticle`, `natbib`, `booktabs`,
-`tabularx`, `multirow`, `microtype`, `enumitem`, `caption`, `pgf` and `latexmk`.
-The compiled manuscript is included as `paper/main.pdf`.
-
-```bash
-latexmk -pdf -interaction=nonstopmode -halt-on-error -cd paper/main.tex
-```
 
 ## Historical live experiment commands
 

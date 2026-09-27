@@ -4,8 +4,8 @@ SHA-256 recomputed, not trusted from the manifest itself), and
 cross-checks every results path cited in RESULT_TRACEABILITY.md against a
 manifest entry.
 
-Exit code 0 only if every check passes. If paper/main.tex or
-RESULT_TRACEABILITY.md is missing, the paper cross-check fails rather than silently skipping coverage.
+Exit code 0 only if every check passes, including the required result
+traceability document. No manuscript is required.
 """
 import hashlib
 import json
@@ -16,7 +16,6 @@ import sys
 BASE = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST_PATH = BASE / "results" / "MANIFEST.json"
 TRACEABILITY_PATH = BASE / "RESULT_TRACEABILITY.md"
-PAPER_PATH = BASE / "paper" / "main.tex"
 
 
 def verify_hashes(manifest):
@@ -47,10 +46,10 @@ def verify_no_orphan_result_files(manifest):
     return failures
 
 
-def verify_paper_claims_against_manifest():
-    """Reports NOT_RUN (not a failure) if the paper files are missing."""
-    if not PAPER_PATH.exists() or not TRACEABILITY_PATH.exists():
-        return "FAIL", ["paper/main.tex and/or RESULT_TRACEABILITY.md not found - required traceability input is missing."]
+def verify_documented_results_against_manifest():
+    """Require the experimental traceability document and its result entries."""
+    if not TRACEABILITY_PATH.exists():
+        return "FAIL", ["RESULT_TRACEABILITY.md not found - required traceability input is missing."]
     manifest = json.loads(MANIFEST_PATH.read_text())
     manifest_paths = {e["path"] for e in manifest["entries"]}
     traceability_text = TRACEABILITY_PATH.read_text()
@@ -75,23 +74,22 @@ def main():
     all_failures += hash_failures
     orphan_failures = verify_no_orphan_result_files(manifest)
     all_failures += orphan_failures
-    paper_status, paper_failures = verify_paper_claims_against_manifest()
+    trace_status, trace_failures = verify_documented_results_against_manifest()
 
     print(f"Manifest entries checked: {manifest['n_entries']}", file=sys.stderr)
     print(f"Hash verification: {'PASS' if not hash_failures else 'FAIL'} ({len(hash_failures)} mismatches)", file=sys.stderr)
     print(f"Orphan-file check: {'PASS' if not orphan_failures else 'FAIL'} ({len(orphan_failures)} orphans)", file=sys.stderr)
-    print(f"Paper-claims cross-check: {paper_status}", file=sys.stderr)
+    print(f"Documented-results cross-check: {trace_status}", file=sys.stderr)
     for f in hash_failures + orphan_failures:
         print(f"  - {f}", file=sys.stderr)
-    if paper_status in ("NOT_RUN", "FAIL"):
-        for f in paper_failures:
-            print(f"  ({paper_status}) {f}", file=sys.stderr)
+    if trace_status == "FAIL":
+        for f in trace_failures:
+            print(f"  ({trace_status}) {f}", file=sys.stderr)
 
-    if all_failures or paper_status == "FAIL":
+    if all_failures or trace_status == "FAIL":
         print("\nFAIL: traceability check did not pass.", file=sys.stderr)
         sys.exit(1)
-    note = " (paper/main.tex + TRACEABILITY.md not found)" if paper_status == "NOT_RUN" else ""
-    print(f"\nPASS{note}.", file=sys.stderr)
+    print("\nPASS.", file=sys.stderr)
     sys.exit(0)
 
 

@@ -29,7 +29,7 @@ A finite chain is trivially a bounded lattice: `meet(x,y) = min(x,y)`, `join(x,y
 - `DEGRADED` means the evidence is stale or partially conflicting but nothing has been *disproven*.
 - `TRUSTED` means fresh, complete, non-conflicting positive evidence.
 
-This is a design decision, not a mathematical necessity, and a reviewer is entitled to disagree with it. The alternative (`REVOKED` below `UNTRUSTED`) collapses the distinction the enforcement engine needs between "never established" and "established, then explicitly withdrawn," which is why it was rejected. This trade-off is restated in `paper/main.tex` §5, not hidden here.
+This is a design decision, not a mathematical necessity, and a reviewer is entitled to disagree with it. The alternative (`REVOKED` below `UNTRUSTED`) collapses the distinction the enforcement engine needs between "never established" and "established, then explicitly withdrawn," which is why it was rejected.
 
 ### 1.2 `UNKNOWN` is not a fifth chain element — and here is why
 

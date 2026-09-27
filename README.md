@@ -1,8 +1,8 @@
 # Trust Revocation Gap (TRG)
 
-Reference implementation and experimental artifacts for **"From Trust Decay
-to Enforcement: Measuring the Trust Revocation Gap in Kubernetes Software
-Supply Chains"**.
+Kubernetes operator, experimental tests, datasets and reproducibility tools
+for measuring the Trust Revocation Gap. The article is maintained separately
+and is not included in this release.
 
 Software supply-chain controls (Sigstore, in-toto, SLSA, TUF) establish
 artifact trust at build, signing, or admission time, but that trust can
@@ -14,13 +14,12 @@ and decompose it into evidence publication, propagation, observation,
 reconciliation/decision, and effective-enforcement intervals. This
 repository contains the Kubernetes operator that implements the model,
 the controlled experiments used to measure TRG, and the raw/processed
-results and manuscript behind the paper.
+results needed to inspect and reproduce the experiments.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `paper/` | Manuscript source (`main.tex`, `refs.bib`, figures) |
 | `model/` | Formal TRG decomposition and scheduling model |
 | `literature/` | Literature review protocol, matrix, gap analysis, novelty traceability |
 | `operator/` | Kubernetes operator (Go/Kubebuilder) implementing signed-evidence trust appraisal, staleness budgets, and enforcement (eviction/quarantine) |
@@ -30,14 +29,14 @@ results and manuscript behind the paper.
 | `results/` | Raw and processed experiment outputs, figures, and the final campaign (`results/campaigns/trg-v4-final/`) |
 | `RUNBOOK.md` | Full from-scratch reproduction procedure |
 | `REPRODUCIBILITY.md` | Exact commands used to produce the final campaign |
-| `CLAIM_TO_EVIDENCE_MATRIX.md` | Maps each manuscript claim to the script/data that generated it |
+| `CLAIM_TO_EVIDENCE_MATRIX.md` | Maps experimental results to their scripts and data |
 | `RESULT_TRACEABILITY.md` | Traceability of reported numbers to result files |
 | `STATISTICAL_VALIDATION.md` | Statistical tests and validation notes |
 | `LIMITATIONS.md` | Known limitations and threats to validity |
 
 ## Archival release
 
-Version 1.0.1 preserves the manuscript's `trg-v4-final` results and adds the
+Version 1.0.2 preserves the primary `trg-v4-final` results and includes the
 September termination campaign as an explicitly qualified supplement. Start
 with [RELEASE_NOTES.md](RELEASE_NOTES.md) for scope and
 [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for verification. Historical contaminated
@@ -49,8 +48,8 @@ See `RUNBOOK.md` for the full from-scratch procedure (cluster setup,
 tooling, operator build/deploy) and `REPRODUCIBILITY.md` for the exact
 commands that produced the final campaign (`trg-v4-final`). Verification
 scripts (`scripts/build_manifest.py`, `scripts/verify_traceability.py`,
-`scripts/verify_table_numbers.py`) check that reported manuscript numbers
-match the committed result files.
+`scripts/verify_result_statistics.py`) check dataset integrity and recompute
+experimental statistics from the committed result files.
 
 ## Operator
 
@@ -63,8 +62,7 @@ test instructions.
 ## Citing
 
 If you use this repository, please cite it — see [CITATION.cff](CITATION.cff)
-for the software citation and the preferred citation for the accompanying
-paper.
+for the software citation. No unpublished article citation is prescribed.
 
 ## License
 

@@ -3,7 +3,7 @@
 
 The internal inventory identifies the base commit, local changes and every
 payload's SHA-256. A SHA-256 sidecar identifies the ZIP itself. Ignored local
-binaries, caches, TeX auxiliary files and .git are not packaged.
+binaries, caches, manuscript files and .git are not packaged.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import zipfile
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
 ROOT_FILES = {'.gitignore', '.zenodo.json', 'CITATION.cff', 'LICENSE', 'requirements-analysis.txt'}
-ROOT_DIRS = {'.github', 'docs', 'bench', 'data', 'literature', 'model', 'operator', 'paper', 'results', 'scripts'}
+ROOT_DIRS = {'.github', 'docs', 'bench', 'data', 'literature', 'model', 'operator', 'results', 'scripts'}
 CHECKS = [
     ['scripts/verify_traceability.py'],
     ['scripts/validate_final_campaign.py'],
@@ -53,6 +53,8 @@ def verify_archive(path):
             relative = pathlib.PurePosixPath(entry['path'])
             if relative.is_absolute() or '..' in relative.parts:
                 raise ValueError('unsafe archive path')
+            if relative.parts[0] == 'paper' or relative.suffix.lower() in {'.tex', '.bib'}:
+                raise ValueError('manuscript material is outside the experiment archive scope')
             name = prefix + entry['path']
             if archive.getinfo(name).file_size != entry['size_bytes']:
                 raise ValueError('size mismatch: ' + name)
@@ -80,13 +82,12 @@ def main():
     version = metadata['version']
     if not re.fullmatch(r'\d+\.\d+\.\d+', version):
         raise ValueError('invalid release version')
-    pdf = BASE / 'paper/main.pdf'
-    if not pdf.exists() or pdf.stat().st_size < 1000 or pdf.read_bytes()[:5] != b'%PDF-':
-        raise ValueError('build paper/main.pdf before packaging')
     candidates = subprocess.check_output(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], cwd=BASE).decode().split('\0')
     files = []
     for name in sorted(set(filter(None, candidates))):
         rel = pathlib.PurePosixPath(name)
+        if rel.parts[0] == 'paper' or rel.suffix.lower() in {'.tex', '.bib'}:
+            raise ValueError('manuscript material is outside the experiment archive scope: ' + name)
         allowed = (len(rel.parts) == 1 and (name in ROOT_FILES or name.endswith('.md'))) or rel.parts[0] in ROOT_DIRS
         if not allowed:
             raise ValueError('unexpected release file; review explicitly: ' + name)
@@ -103,7 +104,7 @@ def main():
     inventory = {
         'version': version,
         'base_git_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=BASE, text=True).strip(),
-        'source': 'prepared working-tree snapshot; not the v1.0.0 Git tag',
+        'source': 'experimental code and data snapshot; no manuscript included',
         'git_status_at_packaging': subprocess.check_output(['git', 'status', '--porcelain'], cwd=BASE, text=True).splitlines(),
         'files': [],
     }

@@ -3,8 +3,7 @@
 
 Checks sample sizes, digest-based enforcement postconditions, stable
 quarantine criteria, matched query-rate budgets, the scalability matrix,
-raw-data paths cited by the paper, traceability of abstract numbers, and the
-paper's quoted numbers (via verify_table_numbers.py). Missing data is a
+documented raw-data paths and derived experimental statistics. Missing data is a
 FAIL, not an implicit skip. Exit code 0 only if every check passes.
 """
 from __future__ import annotations
@@ -29,8 +28,7 @@ QUAR_PATH = BASE / "results" / "enforcement" / f"quarantine_stable_trials_{CAMPA
 SCHED_PATH = BASE / "results" / "scheduling" / f"matched_budget_scheduler_{CAMPAIGN_ID}.jsonl"
 SCALE_PATH = BASE / "results" / "scalability" / f"scalability_matrix_{CAMPAIGN_ID}.jsonl"
 
-PAPER = BASE / "paper" / "main.tex"
-PAPER_TRACE = BASE / "RESULT_TRACEABILITY.md"
+RESULT_TRACE = BASE / "RESULT_TRACEABILITY.md"
 
 
 def load_jsonl(path: pathlib.Path) -> list[dict]:
@@ -280,109 +278,28 @@ def gate_scalability(g: GateRunner):
     )
 
 
-def gate_h1(g: GateRunner):
-    paper = load_text(PAPER)
-    trace = load_text(PAPER_TRACE)
-    old_h1 = re.search(
-        r"H1.*\\Delta_\{\\mathrm\{pub\}\}.*\\Delta_\{\\mathrm\{prop\}\}.*dominates.*\\Delta_\{\\mathrm\{rec\}\}.*\\Delta_\{\\mathrm\{enf\}\}.*two to four",
-        paper,
-        re.I | re.S,
-    )
-    required = [
-        "Hypothesis",
-        "Operational variables",
-        "Dataset",
-        "Statistical test",
-        "Effect size",
-        "Result",
-        "Conclusion",
-    ]
-    exact_trace = all(term in trace for term in required) and CAMPAIGN_ID in trace
-    g.gate(
-        "GATE-H1-01",
-        not old_h1 and exact_trace,
-        "H1 traceability defines measured variables and current campaign"
-        if not old_h1 and exact_trace
-        else "old H1 formula remains or H1 traceability entry is incomplete",
-    )
+def gate_documentation(g: GateRunner):
+    trace = load_text(RESULT_TRACE)
+    required = ["Hypothesis", "Operational variables", "Dataset", "Statistical test", "Effect size", "Result", "Conclusion"]
+    g.gate("GATE-H1-01", all(term in trace for term in required) and CAMPAIGN_ID in trace,
+           "evidence-plane comparison documents variables, sources and limitations")
+    raw_refs = set(re.findall(r"data/raw/[A-Za-z0-9_./-]+", trace))
+    missing = [ref for ref in raw_refs if not (BASE / ref.rstrip(".,")).exists()]
+    g.gate("GATE-RAW-01", bool(raw_refs) and not missing, f"documented raw-data paths: missing={missing}")
+    required_sources = ["operator/internal/collector/controlledevidence.go",
+                        "operator/internal/controller/metrics.go",
+                        "operator/internal/controller/artifacttrustassessment_controller.go",
+                        "operator/internal/enforcement/actions.go"]
+    missing = [p for p in required_sources if not (BASE / p).exists()]
+    g.gate("GATE-SOURCE-01", not missing, f"required experiment source files: missing={missing}")
+    g.gate("GATE-TRACE-01", CAMPAIGN_ID in trace, "traceability identifies the primary campaign")
 
 
-def gate_raw_source_trace(g: GateRunner):
-    paper = load_text(PAPER)
-    raw_refs = sorted(set(re.findall(r"data/raw/[A-Za-z0-9_./{}*,-]+", paper)))
-    missing = []
-    for ref in raw_refs:
-        cleaned = ref.rstrip(".,);:]")
-        if any(ch in cleaned for ch in "{}*,"):
-            continue
-        if not (BASE / cleaned).exists():
-            missing.append(cleaned)
-    g.gate(
-        "GATE-RAW-01",
-        not missing,
-        "all concrete data/raw paths advertised by manuscript exist"
-        if not missing
-        else f"missing raw paths={missing[:8]}",
-    )
-    required_sources = [
-        "operator/internal/collector/controlledevidence.go",
-        "operator/internal/controller/metrics.go",
-        "operator/internal/controller/artifacttrustassessment_controller.go",
-        "operator/internal/enforcement/actions.go",
-    ]
-    missing_sources = [p for p in required_sources if not (BASE / p).exists()]
-    g.gate(
-        "GATE-SOURCE-01",
-        not missing_sources,
-        "required operator source files exist"
-        if not missing_sources
-        else f"missing sources={missing_sources}",
-    )
-
-    paper_trace = load_text(PAPER_TRACE)
-    g.gate(
-        "GATE-TRACE-01",
-        CAMPAIGN_ID in paper_trace,
-        "traceability contains current experiment campaign"
-        if CAMPAIGN_ID in paper_trace
-        else "current campaign id missing from traceability",
-    )
-    abstract = ""
-    m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", paper, re.S)
-    if m:
-        abstract = m.group(1)
-    abstract_numbers = re.findall(r"(?<![A-Za-z])\d+(?:\.\d+)?(?:/\\?\d+)?", abstract)
-    trace_numbers = paper_trace
-    missing_numbers = [n for n in abstract_numbers if n not in trace_numbers]
-    g.gate(
-        "GATE-TRACE-02",
-        bool(abstract_numbers) and not missing_numbers,
-        f"abstract numeric claims={len(abstract_numbers)}, missing trace refs={missing_numbers[:8]}",
-    )
-
-
-def gate_paper_numbers(g: GateRunner):
-    table = subprocess.run(
-        [sys.executable, "scripts/verify_table_numbers.py"],
-        cwd=BASE,
-        capture_output=True,
-        text=True,
-        timeout=120,
-    )
-    g.gate(
-        "GATE-STATS-01",
-        table.returncode == 0,
-        "table verification script executes successfully"
-        if table.returncode == 0
-        else (table.stderr or table.stdout).strip().splitlines()[:3].__repr__(),
-    )
-    g.gate(
-        "GATE-STATS-02",
-        table.returncode == 0,
-        "reported N/mean/median agree with generated values"
-        if table.returncode == 0
-        else "verify_table_numbers.py failed",
-    )
+def gate_statistics(g: GateRunner):
+    result = subprocess.run([sys.executable, "scripts/verify_result_statistics.py"],
+                            cwd=BASE, capture_output=True, text=True, timeout=120)
+    g.gate("GATE-STATS-01", result.returncode == 0,
+           (result.stdout or result.stderr).strip())
 
 
 def main() -> int:
@@ -404,9 +321,8 @@ def main() -> int:
     gate_quarantine(g)
     gate_sched(g)
     gate_scalability(g)
-    gate_h1(g)
-    gate_raw_source_trace(g)
-    gate_paper_numbers(g)
+    gate_documentation(g)
+    gate_statistics(g)
     return g.emit()
 
 

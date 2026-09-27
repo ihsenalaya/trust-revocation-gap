@@ -1,9 +1,9 @@
-# Current manuscript claim-to-evidence matrix
+# Experimental result-to-evidence matrix
 
-Applies to `paper/main.tex` in release 1.0.1. The main controlled campaign is
-`trg-v4-final`; RQ1 uses the separate retrospective/live study. Earlier draft
-claims are retained in `docs/history/CLAIM_TO_EVIDENCE_MATRIX_1.0.0.md` for
-historical context and must not be read as current manuscript claims.
+Applies to the experimental artifacts in release 1.0.2. The primary controlled
+campaign is `trg-v4-final`; RQ1 uses the separate retrospective/live study.
+Historical research notes remain under `docs/history/` for provenance.
+The article is maintained separately and is not part of this release.
 
 | Claim | Evidence | Scope and conclusion |
 |---|---|---|
@@ -17,13 +17,13 @@ historical context and must not be read as current manuscript claims.
 | Signed controlled evidence is retrievable and verifiable | `scripts/phase10/evidence_source.py`, `operator/internal/collector/controlledevidence.go`, `scripts/phase10/test_evidence_source.py` | Test exercises real local HTTP, signatures, version changes, tamper rejection and faults; does not validate upstream real-world evidence semantics. |
 | Supplemental termination-profile observations | Three retained `results/phase10/e2e_trials_trg-v5-termination*.jsonl` files | Exploratory only. Corrected default was collected later; API/runtime endpoints differ; two UTC stability windows remain unresolved. Not pooled with v4. |
 
-`verify_table_numbers.py` recomputes the five numerical result tables and the
-abstract from their raw inputs; `validate_final_campaign.py` checks primary
-sample accounting and endpoint records. `validate_termination_campaign.py`
-checks supplementary archival consistency and disclosures, not experimental
-validity. `RESULT_TRACEABILITY.md` maps the current release files and checks.
+`verify_result_statistics.py` recomputes the primary summary, E1/E2 intervals
+and historical comparisons from raw inputs; `validate_final_campaign.py`
+checks sample accounting and endpoint records.
+`validate_termination_campaign.py` checks supplementary archival consistency
+and disclosures, not experimental validity. `RESULT_TRACEABILITY.md` maps
+the current release files and checks.
 
-Novelty arguments, threat-model assumptions and model claims require substantive
-review; passing these numerical checks does not validate those arguments. The
-preliminary unmatched scheduler and earlier weaker eviction endpoints remain
-archived but are not substituted for the final manuscript experiments.
+Passing these checks does not constitute independent replication or peer
+review. Preliminary studies remain archived and are not substituted for the
+primary experimental campaign.

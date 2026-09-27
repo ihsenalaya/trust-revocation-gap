@@ -1,5 +1,8 @@
 # SEARCH_PROTOCOL.md
 
+Historical research note: references to manuscript paths describe earlier
+work. The manuscript is maintained separately and is not included in this release.
+
 Part A of the Q1 repositioning mission (`prompt.txt`, 2026-08-10). States the
 actual literature search protocol executed this session — not a hypothetical
 one — so a reader can judge coverage and reproduce the search.

@@ -15,18 +15,17 @@ Active final campaign: `trg-v4-final`.
 | Result | GHSA-OSV supports the larger-latency claim; Rekor certificate-to-log is larger but under one order of magnitude; NVD-OSV is not significant. |
 | Conclusion | H1 is supported only as operationalized, not as a universal dominance claim. |
 
-The current abstract's `30` end-to-end trials, `37.89` s median TRG and
+The primary campaign has `30` end-to-end trials, `37.89` s median TRG and
 approximately `90` percent enforcement share are recomputed from
 `results/phase10/e2e_trials_trg-v4-final.jsonl`. The per-trial share is
 `delta_state_to_effective_s / delta_t0_to_effective_s`; its median is about
 0.903 (90.3%). Historical scheduler counts 20/30 and 10/30 belong to the
-preliminary unmatched study and are not current abstract claims.
+preliminary unmatched study and are not primary campaign results.
 
 RQ1 uses the retrospective raw source records and the historical
 `results/enforcement/enforcement_trials.jsonl` comparison, not the later v4
-end-to-end distribution. `scripts/verify_table_numbers.py` recomputes all five
-numerical result tables (H1, E1, enforcement, matched scheduling, scalability)
-and the abstract from their corresponding raw observations.
+end-to-end distribution. `scripts/verify_result_statistics.py` recomputes the primary summary, E1/E2
+intervals and the three historical evidence-plane comparisons from raw data.
 
 ## Final Campaign Files
 
@@ -44,9 +43,9 @@ and the abstract from their corresponding raw observations.
 
 Run `scripts/validate_final_campaign.py` for exact sample accounting,
 postconditions, matched-budget and scalability checks, current traceability
-and manuscript numbers. Run `scripts/verify_traceability.py` separately to
-check the result-file inventory and SHA-256 hashes. PDF compilation is a
-separate `latexmk` step, not a condition silently implied by either script.
+and experimental statistics. Run `scripts/verify_traceability.py` separately
+to check the result-file inventory and SHA-256 hashes. No manuscript is
+required for these checks.
 
 ## Supplementary termination campaign
 
@@ -56,6 +55,6 @@ The retained raw files are `results/phase10/e2e_trials_trg-v5-termination.jsonl`
 `results/campaigns/trg-v5-termination/termination_analysis.json` is their current
 derived summary. `results/campaigns/trg-v5-termination/retained_dataset_provenance.json`
 records frozen input hashes, the blocked default rerun and two UTC stability
-discrepancies. These data are exploratory supplementary material; manuscript
-v4 figures and claims are not replaced. The contaminated backup and superseded
+discrepancies. These data are exploratory supplementary material; primary
+v4 observations are not replaced. The contaminated backup and superseded
 summary remain explicitly identified as historical records.

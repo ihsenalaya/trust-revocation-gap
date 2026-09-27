@@ -4,11 +4,11 @@ This file records the final campaign's quantitative validation scope.
 
 ## Automated Checks
 
-- `scripts/verify_table_numbers.py` checks the current manuscript's five numerical
-  result tables and abstract against recomputed raw observations.
+- `scripts/verify_result_statistics.py` checks the v4 summary, E1/E2 intervals
+  and three historical evidence-plane comparisons against raw observations.
 - `scripts/validate_final_campaign.py` checks the final campaign sample sizes,
   postconditions, matched query-rate budgets, scalability matrix shape, H1
-  traceability and manuscript-number checks. PDF compilation is verified separately.
+  traceability and experimental-statistics checks. No article files are required.
 - `scripts/summarize_trg_v4_final.py` generates
   `results/campaigns/trg-v4-final/final_summary.json` from raw JSONL files.
 

@@ -1,5 +1,8 @@
 # NOVELTY_CLAIM_TRACEABILITY.md
 
+Historical research note: references to manuscript paths describe earlier
+work. The manuscript is maintained separately and is not included in this release.
+
 Part B of the Q1 repositioning mission. Reconstructs this paper's novelty
 claim against the fuller literature assembled in Part A (`LITERATURE_MATRIX.csv`,
 `GAP_ANALYSIS.md`), replacing any earlier, less specific "no one has done

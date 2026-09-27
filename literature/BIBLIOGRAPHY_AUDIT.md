@@ -1,5 +1,8 @@
 # BIBLIOGRAPHY_AUDIT.md
 
+Historical research note: references to manuscript paths describe earlier
+work. The manuscript is maintained separately and is not included in this release.
+
 Part A of the Q1 repositioning mission. Field-by-field verification trail for
 every entry in `paper/refs.bib` (21 entries as of 2026-08-10), consolidating
 verification that was previously scattered across session actions into one

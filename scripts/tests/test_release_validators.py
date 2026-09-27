@@ -9,35 +9,23 @@ from unittest.mock import patch
 
 SCRIPTS = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
-import verify_table_numbers as tables
+import verify_result_statistics as results
 from phase10 import analyze_termination_campaign as termination
 from phase10 import run_digest_postcondition_experiment as runner
 
 
 class ReleaseChecks(unittest.TestCase):
-    def test_rounding_is_display_precision_not_five_percent(self):
-        failures = []
-        tables.compare_values('collector', '6.12', [6.11496982734], failures)
-        self.assertTrue(failures)
-        failures = []
-        tables.compare_values('collector', '6.11', [6.11496982734], failures)
-        self.assertFalse(failures)
+    def test_effect_size_preserves_direction(self):
+        self.assertEqual(results.cliffs_delta([1, 2], [3, 4]), -1)
+        self.assertEqual(results.cliffs_delta([3, 4], [1, 2]), 1)
+        self.assertEqual(results.cliffs_delta([1, 2], [1, 2]), 0)
 
-    def test_scientific_notation_and_negative_effects(self):
-        failures = []
-        tables.compare_values('H1', r'$1.1\times10^{-6}$; $-0.244$', [1.0510608776e-6, -0.244444], failures)
-        self.assertFalse(failures)
-
-    def test_number_elsewhere_cannot_hide_wrong_table_cell(self):
-        tex = r'Correct prose 37.886. \begin{table}\label{tab:e2e}\midrule TRG & total & 99.000 \\ \bottomrule\end{table}'
-        row = tables.table_rows(tex, 'tab:e2e')[0]
-        failures = []
-        tables.compare_values('TRG', row[2], [37.886], failures)
-        self.assertTrue(failures)
-
-    def test_missing_table_is_failure(self):
-        with self.assertRaises(ValueError):
-            tables.table_rows('37.886', 'tab:e2e')
+    def test_empty_dataset_is_failure(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = pathlib.Path(td) / 'rows.jsonl'
+            path.write_text('')
+            with self.assertRaises(ValueError):
+                results.load_rows(path)
 
     def test_duplicate_trials_are_not_valid_evidence(self):
         with tempfile.TemporaryDirectory() as td:
@@ -45,7 +33,7 @@ class ReleaseChecks(unittest.TestCase):
             row = json.dumps({'run_id': 'same', 'status': 'ok'}) + '\n'
             path.write_text(row * 2)
             with self.assertRaises(ValueError):
-                tables.load_rows(path)
+                results.load_rows(path)
 
     def test_incomplete_supplement_is_not_silently_analyzed(self):
         rows = [{'rep': i, 'run_id': str(i), 'status': 'ok',

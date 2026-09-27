@@ -2,7 +2,7 @@
 """Phase 2 step 4/5: turn the raw, cached API responses in data/raw/ into
 the distributions results/propagation/ is required to contain. Every number
 here traces back to a specific file under data/raw/ — see
-paper/TRACEABILITY.md once written, and the per-figure/table comments this
+RESULT_TRACEABILITY.md, and the per-figure/table comments this
 script's outputs are referenced from.
 
 No missing value is ever imputed. If a CVE has no NVD entry, it is excluded

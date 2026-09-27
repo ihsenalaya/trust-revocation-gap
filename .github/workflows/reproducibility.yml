@@ -33,7 +33,7 @@ jobs:
         run: python scripts/phase10/test_evidence_source.py
       - name: Validator regression tests
         run: python -m unittest discover -s scripts/tests -v
-      - name: Archived data and manuscript checks
+      - name: Experimental data checks
         run: |
           python scripts/verify_traceability.py
           python scripts/validate_final_campaign.py
