@@ -1,0 +1,20 @@
+--- a/src/p3.py
++++ b/src/p3.py
+@@ -335,7 +335,7 @@
+     def usage(self,name):
+         require(name in NODES and self.context==base.TARGET,"unexpected kubelet")
+         cmd=["kubectl","--context",self.context,"--kubeconfig",str(self.kubeconfig),
+-             "--cache-dir",str(BASE/"tmp"/"p3-kubecache"),"--request-timeout=8s",
++             "--cache-dir",str(BASE/"tmp"/"p3-kubecache"),("--request-timeout=20s" if self.size==80 else "--request-timeout=8s"),
+              "get","--raw","/api/v1/nodes/"+name+"/proxy/stats/summary?only_cpu_and_memory=true"]
+         sample=uuid.uuid4().hex
+         for retry,delay in enumerate((0,.5,1.5)):
+@@ -345,7 +345,7 @@
+             event=uuid.uuid4().hex
+             rc,error,diagnostic,item=None,None,None,None
+             try:
+-                cp=subprocess.run(cmd,capture_output=True,timeout=11)
++                cp=subprocess.run(cmd,capture_output=True,timeout=(23 if self.size==80 else 11))
+                 rc=cp.returncode
+                 if rc:
+                     diagnostic=hashlib.sha256(cp.stderr).hexdigest()

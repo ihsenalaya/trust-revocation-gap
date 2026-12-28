@@ -1,0 +1,619 @@
+{
+  "target": "kind-wsl",
+  "campaign": "trg-20261227t2140z-796b068",
+  "attempt": "main-p4-b12-grace0-64e1467cadeb",
+  "namespace": "trg-64e1467cadeb",
+  "profile": "grace0",
+  "block": 12,
+  "pilot": false,
+  "long": false,
+  "experiment": "P4+P1",
+  "status": "ok",
+  "complete": true,
+  "timing_ns": {
+    "t0": [
+      1798419859415315000,
+      1798419859422504999
+    ],
+    "t_state": [
+      1798419863353980402,
+      1798419863614540601
+    ],
+    "source_publication_issued": "2026-12-28T01:04:19.415315+00:00",
+    "source_committed": "2026-12-28T01:04:19.422504+00:00",
+    "availability": [
+      1798419859424318339,
+      1798419859426636328
+    ],
+    "controller_get": [
+      1798419863344751205,
+      1798419863345109637
+    ],
+    "transition_record": {
+      "bindingEvidenceAge": "0s",
+      "bindingSource": "ControlledEvidence",
+      "enforcementAction": "evict",
+      "from": "TRUSTED",
+      "timestamp": "2026-12-28T01:04:23Z",
+      "to": "REVOKED"
+    },
+    "decision": [
+      1798419863344751205,
+      1798419863448469654
+    ],
+    "eviction_request": [
+      1798419863465667329,
+      1798419863530319539
+    ],
+    "state_outer_interval": [
+      1798419863353980402,
+      1798419863614540601
+    ],
+    "transport": {
+      "patch": [
+        {
+          "code": 200,
+          "elapsed_mono_ns": 14945767,
+          "failed": false,
+          "headers_ns": 1798419863463415420,
+          "method": "PATCH",
+          "path": "/apis/apps/v1/namespaces/trg-64e1467cadeb/deployments/p14-work",
+          "sequence": 19,
+          "start_mono_ns": 14169363818,
+          "start_ns": 1798419863448469654
+        }
+      ],
+      "evict": [
+        {
+          "code": 201,
+          "elapsed_mono_ns": 63350910,
+          "failed": false,
+          "headers_ns": 1798419863529018249,
+          "method": "POST",
+          "path": "/api/v1/namespaces/trg-64e1467cadeb/pods/p14-work-694fbccdcf-ddt9j/eviction",
+          "sequence": 20,
+          "start_mono_ns": 14186561504,
+          "start_ns": 1798419863465667329
+        },
+        {
+          "code": 404,
+          "elapsed_mono_ns": 37594640,
+          "failed": false,
+          "headers_ns": 1798419863567914199,
+          "method": "POST",
+          "path": "/api/v1/namespaces/trg-64e1467cadeb/pods/p14-work-694fbccdcf-p4mtm/eviction",
+          "sequence": 21,
+          "start_mono_ns": 14251213724,
+          "start_ns": 1798419863530319539
+        }
+      ],
+      "status": [
+        {
+          "code": 200,
+          "elapsed_mono_ns": 22622311,
+          "failed": false,
+          "headers_ns": 1798419863591517709,
+          "method": "PUT",
+          "path": "/apis/trust.trustgap.io/v1alpha1/namespaces/trg-64e1467cadeb/artifacttrustassessments/p14-work/status",
+          "sequence": 23,
+          "start_mono_ns": 14289789563,
+          "start_ns": 1798419863568895368
+        },
+        {
+          "code": 200,
+          "elapsed_mono_ns": 13829598,
+          "failed": false,
+          "headers_ns": 1798419863606860141,
+          "method": "PUT",
+          "path": "/apis/trust.trustgap.io/v1alpha1/namespaces/trg-64e1467cadeb/artifacttrustassessments/p14-work/status",
+          "sequence": 24,
+          "start_mono_ns": 14313924708,
+          "start_ns": 1798419863593030513
+        },
+        {
+          "code": 200,
+          "elapsed_mono_ns": 15203870,
+          "failed": false,
+          "headers_ns": 1798419863629577716,
+          "method": "PUT",
+          "path": "/apis/trust.trustgap.io/v1alpha1/namespaces/trg-64e1467cadeb/artifacttrustassessments/p14-work/status",
+          "sequence": 25,
+          "start_mono_ns": 14335268031,
+          "start_ns": 1798419863614373847
+        }
+      ]
+    }
+  },
+  "observers": {
+    "stats": {
+      "api/lab-manager": {
+        "reappearances": [],
+        "unknown": 0,
+        "n": 57,
+        "gaps": 0,
+        "cadence_median_ns": 249861459.5,
+        "max_gap_ns": 253089946,
+        "cost_median_ns": 6128616,
+        "events": {
+          "previous_presence": "9c23c8845a084a8398f9a13343c6bfb9",
+          "first": "de297eb5c994482f943226ae9f7b2706",
+          "confirmation": "9cf5efae1f5a45a7b8e2541e9e4d8491"
+        },
+        "sequences": 1,
+        "first_negative": "de297eb5c994482f943226ae9f7b2706"
+      },
+      "cri/trg-796b068-worker": {
+        "reappearances": [],
+        "unknown": 0,
+        "n": 57,
+        "gaps": 0,
+        "cadence_median_ns": 250822127.0,
+        "max_gap_ns": 262541092,
+        "cost_median_ns": 49284990,
+        "events": {
+          "previous_presence": null,
+          "first": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker/4",
+          "confirmation": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker/17"
+        },
+        "sequences": 1,
+        "first_negative": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker/4",
+        "no_baseline_presence": true
+      },
+      "linux/trg-796b068-worker": {
+        "reappearances": [],
+        "unknown": 0,
+        "n": 56,
+        "gaps": 0,
+        "cadence_median_ns": 249944659,
+        "max_gap_ns": 250994560,
+        "cost_median_ns": 263086.0,
+        "events": {
+          "previous_presence": null,
+          "first": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker/8",
+          "confirmation": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker/16"
+        },
+        "sequences": 1,
+        "first_negative": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker/8",
+        "no_baseline_presence": true
+      },
+      "cri/trg-796b068-worker2": {
+        "reappearances": [],
+        "unknown": 0,
+        "n": 56,
+        "gaps": 0,
+        "cadence_median_ns": 250110805,
+        "max_gap_ns": 263989208,
+        "cost_median_ns": 49084654.0,
+        "events": {
+          "previous_presence": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/99",
+          "first": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/101",
+          "confirmation": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/111"
+        },
+        "sequences": 1,
+        "first_negative": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/101"
+      },
+      "linux/trg-796b068-worker2": {
+        "reappearances": [],
+        "unknown": 0,
+        "n": 56,
+        "gaps": 0,
+        "cadence_median_ns": 249900528,
+        "max_gap_ns": 251589656,
+        "cost_median_ns": 1434949.5,
+        "events": {
+          "previous_presence": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/98",
+          "first": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/100",
+          "confirmation": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/108"
+        },
+        "sequences": 1,
+        "first_negative": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/100"
+      }
+    },
+    "replicas": {
+      "e1ebe2e7-dc1a-447c-ad01-7df491870a82": {
+        "api": {
+          "first": [
+            1798419863607570328,
+            1798419863614687005
+          ],
+          "confirmed": [
+            1798419864857792973,
+            1798419864862526785
+          ],
+          "cessation": [
+            1798419863357527524,
+            1798419863614687005
+          ]
+        },
+        "api_stats": {
+          "reappearances": [],
+          "unknown": 0,
+          "n": 57,
+          "gaps": 0,
+          "cadence_median_ns": 249861459.5,
+          "max_gap_ns": 253089946,
+          "cost_median_ns": 6128616,
+          "events": {
+            "previous_presence": "9c23c8845a084a8398f9a13343c6bfb9",
+            "first": "de297eb5c994482f943226ae9f7b2706",
+            "confirmation": "9cf5efae1f5a45a7b8e2541e9e4d8491"
+          },
+          "sequences": 1,
+          "first_negative": "de297eb5c994482f943226ae9f7b2706"
+        },
+        "cri": {
+          "first": [
+            1798419865636063449,
+            1798419865697646263
+          ],
+          "confirmed": [
+            1798419866886609607,
+            1798419866937159846
+          ],
+          "cessation": [
+            1798419865386987859,
+            1798419865697646263
+          ]
+        },
+        "cri_stats": {
+          "reappearances": [],
+          "unknown": 0,
+          "n": 56,
+          "gaps": 0,
+          "cadence_median_ns": 250110805,
+          "max_gap_ns": 263989208,
+          "cost_median_ns": 49084654.0,
+          "events": {
+            "previous_presence": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/99",
+            "first": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/101",
+            "confirmation": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/111"
+          },
+          "sequences": 1,
+          "first_negative": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/101"
+        },
+        "linux": {
+          "first": [
+            1798419865636016995,
+            1798419865638275229
+          ],
+          "confirmed": [
+            1798419866637004665,
+            1798419866639116051
+          ],
+          "cessation": [
+            1798419865386938756,
+            1798419865638275229
+          ]
+        },
+        "linux_stats": {
+          "reappearances": [],
+          "unknown": 0,
+          "n": 56,
+          "gaps": 0,
+          "cadence_median_ns": 249900528,
+          "max_gap_ns": 251589656,
+          "cost_median_ns": 1434949.5,
+          "events": {
+            "previous_presence": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/98",
+            "first": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/100",
+            "confirmation": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/108"
+          },
+          "sequences": 1,
+          "first_negative": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/100"
+        }
+      },
+      "8fb86157-c3c7-4d26-b990-22bbe15d0418": {
+        "api": {
+          "first": [
+            1798419863607570328,
+            1798419863614687005
+          ],
+          "confirmed": [
+            1798419864857792973,
+            1798419864862526785
+          ],
+          "cessation": [
+            1798419863357527524,
+            1798419863614687005
+          ]
+        },
+        "api_stats": {
+          "reappearances": [],
+          "unknown": 0,
+          "n": 57,
+          "gaps": 0,
+          "cadence_median_ns": 249861459.5,
+          "max_gap_ns": 253089946,
+          "cost_median_ns": 6128616,
+          "events": {
+            "previous_presence": "9c23c8845a084a8398f9a13343c6bfb9",
+            "first": "de297eb5c994482f943226ae9f7b2706",
+            "confirmation": "9cf5efae1f5a45a7b8e2541e9e4d8491"
+          },
+          "sequences": 1,
+          "first_negative": "de297eb5c994482f943226ae9f7b2706"
+        },
+        "cri": {
+          "first": [
+            1798419865636063449,
+            1798419865697646263
+          ],
+          "confirmed": [
+            1798419866886609607,
+            1798419866937159846
+          ],
+          "cessation": [
+            1798419865386987859,
+            1798419865697646263
+          ]
+        },
+        "cri_stats": {
+          "reappearances": [],
+          "unknown": 0,
+          "n": 56,
+          "gaps": 0,
+          "cadence_median_ns": 250110805,
+          "max_gap_ns": 263989208,
+          "cost_median_ns": 49084654.0,
+          "events": {
+            "previous_presence": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/99",
+            "first": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/101",
+            "confirmation": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/111"
+          },
+          "sequences": 1,
+          "first_negative": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/101"
+        },
+        "linux": {
+          "first": [
+            1798419865636016995,
+            1798419865638275229
+          ],
+          "confirmed": [
+            1798419866637004665,
+            1798419866639116051
+          ],
+          "cessation": [
+            1798419865386938756,
+            1798419865638275229
+          ]
+        },
+        "linux_stats": {
+          "reappearances": [],
+          "unknown": 0,
+          "n": 56,
+          "gaps": 0,
+          "cadence_median_ns": 249900528,
+          "max_gap_ns": 251589656,
+          "cost_median_ns": 1434949.5,
+          "events": {
+            "previous_presence": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/98",
+            "first": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/100",
+            "confirmation": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/108"
+          },
+          "sequences": 1,
+          "first_negative": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/100"
+        }
+      }
+    },
+    "replacement_uids": [],
+    "replacement_cids": [],
+    "api": {
+      "first": [
+        1798419863607570328,
+        1798419863614687005
+      ],
+      "confirmed": [
+        1798419864857792973,
+        1798419864862526785
+      ],
+      "cessation": [
+        1798419863357527524,
+        1798419863614687005
+      ]
+    },
+    "cri": {
+      "first": [
+        1798419865636063449,
+        1798419865697646263
+      ],
+      "confirmed": [
+        1798419866886609607,
+        1798419866937159846
+      ],
+      "cessation": [
+        1798419865386987859,
+        1798419865697646263
+      ]
+    },
+    "linux": {
+      "first": [
+        1798419865636016995,
+        1798419865638275229
+      ],
+      "confirmed": [
+        1798419866637004665,
+        1798419866639116051
+      ],
+      "cessation": [
+        1798419865386938756,
+        1798419865638275229
+      ]
+    },
+    "initial_stop": {
+      "first": [
+        1798419865636016995,
+        1798419865638275229
+      ],
+      "confirmed": [
+        1798419866637004665,
+        1798419866639116051
+      ],
+      "cessation": [
+        1798419865386938756,
+        1798419865638275229
+      ]
+    },
+    "confirmed": true,
+    "reappeared": false,
+    "clocks": [
+      {
+        "host": "lab-manager",
+        "boot": "00000000-0000-4000-8000-000000000001",
+        "offset_bounds_ns": [
+          -1000,
+          1000
+        ]
+      },
+      {
+        "host": "trg-796b068-worker",
+        "boot": "00000000-0000-4000-8000-000000000001",
+        "offset_bounds_ns": [
+          -735064,
+          744167
+        ]
+      },
+      {
+        "host": "trg-796b068-worker2",
+        "boot": "00000000-0000-4000-8000-000000000001",
+        "offset_bounds_ns": [
+          -928810,
+          981493
+        ]
+      }
+    ],
+    "arm_events": {
+      "api/lab-manager": "02a1bc8fa4de4ecd9c35cdafa7fdcd16",
+      "cri/trg-796b068-worker": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker/4",
+      "linux/trg-796b068-worker": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker/8",
+      "cri/trg-796b068-worker2": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/6",
+      "linux/trg-796b068-worker2": "main-p4-b12-grace0-64e1467cadeb/trg-796b068-worker2/5"
+    }
+  },
+  "control": {
+    "target": "kind-wsl",
+    "campaign": "trg-20261227t2140z-796b068",
+    "attempt": "main-p4-b12-grace0-64e1467cadeb",
+    "namespace": "trg-64e1467cadeb",
+    "profile": "grace0",
+    "block": 12,
+    "pilot": false,
+    "long": false,
+    "experiment": "P4+P1",
+    "host": "lab-manager",
+    "boot": "00000000-0000-4000-8000-000000000001",
+    "event": "5acfe33182a64e319983538179d5946b",
+    "probe": "control_ok",
+    "reads": 2,
+    "duration_s": 5.167017121,
+    "version": 1,
+    "payload_sha256": "dfc27acb8746acc1e94a4f6c695d9ce8182b74a961c69724da34d3c711bf9006",
+    "start_ns": 60230372332023,
+    "start_utc_ns": 1798419854246005562,
+    "end_utc_ns": 1798419859413021965,
+    "end_ns": 60235539349144,
+    "seq": 170
+  },
+  "follow_s": 1.0392802740025218,
+  "final_owners": [
+    {
+      "kind": "deployments",
+      "name": "p14-work",
+      "uid": "ed092161-cbf3-4b0c-b771-a92ee7900c62",
+      "running": false,
+      "parent": null,
+      "desired": 0,
+      "current": null,
+      "evict_scale_zero": "true",
+      "resource_version": "259774"
+    },
+    {
+      "kind": "replicasets",
+      "name": "p14-work-694fbccdcf",
+      "uid": "d059b488-c360-48ac-a18c-168122c1db11",
+      "running": false,
+      "parent": "ed092161-cbf3-4b0c-b771-a92ee7900c62",
+      "desired": 0,
+      "current": 0,
+      "evict_scale_zero": "true",
+      "resource_version": "259769"
+    }
+  ],
+  "evidence": {
+    "ref": "docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662",
+    "v1": true,
+    "v2": true,
+    "controller_v2": true,
+    "reads": 4,
+    "failed_reads": 0
+  },
+  "contrasts_ns": {
+    "api_first_minus_t0": [
+      4185065329,
+      4199372005
+    ],
+    "api_first_minus_state": [
+      -6970273,
+      260706603
+    ],
+    "api_confirmed_minus_t0": [
+      5435287974,
+      5447211785
+    ],
+    "api_confirmed_minus_state": [
+      1243252372,
+      1508546383
+    ],
+    "cri_first_minus_t0": [
+      6213558450,
+      6282331263
+    ],
+    "cri_first_minus_state": [
+      2021522848,
+      2343665861
+    ],
+    "cri_confirmed_minus_t0": [
+      7464104608,
+      7521844846
+    ],
+    "cri_confirmed_minus_state": [
+      3272069006,
+      3583179444
+    ],
+    "linux_stop_minus_t0": [
+      5964433757,
+      6222960229
+    ],
+    "linux_stop_minus_state": [
+      1772398155,
+      2284294827
+    ],
+    "api_first_minus_cri_first": [
+      -2090075935,
+      -2021376444
+    ],
+    "api_confirmed_minus_cri_confirmed": [
+      -2079366873,
+      -2024082822
+    ],
+    "api_confirmed_minus_cri_first": [
+      -839853290,
+      -773536664
+    ],
+    "api_first_minus_linux_stop": [
+      -2030704901,
+      -1772251751
+    ],
+    "cri_first_minus_linux_stop": [
+      -2211780,
+      310707507
+    ],
+    "api_confirmed_minus_linux_stop": [
+      -780482256,
+      -524411971
+    ],
+    "cri_confirmed_minus_linux_stop": [
+      1248334378,
+      1550221090
+    ]
+  }
+}

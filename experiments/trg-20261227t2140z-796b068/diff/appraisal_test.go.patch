@@ -1,0 +1,11 @@
+--- a/work/operator/internal/trust/appraisal_test.go
++++ b/work/operator/internal/trust/appraisal_test.go
+@@ -166,7 +166,7 @@
+ 		tau := time.Duration(tauSec)*time.Second + time.Second // avoid zero-length window
+ 		delta := time.Duration(deltaSec) * time.Second
+ 		eps := time.Duration(epsSec) * time.Second
+-		eventOffset := time.Duration(eventOffsetSec%uint16(tau.Seconds())) * time.Second
++		eventOffset := time.Duration(uint32(eventOffsetSec)%uint32(tau.Seconds())) * time.Second
+ 
+ 		// Periodic scheduler: checks at 0, tau, 2*tau, ... This is one
+ 		// concrete instance of "at least once every tau", satisfying the

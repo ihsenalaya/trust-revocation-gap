@@ -1,0 +1,237 @@
+"""WSL-only kind campaign. Cluster ID, service accounts and isolation."""
+import json,time,os,signal,re,sys,uuid,subprocess as sp,shutil,contextlib,fcntl,socket,urllib.request,urllib.error,hashlib
+import threading
+from pathlib import Path
+from .p5_source import stamp, checked_id
+ROOT=Path(__file__).resolve().parents[1]
+C='trg-20261227t2140z-796b068'
+NAME='trg-796b068'
+CTX='kind-'+NAME
+KCFG=ROOT/'tmp/kind.conf'
+K=['/usr/local/bin/kubectl','--context',CTX,'--kubeconfig',str(KCFG),'--cache-dir',str(ROOT/'tmp/cache'),'--request-timeout=12s']
+L='trg.campaign/id'
+J=ROOT/'logs/attempts.jsonl'
+def ok(x,why):
+    if not x: raise RuntimeError(why)
+def write(path,event):
+    ok(path.resolve()==path and path.is_relative_to(ROOT),'linked path')
+    with path.open('a') as f:
+        f.write(json.dumps(event,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n')
+        f.flush();os.fsync(f.fileno())
+def log(tag,**kw):
+    d=dict(tag=tag,campaign=C,host=socket.gethostname(),event=uuid.uuid4().hex,**stamp(),**kw)
+    write(J,d)
+    print(tag,d['utc'],kw.get('attempt',''),kw.get('status',''),flush=True)
+def cmd(args,data=None,timeout=22,allow=()):
+    start=stamp()
+    try:
+        p=sp.run(args,input=data,stdout=sp.PIPE,stderr=sp.PIPE,timeout=timeout)
+    except BaseException as ex:
+        write(ROOT/'logs/calls.jsonl',dict(cmd=Path(args[0]).name,start=start,end=stamp(),rc=None,error=type(ex).__name__))
+        raise
+    write(ROOT/'logs/calls.jsonl',dict(cmd=Path(args[0]).name,action=args[len(K)] if args[:len(K)]==K else args[1],start=start,end=stamp(),rc=p.returncode,error=None if not p.returncode else 'subprocess',stderr_digest=hashlib.sha256(p.stderr).hexdigest()))
+    if p.returncode and p.returncode not in allow:
+        reason=re.findall(rb'(Forbidden|NotFound|AlreadyExists|Invalid|Unauthorized|Connection refused|Timeout|BadRequest|Conflict|not found|unknown flag)',p.stderr)
+        raise RuntimeError(f'{Path(args[0]).name} exit {p.returncode} {reason[:3]}')
+    return p.stdout
+def k(*args,body=None,timeout=22):
+    return cmd(K+list(args),None if body is None else json.dumps(body).encode(),timeout)
+def get(*args):
+    return json.loads(k('get',*args,'-o','json'))
+def preflight():
+    ok(ROOT.name==C and KCFG.resolve()==KCFG and KCFG.is_file(),'campaign path')
+    ident=json.loads((ROOT/'inventory/cluster-id.json').read_text())
+    for name,i in ident.items():
+        if name=='system_uid': continue
+        ok(name.startswith(NAME+'-') and cmd(['docker','inspect','--format','{{.Id}}',name]).decode().strip()==i,'container identity')
+    ok(get('ns','kube-system')['metadata']['uid']==ident['system_uid'],'API endpoint')
+    v=json.loads(k('version','-o','json'))
+    ok(v['clientVersion']['gitVersion']=='v1.36.1' and v['serverVersion']['gitVersion']=='v1.35.0','version drift')
+    nodes=get('nodes')['items']
+    validate_nodes(nodes)
+    pods=get('pods','-A')['items']
+    ok(all(x['metadata']['namespace'] in ['kube-system','local-path-storage'] for x in pods),'residual workload')
+    ok(not get('artifacttrustassessments','-A')['items'],'residual ATA')
+    ok(not get('namespaces','-l',L+'='+C)['items'],'residual namespace')
+    ok(all(x['status']['phase']=='Running' for x in pods),'system health')
+    check_space()
+    return ident
+def check_space():
+    free=shutil.disk_usage('/mnt/c').free//2**20
+    mem=int(re.search(r'MemAvailable:\s+([0-9]+)',Path('/proc/meminfo').read_text())[1])//1024
+    ok(free>=1200 and mem>=2000,'insufficient storage or memory')
+    return free,mem
+def validate_nodes(nodes):
+    ok({n['metadata']['name'] for n in nodes}=={NAME+'-'+s for s in ['control-plane','worker','worker2']},'node set')
+    for n in nodes:
+        info=n['status']['nodeInfo']
+        ok(info['kubeletVersion']=='v1.35.0' and info['containerRuntimeVersion']=='containerd://2.2.0' and info['kernelVersion']=='6.6.87.2-microsoft-standard-WSL2','runtime drift')
+        conditions={c['type']:c['status'] for c in n['status']['conditions']}
+        ok(conditions['Ready']=='True' and all(conditions[p]=='False' for p in ['MemoryPressure','PIDPressure','DiskPressure']),'node pressure')
+def resources(ns):
+    def item(kind,name,api='v1',**kw):
+        return dict(kind=kind,apiVersion=api,metadata=dict(name=name,namespace=ns,labels={L:C}),**kw)
+    read=['get','list','watch']
+    def grant(group,resources,verbs):
+        return dict(apiGroups=[group],resources=resources,verbs=verbs)
+    rbac='rbac.authorization.k8s.io/v1'
+    rules=[grant('',['configmaps','pods'],read),grant('',['pods/eviction'],['create']),grant('',['events'],['create','patch']),
+           grant('apps',['deployments'],read+['patch']),grant('trust.trustgap.io',['artifacttrustassessments'],read),
+           grant('trust.trustgap.io',['artifacttrustassessments/status'],['get','update','patch'])]
+    return [item('ServiceAccount',s,automountServiceAccountToken=False) for s in ('workload','observer')]+[
+        item('ResourceQuota','limits',spec={'hard':{'pods':'84','requests.cpu':'700m','requests.memory':'500Mi','limits.cpu':'8500m','limits.memory':'3Gi','persistentvolumeclaims':'0','services.loadbalancers':'0'}}),
+        item('Role','trg',rbac,rules=rules),item('RoleBinding','trg',rbac,subjects=[dict(kind='ServiceAccount',name='observer',namespace=ns)],roleRef=dict(kind='Role',name='trg',apiGroup='rbac.authorization.k8s.io'))]
+def local(url,data=None):
+    with urllib.request.urlopen('http://127.0.0.1:'+url,data=data,timeout=3) as r:
+        return r.read()
+def await_server(proc,url,test):
+    end=time.monotonic()+15
+    while time.monotonic()<end:
+        ok(proc.poll() is None,'server exited')
+        try:
+            if test(local(url)): return
+        except (OSError,ValueError):pass
+        time.sleep(.15)
+    raise RuntimeError('server did not start')
+def stop(p):
+    if p and p.poll() is None:
+        p.terminate()
+        try:p.wait(6)
+        except sp.TimeoutExpired:p.kill();p.wait(4)
+@contextlib.contextmanager
+def proxy():
+    for port in (18770,18771,18772,18773):
+        with socket.socket() as sock:ok(sock.connect_ex(('127.0.0.1',port))!=0,'port in use')
+    p=sp.Popen(K[:-1]+['proxy','--port=18770','--address=127.0.0.1','--accept-hosts=^127[.]0[.]0[.]1$','--reject-methods=^(DELETE|PATCH|PUT|CONNECT)$','--reject-paths=^.*/(exec|attach|portforward|proxy|secrets|serviceaccounts|token|roles|rolebindings)(/.*)?$'],stdout=sp.DEVNULL,stderr=sp.DEVNULL)
+    try:
+        uid=json.loads((ROOT/'inventory/cluster-id.json').read_text())['system_uid']
+        await_server(p,'18770/api/v1/namespaces/kube-system',lambda data:json.loads(data)['metadata']['uid']==uid)
+        yield p
+    finally:stop(p)
+_op=None
+def operator_identity():
+    child=_op
+    ok(child is not None and child.poll() is None,'controller missing')
+    stat=Path('/proc',str(child.pid),'stat').read_text()
+    ticks=int(stat.rsplit(')',1)[1].split()[19])
+    ok(ticks>0 and child.poll() is None and Path('/proc',str(child.pid),'exe').resolve()==ROOT/'tools/trg','unverified operator identity')
+    return Path('/proc/sys/kernel/random/boot_id').read_text().strip()+':'+str(child.pid)+':'+str(ticks)
+@contextlib.contextmanager
+def operator(ns,workers,attempt):
+    global _op
+    ok(workers in (1,2,4,8),'workers')
+    conf=json.loads(k('config','view','--minify','--raw','-o','json'))
+    token=k('-n',ns,'create','token','observer','--duration=15m').decode().strip()
+    ok(token and len(conf['users'])==1,'token')
+    conf['users'][0]['user']={'token':token}
+    conf['contexts'][0]['context']['namespace']=ns
+    fd=os.memfd_create('trg-identity')
+    p=None
+    try:
+        os.write(fd,json.dumps(conf).encode());os.lseek(fd,0,0)
+        env=dict(os.environ,KUBECONFIG='/proc/self/fd/'+str(fd),TRG_NAMESPACE=ns,TRG_TRANSPORT=str(ROOT/'logs'/(attempt+'-transport.jsonl')))
+        with (ROOT/'logs'/(attempt+'-operator.log')).open('xb') as f:
+            p=sp.Popen([str(ROOT/'tools/trg'),'--metrics-bind-address=127.0.0.1:18771','--health-probe-bind-address=127.0.0.1:18772','--max-concurrent-reconciles='+str(workers)],env=env,pass_fds=(fd,),stdout=f,stderr=sp.STDOUT)
+            await_server(p,'18772/readyz',lambda data:data.strip()==b'ok')
+            _op=p
+            identity=operator_identity()
+            write(ROOT/'logs/identities.jsonl',dict(attempt=attempt,position='start',identity=identity,**stamp()))
+            yield p
+            ok(p.poll() is None and identity==operator_identity(),'operator died')
+            write(ROOT/'logs/identities.jsonl',dict(attempt=attempt,position='end',identity=identity,**stamp()))
+    finally:
+        _op=None
+        stop(p);os.close(fd)
+def cleanup(ns,uid):
+    ok(re.fullmatch('trg-[0-9a-f]{12}',ns) and uid,'namespace name')
+    old=k('get','ns',ns,'--ignore-not-found','-o','json')
+    if not old.strip():return
+    m=json.loads(old)['metadata']
+    ok(m['uid']==uid and m['labels'][L]==C,'owner mismatch')
+    for res in ['pods','deployments','artifacttrustassessments']:
+        items=get(res,'-n',ns)['items']
+        ok(all(it['metadata']['labels'].get(L)==C for it in items),'unowned workload')
+    k('delete','namespace',ns,'--wait=false')
+    end=time.monotonic()+90
+    while k('get','ns',ns,'--ignore-not-found','-o','name').strip():
+        ok(time.monotonic()<end,'cleanup timeout')
+        time.sleep(.6)
+    log('clean',namespace=ns,uid=uid)
+@contextlib.contextmanager
+def watch(px,op,attempt):
+    stop_event=threading.Event()
+    def monitor():
+        limit=time.monotonic()+450
+        while not stop_event.wait(5):
+            start=stamp()
+            try:
+                free,mem=check_space()
+                ok(time.monotonic()<limit and px.poll() is None and op.poll() is None,'guard')
+                n=json.loads(local('18770/api/v1/nodes'))
+                ok(n['kind']=='NodeList' and not n['metadata'].get('continue'),'node inventory')
+                validate_nodes(n['items'])
+                write(ROOT/'logs/monitor.jsonl',dict(attempt=attempt,start=start,end=stamp(),rc=0,free_MiB=free,memory_MiB=mem,ready=len(n['items'])))
+            except BaseException as e:
+                if not stop_event.is_set():
+                    try: write(ROOT/'logs/monitor.jsonl',dict(attempt=attempt,start=start,end=stamp(),rc=1,error=type(e).__name__))
+                    finally:os.kill(os.getpid(),signal.SIGTERM)
+                return
+    thread=threading.Thread(target=monitor,daemon=True)
+    thread.start()
+    try:yield
+    finally:stop_event.set();thread.join(6)
+
+def verify_inputs():
+    protocol=ROOT/'protocol.yaml'
+    ok(protocol.resolve()==protocol and (ROOT/'inventory/protocol.sha256').read_text().strip()==hashlib.sha256(protocol.read_bytes()).hexdigest(),'protocol drift')
+    for path,sha in json.loads(protocol.read_text())['inputs'].items():
+        p=ROOT/path
+        ok(p.is_relative_to(ROOT) and p.resolve()==p and hashlib.sha256(p.read_bytes()).hexdigest()==sha,'input drift: '+path)
+
+def run(trial,stage,fun):
+    preflight()
+    chk=checked_id(trial['id'])
+    reg=[json.loads(line) for line in J.read_text().splitlines()] if J.exists() else []
+    previous=[r for r in reg if r.get('trial')==chk and r.get('stage')==stage]
+    if any(r['tag']=='end' and r['status'] in ['ok','censored','failed'] for r in previous):return
+    if stage=='main':
+        verify_inputs()
+        ok(not (ROOT/'tmp/PAUSE').exists(),'requested pause')
+    attempts=[r for r in previous if r['tag']=='start']
+    ident=uuid.uuid4().hex[:12]
+    ns='trg-'+ident
+    attempt=stage+'-'+chk+'-'+ident
+    protocol=hashlib.sha256((ROOT/'protocol.yaml').read_bytes()).hexdigest()
+    info=dict(trial=chk,attempt=attempt,namespace=ns,stage=stage,protocol=protocol,plan=trial)
+    log('start',**info,retry_of=attempts[-1]['attempt'] if attempts else None,space_MiB=check_space())
+    uid=None
+    try:
+        obj=dict(apiVersion='v1',kind='Namespace',metadata=dict(name=ns,labels={L:C,'trg.campaign/attempt':ident}))
+        uid=json.loads(k('create','-f','-','-o','json',body=obj))['metadata']['uid']
+        log('owned',**info,uid=uid)
+        k('create','-f','-',body=dict(kind='List',apiVersion='v1',items=resources(ns)))
+        with proxy() as px,operator(ns,trial.get('workers',1),attempt) as op,watch(px,op,attempt):
+            row=fun(campaign=C,attempt=attempt,namespace=ns,kubeconfig=str(KCFG),context=CTX,pilot=stage=='pilot')
+            ok(px.poll() is None and op.poll() is None,'instrument failure')
+            ok(isinstance(row,dict) and row,'empty runner result')
+            status=row.get('status','ok')
+            ok(status in ('ok','censored','failed','complete','completed'),'invalid result '+str(status))
+            if status in ('complete','completed'):status='ok'
+            write(ROOT/'logs'/(attempt+'-result.jsonl'),row)
+        log('end',**info,status=status,space_MiB=check_space())
+    except BaseException as e:
+        log('end',**info,status='invalid',error=type(e).__name__)
+        raise
+    finally:
+        if uid:cleanup(ns,uid)
+def lock():
+    f=open(ROOT/'tmp/lock','a')
+    fcntl.flock(f,fcntl.LOCK_EX | fcntl.LOCK_NB)
+    return f
+def activate():
+    os.chdir(ROOT)
+    os.umask(0o077)
+    os.environ['PATH']='/usr/local/bin:'+os.environ['PATH']
+    signal.signal(signal.SIGTERM,lambda *a:sys.exit(143))
+    ok(sys.platform=='linux' and not sys.flags.optimize,'WSL standard Python required')
+    return lock()

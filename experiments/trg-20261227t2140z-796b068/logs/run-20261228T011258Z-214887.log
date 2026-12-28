@@ -1,0 +1,36 @@
+start 2026-12-28T01:13:03.159292945Z main-p3-04-80-4-182404571e78 
+owned 2026-12-28T01:13:03.644010414Z main-p3-04-80-4-182404571e78 
+end 2026-12-28T01:14:10.112448846Z main-p3-04-80-4-182404571e78 invalid
+clean 2026-12-28T01:14:29.500265922Z  
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<campaign>/src/runner.py", line 51, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<campaign>/src/runner.py", line 50, in main
+    for t in todo: invoke(t,'pilot' if args.stage=='ramp' else args.stage)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<campaign>/src/runner.py", line 16, in invoke
+    lab.run(t,stage,execute)
+  File "<campaign>/src/lab.py", line 214, in run
+    row=fun(campaign=C,attempt=attempt,namespace=ns,kubeconfig=str(KCFG),context=CTX,pilot=stage=='pilot')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<campaign>/src/runner.py", line 14, in execute
+    return p3.run(images=list(imgs)[:t['size']],workers=t['workers'],block=t['block'],image_ids=imgs,**kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<campaign>/src/p3.py", line 812, in run
+    wave.measure()
+  File "<campaign>/src/p3.py", line 609, in measure
+    job.result()
+  File "/home/lab-user/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/lab-user/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/lab-user/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<campaign>/src/p3.py", line 373, in usage
+    raise ValueError("kubelet stats unavailable: "+error)
+ValueError: kubelet stats unavailable: deadline

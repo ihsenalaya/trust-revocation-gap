@@ -1,0 +1,81 @@
+--- a/work/operator/cmd/main.go
++++ b/work/operator/cmd/main.go
+@@ -18,8 +18,14 @@
+ 
+ import (
+ 	"crypto/tls"
++	"encoding/json"
+ 	"flag"
++	"k8s.io/client-go/rest"
++	"net/http"
+ 	"os"
++	"sigs.k8s.io/controller-runtime/pkg/cache"
++	"sync/atomic"
++	"time"
+ 
+ 	// Import all Kubernetes client auth plugins (e.g. Azure, GCP, OIDC, etc.)
+ 	// to ensure that exec-entrypoint and run can make use of them.
+@@ -52,6 +58,9 @@
+ }
+ 
+ func main() {
++	if os.Getenv("TRG_NAMESPACE") == "" {
++		panic("TRG_NAMESPACE required")
++	}
+ 	var metricsAddr string
+ 	var enableLeaderElection bool
+ 	var probeAddr string
+@@ -99,8 +108,9 @@
+ 		TLSOpts: tlsOpts,
+ 	})
+ 
+-	mgr, err := ctrl.NewManager(ctrl.GetConfigOrDie(), ctrl.Options{
++	mgr, err := ctrl.NewManager(scopedConfig(), ctrl.Options{
+ 		Scheme: scheme,
++		Cache:  cache.Options{DefaultNamespaces: map[string]cache.Config{os.Getenv("TRG_NAMESPACE"): {}}},
+ 		Metrics: metricsserver.Options{
+ 			BindAddress:   metricsAddr,
+ 			SecureServing: secureMetrics,
+@@ -152,3 +162,42 @@
+ 		os.Exit(1)
+ 	}
+ }
++
++// Passive request timings. No request bodies, tokens, headers or query strings.
++type timingTransport struct{ rt http.RoundTripper }
++
++func (t timingTransport) RoundTrip(req *http.Request) (*http.Response, error) {
++	started := time.Now()
++	resp, err := t.rt.RoundTrip(req)
++	finished := time.Now()
++	code := 0
++	if resp != nil {
++		code = resp.StatusCode
++	}
++	event, _ := json.Marshal(map[string]any{
++		"method": req.Method, "path": req.URL.Path, "code": code, "failed": err != nil,
++		"start_ns": started.UnixNano(), "headers_ns": finished.UnixNano(),
++		"elapsed_mono_ns": finished.Sub(started).Nanoseconds(),
++		"start_mono_ns":   started.Sub(trialEpoch).Nanoseconds(),
++		"sequence":        sequence.Add(1),
++	})
++	if _, e := timingFile.Write(append(event, '\n')); e != nil {
++		panic("instrument write failure")
++	}
++	return resp, err
++}
++
++var trialEpoch = time.Now()
++var timingFile *os.File
++var sequence atomic.Uint64
++
++func scopedConfig() *rest.Config {
++	var err error
++	timingFile, err = os.OpenFile(os.Getenv("TRG_TRANSPORT"), os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0600)
++	if err != nil {
++		panic("instrument file unavailable")
++	}
++	cfg := ctrl.GetConfigOrDie()
++	cfg.Wrap(func(rt http.RoundTripper) http.RoundTripper { return timingTransport{rt} })
++	return cfg
++}

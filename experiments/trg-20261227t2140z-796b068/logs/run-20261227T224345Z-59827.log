@@ -1,0 +1,52 @@
+start 2026-12-27T22:45:12.518903725Z main-p4-b03-sigterm-18ac976ef1f6 
+owned 2026-12-27T22:45:13.137253705Z main-p4-b03-sigterm-18ac976ef1f6 
+end 2026-12-27T22:45:33.224531345Z main-p4-b03-sigterm-18ac976ef1f6 failed
+clean 2026-12-27T22:45:41.831836039Z  
+start 2026-12-27T22:45:44.954986036Z main-p1-long-01-8cac0c1222c0 
+owned 2026-12-27T22:45:45.390799322Z main-p1-long-01-8cac0c1222c0 
+end 2026-12-27T22:47:05.694940449Z main-p1-long-01-8cac0c1222c0 ok
+clean 2026-12-27T22:47:13.308488041Z  
+start 2026-12-27T22:47:16.549764271Z main-p3-01-20-1-df8482782386 
+owned 2026-12-27T22:47:17.149415146Z main-p3-01-20-1-df8482782386 
+end 2026-12-27T22:47:41.169248979Z main-p3-01-20-1-df8482782386 ok
+clean 2026-12-27T22:47:52.031473082Z  
+start 2026-12-27T22:47:55.245311209Z main-p3-01-40-8-27e4e9e68dda 
+owned 2026-12-27T22:47:55.742843687Z main-p3-01-40-8-27e4e9e68dda 
+end 2026-12-27T22:48:36.848209571Z main-p3-01-40-8-27e4e9e68dda ok
+clean 2026-12-27T22:48:50.804556529Z  
+start 2026-12-27T22:48:53.949981266Z main-p3-01-80-4-01a23a41d5d7 
+owned 2026-12-27T22:48:54.401976957Z main-p3-01-80-4-01a23a41d5d7 
+end 2026-12-27T22:49:54.063110042Z main-p3-01-80-4-01a23a41d5d7 invalid
+clean 2026-12-27T22:50:13.393349067Z  
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<campaign>/src/runner.py", line 51, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<campaign>/src/runner.py", line 50, in main
+    for t in todo: invoke(t,'pilot' if args.stage=='ramp' else args.stage)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<campaign>/src/runner.py", line 16, in invoke
+    lab.run(t,stage,execute)
+  File "<campaign>/src/lab.py", line 214, in run
+    row=fun(campaign=C,attempt=attempt,namespace=ns,kubeconfig=str(KCFG),context=CTX,pilot=stage=='pilot')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<campaign>/src/runner.py", line 14, in execute
+    return p3.run(images=list(imgs)[:t['size']],workers=t['workers'],block=t['block'],image_ids=imgs,**kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<campaign>/src/p3.py", line 812, in run
+    wave.measure()
+  File "<campaign>/src/p3.py", line 609, in measure
+    job.result()
+  File "/home/lab-user/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/lab-user/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/lab-user/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<campaign>/src/p3.py", line 373, in usage
+    raise ValueError("kubelet stats unavailable: "+error)
+ValueError: kubelet stats unavailable: deadline

@@ -1,0 +1,35 @@
+?   	github.com/ihsenalaya/trust-revocation-gap/operator/api/v1alpha1	[no test files]
+?   	github.com/ihsenalaya/trust-revocation-gap/operator/cmd	[no test files]
+?   	github.com/ihsenalaya/trust-revocation-gap/operator/cmd/bench	[no test files]
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/bench	0.017s
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/collector	0.042s
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/controller	10.175s
+?   	github.com/ihsenalaya/trust-revocation-gap/operator/internal/enforcement	[no test files]
+?   	github.com/ihsenalaya/trust-revocation-gap/operator/internal/policy	[no test files]
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/scheduling	0.039s
+--- FAIL: TestP1DetectionBound (0.02s)
+panic: runtime error: integer divide by zero [recovered, repanicked]
+
+goroutine 6 [running]:
+testing.tRunner.func1.2({0x6cc3f0, 0x7041a0})
+	/snap/go/11438/src/testing/testing.go:2125 +0x232
+testing.tRunner.func1()
+	/snap/go/11438/src/testing/testing.go:2128 +0x329
+panic({0x6cc3f0?, 0x7041a0?})
+	/snap/go/11438/src/runtime/panic.go:859 +0x125
+github.com/ihsenalaya/trust-revocation-gap/operator/internal/trust.TestP1DetectionBound.func1(0x0?, 0x0?, 0x0?, 0x0?)
+	<campaign>/work/operator/internal/trust/appraisal_test.go:169 +0xd4
+reflect.Value.call({0x6b9a70?, 0x6ea5f0?, 0x6ea340?}, {0x55e304, 0x4}, {0x1a78fbb00180, 0x4, 0x3?})
+	/snap/go/11438/src/reflect/value.go:586 +0xed9
+reflect.Value.Call({0x6b9a70?, 0x6ea5f0?, 0x1a78fbb48201?}, {0x1a78fbb00180?, 0x6b9a70?, 0x4f3aed?})
+	/snap/go/11438/src/reflect/value.go:369 +0xb9
+testing/quick.Check({0x6b9a70?, 0x6ea5f0?}, 0x4f3ac0?)
+	/snap/go/11438/src/testing/quick/quick.go:290 +0x213
+github.com/ihsenalaya/trust-revocation-gap/operator/internal/trust.TestP1DetectionBound(0x1a78fbb48488)
+	<campaign>/work/operator/internal/trust/appraisal_test.go:186 +0x47
+testing.tRunner(0x1a78fbb48488, 0x6ea4d8)
+	/snap/go/11438/src/testing/testing.go:2195 +0xea
+created by testing.(*T).Run in goroutine 1
+	/snap/go/11438/src/testing/testing.go:2260 +0x4d4
+FAIL	github.com/ihsenalaya/trust-revocation-gap/operator/internal/trust	0.353s
+FAIL

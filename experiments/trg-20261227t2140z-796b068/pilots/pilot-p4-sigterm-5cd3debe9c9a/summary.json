@@ -1,0 +1,608 @@
+{
+  "target": "kind-wsl",
+  "campaign": "trg-20261227t2140z-796b068",
+  "attempt": "pilot-p4-sigterm-5cd3debe9c9a",
+  "namespace": "trg-5cd3debe9c9a",
+  "profile": "sigterm",
+  "block": 1,
+  "pilot": true,
+  "long": false,
+  "experiment": "P4+P1",
+  "status": "ok",
+  "complete": true,
+  "timing_ns": {
+    "t0": [
+      1798408611629413000,
+      1798408611635156999
+    ],
+    "t_state": [
+      1798408615827740315,
+      1798408616118080679
+    ],
+    "source_publication_issued": "2026-12-27T21:56:51.629413+00:00",
+    "source_committed": "2026-12-27T21:56:51.635156+00:00",
+    "availability": [
+      1798408611637320317,
+      1798408611640404377
+    ],
+    "controller_get": [
+      1798408615570996347,
+      1798408615571415413
+    ],
+    "transition_record": {
+      "bindingEvidenceAge": "0s",
+      "bindingSource": "ControlledEvidence",
+      "enforcementAction": "evict",
+      "from": "TRUSTED",
+      "timestamp": "2026-12-27T21:56:55Z",
+      "to": "REVOKED"
+    },
+    "decision": [
+      1798408615570996347,
+      1798408615677415937
+    ],
+    "eviction_request": [
+      1798408615694695832,
+      1798408615738790435
+    ],
+    "state_outer_interval": [
+      1798408615827740315,
+      1798408616118080679
+    ],
+    "transport": {
+      "patch": [
+        {
+          "code": 200,
+          "elapsed_mono_ns": 12807007,
+          "failed": false,
+          "headers_ns": 1798408615690222934,
+          "method": "PATCH",
+          "path": "/apis/apps/v1/namespaces/trg-5cd3debe9c9a/deployments/p14-work",
+          "sequence": 19,
+          "start_mono_ns": 14178259851,
+          "start_ns": 1798408615677415937
+        }
+      ],
+      "evict": [
+        {
+          "code": 201,
+          "elapsed_mono_ns": 43132871,
+          "failed": false,
+          "headers_ns": 1798408615737828723,
+          "method": "POST",
+          "path": "/api/v1/namespaces/trg-5cd3debe9c9a/pods/p14-work-7f744fd458-b68fq/eviction",
+          "sequence": 20,
+          "start_mono_ns": 14195539766,
+          "start_ns": 1798408615694695832
+        },
+        {
+          "code": 201,
+          "elapsed_mono_ns": 105809471,
+          "failed": false,
+          "headers_ns": 1798408615844599916,
+          "method": "POST",
+          "path": "/api/v1/namespaces/trg-5cd3debe9c9a/pods/p14-work-7f744fd458-tp86j/eviction",
+          "sequence": 21,
+          "start_mono_ns": 14239634369,
+          "start_ns": 1798408615738790435
+        }
+      ],
+      "status": [
+        {
+          "code": 200,
+          "elapsed_mono_ns": 26483229,
+          "failed": false,
+          "headers_ns": 1798408615873358686,
+          "method": "PUT",
+          "path": "/apis/trust.trustgap.io/v1alpha1/namespaces/trg-5cd3debe9c9a/artifacttrustassessments/p14-work/status",
+          "sequence": 23,
+          "start_mono_ns": 14347719380,
+          "start_ns": 1798408615846875446
+        },
+        {
+          "code": 200,
+          "elapsed_mono_ns": 11132147,
+          "failed": false,
+          "headers_ns": 1798408615886131770,
+          "method": "PUT",
+          "path": "/apis/trust.trustgap.io/v1alpha1/namespaces/trg-5cd3debe9c9a/artifacttrustassessments/p14-work/status",
+          "sequence": 24,
+          "start_mono_ns": 14375843536,
+          "start_ns": 1798408615874999613
+        }
+      ]
+    }
+  },
+  "observers": {
+    "stats": {
+      "api/lab-manager": {
+        "reappearances": [],
+        "unknown": 0,
+        "n": 46,
+        "gaps": 0,
+        "cadence_median_ns": 249475031,
+        "max_gap_ns": 254511710,
+        "cost_median_ns": 6495647.5,
+        "events": {
+          "previous_presence": "e621eb4aa70d43f7bfbc39cdf3fa04d3",
+          "first": "7f8e7f15bf5d45988e89b42491fdb3d2",
+          "confirmation": "19544a7c44414e8f92dbc59a639f4ce1"
+        },
+        "sequences": 1,
+        "first_negative": "7f8e7f15bf5d45988e89b42491fdb3d2"
+      },
+      "cri/trg-796b068-worker": {
+        "reappearances": [],
+        "unknown": 0,
+        "n": 47,
+        "gaps": 0,
+        "cadence_median_ns": 249816561.0,
+        "max_gap_ns": 271925787,
+        "cost_median_ns": 47377263,
+        "events": {
+          "previous_presence": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/85",
+          "first": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/87",
+          "confirmation": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/97"
+        },
+        "sequences": 1,
+        "first_negative": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/87"
+      },
+      "linux/trg-796b068-worker": {
+        "reappearances": [],
+        "unknown": 0,
+        "n": 46,
+        "gaps": 0,
+        "cadence_median_ns": 250111491,
+        "max_gap_ns": 251933669,
+        "cost_median_ns": 1712804.0,
+        "events": {
+          "previous_presence": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/84",
+          "first": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/86",
+          "confirmation": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/94"
+        },
+        "sequences": 1,
+        "first_negative": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/86"
+      },
+      "cri/trg-796b068-worker2": {
+        "reappearances": [],
+        "unknown": 0,
+        "n": 46,
+        "gaps": 0,
+        "cadence_median_ns": 250496075,
+        "max_gap_ns": 272193024,
+        "cost_median_ns": 44509270.0,
+        "events": {
+          "previous_presence": null,
+          "first": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker2/4",
+          "confirmation": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker2/17"
+        },
+        "sequences": 1,
+        "first_negative": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker2/4",
+        "no_baseline_presence": true
+      },
+      "linux/trg-796b068-worker2": {
+        "reappearances": [],
+        "unknown": 0,
+        "n": 46,
+        "gaps": 0,
+        "cadence_median_ns": 249923844,
+        "max_gap_ns": 251135923,
+        "cost_median_ns": 242333.0,
+        "events": {
+          "previous_presence": null,
+          "first": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker2/3",
+          "confirmation": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker2/16"
+        },
+        "sequences": 1,
+        "first_negative": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker2/3",
+        "no_baseline_presence": true
+      }
+    },
+    "replicas": {
+      "43db145f-b824-4801-ac7f-3235ecc104af": {
+        "api": {
+          "first": [
+            1798408616308490481,
+            1798408616314469260
+          ],
+          "confirmed": [
+            1798408617558352648,
+            1798408617563611996
+          ],
+          "cessation": [
+            1798408616058422774,
+            1798408616314469260
+          ]
+        },
+        "api_stats": {
+          "reappearances": [],
+          "unknown": 0,
+          "n": 46,
+          "gaps": 0,
+          "cadence_median_ns": 249475031,
+          "max_gap_ns": 254511710,
+          "cost_median_ns": 6495647.5,
+          "events": {
+            "previous_presence": "e621eb4aa70d43f7bfbc39cdf3fa04d3",
+            "first": "7f8e7f15bf5d45988e89b42491fdb3d2",
+            "confirmation": "19544a7c44414e8f92dbc59a639f4ce1"
+          },
+          "sequences": 1,
+          "first_negative": "7f8e7f15bf5d45988e89b42491fdb3d2"
+        },
+        "cri": {
+          "first": [
+            1798408615906771117,
+            1798408615951934831
+          ],
+          "confirmed": [
+            1798408617156720784,
+            1798408617202011041
+          ],
+          "cessation": [
+            1798408615656692724,
+            1798408615951934831
+          ]
+        },
+        "cri_stats": {
+          "reappearances": [],
+          "unknown": 0,
+          "n": 47,
+          "gaps": 0,
+          "cadence_median_ns": 249816561.0,
+          "max_gap_ns": 271925787,
+          "cost_median_ns": 47377263,
+          "events": {
+            "previous_presence": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/85",
+            "first": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/87",
+            "confirmation": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/97"
+          },
+          "sequences": 1,
+          "first_negative": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/87"
+        },
+        "linux": {
+          "first": [
+            1798408615906424819,
+            1798408615908776137
+          ],
+          "confirmed": [
+            1798408616906985910,
+            1798408616909177514
+          ],
+          "cessation": [
+            1798408615656416110,
+            1798408615908776137
+          ]
+        },
+        "linux_stats": {
+          "reappearances": [],
+          "unknown": 0,
+          "n": 46,
+          "gaps": 0,
+          "cadence_median_ns": 250111491,
+          "max_gap_ns": 251933669,
+          "cost_median_ns": 1712804.0,
+          "events": {
+            "previous_presence": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/84",
+            "first": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/86",
+            "confirmation": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/94"
+          },
+          "sequences": 1,
+          "first_negative": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/86"
+        }
+      },
+      "9c7795da-8626-4d5f-827f-0d1cd0709e94": {
+        "api": {
+          "first": [
+            1798408616308490481,
+            1798408616314469260
+          ],
+          "confirmed": [
+            1798408617558352648,
+            1798408617563611996
+          ],
+          "cessation": [
+            1798408616058422774,
+            1798408616314469260
+          ]
+        },
+        "api_stats": {
+          "reappearances": [],
+          "unknown": 0,
+          "n": 46,
+          "gaps": 0,
+          "cadence_median_ns": 249475031,
+          "max_gap_ns": 254511710,
+          "cost_median_ns": 6495647.5,
+          "events": {
+            "previous_presence": "e621eb4aa70d43f7bfbc39cdf3fa04d3",
+            "first": "7f8e7f15bf5d45988e89b42491fdb3d2",
+            "confirmation": "19544a7c44414e8f92dbc59a639f4ce1"
+          },
+          "sequences": 1,
+          "first_negative": "7f8e7f15bf5d45988e89b42491fdb3d2"
+        },
+        "cri": {
+          "first": [
+            1798408615906771117,
+            1798408615951934831
+          ],
+          "confirmed": [
+            1798408617156720784,
+            1798408617202011041
+          ],
+          "cessation": [
+            1798408615656692724,
+            1798408615951934831
+          ]
+        },
+        "cri_stats": {
+          "reappearances": [],
+          "unknown": 0,
+          "n": 47,
+          "gaps": 0,
+          "cadence_median_ns": 249816561.0,
+          "max_gap_ns": 271925787,
+          "cost_median_ns": 47377263,
+          "events": {
+            "previous_presence": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/85",
+            "first": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/87",
+            "confirmation": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/97"
+          },
+          "sequences": 1,
+          "first_negative": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/87"
+        },
+        "linux": {
+          "first": [
+            1798408615906424819,
+            1798408615908776137
+          ],
+          "confirmed": [
+            1798408616906985910,
+            1798408616909177514
+          ],
+          "cessation": [
+            1798408615656416110,
+            1798408615908776137
+          ]
+        },
+        "linux_stats": {
+          "reappearances": [],
+          "unknown": 0,
+          "n": 46,
+          "gaps": 0,
+          "cadence_median_ns": 250111491,
+          "max_gap_ns": 251933669,
+          "cost_median_ns": 1712804.0,
+          "events": {
+            "previous_presence": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/84",
+            "first": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/86",
+            "confirmation": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/94"
+          },
+          "sequences": 1,
+          "first_negative": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/86"
+        }
+      }
+    },
+    "replacement_uids": [],
+    "replacement_cids": [],
+    "api": {
+      "first": [
+        1798408616308490481,
+        1798408616314469260
+      ],
+      "confirmed": [
+        1798408617558352648,
+        1798408617563611996
+      ],
+      "cessation": [
+        1798408616058422774,
+        1798408616314469260
+      ]
+    },
+    "cri": {
+      "first": [
+        1798408615906771117,
+        1798408615951934831
+      ],
+      "confirmed": [
+        1798408617156720784,
+        1798408617202011041
+      ],
+      "cessation": [
+        1798408615656692724,
+        1798408615951934831
+      ]
+    },
+    "linux": {
+      "first": [
+        1798408615906424819,
+        1798408615908776137
+      ],
+      "confirmed": [
+        1798408616906985910,
+        1798408616909177514
+      ],
+      "cessation": [
+        1798408615656416110,
+        1798408615908776137
+      ]
+    },
+    "initial_stop": {
+      "first": [
+        1798408615906424819,
+        1798408615908776137
+      ],
+      "confirmed": [
+        1798408616906985910,
+        1798408616909177514
+      ],
+      "cessation": [
+        1798408615656416110,
+        1798408615908776137
+      ]
+    },
+    "confirmed": true,
+    "reappeared": false,
+    "clocks": [
+      {
+        "host": "lab-manager",
+        "boot": "00000000-0000-4000-8000-000000000001",
+        "offset_bounds_ns": [
+          -1000,
+          1000
+        ]
+      },
+      {
+        "host": "trg-796b068-worker",
+        "boot": "00000000-0000-4000-8000-000000000001",
+        "offset_bounds_ns": [
+          -992273,
+          1008861
+        ]
+      },
+      {
+        "host": "trg-796b068-worker2",
+        "boot": "00000000-0000-4000-8000-000000000001",
+        "offset_bounds_ns": [
+          -811777,
+          853114
+        ]
+      }
+    ],
+    "arm_events": {
+      "api/lab-manager": "ae348587ca574144b7a37cc11cf442a6",
+      "cri/trg-796b068-worker": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/6",
+      "linux/trg-796b068-worker": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker/7",
+      "cri/trg-796b068-worker2": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker2/4",
+      "linux/trg-796b068-worker2": "pilot-p4-sigterm-5cd3debe9c9a/trg-796b068-worker2/3"
+    }
+  },
+  "control": {
+    "target": "kind-wsl",
+    "campaign": "trg-20261227t2140z-796b068",
+    "attempt": "pilot-p4-sigterm-5cd3debe9c9a",
+    "namespace": "trg-5cd3debe9c9a",
+    "profile": "sigterm",
+    "block": 1,
+    "pilot": true,
+    "long": false,
+    "experiment": "P4+P1",
+    "host": "lab-manager",
+    "boot": "00000000-0000-4000-8000-000000000001",
+    "event": "bb6d03612eff48cf9ca4620bb5633ba1",
+    "probe": "control_ok",
+    "reads": 2,
+    "duration_s": 5.187312315,
+    "version": 1,
+    "payload_sha256": "fc58053d59068d3bc0deba9ce6ce23cb3716587ac4a3e4f2a9ec1c7946c7e641",
+    "start_ns": 49002742956423,
+    "start_utc_ns": 1798408606440576526,
+    "end_utc_ns": 1798408611627887593,
+    "end_ns": 49007930268738,
+    "seq": 170
+  },
+  "follow_s": 0.0,
+  "final_owners": [
+    {
+      "kind": "deployments",
+      "name": "p14-work",
+      "uid": "a666d04c-ecd3-4ed5-8679-024da79f2f5f",
+      "running": false,
+      "parent": null,
+      "desired": 0,
+      "current": null,
+      "evict_scale_zero": "true",
+      "resource_version": "3670"
+    },
+    {
+      "kind": "replicasets",
+      "name": "p14-work-7f744fd458",
+      "uid": "a48828fa-bc7f-44cd-872f-88187697dd9f",
+      "running": false,
+      "parent": "a666d04c-ecd3-4ed5-8679-024da79f2f5f",
+      "desired": 0,
+      "current": 0,
+      "evict_scale_zero": "true",
+      "resource_version": "3668"
+    }
+  ],
+  "evidence": {
+    "ref": "docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662",
+    "v1": true,
+    "v2": true,
+    "controller_v2": true,
+    "reads": 3,
+    "failed_reads": 0
+  },
+  "contrasts_ns": {
+    "api_first_minus_t0": [
+      4673333482,
+      4685056260
+    ],
+    "api_first_minus_state": [
+      190409802,
+      486728945
+    ],
+    "api_confirmed_minus_t0": [
+      5923195649,
+      5934198996
+    ],
+    "api_confirmed_minus_state": [
+      1440271969,
+      1735871681
+    ],
+    "cri_first_minus_t0": [
+      4271614118,
+      4322521831
+    ],
+    "cri_first_minus_state": [
+      -211309562,
+      124194516
+    ],
+    "cri_confirmed_minus_t0": [
+      5521563785,
+      5572598041
+    ],
+    "cri_confirmed_minus_state": [
+      1038640105,
+      1374270726
+    ],
+    "linux_stop_minus_t0": [
+      4021259111,
+      4279363137
+    ],
+    "linux_stop_minus_state": [
+      -461664569,
+      81035822
+    ],
+    "api_first_minus_cri_first": [
+      356555650,
+      407698143
+    ],
+    "api_confirmed_minus_cri_confirmed": [
+      356341607,
+      406891212
+    ],
+    "api_confirmed_minus_cri_first": [
+      1606417817,
+      1656840879
+    ],
+    "api_first_minus_linux_stop": [
+      399714344,
+      658053150
+    ],
+    "cri_first_minus_linux_stop": [
+      -2005020,
+      295518721
+    ],
+    "api_confirmed_minus_linux_stop": [
+      1649576511,
+      1907195886
+    ],
+    "cri_confirmed_minus_linux_stop": [
+      1247944647,
+      1545594931
+    ]
+  }
+}

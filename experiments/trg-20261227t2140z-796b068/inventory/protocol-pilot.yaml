@@ -1,0 +1,9 @@
+{
+ "version":"0.1-pilot", "seed":20261227, "target":"kind-trg-796b068", "cloudCompute":false,
+ "stage":"pilots", "primary":false, "source":"TRG ControlledEvidence via loopback, v1 trusted then v2 revoked",
+ "P14":{"profiles":["grace0","sigterm","default"],"replicas":2,"stable_s":1,"sample_ms":250,"max_gap_ms":750,"timeout_s":90,"long_s":60},
+ "P2":{"requires":"Cilium","status":"blocked_kindnet"},
+ "P3":{"workers":1,"digests":10,"nodes":2,"time_limit_s":60},
+ "P5":{"initial_budget_per_min":120,"duration_s":30,"arms":["PeriodicUniform","Adaptive"],"artifacts":12},
+ "stop":{"free_MiB_C":1200,"free_MiB_WSL_memory":2000,"pressure":true,"instrument_failure":true,"unknown_residue":true}
+}
