@@ -1,0 +1,79 @@
+{
+  "guards": {
+    "tools/create.py": {
+      "reference_sha256": "d198bb4d6ad5000edf8f5d0a113400aef859c68277958a69d61a9fd7c714dbd8",
+      "function": "create",
+      "guard_matches": true,
+      "guard_sha256": "447993442b245cd5a677408e737437a166f947f1e37e14e2c76b30f02942e1fe"
+    },
+    "src/lab.py": {
+      "reference_sha256": "86fabcaf0a68e7b63c07326604f9128787ed052a8613522b8d1c9d5deb271c27",
+      "function": "identity",
+      "guard_matches": true,
+      "guard_sha256": "9373ae0c82e997c13311aec4045b99ab93332ed6c1eb48d44f0d15da5da6ba55"
+    },
+    "tools/images.py": {
+      "reference_sha256": "88aed79da341aa26ded2f6c7cf0c7cffe1cf3719fd46652ebe58ae81c8c12e18",
+      "function": "node",
+      "guard_matches": true,
+      "guard_sha256": "81c2d3c3c85b978f959ba81b2e02cc3648a2cef66b8a0d2cc34746198c494f01"
+    }
+  },
+  "local_kind": {
+    "tag": "kindest/node:v1.35.0",
+    "repo_digest": "kindest/node@sha256:4613778f3cfcd10e615029370f5786704559103cf27bef934597ba562b269661",
+    "image_id": "sha256:4613778f3cfcd10e615029370f5786704559103cf27bef934597ba562b269661",
+    "platform": "linux/amd64",
+    "pin": "sha256:4613778f3cfcd10e615029370f5786704559103cf27bef934597ba562b269661",
+    "repo_digest_matches_id": true,
+    "inspected_locally": true
+  },
+  "simulations": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "checks": [
+      "test_capacity_exact",
+      "test_capacity_foreign",
+      "test_created_nodes_exact",
+      "test_created_nodes_foreign",
+      "test_identity_exact",
+      "test_identity_foreign",
+      "test_preload_exact",
+      "test_preload_foreign"
+    ],
+    "live_containers_inspected": false,
+    "actions": "simulated"
+  },
+  "oci": {
+    "verifier_sha256": "c23d96d48cf89462312680f54c2bda796b9c31aa132c05b3f6227d42c83d87f8",
+    "archive": "sha256:5ea7f24e0e67287a961f99007994dfc70456e0d97a957df31f733010d1fae7f6",
+    "source": {
+      "source_index": "sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662",
+      "source_manifest": "sha256:b7f3d86d6e84fc17718c48bcde1450807faa2d56704205c697b4bd5df7b9e29f",
+      "source_config": "sha256:b116e155074440ffd9e449559433feb4cd2341eb3554b1da1c638c976e56451d",
+      "layer": "sha256:034d6572bf287fa79604fee9be062f0683809ae3a3685bc7b0e17bd1c48c50e8",
+      "uncompressed_layer": "sha256:97e4ece8f8a4d01b66df2c55c1f1e8a2860597b54dffbbc0df2f9942062cb34d",
+      "layer_bytes": 2206402,
+      "architecture": {
+        "architecture": "amd64",
+        "os": "linux"
+      },
+      "origin": "local_docker_inspect_save",
+      "other_platforms_verified": false
+    },
+    "variants": 80,
+    "distinct_configs": 80,
+    "ordered_working_inventory": true,
+    "historical_oci_matches": 80,
+    "historical_cri_matches_per_worker": [
+      80,
+      80
+    ],
+    "historical_receipts_identical": true,
+    "current_cluster_checked": false
+  },
+  "registry_contacted": false,
+  "live_cluster_checked": false,
+  "instrument_changes": false
+}

@@ -1,0 +1,316 @@
+"""WSL-only kind campaign. Cluster ID, service accounts and isolation."""
+import json,time,os,signal,re,sys,uuid,subprocess as sp,shutil,contextlib,fcntl,socket,urllib.request,urllib.error,hashlib
+import threading
+from pathlib import Path
+from .p5_source import stamp, checked_id
+ROOT=Path(__file__).resolve().parents[1]
+C='trg-kind-20261228t1329z-3b4e2d1'
+ARCHIVE=Path.home()/"trg-azure"/C
+OLD_SHA="aba7dc968b98679e563223a7772ef5d699203fa3bad8c08a7b85fada03a3821d"
+INHERITED=frozenset(("tools/trg","tools/p14-agent"))
+def source_path(entry):
+    return ((ARCHIVE/"continuation") if entry in INHERITED else ROOT)/entry
+LANE=os.environ.get('TRG_LANE','kindnet')
+NAME={'p2':'trg-cilium-3b4e2d1','kindnet':'trg-suite-3b4e2d1'}[LANE]
+SUFFIX='-p2' if LANE=='p2' else ''
+ID_FILE=ROOT/('inventory/cluster-id'+SUFFIX+'.json')
+PIN=ROOT/('inventory/endpoint'+SUFFIX+'.json')
+NODE_SHA="sha256:4613778f3cfcd10e615029370f5786704559103cf27bef934597ba562b269661"
+CTX='kind-'+NAME
+KCFG=ROOT/('tmp/kind'+SUFFIX+'.conf')
+K=['/usr/local/bin/kubectl','--context',CTX,'--kubeconfig',str(KCFG),'--cache-dir',str(ROOT/'tmp/cache'),'--request-timeout=12s']
+L='trg.campaign/id'
+J=ROOT/'logs/attempts.jsonl'
+def ok(x,why):
+    if not x: raise RuntimeError(why)
+def write(path,event):
+    ok(path.resolve()==path and path.is_relative_to(ROOT),'linked path')
+    with path.open('a') as f:
+        f.write(json.dumps(event,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n')
+        f.flush();os.fsync(f.fileno())
+def log(tag,**kw):
+    d=dict(tag=tag,campaign=C,host=socket.gethostname(),event=uuid.uuid4().hex,**stamp(),**kw)
+    write(J,d)
+    print(tag,d['utc'],kw.get('attempt',''),kw.get('status',''),flush=True)
+def cmd(args,data=None,timeout=22,allow=()):
+    start=stamp()
+    try:
+        p=sp.run(args,input=data,stdout=sp.PIPE,stderr=sp.PIPE,timeout=timeout)
+    except BaseException as ex:
+        write(ROOT/'logs/calls.jsonl',dict(cmd=Path(args[0]).name,start=start,end=stamp(),rc=None,error=type(ex).__name__))
+        raise
+    write(ROOT/'logs/calls.jsonl',dict(cmd=Path(args[0]).name,action=args[len(K)] if args[:len(K)]==K else args[1],start=start,end=stamp(),rc=p.returncode,error=None if not p.returncode else 'subprocess',stderr_digest=hashlib.sha256(p.stderr).hexdigest()))
+    if p.returncode and p.returncode not in allow:
+        reason=re.findall(rb'(Forbidden|NotFound|AlreadyExists|Invalid|Unauthorized|Connection refused|Timeout|BadRequest|Conflict|not found|unknown flag)',p.stderr)
+        raise RuntimeError(f'{Path(args[0]).name} exit {p.returncode} {reason[:3]}')
+    return p.stdout
+def k(*args,body=None,timeout=22):
+    return cmd(K+list(args),None if body is None else json.dumps(body).encode(),timeout)
+def get(*args):
+    return json.loads(k('get',*args,'-o','json'))
+def identity():
+    ok(ROOT.parent.name==C and ROOT.name=="continuation" and KCFG.resolve()==KCFG and KCFG.is_file(),'campaign path')
+    ident=json.loads(ID_FILE.read_text())
+    ok(set(ident)=={NAME+"-"+k for k in ("worker","worker2","control-plane")}|{"system_uid"},"unexpected Docker IDs")
+    pin=json.loads(PIN.read_text())
+    ok(pin["campaign"]==C and pin["lane"]==LANE and pin["config"]==hashlib.sha256(KCFG.read_bytes()).hexdigest(),"kubeconfig drift")
+    conf=json.loads(k("config","view","--minify","-o","json"))
+    url=conf["clusters"][0]["cluster"]["server"]
+    ok(re.fullmatch(r"https://127[.]0[.]0[.]1:[0-9]+",url) and conf["current-context"]==CTX and
+       hashlib.sha256(url.encode()).hexdigest()==pin["server"],"context/server")
+    for name,i in ident.items():
+        if name=='system_uid': continue
+        ok(name.startswith(NAME+'-') and cmd(['docker','inspect','--format','{{.Id}}',name]).decode().strip()==i,'container identity')
+        d=json.loads(cmd(["docker","inspect",i]))[0]
+        ok(d["Config"]["Labels"]["io.x-k8s.kind.cluster"]==NAME and d["State"]["Running"] and d["Image"]==NODE_SHA,"container labels/image")
+    ok(get('ns','kube-system')['metadata']['uid']==ident['system_uid'],'API endpoint')
+    v=json.loads(k('version','-o','json'))
+    ok(v['clientVersion']['gitVersion']=='v1.36.1' and v['serverVersion']['gitVersion']=='v1.35.0','version drift')
+    return ident
+def preflight():
+    check_space()
+    ident=identity()
+    nodes=get('nodes')['items']
+    validate_nodes(nodes)
+    pods=get('pods','-A')['items']
+    ok(all(x['metadata']['namespace'] in ['kube-system','local-path-storage'] for x in pods),'residual workload')
+    ok(not get('artifacttrustassessments','-A')['items'],'residual ATA')
+    ok(not get('namespaces','-l',L+'='+C)['items'],'residual namespace')
+    ok(all(x['status']['phase']=='Running' for x in pods),'system health')
+    namespaces=get('ns')['items']
+    if LANE=="p2":
+        from tools.p2_bootstrap import verify_namespaces
+        verify_namespaces(namespaces,ident['system_uid'])
+    else:
+        ok({n['metadata']['name'] for n in namespaces}=={'default','kube-system','kube-public','kube-node-lease','local-path-storage'},'unknown namespace')
+    daemonsets={x['metadata']['name'] for x in get('daemonsets','-A')['items']}
+    ok(('kindnet' in daemonsets and 'cilium' not in daemonsets) if LANE=='kindnet' else
+       ('cilium' in daemonsets and 'kindnet' not in daemonsets),'CNI lane mismatch')
+    check_space()
+    return ident
+def check_space():
+    free=shutil.disk_usage('/mnt/c').free//2**20
+    mem=int(re.search(r'MemAvailable:\s+([0-9]+)',Path('/proc/meminfo').read_text())[1])//1024
+    ok(free>=1200 and mem>=2000,'insufficient storage or memory')
+    return free,mem
+def validate_nodes(nodes):
+    ok({n['metadata']['name'] for n in nodes}=={NAME+'-'+s for s in ['control-plane','worker','worker2']},'node set')
+    for n in nodes:
+        info=n['status']['nodeInfo']
+        ok(info['kubeletVersion']=='v1.35.0' and info['containerRuntimeVersion']=='containerd://2.2.0' and info['kernelVersion']=='6.6.87.2-microsoft-standard-WSL2','runtime drift')
+        conditions={c['type']:c['status'] for c in n['status']['conditions']}
+        ok(conditions['Ready']=='True' and all(conditions[p]=='False' for p in ['MemoryPressure','PIDPressure','DiskPressure']),'node pressure')
+def resources(ns):
+    def item(kind,name,api='v1',**kw):
+        return dict(kind=kind,apiVersion=api,metadata=dict(name=name,namespace=ns,labels={L:C}),**kw)
+    read=['get','list','watch']
+    def grant(group,resources,verbs):
+        return dict(apiGroups=[group],resources=resources,verbs=verbs)
+    rbac='rbac.authorization.k8s.io/v1'
+    rules=[grant('',['configmaps','pods'],read),grant('',['pods/eviction'],['create']),grant('',['events'],['create','patch']),
+           grant('apps',['deployments'],read+['patch']),grant('trust.trustgap.io',['artifacttrustassessments'],read),
+           grant('trust.trustgap.io',['artifacttrustassessments/status'],['get','update','patch'])]
+    if LANE=="p2":
+        rules.extend([grant("",["pods"],["patch"]),grant("networking.k8s.io",["networkpolicies"],["create"])])
+    return [item('ServiceAccount',s,automountServiceAccountToken=False) for s in ('workload','observer')]+[
+        item('ResourceQuota','limits',spec={'hard':{'pods':'84','requests.cpu':'700m','requests.memory':'500Mi','limits.cpu':'8500m','limits.memory':'3Gi','persistentvolumeclaims':'0','services.loadbalancers':'0'}}),
+        item('Role','trg',rbac,rules=rules),item('RoleBinding','trg',rbac,subjects=[dict(kind='ServiceAccount',name='observer',namespace=ns)],roleRef=dict(kind='Role',name='trg',apiGroup='rbac.authorization.k8s.io'))]
+def local(url,data=None):
+    with urllib.request.urlopen('http://127.0.0.1:'+url,data=data,timeout=3) as r:
+        return r.read()
+def await_server(proc,url,test):
+    end=time.monotonic()+15
+    while time.monotonic()<end:
+        ok(proc.poll() is None,'server exited')
+        try:
+            if test(local(url)): return
+        except (OSError,ValueError):pass
+        time.sleep(.15)
+    raise RuntimeError('server did not start')
+def stop(p):
+    if p and p.poll() is None:
+        p.terminate()
+        try:p.wait(6)
+        except sp.TimeoutExpired:p.kill();p.wait(4)
+@contextlib.contextmanager
+def proxy():
+    for port in (18770,18771,18772,18773):
+        with socket.socket() as sock:ok(sock.connect_ex(('127.0.0.1',port))!=0,'port in use')
+    p=sp.Popen(K[:-1]+['proxy','--port=18770','--address=127.0.0.1','--accept-hosts=^127[.]0[.]0[.]1$','--reject-methods=^(DELETE|PATCH|PUT|CONNECT)$','--reject-paths=^.*/(exec|attach|portforward|proxy|secrets|serviceaccounts|token|roles|rolebindings)(/.*)?$'],stdout=sp.DEVNULL,stderr=sp.DEVNULL)
+    try:
+        uid=json.loads(ID_FILE.read_text())['system_uid']
+        await_server(p,'18770/api/v1/namespaces/kube-system',lambda data:json.loads(data)['metadata']['uid']==uid)
+        yield p
+    finally:stop(p)
+_op=None
+def operator_identity():
+    child=_op
+    ok(child is not None and child.poll() is None,'controller missing')
+    stat=Path('/proc',str(child.pid),'stat').read_text()
+    ticks=int(stat.rsplit(')',1)[1].split()[19])
+    ok(ticks>0 and child.poll() is None and Path('/proc',str(child.pid),'exe').resolve()==source_path('tools/trg'),'unverified operator identity')
+    return Path('/proc/sys/kernel/random/boot_id').read_text().strip()+':'+str(child.pid)+':'+str(ticks)
+@contextlib.contextmanager
+def operator(ns,workers,attempt):
+    global _op
+    ok(workers in (1,2,4,8),'workers')
+    conf=json.loads(k('config','view','--minify','--raw','-o','json'))
+    token=k('-n',ns,'create','token','observer','--duration=15m').decode().strip()
+    ok(token and len(conf['users'])==1,'token')
+    conf['users'][0]['user']={'token':token}
+    conf['contexts'][0]['context']['namespace']=ns
+    fd=os.memfd_create('trg-identity')
+    p=None
+    try:
+        os.write(fd,json.dumps(conf).encode());os.lseek(fd,0,0)
+        env=dict(os.environ,KUBECONFIG='/proc/self/fd/'+str(fd),TRG_NAMESPACE=ns,TRG_TRANSPORT=str(ROOT/'logs'/(attempt+'-transport.jsonl')),
+                 TRG_STATUS=str(ROOT/'logs'/(attempt+'-status.jsonl')),TRG_COLLECTOR=str(ROOT/'logs'/(attempt+'-collector.jsonl')))
+        with (ROOT/'logs'/(attempt+'-operator.log')).open('xb') as f:
+            p=sp.Popen([str(source_path('tools/trg')),'--metrics-bind-address=127.0.0.1:18771','--health-probe-bind-address=127.0.0.1:18772','--max-concurrent-reconciles='+str(workers)],env=env,pass_fds=(fd,),stdout=f,stderr=sp.STDOUT)
+            await_server(p,'18772/readyz',lambda data:data.strip()==b'ok')
+            _op=p
+            identity=operator_identity()
+            write(ROOT/'logs/identities.jsonl',dict(attempt=attempt,position='start',identity=identity,**stamp()))
+            yield p
+            ok(p.poll() is None and identity==operator_identity(),'operator died')
+            write(ROOT/'logs/identities.jsonl',dict(attempt=attempt,position='end',identity=identity,**stamp()))
+    finally:
+        _op=None
+        stop(p);os.close(fd)
+def cleanup(ns,uid):
+    ok(re.fullmatch('trg-[0-9a-f]{12}',ns) and uid,'namespace name')
+    old=k('get','ns',ns,'--ignore-not-found','-o','json')
+    if not old.strip():return
+    m=json.loads(old)['metadata']
+    ok(m['uid']==uid and m['labels'][L]==C,'owner mismatch')
+    for res in ['pods','deployments','artifacttrustassessments']:
+        items=get(res,'-n',ns)['items']
+        ok(all(it['metadata']['labels'].get(L)==C for it in items),'unowned workload')
+    identity()
+    k("delete","--raw=/api/v1/namespaces/"+ns,"-f","-",body=dict(apiVersion="v1",kind="DeleteOptions",preconditions={"uid":uid}))
+    end=time.monotonic()+90
+    while k('get','ns',ns,'--ignore-not-found','-o','name').strip():
+        ok(time.monotonic()<end,'cleanup timeout')
+        time.sleep(.6)
+    log('clean',namespace=ns,uid=uid)
+@contextlib.contextmanager
+def watch(px,op,attempt):
+    anchor=stamp()
+    stop_event=threading.Event()
+    def monitor():
+        limit=time.monotonic()+450
+        while not stop_event.wait(5):
+            start=stamp()
+            try:
+                free,mem=check_space()
+                ok(time.monotonic()<limit and px.poll() is None and op.poll() is None,'guard')
+                n=json.loads(local('18770/api/v1/nodes'))
+                ok(n['kind']=='NodeList' and not n['metadata'].get('continue'),'node inventory')
+                validate_nodes(n['items'])
+                drift=(start["utc_ns"]-anchor["utc_ns"])-(start["mono_ns"]-anchor["mono_ns"])
+                ok(abs(drift)<100_000_000,"clock jump")
+                write(ROOT/'logs/monitor.jsonl',dict(attempt=attempt,start=start,end=stamp(),rc=0,free_MiB=free,memory_MiB=mem,ready=len(n['items']),offset_change_ns=drift))
+            except BaseException as e:
+                if not stop_event.is_set():
+                    try: write(ROOT/'logs/monitor.jsonl',dict(attempt=attempt,start=start,end=stamp(),rc=1,error=type(e).__name__))
+                    finally:os.kill(os.getpid(),signal.SIGTERM)
+                return
+    thread=threading.Thread(target=monitor,daemon=True)
+    thread.start()
+    try:yield
+    finally:stop_event.set();thread.join(6)
+
+def verify_inputs():
+    protocol=ROOT/'protocol.yaml'
+    ok(protocol.resolve()==protocol and (ROOT/'inventory/protocol.sha256').read_text().strip()==hashlib.sha256(protocol.read_bytes()).hexdigest(),'protocol drift')
+    ok((ROOT.parent/"protocol.yaml").read_bytes()==protocol.read_bytes(),"root protocol drift")
+    ok((ROOT.parent.parents[1]/"inventory/protocol-2.1.sha256").read_text().strip()==hashlib.sha256(protocol.read_bytes()).hexdigest(),"external protocol drift")
+    frozen=json.loads(protocol.read_text())
+    old=(ARCHIVE/"protocol.yaml").read_bytes()
+    ok(ARCHIVE.resolve()==ARCHIVE and ARCHIVE!=ROOT.parent and
+       (ARCHIVE/"continuation/protocol.yaml").read_bytes()==old and
+       hashlib.sha256(old).hexdigest()==OLD_SHA==frozen["previous_protocol_sha256"] and
+       frozen["version"]=="2.1-kind" and frozen["campaign"]==C,"wrong ancestry")
+    prior=json.loads(old)
+    ok(all(frozen[k]==prior[k] for k in ("code","parent_sha256","seed","total","previous","main","p2","supplementary")),"frozen plan mismatch")
+    ok(set(prior["support"])<=set(frozen["support"]) and set(prior["inputs"])<=set(frozen["inputs"]),"missing pins")
+    ok(frozen["amendment"]==json.loads((ROOT.parent/"plans/amendment-2.1.json").read_bytes()),"amendment drift")
+    ok((ROOT.parent/"runtime/deps").resolve()==ARCHIVE/"runtime/deps","runtime origin")
+    ok(frozen["parent_amendment"]==prior["amendment"],"reference conditions drift")
+    for name in frozen["support"]:
+        src=ROOT.parent/name
+        ok(src.resolve()==src and hashlib.sha256(src.read_bytes()).hexdigest()==frozen["support"][name],"support drift "+name)
+    for path,sha in frozen['inputs'].items():
+        p=source_path(path)
+        root=ARCHIVE/"continuation" if path in INHERITED else ROOT
+        if path in INHERITED:
+            ok(prior["inputs"][path]==sha and os.access(p,os.X_OK),"executable changed")
+        ok(p.is_relative_to(root) and p.resolve()==p and hashlib.sha256(p.read_bytes()).hexdigest()==sha,'input drift: '+path)
+
+def run(trial,stage,fun):
+    preflight()
+    chk=checked_id(trial['id'])
+    reg=[json.loads(line) for line in J.read_text().splitlines()] if J.exists() else []
+    previous=[r for r in reg if r.get('trial')==chk and r.get('stage')==stage]
+    if any(r['tag']=='end' and r['status'] in ['ok','censored','failed'] for r in previous):return
+    verify_inputs()
+    if stage in ("main","supplementary","pilot","calibration"):
+        ok(not (ROOT/'tmp/PAUSE').exists(),'requested pause')
+    attempts=[r for r in previous if r['tag']=='start']
+    ok(len(attempts)==len([x for x in previous if x["tag"]=="end"]),"recover interrupted attempt before retry")
+    ident=uuid.uuid4().hex[:12]
+    ns='trg-'+ident
+    attempt=stage+'-'+chk+'-'+ident
+    protocol=hashlib.sha256((ROOT/'protocol.yaml').read_bytes()).hexdigest()
+    info=dict(lane=LANE,trial=chk,attempt=attempt,namespace=ns,stage=stage,protocol=protocol,plan=trial)
+    log('start',**info,retry_of=attempts[-1]['attempt'] if attempts else None,space_MiB=check_space())
+    uid=None
+    try:
+        obj=dict(apiVersion='v1',kind='Namespace',metadata=dict(name=ns,labels={L:C,'trg.campaign/attempt':ident}))
+        uid=json.loads(k('create','-f','-','-o','json',body=obj))['metadata']['uid']
+        log('owned',**info,uid=uid)
+        k('create','-f','-',body=dict(kind='List',apiVersion='v1',items=resources(ns)))
+        owned=get("ns",ns)["metadata"]
+        ok(owned["uid"]==uid and owned["labels"][L]==C and owned["labels"]["trg.campaign/attempt"]==ident,"namespace ownership")
+        quota=get("resourcequota","limits","-n",ns)
+        ok(quota["metadata"]["labels"][L]==C and quota["spec"]["hard"]==resources(ns)[2]["spec"]["hard"],"quota drift")
+        identity()
+        with proxy() as px,operator(ns,trial.get('workers',1),attempt) as op,watch(px,op,attempt):
+            import resource
+            def snapshot():
+                r=resource.getrusage(resource.RUSAGE_SELF)
+                return dict(user_s=r.ru_utime,sys_s=r.ru_stime,rss_high_KiB=r.ru_maxrss,
+                    monotonic_resolution_s=time.get_clock_info("monotonic").resolution,**stamp())
+            initial=snapshot()
+            row=fun(campaign=C,attempt=attempt,namespace=ns,kubeconfig=str(KCFG),context=CTX,pilot=stage=='pilot')
+            ok(px.poll() is None and op.poll() is None,'instrument failure')
+            ok(isinstance(row,dict) and row,'empty runner result')
+            final=snapshot()
+            from . import outcome
+            status=outcome.validate(trial,stage,row,attempt=attempt)
+        from .status_join import for_attempt
+        linked=for_attempt(ROOT,attempt)
+        write(ROOT/'logs'/(attempt+'-joined.jsonl'),dict(links=linked))
+        write(ROOT/'logs'/(attempt+'-overhead.jsonl'),dict(start=initial,end=final,
+            cpu_self_s=sum(final[k]-initial[k]for k in ("user_s","sys_s")),
+            method="manager incl. observers and embedded source; excludes remote workers and operator"))
+        write(ROOT/'logs'/(attempt+'-result.jsonl'),row)
+        from . import runner
+        runner.replay(dict(info,status=status))
+        log('end',**info,status=status,space_MiB=check_space())
+    except BaseException as e:
+        log('end',**info,status='invalid',error=type(e).__name__)
+        raise
+    finally:
+        if uid:cleanup(ns,uid)
+def lock():
+    f=open(ROOT/'tmp/lock','a')
+    fcntl.flock(f,fcntl.LOCK_EX | fcntl.LOCK_NB)
+    return f
+def activate():
+    os.chdir(ROOT)
+    os.umask(0o077)
+    os.environ['PATH']='/usr/local/bin:'+os.environ['PATH']
+    signal.signal(signal.SIGTERM,lambda *a:sys.exit(143))
+    ok(sys.platform=='linux' and not sys.flags.optimize,'WSL standard Python required')
+    return lock()
