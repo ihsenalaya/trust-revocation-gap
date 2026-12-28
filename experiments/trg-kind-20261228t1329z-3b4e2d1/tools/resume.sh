@@ -1,0 +1,49 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+R=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
+test "$(basename "$R")" = trg-kind-20261228t1329z-3b4e2d1
+cd "$R/continuation"
+export PATH="$HOME/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/bin:/usr/local/bin:$PATH"
+export PYTHONPATH="$R/runtime/deps" PYTHONDONTWRITEBYTECODE=1 TMPDIR="$R/tmp" TRG_LANE="$1"
+case "$1" in
+ kindnet) f=inventory/cluster-id.json; other=tmp/kind-p2.conf;;
+ p2) f=inventory/cluster-id-p2.json; other=tmp/kind.conf;;
+ *) exit 64;;
+esac
+test "$#" -eq 2
+exec 8>>tmp/session.lock
+flock -n 8
+run(){ python3 -B -m src.runner "$@"; }
+python3 -B -c 'from src import lab; lab.verify_inputs()'
+case "$2" in
+ check) python3 -B -m tools.create --check;;
+ recover) run recover;;
+ review) run verify;;
+ collect)
+    test ! -e "$other"
+    test ! -e tmp/PAUSE
+    started=$(date -u +%s)
+    receipt="logs/session-$TRG_LANE-$started.jsonl"
+    test ! -e "$receipt"
+    printf '{"lane":"%s","start":%s}\n' "$TRG_LANE" "$started" >> "$receipt"
+    trap 'rc=$?; printf "{\"exit\":%s,\"end\":%s}\n" "$rc" "$(date -u +%s)" >> "$receipt"; sync -f "$receipt"' EXIT
+    if test ! -e "$f"; then python3 -B -m tools.create --create; fi
+    run dry
+    nextstage(){
+       local remain=$((43200 - $(date -u +%s) + started))
+       test "$remain" -gt 480 || exit 75
+       TRG_SLICE_SECONDS="$remain" python3 -B -m src.runner "$@"
+    }
+    nextstage pilot
+    if test "$1" = kindnet; then nextstage ramp; nextstage calibration; fi
+    nextstage main
+    if test "$1" = kindnet; then nextstage supplementary; fi
+    run verify;;
+ close)
+    run verify
+    if test ! -e "$R/backup-$1"; then python3 -B "$R/tools/backup.py"; fi
+    (cd "$R/backup-$1" && sha256sum --quiet -c SHA256SUMS)
+    python3 -B tools/teardown.py --delete-owned;;
+ *) exit 64;;
+esac

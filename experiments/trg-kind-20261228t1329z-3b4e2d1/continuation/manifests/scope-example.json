@@ -1,0 +1,161 @@
+[
+  {
+    "kind": "ServiceAccount",
+    "apiVersion": "v1",
+    "metadata": {
+      "name": "workload",
+      "namespace": "trg-example",
+      "labels": {
+        "trg.campaign/id": "trg-20261227t2140z-796b068"
+      }
+    },
+    "automountServiceAccountToken": false
+  },
+  {
+    "kind": "ServiceAccount",
+    "apiVersion": "v1",
+    "metadata": {
+      "name": "observer",
+      "namespace": "trg-example",
+      "labels": {
+        "trg.campaign/id": "trg-20261227t2140z-796b068"
+      }
+    },
+    "automountServiceAccountToken": false
+  },
+  {
+    "kind": "ResourceQuota",
+    "apiVersion": "v1",
+    "metadata": {
+      "name": "limits",
+      "namespace": "trg-example",
+      "labels": {
+        "trg.campaign/id": "trg-20261227t2140z-796b068"
+      }
+    },
+    "spec": {
+      "hard": {
+        "pods": "84",
+        "requests.cpu": "700m",
+        "requests.memory": "500Mi",
+        "limits.cpu": "8500m",
+        "limits.memory": "3Gi",
+        "persistentvolumeclaims": "0",
+        "services.loadbalancers": "0"
+      }
+    }
+  },
+  {
+    "kind": "Role",
+    "apiVersion": "rbac.authorization.k8s.io/v1",
+    "metadata": {
+      "name": "trg",
+      "namespace": "trg-example",
+      "labels": {
+        "trg.campaign/id": "trg-20261227t2140z-796b068"
+      }
+    },
+    "rules": [
+      {
+        "apiGroups": [
+          ""
+        ],
+        "resources": [
+          "configmaps",
+          "pods"
+        ],
+        "verbs": [
+          "get",
+          "list",
+          "watch"
+        ]
+      },
+      {
+        "apiGroups": [
+          ""
+        ],
+        "resources": [
+          "pods/eviction"
+        ],
+        "verbs": [
+          "create"
+        ]
+      },
+      {
+        "apiGroups": [
+          ""
+        ],
+        "resources": [
+          "events"
+        ],
+        "verbs": [
+          "create",
+          "patch"
+        ]
+      },
+      {
+        "apiGroups": [
+          "apps"
+        ],
+        "resources": [
+          "deployments"
+        ],
+        "verbs": [
+          "get",
+          "list",
+          "watch",
+          "patch"
+        ]
+      },
+      {
+        "apiGroups": [
+          "trust.trustgap.io"
+        ],
+        "resources": [
+          "artifacttrustassessments"
+        ],
+        "verbs": [
+          "get",
+          "list",
+          "watch"
+        ]
+      },
+      {
+        "apiGroups": [
+          "trust.trustgap.io"
+        ],
+        "resources": [
+          "artifacttrustassessments/status"
+        ],
+        "verbs": [
+          "get",
+          "update",
+          "patch"
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "RoleBinding",
+    "apiVersion": "rbac.authorization.k8s.io/v1",
+    "metadata": {
+      "name": "trg",
+      "namespace": "trg-example",
+      "labels": {
+        "trg.campaign/id": "trg-20261227t2140z-796b068"
+      }
+    },
+    "subjects": [
+      {
+        "kind": "ServiceAccount",
+        "name": "observer",
+        "namespace": "trg-example"
+      }
+    ],
+    "roleRef": {
+      "kind": "Role",
+      "name": "trg",
+      "apiGroup": "rbac.authorization.k8s.io"
+    }
+  }
+]

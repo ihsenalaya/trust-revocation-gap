@@ -1,0 +1,301 @@
+--- a/cmd/main.go
++++ b/cmd/main.go
+@@ -18,8 +18,15 @@
+ 
+ import (
+ 	"crypto/tls"
++	"encoding/json"
+ 	"flag"
++	trgtrace "github.com/ihsenalaya/trust-revocation-gap/operator/internal/trgtrace"
++	"k8s.io/client-go/rest"
++	"net/http"
+ 	"os"
++	"sigs.k8s.io/controller-runtime/pkg/cache"
++	"sync/atomic"
++	"time"
+ 
+ 	// Import all Kubernetes client auth plugins (e.g. Azure, GCP, OIDC, etc.)
+ 	// to ensure that exec-entrypoint and run can make use of them.
+@@ -52,6 +59,9 @@
+ }
+ 
+ func main() {
++	if os.Getenv("TRG_NAMESPACE") == "" {
++		panic("TRG_NAMESPACE required")
++	}
+ 	var metricsAddr string
+ 	var enableLeaderElection bool
+ 	var probeAddr string
+@@ -99,8 +109,9 @@
+ 		TLSOpts: tlsOpts,
+ 	})
+ 
+-	mgr, err := ctrl.NewManager(ctrl.GetConfigOrDie(), ctrl.Options{
++	mgr, err := ctrl.NewManager(scopedConfig(), ctrl.Options{
+ 		Scheme: scheme,
++		Cache:  cache.Options{DefaultNamespaces: map[string]cache.Config{os.Getenv("TRG_NAMESPACE"): {}}},
+ 		Metrics: metricsserver.Options{
+ 			BindAddress:   metricsAddr,
+ 			SecureServing: secureMetrics,
+@@ -152,3 +163,43 @@
+ 		os.Exit(1)
+ 	}
+ }
++
++// Passive request timings. No request bodies, tokens, headers or query strings.
++type timingTransport struct{ rt http.RoundTripper }
++
++func (t timingTransport) RoundTrip(req *http.Request) (*http.Response, error) {
++	mono := trgtrace.Mono()
++	started := time.Now()
++	resp, err := t.rt.RoundTrip(req)
++	finished := time.Now()
++	code := 0
++	if resp != nil {
++		code = resp.StatusCode
++	}
++	event, _ := json.Marshal(map[string]any{
++		"reconcile_id": trgtrace.ID(req.Context()), "start_clock_mono_ns": mono, "headers_clock_mono_ns": trgtrace.Mono(), "method": req.Method, "path": req.URL.Path, "code": code, "failed": err != nil,
++		"start_ns": started.UnixNano(), "headers_ns": finished.UnixNano(),
++		"elapsed_mono_ns": finished.Sub(started).Nanoseconds(),
++		"start_mono_ns":   started.Sub(trialEpoch).Nanoseconds(),
++		"sequence":        sequence.Add(1),
++	})
++	if _, e := timingFile.Write(append(event, '\n')); e != nil {
++		panic("instrument write failure")
++	}
++	return resp, err
++}
++
++var trialEpoch = time.Now()
++var timingFile *os.File
++var sequence atomic.Uint64
++
++func scopedConfig() *rest.Config {
++	var err error
++	timingFile, err = os.OpenFile(os.Getenv("TRG_TRANSPORT"), os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0600)
++	if err != nil {
++		panic("instrument file unavailable")
++	}
++	cfg := ctrl.GetConfigOrDie()
++	cfg.Wrap(func(rt http.RoundTripper) http.RoundTripper { return timingTransport{rt} })
++	return cfg
++}
+--- a/internal/controller/artifacttrustassessment_controller.go
++++ b/internal/controller/artifacttrustassessment_controller.go
+@@ -19,6 +19,7 @@
+ import (
+ 	"context"
+ 	"fmt"
++	trgtrace "github.com/ihsenalaya/trust-revocation-gap/operator/internal/trgtrace"
+ 	"net/http"
+ 	"time"
+ 
+@@ -126,6 +127,7 @@
+ // instrumentation (model/FORMAL_MODEL.md) and applying
+ // the configured enforcement action.
+ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
++	ctx = trgtrace.Rec(ctx)
+ 	logger := log.FromContext(ctx)
+ 
+ 	var ata trustv1alpha1.ArtifactTrustAssessment
+@@ -236,7 +238,8 @@
+ 				if err != nil {
+ 					return ctrl.Result{}, err // configuration error, not a runtime collector failure
+ 				}
+-				collectorCallsTotal.WithLabelValues(string(spec.Type), string(strategy)).Inc()
++				measurement := trgtrace.Begin(ctx, ata.Spec.ArtifactRef, string(strategy), string(spec.Type))
++				measurement.Inc(collectorCallsTotal.WithLabelValues(string(spec.Type), string(strategy)).Inc)
+ 				// Every collector already threads ctx into its exec.CommandContext
+ 				// or http.NewRequestWithContext call (collector.ExecRunner,
+ 				// TransparencyCollector, VulnerabilityCollector), but the ctx
+@@ -252,7 +255,8 @@
+ 				// collectorTimeout makes the failure deterministic and fast
+ 				// instead of leaving it to chance.
+ 				collectCtx, cancel := context.WithTimeout(ctx, collectorTimeout(spec.Type))
+-				ev, err := coll.Collect(collectCtx, ata.Spec.ArtifactRef)
++				ev, err := coll.Collect(measurement.Context(collectCtx), ata.Spec.ArtifactRef)
++				measurement.Done(err != nil)
+ 				cancel()
+ 				if err != nil {
+ 					// (I): a failed collection must never fabricate evidence.
+@@ -307,6 +311,7 @@
+ 
+ 	if newTrustState != prevTrustState {
+ 		action, hasAction := policy.Decide(composite, ata.Spec.EnforcementPolicy)
++		trgtrace.Status(ctx, "decision", string(ata.UID), ata.Name, ata.ResourceVersion, string(ata.Status.TrustState), string(action), false)
+ 		record := &trustv1alpha1.TransitionRecord{
+ 			From:               prevTrustState,
+ 			To:                 newTrustState,
+@@ -334,7 +339,9 @@
+ 	}
+ 
+ 	statusPhaseStart := time.Now()
++	trgtrace.Status(ctx, "request", string(ata.UID), ata.Name, ata.ResourceVersion, string(ata.Status.TrustState), string(ata.Status.CurrentEnforcementAction), false)
+ 	statusErr := r.Status().Update(ctx, &ata)
++	trgtrace.Status(ctx, "response", string(ata.UID), ata.Name, ata.ResourceVersion, string(ata.Status.TrustState), string(ata.Status.CurrentEnforcementAction), statusErr != nil)
+ 	statusPhaseDuration += time.Since(statusPhaseStart)
+ 	if statusErr != nil {
+ 		return ctrl.Result{}, statusErr
+--- a/internal/collector/controlledevidence.go
++++ b/internal/collector/controlledevidence.go
+@@ -8,6 +8,7 @@
+ 	"encoding/hex"
+ 	"encoding/json"
+ 	"fmt"
++	trgtrace "github.com/ihsenalaya/trust-revocation-gap/operator/internal/trgtrace"
+ 	"io"
+ 	"net/http"
+ 	"net/url"
+@@ -173,6 +174,9 @@
+ 	if err != nil {
+ 		return trust.Evidence{}, &CollectorError{Source: "controlled-evidence", Cause: err}
+ 	}
++	if id := trgtrace.Request(ctx); id != "" {
++		req.Header.Set("X-TRG-Request-ID", id)
++	}
+ 	httpResp, err := c.Client.Do(req)
+ 	if err != nil {
+ 		return trust.Evidence{}, &CollectorError{Source: "controlled-evidence", Cause: err}
+--- a/internal/trust/appraisal_test.go
++++ b/internal/trust/appraisal_test.go
+@@ -166,7 +166,7 @@
+ 		tau := time.Duration(tauSec)*time.Second + time.Second // avoid zero-length window
+ 		delta := time.Duration(deltaSec) * time.Second
+ 		eps := time.Duration(epsSec) * time.Second
+-		eventOffset := time.Duration(eventOffsetSec%uint16(tau.Seconds())) * time.Second
++		eventOffset := time.Duration(uint32(eventOffsetSec)%uint32(tau.Seconds())) * time.Second
+ 
+ 		// Periodic scheduler: checks at 0, tau, 2*tau, ... This is one
+ 		// concrete instance of "at least once every tau", satisfying the
+--- /dev/null
++++ b/internal/trgtrace/trace.go
+@@ -0,0 +1,82 @@
++// Package trgtrace records selected fields only. No raw objects, URLs, headers or tokens.
++package trgtrace
++
++import (
++	"context"
++	"encoding/json"
++	"golang.org/x/sys/unix"
++	"os"
++	"strconv"
++	"sync/atomic"
++	"time"
++)
++
++type key int
++
++var count atomic.Uint64
++var cf, sf *os.File
++
++func open(name string) *os.File {
++	p := os.Getenv(name)
++	if p == "" {
++		return nil
++	}
++	f, err := os.OpenFile(p, os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0600)
++	if err != nil {
++		panic("trace file unavailable")
++	}
++	return f
++}
++func init() { cf = open("TRG_COLLECTOR"); sf = open("TRG_STATUS") }
++func write(f *os.File, m map[string]any) {
++	if f == nil {
++		return
++	}
++	b, err := json.Marshal(m)
++	if err != nil {
++		panic("trace encode")
++	}
++	if _, err = f.Write(append(b, '\n')); err != nil {
++		panic("trace write")
++	}
++}
++func Mono() int64 {
++	var t unix.Timespec
++	if err := unix.ClockGettime(unix.CLOCK_MONOTONIC, &t); err != nil {
++		panic("clock")
++	}
++	return t.Nano()
++}
++func Rec(ctx context.Context) context.Context {
++	return context.WithValue(ctx, key(0), strconv.Itoa(os.Getpid())+"-"+strconv.FormatUint(count.Add(1), 10))
++}
++func ID(ctx context.Context) string      { s, _ := ctx.Value(key(0)).(string); return s }
++func Request(ctx context.Context) string { s, _ := ctx.Value(key(1)).(string); return s }
++
++type Call struct {
++	data map[string]any
++	id   string
++}
++
++func Begin(ctx context.Context, ref, strategy, source string) *Call {
++	id := ID(ctx) + "-" + strconv.FormatUint(count.Add(1), 10)
++	return &Call{map[string]any{"request_id": id, "reconcile_id": ID(ctx), "artifact_ref": ref, "strategy": strategy, "source_type": source, "start_mono_ns": Mono(), "start_ns": time.Now().UnixNano()}, id}
++}
++func (c *Call) Context(ctx context.Context) context.Context {
++	return context.WithValue(ctx, key(1), c.id)
++}
++func (c *Call) Inc(fn func()) {
++	c.data["increment_ns"] = time.Now().UnixNano()
++	c.data["increment_mono_ns"] = Mono()
++	fn()
++	c.data["increment_done_mono_ns"] = Mono()
++}
++func (c *Call) Done(failed bool) {
++	c.data["end_mono_ns"] = Mono()
++	c.data["end_ns"] = time.Now().UnixNano()
++	c.data["failed"] = failed
++	write(cf, c.data)
++}
++func Status(ctx context.Context, phase, uid, name, rv, state, action string, failed bool) {
++	write(sf, map[string]any{"reconcile_id": ID(ctx), "phase": phase, "uid": uid, "name": name, "resource_version": rv, "state": state, "action": action, "failed": failed, "utc_ns": time.Now().UnixNano(), "mono_ns": Mono()})
++}
+--- /dev/null
++++ b/internal/trgtrace/trace_test.go
+@@ -0,0 +1,43 @@
++package trgtrace
++
++import (
++	"context"
++	"encoding/json"
++	"os"
++	"testing"
++)
++
++func TestTrace(t *testing.T) {
++	ctx := Rec(context.Background())
++	if ID(ctx) == "" || ID(Rec(ctx)) == ID(ctx) {
++		t.Fatal("identity")
++	}
++	f, e := os.CreateTemp(t.TempDir(), "events")
++	if e != nil {
++		t.Fatal(e)
++	}
++	old := cf
++	defer func() { cf = old; _ = f.Close() }()
++	cf = f
++	c := Begin(ctx, "artifact", "Adaptive", "ControlledEvidence")
++	if Request(c.Context(ctx)) != c.id || ID(c.Context(ctx)) != ID(ctx) {
++		t.Fatal("links")
++	}
++	n := 0
++	c.Inc(func() { n++ })
++	c.Done(false)
++	b, e := os.ReadFile(f.Name())
++	if e != nil {
++		t.Fatal(e)
++	}
++	var item map[string]any
++	if json.Unmarshal(b, &item) != nil || item["failed"] != false || item["request_id"] != c.id || n != 1 {
++		t.Fatal("increment")
++	}
++	times := []string{"start_mono_ns", "increment_mono_ns", "increment_done_mono_ns", "end_mono_ns"}
++	for i := 1; i < len(times); i++ {
++		if item[times[i]].(float64) < item[times[i-1]].(float64) {
++			t.Fatal("reversed timings")
++		}
++	}
++}

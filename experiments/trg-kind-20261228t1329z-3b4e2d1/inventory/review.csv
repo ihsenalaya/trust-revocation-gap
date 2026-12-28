@@ -1,0 +1,70 @@
+path,sha256,lines,sections,definitions,changes
+RAPPORT_TRG_AZURE_FR.md,8e6d76481ecad994e39346fb0885d39f2649cad0a9609436e22b96660c266994,213,# Révocations TRG sur kind avec registre Azure | ## Synthèse | ## Cadre expérimental et chronologie | ## P1 · Dernière activité Linux | ### Deux chronologies vérifiables | ### Série longue distincte | ## P2 · Attribution d’un blocage réseau | ## P3 · Vagues sur deux workers du même hôte | ### Première tentative et relances | ### Charge et mécanismes possibles | ## P4 · Classement des profils | ### Ancienne comparaison asymétrique et repères séparés | ## P5 · Détection et coût par criticité | ### Comment les budgets ont été construits | ### Débit mesuré et concordance | ### Effets appariés par classe | ### Fraîcheur et risque de famine | ## Portée et points restant à établir,,0
+README.md,a9357ecbd0bba4d422cc0c50634b411abd8a2c361c010efe5fd4d187f1fd0610,23,# Trust Revocation Gap sur kind · décembre 2026 | ## Rejeu hors ligne | ## Périmètre de la copie Git,,0
+STATUS.md,aa9556034066226163e7966a8df97a97ee4c698ae3f0da80a8fb91a122783404,39,# État final · collecte partielle et ressources retirées | ## Incidents et versions | ## Ressources et coût | ## Reprise et conservation,,0
+VALIDATION.md,704b9be00545b7eb41c92def13fdbc488f03936d2105465381062216e9153a76,55,# Contrôles de collecte et de reproduction | ## Portée | ## Intégrité du matériel de départ | ## Préparation et reprise | ## Vérification à partir des événements | ## Qualité temporelle et sensibilité | ## Statistiques et reproduction,,0
+diff/appraisal_test.go.patch,15b63bba16ac1fa847737516ffb623d28fe257229830d1fd5c052a3d3b25e2f4,11,,,1
+diff/main.go.patch,38a0085b954afe2028ee3ad23b7a4f8aef269f3021f647348a05f05fbf645711,81,,,4
+diff/p3-stats.patch,41bd3e17ae800461b1223a4814072170551af902c0c82bc2c59a0243065f53cb,20,,,2
+diff/p3-v1.0.py.txt,17dcc918edef6edc5e6e5428c9d6aa329471940546e8ee632c2f430ff2991b3b,925,,,0
+inventory/P14.md,f5644e647ee235c88c581572ef5b7931d884734ebe3483e56471704e3f5ad5c2,61,# P1 et P4 · Instrumentation et contrôles sur kind sous WSL2 | ## Contrôle du dispositif historique | ## Conditions et horloges | ## Qualification locale avant les séries principales | ## Recalcul,,0
+inventory/P2.md,3c37c09adaed32ef5823f0fff243b738171a29c443a6ead2f0f0288812c60e47,45,# P2 · Contrôles de la quarantaine réseau | ## Statut et portée | ## Ce que TRG fait | ## Plan et déclenchement | ## Analyse et limites | ## Vérifications réellement effectuées,,0
+inventory/P3.md,bc066a088a47f8179e314c3713c2b7d8cc0f0a3306bf90add14c33f4698c31e7,78,# P3 · Diagnostic de vagues de révocation sur kind sous WSL2 | ## Portée | ## Préparation et mesures | ## Critères | ## Preuves et relecture | ## Qualification et corrections du dispositif | ## Sensibilité et signaux de saturation,,0
+inventory/P5.md,dab2763ab7d9dda4bad78af09e0f81a8ae206ceffbdea16e47a37d7f69433d65,77,"# P5 — Détection par classe et consommation du collecteur | ## Objet mesuré | ## Paramètres et versions | ## Source, compteurs et chronologie | ## Lecture du pilote, hors série principale | ## Analyse reproductible",,0
+protocol.yaml,92a99de708975dc80814ee51ebf30a5570d218e22875632a8bdc36e3c8f718c0,13801,,,0
+src/freeze.py,855340302774247599edc192034b2af1502bcf7058756ddc37c017080d54cef7,84,,"digest,design,freeze",0
+src/lab.py,08fe28fde7906b093e3344c540fa7305ec632ad8e70aa0e5e0443de3099f1377,237,,"ok,write,log,cmd,k,get,preflight,check_space,validate_nodes,resources,local,await_server,stop,proxy,operator_identity,operator,cleanup,watch,verify_inputs,run,lock,activate,item,grant,monitor",0
+src/p14.py,e3a08c939bef464866b16b79ea7e43e6a45b528c9bc89a876908c3befe0ea0c1,262,,"require,blocks,digest,verify_digests,api_items,baseline,windows,project,utc_bounds,endpoints,aggregate,difference,order,contrasts,paired",0
+src/p14_agent.go,b1580e8650126910bc1c6dd21468b001c71e9e7ac4efd59406c8b82e38c77a05,364,,,0
+src/p14_audit.py,47daabce6681e6a541c37a2405706d44507f240567c3e05ac637ad86d94ca602,102,,"verify,utc,data,audit",0
+src/p14_live.py,ff735b44466cf7c1283aff1948505b4dc9198bf29715bc91c06d851f416c8821,398,,"intervals,analyze,Live,__init__,send,get,api,owners,record,node_loop,launch,check,sync,ready,__enter__,confirmed,summary,close,__exit__,read,read,guard,validate",0
+src/p14_observe.py,c8cf0912c19c19a72ae7961214804b554a26c199b94f9db6a5623a9328e07436,329,,"start,finish,observe,call_json,check_ns,api_once,cri_cmd,cri_items,cri_once,stat_pid,process,inode,LinuxContainer,bind_linux,linux_once,poll,witness,read,__init__,read,read,read",0
+src/p14_panel.py,53991fdd11b4a2e664f2bdcc7d45672054e97eefd30e4df976c889d23593b94f,199,,"quant,seconds,wilson,resample,bootstrap,rates,describe,metrics,group,panel",0
+src/p14_plot.py,72e5f7ed0d449859020e6375925a275f1a45f70089043d483fdf6de4328ae13b,226,,"fmt,interval,ticks,plain,Chart,timeline,pairs,__init__,text,line,rect,dot,mark,svg,relative,elapsed,x,x",0
+src/p14_replay.py,217794e3f06d2ea83647e87b0dd93655013d6bf1088cd6327cb015f5c023583e,412,,"events,one,check_source,streams_from,clock_bounds,sensitivity_table,replay,recurrence,process_history",0
+src/p14_smoke.py,9da4acab5183c30ba794c4bfa0c470084605c24ec3acafcfba923911c1f9fd74,45,,main,0
+src/p14_trial.py,a22109a086fd149d8330ec5a9e7c1bc6801c992e06755ee276b3832b9f63f4af,442,,"utc_ns,manifests,statement,Trial,run,compress_journal,transport,__init__,emit,call,create,setup,ata,access,control,measure,reduce,save,match,empty,setup_pods,inspect,check,Tagged,_json",0
+src/p2.py,bb2a9b56577e6179f0233f4e2ad002f5a26531fa6942da0f3a0a02a197dae3e9,680,,"require,plan,digest,verify_image,_name,_ip,manifests,_objects,_matches,_owner,inspect_snapshot,signed_link,make_server,probe,streams,_environment,_emit,_cli,_pair,_elapsed,_align,_next,_healthy,_streak,_denial,analyze,hashed,meta,podspec,server,Handler,remaining,summary,streak_result,do_GET,log_message",0
+src/p2_loopback.py,1c3e41f64b88e8e2f368da07129fbac2d2d9e654c15ea11c8a33699f18bc3f8e,34,,"main,emit",0
+src/p3.py,72a8e3f3c78bd578c7075fa9daed9469b5df935c37243bed44e490c3fb3a80ef,925,,"plan,refs_for,manifests,complete,node_state,capacity,compact_nodes_usage,usage_error,validate_usage,metric_view,operator_check,metric_summary,Track,Wave,analyze,replay,run,audit,select,delta,high,duration,__init__,add,__init__,guard,preflight,_save_usage,usage,metrics,assess,owners,pods,setup,measure,before,after,count_by,load,checked,view,compact,compact,trigger,delay,calls,describe",0
+src/p3_analysis.py,e70d9ea599da4483150d5cbe8d3ce5f6b02fabac4e048877e1b89030c034aecb,506,,"_safe,_lines,_verify_source,_present,_check_usage,_sensitivity,reduce_wave,_q,_bootstrap,_stats,_cell,_sign_test,_paired,_signals,_read_registry,_read_paths,analyze,main,med,positive,increase,value",0
+src/p3_plot.py,5afbc4cf24ed5b908e8be5f726eb891d5872fda3500b333ed084fcb4a6c1be02,217,,"_number,_fmt,_count,_ceil,_value,svg,text,line,marker,panel,yy,xx,fmt",0
+src/p5.py,4f137ec634156563f6aca675d302735709318cbbedca0b3023159246b0abca2e,293,,"require,number,count,settings,candidates,plan,counter,distribution,paired_mean_ci,relative,analyze_arm,analyze,main,q",0
+src/p5_live.py,4bc8be509b0039034e9204b5d814a69d7d0f882361c48663b57de4a96755e896,535,,"utc_ns,manifests,metrics,compact_pods,listing,compact_ata,schedule,Arm,compress_journal,run,__init__,log,call,check_target,create,pods,atas,read_metrics,verify,revoke,setup,measure,reduce,ns_view,created,select,checked,seconds",0
+src/p5_plot.py,f6b9c4ea2fd575686411be820b42cf723dbb1ae146807928034ac0890cd9552b,269,,"_quantile,_bounds,_ci,_mean,_sample_sums,_summarize_cell,summarize,_fmt,_range,_scale,svg,text,bar,tick,point",0
+src/p5_replay.py,37b31e8252bb31a62dc9e640c021fcae48554ceeeda29fa5ca7be8f4f48b325c,212,,"read,check_stream,verify_source,audit,replay,main,select",0
+src/p5_source.py,3f75572b8d163dfa8edc1afe16230400af7dcc78b66099331cace72de95de5f6,201,,"load_source,VolatileKey,stamp,checked_id,Journal,ObservedHandler,RecordedServer,make_server,main,exists,write_bytes,__init__,append,_json,_record,do_GET,do_POST,get_request,handle_error,server_close,TrialHandler",0
+src/results.py,1077e4935d3fb21dd8b25d0f8e920e16e931c20900a0e1c981495311e6ccaac6,175,,"readj,dump,table,ledger,cell,counts,generic_row,separate_check,compute,render",0
+src/runner.py,06a8030fd1f436c333afab52174288c7d5c68061bdac3dbdef17086d5d1191e4,51,,"invoke,pilots,main,execute",0
+src/versions.py,bb0be8a3c4a816c4ea7259278b164186952247b378c33092bd5992b5e59aabc4,55,,"sha,audit,strata,middle",0
+tests/test_lab.py,e27e95e575cf53b8c4f6358ea6fa656c6bcb6b670d8ec75c5dcbad0333d350e8,53,,"Safety,test_orders,test_pressure_abort,test_namespace_refusal,test_exit_propagation,test_never_mutate_shared_rbac,test_idempotence",0
+tests/test_p14.py,4de117a60f650a48e66b8661dca8ce1bb2b3931e5c574c5f6cdec23713d587d3,199,,"pod,pods,row,Plans,Linux,test_exact_balance,test_population,test_valid_list_only,test_same_digest_new_label,test_error_api_timeout_cri,test_ambiguous_runtime,test_mismatch_host,test_unknown_breaks_gap_and_transient,test_bound_and_order,test_block_matching,test_multi_node,test_cgroup_binding_descendant_and_unreadable,test_child_nonzero",0
+tests/test_p14_analysis.py,7afe08d201980c3e30f79a619d9f3c8a8037228925e890325b29159fa3c2ad2f,98,,"entry,Aggregate,Replay,test_empty,test_partial,test_profiles_and_censoring,test_bootstrap,test_compression_verification,test_profiles,test_clock_uncertainty",0
+tests/test_p14_extra.py,0eb832282a228f972c80d606234ffb8c90adec63daa47c7dc311b7c28d191559,80,,"task,attempt,replay,episode,Extra,test_retry_and_nonfavorable,test_multiple_sensors_one_instance,test_censoring_and_followup,test_bad_chain",0
+tests/test_p2.py,1951343ed3ac4c646aa5c0f33546ef71276cdf2f5be7bbeca99e3a52de8e3e86,307,,"sha,objects,observations,PlanTests,ProbeTests,AnalyzeTests,own,listing,pod,test_schedule,test_manifest_validation,test_signed_link_structure,test_oci_identity,test_scope_and_withdrawal,test_partial_api_and_policy_collision,test_local_connections,test_attribution_and_recovery,test_unattributed,test_no_false_block,test_incomplete_windows,test_unchanged_control,test_integrity",0
+tests/test_p3.py,a8d34bd6012cb2c03375f23f57ac8577adb03fc4adc0d09d9e08ba17684df1e9,312,,"stamp,fixture,Tests,AggregationTests,record,iso,access,test_schedule,test_objects,test_capacity,test_track,test_signed_wave,test_reject_incomplete,_mock_usage,test_pinned_usage,test_usage_retry,test_native_identity,test_metrics,test_denominators,test_paired,test_first_confirmation_sensitivity,test_bottleneck_signal,test_non_estimable,add",0
+tests/test_p3_plot.py,79f9c54e370e916fcad8adb679f7f83e8d3ea67e64add70a04c867125d2035d5,75,,"fixture,nodes,PlotTests,test_complete,test_missing_and_censored,test_no_data,test_reject_invalid",0
+tests/test_p5.py,ee6c8ecd7be08ce3286fe0bc36d1bcaf85e7dcb62a5dc514de35b3b0e94bb1ab,218,,"local_source_check,synth_arm,P5,setUp,test_schedule,test_targets,test_accelerated_plan,test_accelerated_manifest,test_verified_gzip,test_source_time_uncertainty,test_counter,test_censoring_and_time_bounds,test_no_false_success,test_pairs_and_rate_gate,test_unmatched,test_source_on_loopback,fetch",0
+tests/test_p5_extra.py,225ad8307a5b56472ce5973b56497d4d72b5747ae5f1616db1bc4e02ebdda266,92,,"fixture,Denominators,test_partial_and_retry,test_uncertain_deadlines_and_starvation,test_nondegenerate_extremes,test_detect_mismatch",0
+tools/after-calibration.sh,c6395b82f12c8b08bb81a104a58c83b0051c640b8d205949fc06aeefa5fd3723,14,,,0
+tools/audit.py,a296f676b7b751baba7692e09d9f31559513fbd9ebe210efc2929b3f8ba248c1,98,,"collect,main,event",0
+tools/contrast.py,482f9214ad0735fcdf847ed48a29771b807d74950d5a3bf5476b48ed70a1b9a7,57,,"sign,paired,progress,write",0
+tools/create.py,3cdd348d70ee817ab324b805ad1581df8732cd469a22ebf34616fa1f02cfb64a,34,,,0
+tools/images.py,52b4d1e749cee93e8a3bedc6589101236b2e5d3a3766c015eddb417ebd0ad26e,181,,"check,guard,command,identity,checksum,read_source,packed,key,generate,save,records,deploy,verified",0
+tools/instrument_v11.py,15b69ef59dae152e2242eccda64749b1b3b469194ef263bbfd8c228166023856,51,,"sha,save,run",0
+tools/main.sh,611a412087181512e8d796500af852dd0a9ecea6d5dfbf6c87a094976c9417ee,30,,,0
+tools/monitor.py,20671f1fb5a44d7fec72cc4c11dee8d8817e3fc4a12e97100908cbf7792e5527,24,,view,0
+tools/p14_extra.py,66a47945f66df199ef930fdbf3bfc4a2f3ad7f7039fac8ee693d1ba254fce0a3,165,,"check,seconds,order,latest,episodes,followup,summarize,audit,first_metric",0
+tools/p3_extra.py,71795503b708bada2cad37c23a6fa2565edd9d09754c69a9c3c2db63ac536cac,327,,"check,inside,rows,utc_ns,stats,signed,recovery,analyze,state,scale",0
+tools/p5_extra.py,8545e8a408e0744fd0687af50bdff5f2585518c869c692571173b24387fba632,233,,"check,wilson,rate,per_class,telemetry,gap,audit,load,exceed,observed,read",0
+tools/prepare.py,19979ff87f26115df4ccb8bca702a5527d3fe63351d9eaadfdb3917fcf32593b,21,,,0
+tools/presence.py,898c3ce480eef769fbda1cd920967895c93ea285593fdfe40be5658fab8dea4b,44,,write,0
+tools/qualify.sh,4c800d3189b69cad0cd9a323df2cf9a7becfd184adb636c6fb44a187423be1e8,10,,,0
+tools/registry.py,ee178385ea9a5cc02f8a1e7bcb6151ba26f8e7581c1c058ce2010fb5fb38fc56,115,,"check,digest,bundle,account,create,owned,upload,cleanup,run,NoRedirect,api,layer,send,data,redirect_request",0
+tools/replay.py,ba5034460e4d358d5b82135b074ab9c3dfd4d90d0f927b0a0aea340a70766030,76,,"compute,hashes,public,compare,target",0
+tools/replay_inputs.py,804cf61adb473cadd69b16ada2e918d46634edb4e4f322c6ed9cbb46fa014872,15,,verify,0
+tools/resume_test.py,b398ebb72bdefc3026f6259147ab2879e644880ba017cbc8d428d9195961e679,29,,attempts,0
+tools/session.sh,74454df0362a5de99fcf56b147fb23fea4b37dd66d31742d68de6ef6bdb20ff4,13,,,0
+tools/supervise.py,5d90ee146b017605ba8d4b05b08de6a219920a0a8336ab6b989440de40caa009,49,,"recoverable,run",0
+tools/teardown.py,391808ea5ae211ee151b7edd0e0d7a4117de71bf4fdda4e915642b0cefd78d0d,43,,main,0
+tools/transport.txt,aba2153ad3f5429376bd801eaf766991bfe2a307f37c41786121c5d075ad03a1,29,,,0

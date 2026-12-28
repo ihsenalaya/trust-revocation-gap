@@ -1,0 +1,5240 @@
+{
+  "seed": 20261227,
+  "origin": "proposed_design_only",
+  "candidates": [
+    {
+      "budget_cpm": 60,
+      "strategy": "PeriodicUniform",
+      "spec": {
+        "High": {
+          "criticality": "High",
+          "schedulingStrategy": "PeriodicUniform",
+          "stalenessBudget": "12s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "18s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Medium": {
+          "criticality": "Medium",
+          "schedulingStrategy": "PeriodicUniform",
+          "stalenessBudget": "12s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "18s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Low": {
+          "criticality": "Low",
+          "schedulingStrategy": "PeriodicUniform",
+          "stalenessBudget": "12s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "18s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        }
+      },
+      "nominal_interval_s": {
+        "High": 12.0,
+        "Medium": 12.0,
+        "Low": 12.0
+      },
+      "nominal_cpm": 60.0
+    },
+    {
+      "budget_cpm": 60,
+      "strategy": "Adaptive",
+      "spec": {
+        "High": {
+          "criticality": "High",
+          "schedulingStrategy": "Adaptive",
+          "stalenessBudget": "18s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "18s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Medium": {
+          "criticality": "Medium",
+          "schedulingStrategy": "Adaptive",
+          "stalenessBudget": "18s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "18s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Low": {
+          "criticality": "Low",
+          "schedulingStrategy": "Adaptive",
+          "stalenessBudget": "18s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "18s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        }
+      },
+      "nominal_interval_s": {
+        "High": 9.0,
+        "Medium": 12.0,
+        "Low": 18.0
+      },
+      "nominal_cpm": 60.0
+    },
+    {
+      "budget_cpm": 120,
+      "strategy": "PeriodicUniform",
+      "spec": {
+        "High": {
+          "criticality": "High",
+          "schedulingStrategy": "PeriodicUniform",
+          "stalenessBudget": "6s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "9s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Medium": {
+          "criticality": "Medium",
+          "schedulingStrategy": "PeriodicUniform",
+          "stalenessBudget": "6s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "9s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Low": {
+          "criticality": "Low",
+          "schedulingStrategy": "PeriodicUniform",
+          "stalenessBudget": "6s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "9s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        }
+      },
+      "nominal_interval_s": {
+        "High": 6.0,
+        "Medium": 6.0,
+        "Low": 6.0
+      },
+      "nominal_cpm": 120.0
+    },
+    {
+      "budget_cpm": 120,
+      "strategy": "Adaptive",
+      "spec": {
+        "High": {
+          "criticality": "High",
+          "schedulingStrategy": "Adaptive",
+          "stalenessBudget": "9s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "9s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Medium": {
+          "criticality": "Medium",
+          "schedulingStrategy": "Adaptive",
+          "stalenessBudget": "9s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "9s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Low": {
+          "criticality": "Low",
+          "schedulingStrategy": "Adaptive",
+          "stalenessBudget": "9s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "9s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        }
+      },
+      "nominal_interval_s": {
+        "High": 4.5,
+        "Medium": 6.0,
+        "Low": 9.0
+      },
+      "nominal_cpm": 120.0
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": "p5-60-05",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-05-high-4",
+          "offset_ms": 33697
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-05-low-3",
+          "offset_ms": 38400
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-05-medium-2",
+          "offset_ms": 38955
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-05-high-3",
+          "offset_ms": 55331
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-05-low-2",
+          "offset_ms": 57875
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-05-high-1",
+          "offset_ms": 69836
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-05-medium-1",
+          "offset_ms": 90621
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-05-low-4",
+          "offset_ms": 92698
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-05-high-2",
+          "offset_ms": 116209
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-05-low-1",
+          "offset_ms": 121336
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-05-medium-3",
+          "offset_ms": 121442
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-05-medium-4",
+          "offset_ms": 127642
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-08",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-08-medium-1",
+          "offset_ms": 34265
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-08-high-2",
+          "offset_ms": 40230
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-08-medium-3",
+          "offset_ms": 41885
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-08-low-2",
+          "offset_ms": 52014
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-08-low-1",
+          "offset_ms": 53838
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-08-low-4",
+          "offset_ms": 69263
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-08-medium-2",
+          "offset_ms": 73938
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-08-high-4",
+          "offset_ms": 82602
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-08-medium-4",
+          "offset_ms": 102938
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-08-high-3",
+          "offset_ms": 105027
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-08-high-1",
+          "offset_ms": 105035
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-08-low-3",
+          "offset_ms": 121332
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-03",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-03-high-1",
+          "offset_ms": 32169
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-03-medium-2",
+          "offset_ms": 45557
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-03-medium-1",
+          "offset_ms": 45683
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-03-low-3",
+          "offset_ms": 52891
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-03-medium-3",
+          "offset_ms": 55343
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-03-low-2",
+          "offset_ms": 64998
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-03-medium-4",
+          "offset_ms": 79116
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-03-high-2",
+          "offset_ms": 80220
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-03-high-4",
+          "offset_ms": 88037
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-03-high-3",
+          "offset_ms": 96062
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-03-low-4",
+          "offset_ms": 102075
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-03-low-1",
+          "offset_ms": 110786
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-18",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-18-medium-2",
+          "offset_ms": 36935
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-18-low-2",
+          "offset_ms": 39924
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-18-medium-1",
+          "offset_ms": 67056
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-18-high-1",
+          "offset_ms": 70600
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-18-low-3",
+          "offset_ms": 83130
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-18-high-4",
+          "offset_ms": 83680
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-18-high-3",
+          "offset_ms": 92426
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-18-medium-4",
+          "offset_ms": 102412
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-18-low-1",
+          "offset_ms": 107901
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-18-low-4",
+          "offset_ms": 114159
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-18-high-2",
+          "offset_ms": 129076
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-18-medium-3",
+          "offset_ms": 129666
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-17",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-17-high-1",
+          "offset_ms": 30605
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-17-low-3",
+          "offset_ms": 37123
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-17-high-3",
+          "offset_ms": 69558
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-17-low-4",
+          "offset_ms": 72499
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-17-medium-4",
+          "offset_ms": 76210
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-17-medium-2",
+          "offset_ms": 97754
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-17-high-2",
+          "offset_ms": 97872
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-17-medium-3",
+          "offset_ms": 101360
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-17-medium-1",
+          "offset_ms": 107408
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-17-high-4",
+          "offset_ms": 123324
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-17-low-1",
+          "offset_ms": 125316
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-17-low-2",
+          "offset_ms": 129631
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-22",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-22-medium-4",
+          "offset_ms": 34131
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-22-high-3",
+          "offset_ms": 50841
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-22-medium-1",
+          "offset_ms": 54240
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-22-medium-2",
+          "offset_ms": 58836
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-22-low-3",
+          "offset_ms": 74282
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-22-high-1",
+          "offset_ms": 82815
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-22-medium-3",
+          "offset_ms": 86711
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-22-low-2",
+          "offset_ms": 96385
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-22-high-4",
+          "offset_ms": 105238
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-22-low-4",
+          "offset_ms": 107943
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-22-high-2",
+          "offset_ms": 115735
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-22-low-1",
+          "offset_ms": 120353
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-16",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-16-high-4",
+          "offset_ms": 48138
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-16-low-2",
+          "offset_ms": 51931
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-16-medium-4",
+          "offset_ms": 57823
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-16-high-2",
+          "offset_ms": 61054
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-16-low-4",
+          "offset_ms": 65850
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-16-medium-2",
+          "offset_ms": 71790
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-16-medium-3",
+          "offset_ms": 74774
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-16-low-3",
+          "offset_ms": 74871
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-16-high-3",
+          "offset_ms": 78290
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-16-high-1",
+          "offset_ms": 85478
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-16-medium-1",
+          "offset_ms": 92044
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-16-low-1",
+          "offset_ms": 110503
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-26",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-26-low-2",
+          "offset_ms": 31482
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-26-low-4",
+          "offset_ms": 40062
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-26-high-3",
+          "offset_ms": 41086
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-26-high-2",
+          "offset_ms": 44656
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-26-medium-3",
+          "offset_ms": 49466
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-26-low-3",
+          "offset_ms": 55373
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-26-low-1",
+          "offset_ms": 56764
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-26-medium-4",
+          "offset_ms": 57375
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-26-high-4",
+          "offset_ms": 67198
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-26-medium-1",
+          "offset_ms": 81025
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-26-high-1",
+          "offset_ms": 101323
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-26-medium-2",
+          "offset_ms": 105380
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-24",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-24-low-4",
+          "offset_ms": 33615
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-24-high-1",
+          "offset_ms": 56839
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-24-medium-3",
+          "offset_ms": 69646
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-24-medium-2",
+          "offset_ms": 71912
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-24-medium-1",
+          "offset_ms": 72077
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-24-high-3",
+          "offset_ms": 98818
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-24-high-2",
+          "offset_ms": 99518
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-24-medium-4",
+          "offset_ms": 103279
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-24-low-2",
+          "offset_ms": 103938
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-24-low-1",
+          "offset_ms": 116353
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-24-low-3",
+          "offset_ms": 125329
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-24-high-4",
+          "offset_ms": 125565
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-13",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-13-high-2",
+          "offset_ms": 31514
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-13-medium-1",
+          "offset_ms": 44601
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-13-high-4",
+          "offset_ms": 46036
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-13-high-1",
+          "offset_ms": 69748
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-13-low-1",
+          "offset_ms": 81447
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-13-low-3",
+          "offset_ms": 83316
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-13-medium-2",
+          "offset_ms": 84467
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-13-high-3",
+          "offset_ms": 105180
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-13-low-2",
+          "offset_ms": 107997
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-13-low-4",
+          "offset_ms": 110438
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-13-medium-4",
+          "offset_ms": 118126
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-13-medium-3",
+          "offset_ms": 126604
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-11",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-11-medium-3",
+          "offset_ms": 42677
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-11-low-2",
+          "offset_ms": 45707
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-11-high-2",
+          "offset_ms": 46826
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-11-high-1",
+          "offset_ms": 64126
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-11-medium-4",
+          "offset_ms": 67285
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-11-medium-1",
+          "offset_ms": 82536
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-11-high-4",
+          "offset_ms": 88718
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-11-high-3",
+          "offset_ms": 89243
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-11-low-3",
+          "offset_ms": 101246
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-11-low-4",
+          "offset_ms": 107562
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-11-low-1",
+          "offset_ms": 107887
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-11-medium-2",
+          "offset_ms": 112870
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-10",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-10-high-3",
+          "offset_ms": 30392
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-10-high-4",
+          "offset_ms": 34222
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-10-high-2",
+          "offset_ms": 36986
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-10-low-4",
+          "offset_ms": 42548
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-10-medium-4",
+          "offset_ms": 47251
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-10-medium-3",
+          "offset_ms": 72213
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-10-low-1",
+          "offset_ms": 73613
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-10-high-1",
+          "offset_ms": 81320
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-10-low-3",
+          "offset_ms": 90728
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-10-medium-2",
+          "offset_ms": 96530
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-10-medium-1",
+          "offset_ms": 119019
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-10-low-2",
+          "offset_ms": 126443
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-29",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-29-high-2",
+          "offset_ms": 37692
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-29-high-4",
+          "offset_ms": 47625
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-29-medium-1",
+          "offset_ms": 51429
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-29-low-2",
+          "offset_ms": 53206
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-29-high-1",
+          "offset_ms": 59444
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-29-low-1",
+          "offset_ms": 59957
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-29-medium-4",
+          "offset_ms": 76861
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-29-high-3",
+          "offset_ms": 86085
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-29-medium-3",
+          "offset_ms": 108130
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-29-low-4",
+          "offset_ms": 111023
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-29-low-3",
+          "offset_ms": 123204
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-29-medium-2",
+          "offset_ms": 124539
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-07",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-07-low-3",
+          "offset_ms": 39794
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-07-medium-1",
+          "offset_ms": 40059
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-07-low-2",
+          "offset_ms": 40876
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-07-low-4",
+          "offset_ms": 49358
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-07-high-1",
+          "offset_ms": 55344
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-07-high-3",
+          "offset_ms": 57126
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-07-medium-4",
+          "offset_ms": 63078
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-07-high-2",
+          "offset_ms": 75929
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-07-low-1",
+          "offset_ms": 80717
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-07-medium-3",
+          "offset_ms": 114785
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-07-medium-2",
+          "offset_ms": 123289
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-07-high-4",
+          "offset_ms": 124855
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-08",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-08-low-1",
+          "offset_ms": 45654
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-08-high-1",
+          "offset_ms": 51191
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-08-medium-2",
+          "offset_ms": 53071
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-08-low-3",
+          "offset_ms": 55691
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-08-high-2",
+          "offset_ms": 56770
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-08-high-3",
+          "offset_ms": 63175
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-08-high-4",
+          "offset_ms": 65641
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-08-low-4",
+          "offset_ms": 92899
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-08-low-2",
+          "offset_ms": 106252
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-08-medium-4",
+          "offset_ms": 108431
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-08-medium-3",
+          "offset_ms": 113186
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-08-medium-1",
+          "offset_ms": 128149
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-02",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-02-medium-1",
+          "offset_ms": 31939
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-02-medium-3",
+          "offset_ms": 34387
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-02-high-3",
+          "offset_ms": 46723
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-02-low-4",
+          "offset_ms": 55073
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-02-high-4",
+          "offset_ms": 73378
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-02-medium-2",
+          "offset_ms": 80423
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-02-low-3",
+          "offset_ms": 92923
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-02-high-1",
+          "offset_ms": 93024
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-02-high-2",
+          "offset_ms": 96961
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-02-medium-4",
+          "offset_ms": 102496
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-02-low-1",
+          "offset_ms": 115427
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-02-low-2",
+          "offset_ms": 121520
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-02",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-02-medium-3",
+          "offset_ms": 36031
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-02-medium-2",
+          "offset_ms": 48432
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-02-high-4",
+          "offset_ms": 48714
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-02-high-3",
+          "offset_ms": 51159
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-02-low-4",
+          "offset_ms": 51654
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-02-low-2",
+          "offset_ms": 52706
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-02-medium-1",
+          "offset_ms": 56051
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-02-high-2",
+          "offset_ms": 83524
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-02-low-1",
+          "offset_ms": 93791
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-02-high-1",
+          "offset_ms": 102635
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-02-low-3",
+          "offset_ms": 104607
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-02-medium-4",
+          "offset_ms": 120663
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-01",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-01-low-2",
+          "offset_ms": 34107
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-01-high-4",
+          "offset_ms": 40232
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-01-high-3",
+          "offset_ms": 45002
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-01-medium-2",
+          "offset_ms": 68987
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-01-medium-1",
+          "offset_ms": 71990
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-01-medium-4",
+          "offset_ms": 76400
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-01-high-1",
+          "offset_ms": 80822
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-01-medium-3",
+          "offset_ms": 88412
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-01-low-4",
+          "offset_ms": 95803
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-01-low-1",
+          "offset_ms": 107978
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-01-high-2",
+          "offset_ms": 118055
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-01-low-3",
+          "offset_ms": 123300
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-04",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-04-low-4",
+          "offset_ms": 34741
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-04-medium-4",
+          "offset_ms": 36379
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-04-low-2",
+          "offset_ms": 58534
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-04-low-1",
+          "offset_ms": 59164
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-04-low-3",
+          "offset_ms": 69877
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-04-high-2",
+          "offset_ms": 81915
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-04-high-1",
+          "offset_ms": 86913
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-04-medium-1",
+          "offset_ms": 93562
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-04-medium-3",
+          "offset_ms": 109744
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-04-medium-2",
+          "offset_ms": 112060
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-04-high-4",
+          "offset_ms": 112764
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-04-high-3",
+          "offset_ms": 127878
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-22",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-22-high-1",
+          "offset_ms": 32433
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-22-high-2",
+          "offset_ms": 49563
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-22-low-1",
+          "offset_ms": 56150
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-22-high-3",
+          "offset_ms": 64423
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-22-high-4",
+          "offset_ms": 66372
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-22-low-3",
+          "offset_ms": 69838
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-22-medium-3",
+          "offset_ms": 80622
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-22-medium-1",
+          "offset_ms": 87563
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-22-medium-2",
+          "offset_ms": 97058
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-22-medium-4",
+          "offset_ms": 103505
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-22-low-4",
+          "offset_ms": 118701
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-22-low-2",
+          "offset_ms": 128099
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-23",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-23-high-1",
+          "offset_ms": 43655
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-23-low-4",
+          "offset_ms": 47223
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-23-medium-1",
+          "offset_ms": 51722
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-23-low-2",
+          "offset_ms": 54137
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-23-high-4",
+          "offset_ms": 63419
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-23-high-2",
+          "offset_ms": 71860
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-23-high-3",
+          "offset_ms": 80149
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-23-low-3",
+          "offset_ms": 87769
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-23-medium-4",
+          "offset_ms": 98903
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-23-low-1",
+          "offset_ms": 100890
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-23-medium-2",
+          "offset_ms": 114778
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-23-medium-3",
+          "offset_ms": 129207
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-24",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-24-high-3",
+          "offset_ms": 30410
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-24-high-4",
+          "offset_ms": 31405
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-24-high-1",
+          "offset_ms": 35433
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-24-medium-3",
+          "offset_ms": 47880
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-24-medium-1",
+          "offset_ms": 51233
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-24-high-2",
+          "offset_ms": 58886
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-24-medium-2",
+          "offset_ms": 59320
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-24-medium-4",
+          "offset_ms": 73443
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-24-low-4",
+          "offset_ms": 84028
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-24-low-3",
+          "offset_ms": 105310
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-24-low-1",
+          "offset_ms": 113766
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-24-low-2",
+          "offset_ms": 119550
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-20",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-20-high-1",
+          "offset_ms": 30039
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-20-medium-3",
+          "offset_ms": 41583
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-20-high-4",
+          "offset_ms": 48437
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-20-low-2",
+          "offset_ms": 55051
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-20-low-1",
+          "offset_ms": 57538
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-20-high-2",
+          "offset_ms": 64029
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-20-low-3",
+          "offset_ms": 66637
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-20-medium-4",
+          "offset_ms": 76066
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-20-low-4",
+          "offset_ms": 85776
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-20-medium-2",
+          "offset_ms": 85881
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-20-medium-1",
+          "offset_ms": 90554
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-20-high-3",
+          "offset_ms": 113405
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-15",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-15-low-2",
+          "offset_ms": 58622
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-15-medium-1",
+          "offset_ms": 60979
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-15-high-4",
+          "offset_ms": 70799
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-15-low-1",
+          "offset_ms": 72762
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-15-medium-3",
+          "offset_ms": 77008
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-15-medium-2",
+          "offset_ms": 78469
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-15-medium-4",
+          "offset_ms": 85274
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-15-high-2",
+          "offset_ms": 88227
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-15-low-4",
+          "offset_ms": 91942
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-15-high-3",
+          "offset_ms": 95885
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-15-low-3",
+          "offset_ms": 112913
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-15-high-1",
+          "offset_ms": 121741
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-23",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-23-medium-1",
+          "offset_ms": 35237
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-23-low-3",
+          "offset_ms": 43198
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-23-medium-4",
+          "offset_ms": 66229
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-23-high-3",
+          "offset_ms": 77038
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-23-medium-3",
+          "offset_ms": 77840
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-23-high-2",
+          "offset_ms": 82352
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-23-high-4",
+          "offset_ms": 94764
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-23-low-2",
+          "offset_ms": 98582
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-23-high-1",
+          "offset_ms": 104246
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-23-low-1",
+          "offset_ms": 107521
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-23-low-4",
+          "offset_ms": 111971
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-23-medium-2",
+          "offset_ms": 112490
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-15",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-15-low-1",
+          "offset_ms": 30210
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-15-medium-4",
+          "offset_ms": 32476
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-15-low-2",
+          "offset_ms": 35785
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-15-high-1",
+          "offset_ms": 41182
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-15-high-3",
+          "offset_ms": 42702
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-15-low-4",
+          "offset_ms": 54624
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-15-medium-1",
+          "offset_ms": 56019
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-15-high-2",
+          "offset_ms": 69598
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-15-medium-2",
+          "offset_ms": 101162
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-15-medium-3",
+          "offset_ms": 104886
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-15-high-4",
+          "offset_ms": 112530
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-15-low-3",
+          "offset_ms": 126440
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-11",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-11-low-3",
+          "offset_ms": 45402
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-11-low-2",
+          "offset_ms": 47201
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-11-medium-3",
+          "offset_ms": 57757
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-11-medium-4",
+          "offset_ms": 60572
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-11-medium-2",
+          "offset_ms": 77238
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-11-low-1",
+          "offset_ms": 89768
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-11-high-1",
+          "offset_ms": 95121
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-11-high-2",
+          "offset_ms": 103260
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-11-high-3",
+          "offset_ms": 104908
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-11-high-4",
+          "offset_ms": 110349
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-11-medium-1",
+          "offset_ms": 115030
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-11-low-4",
+          "offset_ms": 125633
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-01",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-01-high-3",
+          "offset_ms": 30335
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-01-high-2",
+          "offset_ms": 35314
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-01-high-1",
+          "offset_ms": 63850
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-01-low-2",
+          "offset_ms": 65198
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-01-high-4",
+          "offset_ms": 74896
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-01-medium-2",
+          "offset_ms": 85281
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-01-medium-4",
+          "offset_ms": 85351
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-01-low-3",
+          "offset_ms": 100708
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-01-medium-3",
+          "offset_ms": 101036
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-01-low-1",
+          "offset_ms": 119820
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-01-medium-1",
+          "offset_ms": 124768
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-01-low-4",
+          "offset_ms": 129093
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-27",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-27-low-3",
+          "offset_ms": 32623
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-27-high-2",
+          "offset_ms": 53228
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-27-high-3",
+          "offset_ms": 59149
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-27-low-4",
+          "offset_ms": 63495
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-27-medium-2",
+          "offset_ms": 65263
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-27-low-1",
+          "offset_ms": 73076
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-27-low-2",
+          "offset_ms": 73529
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-27-medium-4",
+          "offset_ms": 75365
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-27-medium-1",
+          "offset_ms": 78838
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-27-high-4",
+          "offset_ms": 93860
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-27-high-1",
+          "offset_ms": 99478
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-27-medium-3",
+          "offset_ms": 116297
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-14",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-14-medium-3",
+          "offset_ms": 56981
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-14-high-4",
+          "offset_ms": 72446
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-14-medium-2",
+          "offset_ms": 76102
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-14-high-1",
+          "offset_ms": 80083
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-14-medium-4",
+          "offset_ms": 83333
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-14-low-4",
+          "offset_ms": 86840
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-14-low-3",
+          "offset_ms": 103562
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-14-high-2",
+          "offset_ms": 111566
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-14-high-3",
+          "offset_ms": 112883
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-14-low-1",
+          "offset_ms": 122227
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-14-low-2",
+          "offset_ms": 123829
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-14-medium-1",
+          "offset_ms": 126964
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-19",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-19-high-3",
+          "offset_ms": 32647
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-19-high-2",
+          "offset_ms": 34650
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-19-medium-1",
+          "offset_ms": 35611
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-19-high-1",
+          "offset_ms": 36527
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-19-medium-2",
+          "offset_ms": 69597
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-19-low-4",
+          "offset_ms": 97440
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-19-medium-4",
+          "offset_ms": 99831
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-19-medium-3",
+          "offset_ms": 105783
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-19-high-4",
+          "offset_ms": 109445
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-19-low-1",
+          "offset_ms": 116324
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-19-low-2",
+          "offset_ms": 119202
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-19-low-3",
+          "offset_ms": 122912
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-14",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-14-high-2",
+          "offset_ms": 31251
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-14-low-1",
+          "offset_ms": 36060
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-14-low-2",
+          "offset_ms": 38202
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-14-high-1",
+          "offset_ms": 41495
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-14-medium-1",
+          "offset_ms": 44222
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-14-low-3",
+          "offset_ms": 81292
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-14-medium-4",
+          "offset_ms": 99041
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-14-high-3",
+          "offset_ms": 101908
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-14-high-4",
+          "offset_ms": 110852
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-14-medium-3",
+          "offset_ms": 111569
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-14-low-4",
+          "offset_ms": 113837
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-14-medium-2",
+          "offset_ms": 123633
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-20",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-20-high-2",
+          "offset_ms": 32156
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-20-low-1",
+          "offset_ms": 34933
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-20-low-4",
+          "offset_ms": 43629
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-20-high-4",
+          "offset_ms": 43757
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-20-high-3",
+          "offset_ms": 69380
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-20-medium-1",
+          "offset_ms": 72013
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-20-low-3",
+          "offset_ms": 72806
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-20-medium-4",
+          "offset_ms": 85895
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-20-medium-2",
+          "offset_ms": 88066
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-20-medium-3",
+          "offset_ms": 89716
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-20-high-1",
+          "offset_ms": 100466
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-20-low-2",
+          "offset_ms": 127512
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-21",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-21-high-3",
+          "offset_ms": 43810
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-21-high-1",
+          "offset_ms": 46132
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-21-medium-2",
+          "offset_ms": 62398
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-21-medium-1",
+          "offset_ms": 65732
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-21-high-4",
+          "offset_ms": 84362
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-21-low-1",
+          "offset_ms": 84847
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-21-high-2",
+          "offset_ms": 109789
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-21-low-3",
+          "offset_ms": 115323
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-21-low-4",
+          "offset_ms": 119645
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-21-medium-3",
+          "offset_ms": 120437
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-21-low-2",
+          "offset_ms": 124700
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-21-medium-4",
+          "offset_ms": 125809
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-04",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-04-high-4",
+          "offset_ms": 31287
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-04-medium-3",
+          "offset_ms": 34820
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-04-high-2",
+          "offset_ms": 43210
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-04-low-4",
+          "offset_ms": 46973
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-04-low-3",
+          "offset_ms": 55521
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-04-medium-1",
+          "offset_ms": 57863
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-04-high-1",
+          "offset_ms": 59692
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-04-low-2",
+          "offset_ms": 65989
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-04-medium-4",
+          "offset_ms": 75255
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-04-high-3",
+          "offset_ms": 76248
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-04-medium-2",
+          "offset_ms": 89682
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-04-low-1",
+          "offset_ms": 120451
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-19",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-19-low-1",
+          "offset_ms": 31646
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-19-medium-3",
+          "offset_ms": 40000
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-19-low-2",
+          "offset_ms": 61109
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-19-high-4",
+          "offset_ms": 85032
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-19-high-2",
+          "offset_ms": 85137
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-19-medium-2",
+          "offset_ms": 90681
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-19-high-3",
+          "offset_ms": 94564
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-19-low-3",
+          "offset_ms": 109668
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-19-medium-4",
+          "offset_ms": 113310
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-19-high-1",
+          "offset_ms": 117783
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-19-medium-1",
+          "offset_ms": 119534
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-19-low-4",
+          "offset_ms": 128516
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-05",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-05-high-3",
+          "offset_ms": 30508
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-05-low-2",
+          "offset_ms": 30616
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-05-medium-4",
+          "offset_ms": 43461
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-05-high-2",
+          "offset_ms": 44733
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-05-medium-2",
+          "offset_ms": 49938
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-05-medium-1",
+          "offset_ms": 51594
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-05-low-4",
+          "offset_ms": 68048
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-05-low-3",
+          "offset_ms": 78543
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-05-high-4",
+          "offset_ms": 81571
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-05-low-1",
+          "offset_ms": 102068
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-05-high-1",
+          "offset_ms": 105404
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-05-medium-3",
+          "offset_ms": 112567
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-30",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-30-medium-2",
+          "offset_ms": 35139
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-30-low-1",
+          "offset_ms": 41423
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-30-high-1",
+          "offset_ms": 46276
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-30-low-3",
+          "offset_ms": 56368
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-30-high-3",
+          "offset_ms": 65121
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-30-high-4",
+          "offset_ms": 67684
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-30-high-2",
+          "offset_ms": 68304
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-30-low-4",
+          "offset_ms": 73752
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-30-medium-1",
+          "offset_ms": 84162
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-30-medium-3",
+          "offset_ms": 92264
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-30-low-2",
+          "offset_ms": 101833
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-30-medium-4",
+          "offset_ms": 111662
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-17",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-17-low-4",
+          "offset_ms": 40116
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-17-medium-2",
+          "offset_ms": 46419
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-17-medium-3",
+          "offset_ms": 49492
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-17-medium-1",
+          "offset_ms": 53328
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-17-high-2",
+          "offset_ms": 55290
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-17-low-2",
+          "offset_ms": 65849
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-17-high-3",
+          "offset_ms": 74373
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-17-medium-4",
+          "offset_ms": 76901
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-17-low-3",
+          "offset_ms": 82533
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-17-high-1",
+          "offset_ms": 92402
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-17-high-4",
+          "offset_ms": 110075
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-17-low-1",
+          "offset_ms": 122770
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-09",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-09-low-1",
+          "offset_ms": 31574
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-09-low-4",
+          "offset_ms": 32177
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-09-high-3",
+          "offset_ms": 46734
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-09-high-1",
+          "offset_ms": 66681
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-09-medium-3",
+          "offset_ms": 68255
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-09-high-4",
+          "offset_ms": 68693
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-09-high-2",
+          "offset_ms": 68913
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-09-medium-2",
+          "offset_ms": 80694
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-09-medium-4",
+          "offset_ms": 82975
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-09-medium-1",
+          "offset_ms": 83395
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-09-low-2",
+          "offset_ms": 99724
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-09-low-3",
+          "offset_ms": 114318
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-12",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-12-high-1",
+          "offset_ms": 35909
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-12-low-4",
+          "offset_ms": 45665
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-12-medium-1",
+          "offset_ms": 47655
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-12-high-3",
+          "offset_ms": 49961
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-12-medium-3",
+          "offset_ms": 54837
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-12-low-2",
+          "offset_ms": 84326
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-12-low-1",
+          "offset_ms": 86079
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-12-high-4",
+          "offset_ms": 96018
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-12-medium-2",
+          "offset_ms": 101049
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-12-high-2",
+          "offset_ms": 113986
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-12-medium-4",
+          "offset_ms": 114355
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-12-low-3",
+          "offset_ms": 129744
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-07",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-07-low-4",
+          "offset_ms": 37795
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-07-low-2",
+          "offset_ms": 39555
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-07-low-1",
+          "offset_ms": 58498
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-07-medium-3",
+          "offset_ms": 67072
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-07-medium-4",
+          "offset_ms": 75503
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-07-medium-1",
+          "offset_ms": 75552
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-07-high-4",
+          "offset_ms": 93713
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-07-high-1",
+          "offset_ms": 104627
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-07-low-3",
+          "offset_ms": 120255
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-07-medium-2",
+          "offset_ms": 123933
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-07-high-3",
+          "offset_ms": 126739
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-07-high-2",
+          "offset_ms": 128458
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-06",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-06-high-4",
+          "offset_ms": 51533
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-06-high-1",
+          "offset_ms": 61193
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-06-low-2",
+          "offset_ms": 79009
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-06-low-1",
+          "offset_ms": 88486
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-06-medium-2",
+          "offset_ms": 90550
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-06-high-2",
+          "offset_ms": 92303
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-06-low-4",
+          "offset_ms": 93920
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-06-medium-3",
+          "offset_ms": 98563
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-06-medium-4",
+          "offset_ms": 102704
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-06-low-3",
+          "offset_ms": 108130
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-06-medium-1",
+          "offset_ms": 120981
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-06-high-3",
+          "offset_ms": 121703
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-18",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-18-medium-4",
+          "offset_ms": 36461
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-18-low-4",
+          "offset_ms": 46076
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-18-medium-2",
+          "offset_ms": 78402
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-18-low-3",
+          "offset_ms": 95138
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-18-medium-3",
+          "offset_ms": 97991
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-18-low-1",
+          "offset_ms": 98112
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-18-high-4",
+          "offset_ms": 103246
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-18-high-3",
+          "offset_ms": 104440
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-18-high-1",
+          "offset_ms": 109081
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-18-medium-1",
+          "offset_ms": 110545
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-18-high-2",
+          "offset_ms": 117652
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-18-low-2",
+          "offset_ms": 128217
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-28",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-28-medium-4",
+          "offset_ms": 31512
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-28-low-4",
+          "offset_ms": 54068
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-28-medium-1",
+          "offset_ms": 54263
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-28-high-3",
+          "offset_ms": 60097
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-28-medium-2",
+          "offset_ms": 66211
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-28-low-3",
+          "offset_ms": 75390
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-28-low-2",
+          "offset_ms": 84925
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-28-high-2",
+          "offset_ms": 85514
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-28-high-4",
+          "offset_ms": 104834
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-28-high-1",
+          "offset_ms": 105192
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-28-medium-3",
+          "offset_ms": 116726
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-28-low-1",
+          "offset_ms": 124376
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-25",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-25-high-1",
+          "offset_ms": 43128
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-25-low-1",
+          "offset_ms": 46159
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-25-medium-3",
+          "offset_ms": 48009
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-25-high-2",
+          "offset_ms": 59340
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-25-low-4",
+          "offset_ms": 68504
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-25-medium-4",
+          "offset_ms": 77471
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-25-high-4",
+          "offset_ms": 91689
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-25-low-2",
+          "offset_ms": 111530
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-25-low-3",
+          "offset_ms": 117432
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-25-medium-2",
+          "offset_ms": 122673
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-25-high-3",
+          "offset_ms": 126804
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-25-medium-1",
+          "offset_ms": 129037
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-30",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-30-medium-4",
+          "offset_ms": 30866
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-30-low-1",
+          "offset_ms": 31019
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-30-high-3",
+          "offset_ms": 41323
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-30-high-1",
+          "offset_ms": 58404
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-30-high-2",
+          "offset_ms": 58756
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-30-low-2",
+          "offset_ms": 74583
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-30-medium-1",
+          "offset_ms": 79250
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-30-high-4",
+          "offset_ms": 89957
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-30-medium-2",
+          "offset_ms": 105288
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-30-low-3",
+          "offset_ms": 114652
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-30-low-4",
+          "offset_ms": 120395
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-30-medium-3",
+          "offset_ms": 129820
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-28",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-28-low-3",
+          "offset_ms": 47056
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-28-medium-1",
+          "offset_ms": 52772
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-28-medium-3",
+          "offset_ms": 59786
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-28-medium-4",
+          "offset_ms": 73394
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-28-high-1",
+          "offset_ms": 83741
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-28-low-2",
+          "offset_ms": 91676
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-28-high-3",
+          "offset_ms": 93991
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-28-high-4",
+          "offset_ms": 119300
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-28-low-1",
+          "offset_ms": 122028
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-28-medium-2",
+          "offset_ms": 123693
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-28-high-2",
+          "offset_ms": 127266
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-28-low-4",
+          "offset_ms": 129217
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-25",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-25-high-1",
+          "offset_ms": 36492
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-25-medium-3",
+          "offset_ms": 41897
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-25-low-4",
+          "offset_ms": 50220
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-25-medium-1",
+          "offset_ms": 71630
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-25-low-1",
+          "offset_ms": 90897
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-25-low-2",
+          "offset_ms": 94287
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-25-high-2",
+          "offset_ms": 98621
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-25-high-4",
+          "offset_ms": 106995
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-25-medium-2",
+          "offset_ms": 109215
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-25-low-3",
+          "offset_ms": 118757
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-25-medium-4",
+          "offset_ms": 125250
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-25-high-3",
+          "offset_ms": 127175
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-27",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-27-low-1",
+          "offset_ms": 39498
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-27-medium-2",
+          "offset_ms": 43459
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-27-medium-4",
+          "offset_ms": 51486
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-27-medium-1",
+          "offset_ms": 53849
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-27-high-1",
+          "offset_ms": 63388
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-27-high-3",
+          "offset_ms": 63719
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-27-low-2",
+          "offset_ms": 68501
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-27-high-4",
+          "offset_ms": 72719
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-27-low-4",
+          "offset_ms": 83085
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-27-low-3",
+          "offset_ms": 106726
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-27-medium-3",
+          "offset_ms": 122385
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-27-high-2",
+          "offset_ms": 124782
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-13",
+      "budget_cpm": 60,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-13-medium-3",
+          "offset_ms": 35486
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-13-high-1",
+          "offset_ms": 41840
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-13-high-2",
+          "offset_ms": 42042
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-13-high-3",
+          "offset_ms": 61308
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-13-medium-4",
+          "offset_ms": 66318
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-13-low-4",
+          "offset_ms": 68664
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-13-low-3",
+          "offset_ms": 73500
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-13-medium-2",
+          "offset_ms": 97002
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-13-high-4",
+          "offset_ms": 106046
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-13-medium-1",
+          "offset_ms": 108952
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-13-low-1",
+          "offset_ms": 116650
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-13-low-2",
+          "offset_ms": 117342
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-21",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-21-high-2",
+          "offset_ms": 34508
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-21-low-3",
+          "offset_ms": 37119
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-21-high-4",
+          "offset_ms": 53606
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-21-medium-2",
+          "offset_ms": 65964
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-21-high-3",
+          "offset_ms": 72228
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-21-low-4",
+          "offset_ms": 76187
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-21-medium-1",
+          "offset_ms": 80489
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-21-low-1",
+          "offset_ms": 90393
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-21-medium-4",
+          "offset_ms": 106583
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-21-low-2",
+          "offset_ms": 111342
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-21-high-1",
+          "offset_ms": 116059
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-21-medium-3",
+          "offset_ms": 124797
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-10",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-10-high-4",
+          "offset_ms": 31246
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-10-low-2",
+          "offset_ms": 41340
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-10-low-1",
+          "offset_ms": 49121
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-10-low-4",
+          "offset_ms": 52843
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-10-high-2",
+          "offset_ms": 53164
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-10-high-1",
+          "offset_ms": 62415
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-10-medium-1",
+          "offset_ms": 63633
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-10-medium-2",
+          "offset_ms": 70164
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-10-medium-4",
+          "offset_ms": 113091
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-10-medium-3",
+          "offset_ms": 115885
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-10-low-3",
+          "offset_ms": 121928
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-10-high-3",
+          "offset_ms": 129652
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-06",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-06-medium-1",
+          "offset_ms": 34357
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-06-low-2",
+          "offset_ms": 40885
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-06-high-3",
+          "offset_ms": 42921
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-06-high-4",
+          "offset_ms": 45236
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-06-medium-3",
+          "offset_ms": 46584
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-06-high-1",
+          "offset_ms": 49173
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-06-low-3",
+          "offset_ms": 49995
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-06-high-2",
+          "offset_ms": 57717
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-06-low-1",
+          "offset_ms": 65416
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-06-medium-4",
+          "offset_ms": 78936
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-06-low-4",
+          "offset_ms": 119338
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-06-medium-2",
+          "offset_ms": 122066
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-09",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-09-high-3",
+          "offset_ms": 40097
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-09-medium-4",
+          "offset_ms": 48914
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-09-medium-3",
+          "offset_ms": 58188
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-09-low-3",
+          "offset_ms": 71968
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-09-high-4",
+          "offset_ms": 85390
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-09-high-1",
+          "offset_ms": 92335
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-09-high-2",
+          "offset_ms": 93725
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-09-medium-1",
+          "offset_ms": 93857
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-09-low-1",
+          "offset_ms": 99397
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-09-low-4",
+          "offset_ms": 114608
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-09-medium-2",
+          "offset_ms": 116644
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-09-low-2",
+          "offset_ms": 119053
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-03",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-03-medium-1",
+          "offset_ms": 30895
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-03-high-3",
+          "offset_ms": 49744
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-03-high-2",
+          "offset_ms": 56946
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-03-low-3",
+          "offset_ms": 57554
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-03-low-1",
+          "offset_ms": 62557
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-03-high-4",
+          "offset_ms": 69950
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-03-medium-3",
+          "offset_ms": 76434
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-03-low-4",
+          "offset_ms": 78289
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-03-medium-4",
+          "offset_ms": 109778
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-03-low-2",
+          "offset_ms": 118571
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-03-high-1",
+          "offset_ms": 120737
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-03-medium-2",
+          "offset_ms": 121887
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-12",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-12-low-2",
+          "offset_ms": 31051
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-12-medium-4",
+          "offset_ms": 50646
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-12-low-4",
+          "offset_ms": 63131
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-12-medium-1",
+          "offset_ms": 67883
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-12-high-4",
+          "offset_ms": 72676
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-12-low-1",
+          "offset_ms": 82363
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-12-high-1",
+          "offset_ms": 88096
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-12-medium-2",
+          "offset_ms": 91494
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-12-low-3",
+          "offset_ms": 115585
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-12-medium-3",
+          "offset_ms": 116759
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-12-high-2",
+          "offset_ms": 121771
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-12-high-3",
+          "offset_ms": 124931
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-16",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-16-medium-4",
+          "offset_ms": 32949
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-16-medium-1",
+          "offset_ms": 51944
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-16-high-3",
+          "offset_ms": 64338
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-16-low-4",
+          "offset_ms": 70230
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-16-medium-2",
+          "offset_ms": 72239
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-16-low-3",
+          "offset_ms": 72621
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-16-high-4",
+          "offset_ms": 75959
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-16-high-2",
+          "offset_ms": 77190
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-16-medium-3",
+          "offset_ms": 86173
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-16-low-1",
+          "offset_ms": 101998
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-16-high-1",
+          "offset_ms": 114051
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-16-low-2",
+          "offset_ms": 120885
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-120-29",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-120-29-high-2",
+          "offset_ms": 52943
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-120-29-low-4",
+          "offset_ms": 58103
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-120-29-high-1",
+          "offset_ms": 64654
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-120-29-medium-4",
+          "offset_ms": 67811
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-120-29-medium-2",
+          "offset_ms": 68420
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-120-29-low-1",
+          "offset_ms": 74782
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-120-29-low-2",
+          "offset_ms": 81883
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-120-29-high-3",
+          "offset_ms": 92217
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-120-29-medium-3",
+          "offset_ms": 92620
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-120-29-medium-1",
+          "offset_ms": 99648
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-120-29-high-4",
+          "offset_ms": 103168
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-120-29-low-3",
+          "offset_ms": 127830
+        }
+      ],
+      "duration_s": 180
+    },
+    {
+      "pair_id": "p5-60-26",
+      "budget_cpm": 60,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5-60-26-medium-3",
+          "offset_ms": 36013
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5-60-26-high-2",
+          "offset_ms": 42841
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5-60-26-low-3",
+          "offset_ms": 49178
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5-60-26-medium-2",
+          "offset_ms": 63892
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5-60-26-high-1",
+          "offset_ms": 68172
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5-60-26-high-4",
+          "offset_ms": 71590
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5-60-26-low-4",
+          "offset_ms": 80994
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5-60-26-medium-1",
+          "offset_ms": 91046
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5-60-26-low-2",
+          "offset_ms": 97544
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5-60-26-medium-4",
+          "offset_ms": 106259
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5-60-26-low-1",
+          "offset_ms": 112907
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5-60-26-high-3",
+          "offset_ms": 125315
+        }
+      ],
+      "duration_s": 180
+    }
+  ]
+}

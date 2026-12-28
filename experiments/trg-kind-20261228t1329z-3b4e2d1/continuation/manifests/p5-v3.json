@@ -1,0 +1,5300 @@
+{
+  "seed": 20261227,
+  "origin": "proposed_design_only",
+  "candidates": [
+    {
+      "budget_cpm": 120,
+      "strategy": "PeriodicUniform",
+      "spec": {
+        "High": {
+          "criticality": "High",
+          "schedulingStrategy": "PeriodicUniform",
+          "stalenessBudget": "6s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "9s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Medium": {
+          "criticality": "Medium",
+          "schedulingStrategy": "PeriodicUniform",
+          "stalenessBudget": "6s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "9s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Low": {
+          "criticality": "Low",
+          "schedulingStrategy": "PeriodicUniform",
+          "stalenessBudget": "6s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "9s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        }
+      },
+      "nominal_interval_s": {
+        "High": 6.0,
+        "Medium": 6.0,
+        "Low": 6.0
+      },
+      "nominal_cpm": 120.0
+    },
+    {
+      "budget_cpm": 120,
+      "strategy": "Adaptive",
+      "spec": {
+        "High": {
+          "criticality": "High",
+          "schedulingStrategy": "Adaptive",
+          "stalenessBudget": "9s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "9s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Medium": {
+          "criticality": "Medium",
+          "schedulingStrategy": "Adaptive",
+          "stalenessBudget": "9s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "9s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Low": {
+          "criticality": "Low",
+          "schedulingStrategy": "Adaptive",
+          "stalenessBudget": "9s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "9s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        }
+      },
+      "nominal_interval_s": {
+        "High": 4.5,
+        "Medium": 6.0,
+        "Low": 9.0
+      },
+      "nominal_cpm": 120.0
+    },
+    {
+      "budget_cpm": 180,
+      "strategy": "PeriodicUniform",
+      "spec": {
+        "High": {
+          "criticality": "High",
+          "schedulingStrategy": "PeriodicUniform",
+          "stalenessBudget": "4s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "6s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Medium": {
+          "criticality": "Medium",
+          "schedulingStrategy": "PeriodicUniform",
+          "stalenessBudget": "4s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "6s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Low": {
+          "criticality": "Low",
+          "schedulingStrategy": "PeriodicUniform",
+          "stalenessBudget": "4s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "6s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        }
+      },
+      "nominal_interval_s": {
+        "High": 4.0,
+        "Medium": 4.0,
+        "Low": 4.0
+      },
+      "nominal_cpm": 180.0
+    },
+    {
+      "budget_cpm": 180,
+      "strategy": "Adaptive",
+      "spec": {
+        "High": {
+          "criticality": "High",
+          "schedulingStrategy": "Adaptive",
+          "stalenessBudget": "6s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "6s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Medium": {
+          "criticality": "Medium",
+          "schedulingStrategy": "Adaptive",
+          "stalenessBudget": "6s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "6s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        },
+        "Low": {
+          "criticality": "Low",
+          "schedulingStrategy": "Adaptive",
+          "stalenessBudget": "6s",
+          "sources": [
+            {
+              "type": "ControlledEvidence",
+              "degradedCeiling": "6s",
+              "untrustedCeiling": "120s"
+            }
+          ],
+          "enforcementPolicy": {
+            "onRevoked": "audit",
+            "onDegraded": "audit",
+            "onUntrusted": "audit"
+          }
+        }
+      },
+      "nominal_interval_s": {
+        "High": 3.0,
+        "Medium": 4.0,
+        "Low": 6.0
+      },
+      "nominal_cpm": 180.0
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": "p5v3-120-07",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-07-low-4",
+          "offset_ms": 10790
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-07-high-4",
+          "offset_ms": 11933
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-07-low-1",
+          "offset_ms": 12033
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-07-medium-1",
+          "offset_ms": 18604
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-07-medium-4",
+          "offset_ms": 21978
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-07-low-3",
+          "offset_ms": 22335
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-07-medium-3",
+          "offset_ms": 22869
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-07-medium-2",
+          "offset_ms": 23563
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-07-high-3",
+          "offset_ms": 23872
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-07-low-2",
+          "offset_ms": 25464
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-07-high-2",
+          "offset_ms": 26820
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-07-high-1",
+          "offset_ms": 26864
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3109
+    },
+    {
+      "pair_id": "p5v3-120-23",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-23-medium-2",
+          "offset_ms": 10824
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-23-low-1",
+          "offset_ms": 11849
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-23-medium-3",
+          "offset_ms": 13822
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-23-high-3",
+          "offset_ms": 15678
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-23-low-4",
+          "offset_ms": 15733
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-23-medium-1",
+          "offset_ms": 15820
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-23-high-1",
+          "offset_ms": 15942
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-23-low-3",
+          "offset_ms": 17243
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-23-high-2",
+          "offset_ms": 20583
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-23-low-2",
+          "offset_ms": 23831
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-23-medium-4",
+          "offset_ms": 25120
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-23-high-4",
+          "offset_ms": 25384
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3635
+    },
+    {
+      "pair_id": "p5v3-120-25",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-25-low-3",
+          "offset_ms": 11197
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-25-low-2",
+          "offset_ms": 14731
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-25-medium-1",
+          "offset_ms": 19068
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-25-medium-3",
+          "offset_ms": 19314
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-25-high-2",
+          "offset_ms": 19578
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-25-high-1",
+          "offset_ms": 19991
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-25-high-3",
+          "offset_ms": 20389
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-25-medium-2",
+          "offset_ms": 20660
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-25-low-4",
+          "offset_ms": 24512
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-25-low-1",
+          "offset_ms": 24551
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-25-medium-4",
+          "offset_ms": 26251
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-25-high-4",
+          "offset_ms": 26768
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 1751
+    },
+    {
+      "pair_id": "p5v3-120-26",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-26-medium-4",
+          "offset_ms": 10071
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-26-low-4",
+          "offset_ms": 10969
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-26-low-1",
+          "offset_ms": 11626
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-26-medium-1",
+          "offset_ms": 15151
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-26-medium-3",
+          "offset_ms": 20795
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-26-low-3",
+          "offset_ms": 21835
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-26-low-2",
+          "offset_ms": 21934
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-26-high-3",
+          "offset_ms": 24432
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-26-high-2",
+          "offset_ms": 24667
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-26-medium-2",
+          "offset_ms": 26228
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-26-high-1",
+          "offset_ms": 27283
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-26-high-4",
+          "offset_ms": 27729
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2161
+    },
+    {
+      "pair_id": "p5v3-180-26",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-26-medium-2",
+          "offset_ms": 13546
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-26-high-2",
+          "offset_ms": 16590
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-26-high-4",
+          "offset_ms": 17255
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-26-medium-1",
+          "offset_ms": 17413
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-26-medium-4",
+          "offset_ms": 18418
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-26-high-1",
+          "offset_ms": 18629
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-26-low-4",
+          "offset_ms": 21506
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-26-medium-3",
+          "offset_ms": 22877
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-26-low-1",
+          "offset_ms": 24880
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-26-low-2",
+          "offset_ms": 24903
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-26-low-3",
+          "offset_ms": 25284
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-26-high-3",
+          "offset_ms": 25632
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 1933
+    },
+    {
+      "pair_id": "p5v3-180-15",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-15-high-1",
+          "offset_ms": 10970
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-15-low-3",
+          "offset_ms": 13429
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-15-high-3",
+          "offset_ms": 14637
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-15-medium-2",
+          "offset_ms": 14728
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-15-high-2",
+          "offset_ms": 14766
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-15-low-2",
+          "offset_ms": 16600
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-15-medium-4",
+          "offset_ms": 21035
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-15-medium-1",
+          "offset_ms": 22034
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-15-medium-3",
+          "offset_ms": 24382
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-15-low-1",
+          "offset_ms": 24571
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-15-low-4",
+          "offset_ms": 25329
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-15-high-4",
+          "offset_ms": 27885
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2213
+    },
+    {
+      "pair_id": "p5v3-120-27",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-27-low-4",
+          "offset_ms": 10651
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-27-medium-1",
+          "offset_ms": 11877
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-27-low-2",
+          "offset_ms": 13364
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-27-high-1",
+          "offset_ms": 13583
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-27-low-3",
+          "offset_ms": 14919
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-27-high-4",
+          "offset_ms": 23951
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-27-medium-2",
+          "offset_ms": 24037
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-27-high-2",
+          "offset_ms": 24949
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-27-medium-3",
+          "offset_ms": 25179
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-27-medium-4",
+          "offset_ms": 25292
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-27-low-1",
+          "offset_ms": 25607
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-27-high-3",
+          "offset_ms": 27987
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2821
+    },
+    {
+      "pair_id": "p5v3-180-25",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-25-medium-2",
+          "offset_ms": 10513
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-25-low-2",
+          "offset_ms": 12569
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-25-medium-3",
+          "offset_ms": 14246
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-25-high-2",
+          "offset_ms": 14842
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-25-medium-4",
+          "offset_ms": 15798
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-25-medium-1",
+          "offset_ms": 19434
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-25-high-4",
+          "offset_ms": 20637
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-25-high-1",
+          "offset_ms": 21658
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-25-low-3",
+          "offset_ms": 21945
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-25-high-3",
+          "offset_ms": 22754
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-25-low-4",
+          "offset_ms": 24305
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-25-low-1",
+          "offset_ms": 25487
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 762
+    },
+    {
+      "pair_id": "p5v3-120-14",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-14-low-2",
+          "offset_ms": 10778
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-14-low-1",
+          "offset_ms": 14469
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-14-medium-3",
+          "offset_ms": 16831
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-14-low-3",
+          "offset_ms": 16925
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-14-high-4",
+          "offset_ms": 17840
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-14-medium-4",
+          "offset_ms": 20044
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-14-high-2",
+          "offset_ms": 20778
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-14-high-3",
+          "offset_ms": 23110
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-14-low-4",
+          "offset_ms": 23124
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-14-high-1",
+          "offset_ms": 26114
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-14-medium-2",
+          "offset_ms": 26238
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-14-medium-1",
+          "offset_ms": 27403
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3664
+    },
+    {
+      "pair_id": "p5v3-180-11",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-11-medium-4",
+          "offset_ms": 11844
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-11-high-2",
+          "offset_ms": 13693
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-11-low-2",
+          "offset_ms": 14201
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-11-high-1",
+          "offset_ms": 15947
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-11-medium-3",
+          "offset_ms": 16078
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-11-medium-1",
+          "offset_ms": 17446
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-11-low-1",
+          "offset_ms": 20168
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-11-high-4",
+          "offset_ms": 22024
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-11-high-3",
+          "offset_ms": 24666
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-11-low-4",
+          "offset_ms": 24905
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-11-low-3",
+          "offset_ms": 25502
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-11-medium-2",
+          "offset_ms": 27322
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3495
+    },
+    {
+      "pair_id": "p5v3-180-21",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-21-high-4",
+          "offset_ms": 10756
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-21-medium-1",
+          "offset_ms": 14944
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-21-low-2",
+          "offset_ms": 15543
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-21-low-3",
+          "offset_ms": 17038
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-21-low-4",
+          "offset_ms": 20149
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-21-medium-2",
+          "offset_ms": 20901
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-21-high-1",
+          "offset_ms": 22782
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-21-medium-4",
+          "offset_ms": 23467
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-21-high-3",
+          "offset_ms": 25478
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-21-low-1",
+          "offset_ms": 25685
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-21-medium-3",
+          "offset_ms": 26405
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-21-high-2",
+          "offset_ms": 26824
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 1548
+    },
+    {
+      "pair_id": "p5v3-180-20",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-20-low-4",
+          "offset_ms": 12913
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-20-low-1",
+          "offset_ms": 14320
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-20-low-3",
+          "offset_ms": 16760
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-20-medium-1",
+          "offset_ms": 17640
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-20-high-3",
+          "offset_ms": 21364
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-20-high-4",
+          "offset_ms": 23202
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-20-high-2",
+          "offset_ms": 23277
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-20-medium-3",
+          "offset_ms": 24157
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-20-medium-2",
+          "offset_ms": 24691
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-20-low-2",
+          "offset_ms": 24699
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-20-medium-4",
+          "offset_ms": 25490
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-20-high-1",
+          "offset_ms": 26552
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 119
+    },
+    {
+      "pair_id": "p5v3-180-05",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-05-low-4",
+          "offset_ms": 11220
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-05-medium-3",
+          "offset_ms": 16580
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-05-medium-2",
+          "offset_ms": 16615
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-05-high-1",
+          "offset_ms": 16784
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-05-high-4",
+          "offset_ms": 17450
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-05-medium-1",
+          "offset_ms": 17725
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-05-low-1",
+          "offset_ms": 18382
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-05-high-2",
+          "offset_ms": 19426
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-05-low-3",
+          "offset_ms": 19607
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-05-high-3",
+          "offset_ms": 22032
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-05-medium-4",
+          "offset_ms": 22724
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-05-low-2",
+          "offset_ms": 25621
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 997
+    },
+    {
+      "pair_id": "p5v3-180-07",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-07-low-3",
+          "offset_ms": 12708
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-07-high-2",
+          "offset_ms": 12983
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-07-medium-1",
+          "offset_ms": 13283
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-07-high-3",
+          "offset_ms": 15411
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-07-high-4",
+          "offset_ms": 15907
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-07-high-1",
+          "offset_ms": 19704
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-07-low-2",
+          "offset_ms": 21002
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-07-medium-2",
+          "offset_ms": 21084
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-07-medium-4",
+          "offset_ms": 23888
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-07-low-4",
+          "offset_ms": 24443
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-07-medium-3",
+          "offset_ms": 25576
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-07-low-1",
+          "offset_ms": 27809
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3570
+    },
+    {
+      "pair_id": "p5v3-180-08",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-08-low-2",
+          "offset_ms": 10572
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-08-high-2",
+          "offset_ms": 10672
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-08-high-3",
+          "offset_ms": 11685
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-08-medium-1",
+          "offset_ms": 12817
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-08-low-1",
+          "offset_ms": 13371
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-08-medium-3",
+          "offset_ms": 18578
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-08-low-4",
+          "offset_ms": 19095
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-08-medium-4",
+          "offset_ms": 23208
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-08-high-4",
+          "offset_ms": 23324
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-08-high-1",
+          "offset_ms": 23432
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-08-medium-2",
+          "offset_ms": 25945
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-08-low-3",
+          "offset_ms": 26431
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2969
+    },
+    {
+      "pair_id": "p5v3-120-04",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-04-medium-3",
+          "offset_ms": 12865
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-04-medium-2",
+          "offset_ms": 14245
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-04-high-3",
+          "offset_ms": 19791
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-04-medium-1",
+          "offset_ms": 20391
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-04-high-1",
+          "offset_ms": 20549
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-04-medium-4",
+          "offset_ms": 20765
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-04-low-3",
+          "offset_ms": 24027
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-04-low-4",
+          "offset_ms": 24380
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-04-low-2",
+          "offset_ms": 25449
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-04-low-1",
+          "offset_ms": 26339
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-04-high-2",
+          "offset_ms": 26597
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-04-high-4",
+          "offset_ms": 27747
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 814
+    },
+    {
+      "pair_id": "p5v3-120-28",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-28-medium-1",
+          "offset_ms": 10457
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-28-low-1",
+          "offset_ms": 10457
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-28-high-1",
+          "offset_ms": 12988
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-28-high-3",
+          "offset_ms": 15731
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-28-low-3",
+          "offset_ms": 16855
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-28-medium-3",
+          "offset_ms": 17284
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-28-low-4",
+          "offset_ms": 17618
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-28-medium-4",
+          "offset_ms": 18529
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-28-medium-2",
+          "offset_ms": 18558
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-28-high-4",
+          "offset_ms": 22265
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-28-low-2",
+          "offset_ms": 23679
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-28-high-2",
+          "offset_ms": 24637
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 404
+    },
+    {
+      "pair_id": "p5v3-120-08",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-08-high-2",
+          "offset_ms": 10381
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-08-high-1",
+          "offset_ms": 10861
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-08-high-3",
+          "offset_ms": 10944
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-08-low-1",
+          "offset_ms": 11587
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-08-medium-1",
+          "offset_ms": 12662
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-08-high-4",
+          "offset_ms": 15975
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-08-low-2",
+          "offset_ms": 16185
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-08-medium-4",
+          "offset_ms": 21266
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-08-medium-3",
+          "offset_ms": 22442
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-08-low-4",
+          "offset_ms": 26096
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-08-medium-2",
+          "offset_ms": 26274
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-08-low-3",
+          "offset_ms": 26352
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2714
+    },
+    {
+      "pair_id": "p5v3-120-02",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-02-low-3",
+          "offset_ms": 10202
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-02-medium-1",
+          "offset_ms": 10439
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-02-high-4",
+          "offset_ms": 12731
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-02-high-2",
+          "offset_ms": 13560
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-02-low-1",
+          "offset_ms": 14686
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-02-medium-4",
+          "offset_ms": 14804
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-02-low-4",
+          "offset_ms": 15520
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-02-medium-3",
+          "offset_ms": 16231
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-02-high-1",
+          "offset_ms": 16629
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-02-low-2",
+          "offset_ms": 22790
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-02-medium-2",
+          "offset_ms": 23226
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-02-high-3",
+          "offset_ms": 26190
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3522
+    },
+    {
+      "pair_id": "p5v3-180-24",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-24-high-4",
+          "offset_ms": 10855
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-24-high-3",
+          "offset_ms": 11308
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-24-high-1",
+          "offset_ms": 15035
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-24-medium-2",
+          "offset_ms": 15211
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-24-low-3",
+          "offset_ms": 16425
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-24-medium-3",
+          "offset_ms": 19509
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-24-medium-4",
+          "offset_ms": 20422
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-24-high-2",
+          "offset_ms": 20538
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-24-low-2",
+          "offset_ms": 24337
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-24-low-1",
+          "offset_ms": 26466
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-24-low-4",
+          "offset_ms": 26697
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-24-medium-1",
+          "offset_ms": 27754
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2235
+    },
+    {
+      "pair_id": "p5v3-120-09",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-09-medium-1",
+          "offset_ms": 12701
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-09-high-2",
+          "offset_ms": 14176
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-09-medium-3",
+          "offset_ms": 15231
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-09-high-1",
+          "offset_ms": 16875
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-09-medium-4",
+          "offset_ms": 17887
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-09-high-4",
+          "offset_ms": 18362
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-09-low-2",
+          "offset_ms": 21528
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-09-low-4",
+          "offset_ms": 21542
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-09-medium-2",
+          "offset_ms": 23931
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-09-low-3",
+          "offset_ms": 24539
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-09-high-3",
+          "offset_ms": 25513
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-09-low-1",
+          "offset_ms": 27439
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2570
+    },
+    {
+      "pair_id": "p5v3-180-29",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-29-medium-3",
+          "offset_ms": 11088
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-29-high-4",
+          "offset_ms": 12586
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-29-medium-2",
+          "offset_ms": 14112
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-29-high-2",
+          "offset_ms": 14924
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-29-low-3",
+          "offset_ms": 15487
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-29-medium-4",
+          "offset_ms": 21809
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-29-high-1",
+          "offset_ms": 22081
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-29-low-1",
+          "offset_ms": 22993
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-29-low-2",
+          "offset_ms": 23028
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-29-medium-1",
+          "offset_ms": 24871
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-29-high-3",
+          "offset_ms": 25066
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-29-low-4",
+          "offset_ms": 25565
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3638
+    },
+    {
+      "pair_id": "p5v3-120-18",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-18-low-1",
+          "offset_ms": 10320
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-18-low-3",
+          "offset_ms": 12371
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-18-high-3",
+          "offset_ms": 14017
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-18-high-2",
+          "offset_ms": 15749
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-18-low-4",
+          "offset_ms": 15827
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-18-medium-3",
+          "offset_ms": 17127
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-18-medium-4",
+          "offset_ms": 17985
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-18-high-1",
+          "offset_ms": 19320
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-18-medium-2",
+          "offset_ms": 23524
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-18-high-4",
+          "offset_ms": 24419
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-18-low-2",
+          "offset_ms": 25133
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-18-medium-1",
+          "offset_ms": 27243
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2844
+    },
+    {
+      "pair_id": "p5v3-120-11",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-11-medium-1",
+          "offset_ms": 10774
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-11-low-4",
+          "offset_ms": 11983
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-11-low-1",
+          "offset_ms": 12301
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-11-high-2",
+          "offset_ms": 13240
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-11-low-2",
+          "offset_ms": 15876
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-11-high-1",
+          "offset_ms": 16826
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-11-high-4",
+          "offset_ms": 17749
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-11-medium-3",
+          "offset_ms": 21892
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-11-low-3",
+          "offset_ms": 23430
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-11-medium-4",
+          "offset_ms": 24296
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-11-medium-2",
+          "offset_ms": 25393
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-11-high-3",
+          "offset_ms": 26305
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 489
+    },
+    {
+      "pair_id": "p5v3-120-24",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-24-low-2",
+          "offset_ms": 10061
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-24-medium-4",
+          "offset_ms": 13781
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-24-high-4",
+          "offset_ms": 13936
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-24-medium-3",
+          "offset_ms": 17085
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-24-high-2",
+          "offset_ms": 17305
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-24-low-3",
+          "offset_ms": 17344
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-24-low-4",
+          "offset_ms": 17619
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-24-low-1",
+          "offset_ms": 18784
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-24-medium-2",
+          "offset_ms": 21044
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-24-medium-1",
+          "offset_ms": 22622
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-24-high-3",
+          "offset_ms": 27479
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-24-high-1",
+          "offset_ms": 27652
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 130
+    },
+    {
+      "pair_id": "p5v3-180-01",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-01-low-1",
+          "offset_ms": 10645
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-01-medium-2",
+          "offset_ms": 14509
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-01-low-4",
+          "offset_ms": 14687
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-01-high-1",
+          "offset_ms": 16318
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-01-high-4",
+          "offset_ms": 17989
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-01-high-2",
+          "offset_ms": 18869
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-01-medium-3",
+          "offset_ms": 21609
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-01-medium-4",
+          "offset_ms": 22473
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-01-high-3",
+          "offset_ms": 23898
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-01-low-2",
+          "offset_ms": 25198
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-01-medium-1",
+          "offset_ms": 25876
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-01-low-3",
+          "offset_ms": 27040
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 1510
+    },
+    {
+      "pair_id": "p5v3-180-10",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-10-high-1",
+          "offset_ms": 10985
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-10-medium-4",
+          "offset_ms": 11702
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-10-low-3",
+          "offset_ms": 15869
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-10-low-4",
+          "offset_ms": 16441
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-10-medium-2",
+          "offset_ms": 17528
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-10-high-4",
+          "offset_ms": 18379
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-10-low-1",
+          "offset_ms": 20182
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-10-high-3",
+          "offset_ms": 21418
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-10-medium-3",
+          "offset_ms": 22393
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-10-low-2",
+          "offset_ms": 23975
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-10-high-2",
+          "offset_ms": 24362
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-10-medium-1",
+          "offset_ms": 26432
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 370
+    },
+    {
+      "pair_id": "p5v3-120-16",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-16-low-2",
+          "offset_ms": 10749
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-16-high-3",
+          "offset_ms": 11516
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-16-high-1",
+          "offset_ms": 14345
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-16-medium-1",
+          "offset_ms": 16099
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-16-low-4",
+          "offset_ms": 17437
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-16-medium-2",
+          "offset_ms": 18737
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-16-low-1",
+          "offset_ms": 20937
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-16-medium-4",
+          "offset_ms": 21777
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-16-high-4",
+          "offset_ms": 21881
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-16-medium-3",
+          "offset_ms": 22449
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-16-low-3",
+          "offset_ms": 24832
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-16-high-2",
+          "offset_ms": 24999
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 495
+    },
+    {
+      "pair_id": "p5v3-120-05",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-05-high-1",
+          "offset_ms": 11948
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-05-low-1",
+          "offset_ms": 12237
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-05-low-2",
+          "offset_ms": 12718
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-05-low-3",
+          "offset_ms": 17428
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-05-high-3",
+          "offset_ms": 19604
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-05-medium-3",
+          "offset_ms": 21513
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-05-medium-4",
+          "offset_ms": 24256
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-05-high-4",
+          "offset_ms": 24698
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-05-high-2",
+          "offset_ms": 26443
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-05-medium-1",
+          "offset_ms": 26878
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-05-low-4",
+          "offset_ms": 27040
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-05-medium-2",
+          "offset_ms": 27871
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3716
+    },
+    {
+      "pair_id": "p5v3-180-22",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-22-medium-1",
+          "offset_ms": 11098
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-22-medium-4",
+          "offset_ms": 12848
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-22-low-2",
+          "offset_ms": 13439
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-22-medium-2",
+          "offset_ms": 13700
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-22-low-1",
+          "offset_ms": 14723
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-22-high-1",
+          "offset_ms": 15837
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-22-low-3",
+          "offset_ms": 18092
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-22-high-4",
+          "offset_ms": 19666
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-22-medium-3",
+          "offset_ms": 20432
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-22-low-4",
+          "offset_ms": 20712
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-22-high-2",
+          "offset_ms": 25007
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-22-high-3",
+          "offset_ms": 26950
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 1952
+    },
+    {
+      "pair_id": "p5v3-120-19",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-19-high-3",
+          "offset_ms": 11525
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-19-medium-3",
+          "offset_ms": 12474
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-19-high-1",
+          "offset_ms": 12626
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-19-medium-4",
+          "offset_ms": 13953
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-19-low-2",
+          "offset_ms": 14034
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-19-low-1",
+          "offset_ms": 17801
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-19-low-3",
+          "offset_ms": 20034
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-19-high-2",
+          "offset_ms": 20070
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-19-medium-2",
+          "offset_ms": 23636
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-19-medium-1",
+          "offset_ms": 24801
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-19-low-4",
+          "offset_ms": 26375
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-19-high-4",
+          "offset_ms": 26377
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3277
+    },
+    {
+      "pair_id": "p5v3-120-10",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-10-high-3",
+          "offset_ms": 12163
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-10-medium-4",
+          "offset_ms": 12172
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-10-low-2",
+          "offset_ms": 12596
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-10-high-1",
+          "offset_ms": 13373
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-10-medium-2",
+          "offset_ms": 16262
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-10-medium-3",
+          "offset_ms": 16595
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-10-high-4",
+          "offset_ms": 18119
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-10-low-3",
+          "offset_ms": 19947
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-10-low-1",
+          "offset_ms": 20012
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-10-medium-1",
+          "offset_ms": 22145
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-10-low-4",
+          "offset_ms": 23708
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-10-high-2",
+          "offset_ms": 24672
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2564
+    },
+    {
+      "pair_id": "p5v3-180-27",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-27-medium-1",
+          "offset_ms": 14553
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-27-high-1",
+          "offset_ms": 15519
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-27-low-1",
+          "offset_ms": 15669
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-27-low-3",
+          "offset_ms": 17672
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-27-low-2",
+          "offset_ms": 20827
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-27-medium-2",
+          "offset_ms": 21089
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-27-high-2",
+          "offset_ms": 22795
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-27-low-4",
+          "offset_ms": 22821
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-27-high-3",
+          "offset_ms": 25772
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-27-medium-4",
+          "offset_ms": 26106
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-27-medium-3",
+          "offset_ms": 26731
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-27-high-4",
+          "offset_ms": 27341
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 1194
+    },
+    {
+      "pair_id": "p5v3-180-16",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-16-low-2",
+          "offset_ms": 11078
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-16-high-2",
+          "offset_ms": 14773
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-16-low-1",
+          "offset_ms": 16213
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-16-high-4",
+          "offset_ms": 17407
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-16-low-3",
+          "offset_ms": 17878
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-16-low-4",
+          "offset_ms": 18514
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-16-medium-2",
+          "offset_ms": 20110
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-16-high-1",
+          "offset_ms": 22460
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-16-high-3",
+          "offset_ms": 25514
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-16-medium-4",
+          "offset_ms": 26797
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-16-medium-1",
+          "offset_ms": 26814
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-16-medium-3",
+          "offset_ms": 27755
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2377
+    },
+    {
+      "pair_id": "p5v3-120-12",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-12-medium-4",
+          "offset_ms": 10503
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-12-low-4",
+          "offset_ms": 10701
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-12-medium-3",
+          "offset_ms": 13166
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-12-high-4",
+          "offset_ms": 15195
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-12-low-2",
+          "offset_ms": 16082
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-12-low-3",
+          "offset_ms": 16179
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-12-high-2",
+          "offset_ms": 18164
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-12-high-1",
+          "offset_ms": 18963
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-12-medium-2",
+          "offset_ms": 19938
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-12-low-1",
+          "offset_ms": 25993
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-12-high-3",
+          "offset_ms": 27497
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-12-medium-1",
+          "offset_ms": 27729
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3421
+    },
+    {
+      "pair_id": "p5v3-180-18",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-18-low-4",
+          "offset_ms": 11562
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-18-low-2",
+          "offset_ms": 12541
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-18-high-1",
+          "offset_ms": 13678
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-18-medium-4",
+          "offset_ms": 15371
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-18-high-3",
+          "offset_ms": 16342
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-18-high-2",
+          "offset_ms": 16741
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-18-low-1",
+          "offset_ms": 19653
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-18-medium-2",
+          "offset_ms": 21402
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-18-low-3",
+          "offset_ms": 22271
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-18-medium-1",
+          "offset_ms": 23305
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-18-medium-3",
+          "offset_ms": 23640
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-18-high-4",
+          "offset_ms": 27279
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3083
+    },
+    {
+      "pair_id": "p5v3-180-19",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-19-medium-2",
+          "offset_ms": 11904
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-19-low-1",
+          "offset_ms": 13006
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-19-medium-3",
+          "offset_ms": 14037
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-19-high-3",
+          "offset_ms": 14387
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-19-high-4",
+          "offset_ms": 16355
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-19-low-2",
+          "offset_ms": 17047
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-19-high-1",
+          "offset_ms": 19723
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-19-medium-1",
+          "offset_ms": 20019
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-19-low-4",
+          "offset_ms": 21885
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-19-medium-4",
+          "offset_ms": 21964
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-19-high-2",
+          "offset_ms": 25545
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-19-low-3",
+          "offset_ms": 27689
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 419
+    },
+    {
+      "pair_id": "p5v3-180-02",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-02-medium-1",
+          "offset_ms": 12218
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-02-low-2",
+          "offset_ms": 12589
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-02-high-3",
+          "offset_ms": 13111
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-02-high-1",
+          "offset_ms": 13207
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-02-low-3",
+          "offset_ms": 14422
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-02-medium-4",
+          "offset_ms": 16135
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-02-low-4",
+          "offset_ms": 16489
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-02-medium-2",
+          "offset_ms": 17283
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-02-medium-3",
+          "offset_ms": 18475
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-02-low-1",
+          "offset_ms": 21649
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-02-high-4",
+          "offset_ms": 22862
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-02-high-2",
+          "offset_ms": 23893
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2722
+    },
+    {
+      "pair_id": "p5v3-120-17",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-17-low-1",
+          "offset_ms": 15670
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-17-low-2",
+          "offset_ms": 20309
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-17-low-3",
+          "offset_ms": 20887
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-17-high-2",
+          "offset_ms": 23164
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-17-high-1",
+          "offset_ms": 24459
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-17-high-3",
+          "offset_ms": 24501
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-17-high-4",
+          "offset_ms": 24611
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-17-medium-4",
+          "offset_ms": 24746
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-17-medium-1",
+          "offset_ms": 25429
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-17-low-4",
+          "offset_ms": 26982
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-17-medium-3",
+          "offset_ms": 27528
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-17-medium-2",
+          "offset_ms": 27661
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3399
+    },
+    {
+      "pair_id": "p5v3-180-09",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-09-medium-3",
+          "offset_ms": 10942
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-09-medium-1",
+          "offset_ms": 13541
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-09-low-1",
+          "offset_ms": 13720
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-09-high-4",
+          "offset_ms": 13790
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-09-low-2",
+          "offset_ms": 14475
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-09-low-4",
+          "offset_ms": 15887
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-09-medium-4",
+          "offset_ms": 16383
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-09-low-3",
+          "offset_ms": 16649
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-09-high-1",
+          "offset_ms": 16730
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-09-medium-2",
+          "offset_ms": 21021
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-09-high-2",
+          "offset_ms": 23995
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-09-high-3",
+          "offset_ms": 24732
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 246
+    },
+    {
+      "pair_id": "p5v3-180-30",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-30-high-3",
+          "offset_ms": 11316
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-30-high-2",
+          "offset_ms": 12688
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-30-low-3",
+          "offset_ms": 14963
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-30-low-2",
+          "offset_ms": 15169
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-30-high-1",
+          "offset_ms": 18020
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-30-medium-2",
+          "offset_ms": 18412
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-30-medium-1",
+          "offset_ms": 23166
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-30-low-1",
+          "offset_ms": 27038
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-30-medium-4",
+          "offset_ms": 27090
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-30-high-4",
+          "offset_ms": 27316
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-30-medium-3",
+          "offset_ms": 27345
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-30-low-4",
+          "offset_ms": 27511
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2774
+    },
+    {
+      "pair_id": "p5v3-180-04",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-04-medium-4",
+          "offset_ms": 15058
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-04-low-3",
+          "offset_ms": 15705
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-04-low-1",
+          "offset_ms": 18482
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-04-high-1",
+          "offset_ms": 21051
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-04-low-2",
+          "offset_ms": 21352
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-04-high-2",
+          "offset_ms": 22291
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-04-low-4",
+          "offset_ms": 23877
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-04-medium-2",
+          "offset_ms": 25003
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-04-medium-1",
+          "offset_ms": 25257
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-04-high-4",
+          "offset_ms": 26165
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-04-medium-3",
+          "offset_ms": 26545
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-04-high-3",
+          "offset_ms": 26660
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3259
+    },
+    {
+      "pair_id": "p5v3-120-20",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-20-medium-2",
+          "offset_ms": 10095
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-20-low-1",
+          "offset_ms": 10693
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-20-low-3",
+          "offset_ms": 14327
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-20-medium-4",
+          "offset_ms": 16091
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-20-medium-1",
+          "offset_ms": 16187
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-20-low-4",
+          "offset_ms": 16587
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-20-high-3",
+          "offset_ms": 17687
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-20-high-2",
+          "offset_ms": 18780
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-20-high-4",
+          "offset_ms": 20106
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-20-medium-3",
+          "offset_ms": 23470
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-20-low-2",
+          "offset_ms": 24397
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-20-high-1",
+          "offset_ms": 26647
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3390
+    },
+    {
+      "pair_id": "p5v3-180-13",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-13-medium-2",
+          "offset_ms": 10991
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-13-high-3",
+          "offset_ms": 11746
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-13-high-2",
+          "offset_ms": 12713
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-13-medium-3",
+          "offset_ms": 15238
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-13-high-4",
+          "offset_ms": 17367
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-13-medium-1",
+          "offset_ms": 17883
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-13-medium-4",
+          "offset_ms": 20606
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-13-low-4",
+          "offset_ms": 21750
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-13-high-1",
+          "offset_ms": 21895
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-13-low-3",
+          "offset_ms": 22240
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-13-low-1",
+          "offset_ms": 22309
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-13-low-2",
+          "offset_ms": 26047
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3442
+    },
+    {
+      "pair_id": "p5v3-120-29",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-29-high-1",
+          "offset_ms": 11431
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-29-low-3",
+          "offset_ms": 12509
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-29-medium-4",
+          "offset_ms": 14570
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-29-high-3",
+          "offset_ms": 15327
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-29-medium-1",
+          "offset_ms": 15920
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-29-high-4",
+          "offset_ms": 16388
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-29-low-4",
+          "offset_ms": 18477
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-29-low-2",
+          "offset_ms": 18491
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-29-low-1",
+          "offset_ms": 22124
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-29-medium-2",
+          "offset_ms": 24051
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-29-high-2",
+          "offset_ms": 24705
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-29-medium-3",
+          "offset_ms": 26226
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 762
+    },
+    {
+      "pair_id": "p5v3-120-03",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-03-high-2",
+          "offset_ms": 10289
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-03-low-4",
+          "offset_ms": 12916
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-03-high-4",
+          "offset_ms": 13878
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-03-medium-3",
+          "offset_ms": 16237
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-03-low-3",
+          "offset_ms": 17469
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-03-medium-1",
+          "offset_ms": 18587
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-03-high-1",
+          "offset_ms": 19232
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-03-medium-2",
+          "offset_ms": 20332
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-03-high-3",
+          "offset_ms": 22295
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-03-medium-4",
+          "offset_ms": 23487
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-03-low-2",
+          "offset_ms": 24777
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-03-low-1",
+          "offset_ms": 26998
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 1427
+    },
+    {
+      "pair_id": "p5v3-180-06",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-06-high-1",
+          "offset_ms": 11817
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-06-medium-2",
+          "offset_ms": 15505
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-06-high-2",
+          "offset_ms": 17213
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-06-medium-4",
+          "offset_ms": 18881
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-06-low-1",
+          "offset_ms": 19511
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-06-medium-1",
+          "offset_ms": 20847
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-06-medium-3",
+          "offset_ms": 21630
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-06-low-4",
+          "offset_ms": 25317
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-06-low-2",
+          "offset_ms": 26091
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-06-high-3",
+          "offset_ms": 27218
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-06-low-3",
+          "offset_ms": 27414
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-06-high-4",
+          "offset_ms": 27744
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 1614
+    },
+    {
+      "pair_id": "p5v3-180-23",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-23-low-1",
+          "offset_ms": 10006
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-23-high-3",
+          "offset_ms": 14070
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-23-high-1",
+          "offset_ms": 14558
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-23-medium-3",
+          "offset_ms": 16428
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-23-medium-1",
+          "offset_ms": 16794
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-23-low-3",
+          "offset_ms": 17626
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-23-low-2",
+          "offset_ms": 18792
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-23-medium-4",
+          "offset_ms": 19964
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-23-high-4",
+          "offset_ms": 21860
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-23-medium-2",
+          "offset_ms": 23335
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-23-low-4",
+          "offset_ms": 24652
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-23-high-2",
+          "offset_ms": 25311
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3511
+    },
+    {
+      "pair_id": "p5v3-120-01",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-01-medium-3",
+          "offset_ms": 10896
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-01-low-4",
+          "offset_ms": 11598
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-01-low-2",
+          "offset_ms": 13257
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-01-low-3",
+          "offset_ms": 15179
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-01-medium-1",
+          "offset_ms": 17710
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-01-medium-2",
+          "offset_ms": 18705
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-01-high-2",
+          "offset_ms": 21251
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-01-medium-4",
+          "offset_ms": 22951
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-01-high-4",
+          "offset_ms": 23301
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-01-high-1",
+          "offset_ms": 25314
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-01-high-3",
+          "offset_ms": 25519
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-01-low-1",
+          "offset_ms": 25858
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2669
+    },
+    {
+      "pair_id": "p5v3-180-17",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-17-high-4",
+          "offset_ms": 12428
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-17-low-2",
+          "offset_ms": 12907
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-17-low-1",
+          "offset_ms": 13341
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-17-low-3",
+          "offset_ms": 13549
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-17-high-1",
+          "offset_ms": 16127
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-17-medium-4",
+          "offset_ms": 16735
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-17-high-3",
+          "offset_ms": 18010
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-17-medium-2",
+          "offset_ms": 20327
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-17-medium-3",
+          "offset_ms": 21316
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-17-high-2",
+          "offset_ms": 24817
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-17-low-4",
+          "offset_ms": 25103
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-17-medium-1",
+          "offset_ms": 27400
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 596
+    },
+    {
+      "pair_id": "p5v3-120-21",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-21-low-4",
+          "offset_ms": 10400
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-21-medium-4",
+          "offset_ms": 11149
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-21-high-1",
+          "offset_ms": 13513
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-21-high-2",
+          "offset_ms": 15218
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-21-medium-3",
+          "offset_ms": 17789
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-21-low-3",
+          "offset_ms": 17970
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-21-medium-1",
+          "offset_ms": 21356
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-21-high-3",
+          "offset_ms": 21423
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-21-low-2",
+          "offset_ms": 23128
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-21-low-1",
+          "offset_ms": 25833
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-21-medium-2",
+          "offset_ms": 26633
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-21-high-4",
+          "offset_ms": 27503
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 838
+    },
+    {
+      "pair_id": "p5v3-180-28",
+      "budget_cpm": 180,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-28-low-4",
+          "offset_ms": 10098
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-28-high-3",
+          "offset_ms": 11376
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-28-high-2",
+          "offset_ms": 11478
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-28-high-1",
+          "offset_ms": 12028
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-28-medium-3",
+          "offset_ms": 19677
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-28-low-3",
+          "offset_ms": 20660
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-28-low-2",
+          "offset_ms": 20831
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-28-low-1",
+          "offset_ms": 21467
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-28-medium-2",
+          "offset_ms": 21666
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-28-high-4",
+          "offset_ms": 24568
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-28-medium-1",
+          "offset_ms": 26630
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-28-medium-4",
+          "offset_ms": 27562
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 853
+    },
+    {
+      "pair_id": "p5v3-180-03",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-03-high-4",
+          "offset_ms": 10170
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-03-low-4",
+          "offset_ms": 12034
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-03-low-2",
+          "offset_ms": 12870
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-03-high-1",
+          "offset_ms": 13805
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-03-medium-4",
+          "offset_ms": 18212
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-03-high-2",
+          "offset_ms": 20842
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-03-medium-1",
+          "offset_ms": 21839
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-03-high-3",
+          "offset_ms": 21921
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-03-low-1",
+          "offset_ms": 25776
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-03-medium-2",
+          "offset_ms": 26548
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-03-medium-3",
+          "offset_ms": 26643
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-03-low-3",
+          "offset_ms": 27993
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 1079
+    },
+    {
+      "pair_id": "p5v3-120-06",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-06-high-1",
+          "offset_ms": 13265
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-06-low-1",
+          "offset_ms": 14668
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-06-medium-1",
+          "offset_ms": 17297
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-06-medium-4",
+          "offset_ms": 18897
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-06-low-2",
+          "offset_ms": 19424
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-06-medium-2",
+          "offset_ms": 20772
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-06-high-4",
+          "offset_ms": 21175
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-06-high-2",
+          "offset_ms": 21263
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-06-low-3",
+          "offset_ms": 21880
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-06-medium-3",
+          "offset_ms": 22570
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-06-high-3",
+          "offset_ms": 22671
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-06-low-4",
+          "offset_ms": 24931
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2758
+    },
+    {
+      "pair_id": "p5v3-120-22",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-22-medium-3",
+          "offset_ms": 11389
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-22-high-3",
+          "offset_ms": 11518
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-22-low-4",
+          "offset_ms": 12581
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-22-low-2",
+          "offset_ms": 14216
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-22-high-2",
+          "offset_ms": 15413
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-22-low-1",
+          "offset_ms": 16479
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-22-high-4",
+          "offset_ms": 16629
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-22-medium-4",
+          "offset_ms": 19966
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-22-medium-2",
+          "offset_ms": 22264
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-22-medium-1",
+          "offset_ms": 22843
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-22-high-1",
+          "offset_ms": 25267
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-22-low-3",
+          "offset_ms": 26042
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 3539
+    },
+    {
+      "pair_id": "p5v3-120-15",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-15-medium-4",
+          "offset_ms": 10030
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-15-high-3",
+          "offset_ms": 10171
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-15-high-2",
+          "offset_ms": 12975
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-15-low-1",
+          "offset_ms": 14157
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-15-low-4",
+          "offset_ms": 15187
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-15-low-3",
+          "offset_ms": 15527
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-15-medium-3",
+          "offset_ms": 17963
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-15-low-2",
+          "offset_ms": 20640
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-15-high-4",
+          "offset_ms": 22218
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-15-high-1",
+          "offset_ms": 24440
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-15-medium-2",
+          "offset_ms": 24755
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-15-medium-1",
+          "offset_ms": 26377
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 1371
+    },
+    {
+      "pair_id": "p5v3-180-14",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-14-low-3",
+          "offset_ms": 10015
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-14-low-2",
+          "offset_ms": 11682
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-14-medium-1",
+          "offset_ms": 12154
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-14-medium-4",
+          "offset_ms": 13294
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-14-low-4",
+          "offset_ms": 14506
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-14-medium-3",
+          "offset_ms": 14748
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-14-high-3",
+          "offset_ms": 15339
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-14-medium-2",
+          "offset_ms": 15510
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-14-high-1",
+          "offset_ms": 19917
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-14-low-1",
+          "offset_ms": 21912
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-14-high-4",
+          "offset_ms": 26915
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-14-high-2",
+          "offset_ms": 26936
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 1265
+    },
+    {
+      "pair_id": "p5v3-180-12",
+      "budget_cpm": 180,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-12-medium-1",
+          "offset_ms": 10517
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-180-12-high-3",
+          "offset_ms": 12182
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-180-12-low-3",
+          "offset_ms": 13154
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-180-12-low-4",
+          "offset_ms": 15579
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-12-medium-3",
+          "offset_ms": 15924
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-180-12-high-2",
+          "offset_ms": 17423
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-180-12-high-4",
+          "offset_ms": 18269
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-12-medium-2",
+          "offset_ms": 19066
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-180-12-low-1",
+          "offset_ms": 23658
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-180-12-medium-4",
+          "offset_ms": 25462
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-180-12-low-2",
+          "offset_ms": 25944
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-180-12-high-1",
+          "offset_ms": 27858
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 686
+    },
+    {
+      "pair_id": "p5v3-120-13",
+      "budget_cpm": 120,
+      "order": [
+        "PeriodicUniform",
+        "Adaptive"
+      ],
+      "events": [
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-13-high-1",
+          "offset_ms": 12581
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-13-low-2",
+          "offset_ms": 15730
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-13-medium-3",
+          "offset_ms": 17076
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-13-medium-1",
+          "offset_ms": 18374
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-13-low-3",
+          "offset_ms": 18748
+        },
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-13-high-2",
+          "offset_ms": 20589
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-13-medium-2",
+          "offset_ms": 20980
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-13-low-1",
+          "offset_ms": 21476
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-13-low-4",
+          "offset_ms": 22301
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-13-high-4",
+          "offset_ms": 23299
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-13-medium-4",
+          "offset_ms": 24692
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-13-high-3",
+          "offset_ms": 27986
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 2404
+    },
+    {
+      "pair_id": "p5v3-120-30",
+      "budget_cpm": 120,
+      "order": [
+        "Adaptive",
+        "PeriodicUniform"
+      ],
+      "events": [
+        {
+          "slot": "high-2",
+          "criticality": "High",
+          "event_id": "p5v3-120-30-high-2",
+          "offset_ms": 12314
+        },
+        {
+          "slot": "medium-4",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-30-medium-4",
+          "offset_ms": 13271
+        },
+        {
+          "slot": "low-4",
+          "criticality": "Low",
+          "event_id": "p5v3-120-30-low-4",
+          "offset_ms": 13957
+        },
+        {
+          "slot": "low-3",
+          "criticality": "Low",
+          "event_id": "p5v3-120-30-low-3",
+          "offset_ms": 14366
+        },
+        {
+          "slot": "high-4",
+          "criticality": "High",
+          "event_id": "p5v3-120-30-high-4",
+          "offset_ms": 15896
+        },
+        {
+          "slot": "medium-2",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-30-medium-2",
+          "offset_ms": 16267
+        },
+        {
+          "slot": "low-1",
+          "criticality": "Low",
+          "event_id": "p5v3-120-30-low-1",
+          "offset_ms": 19192
+        },
+        {
+          "slot": "high-1",
+          "criticality": "High",
+          "event_id": "p5v3-120-30-high-1",
+          "offset_ms": 20593
+        },
+        {
+          "slot": "low-2",
+          "criticality": "Low",
+          "event_id": "p5v3-120-30-low-2",
+          "offset_ms": 21755
+        },
+        {
+          "slot": "high-3",
+          "criticality": "High",
+          "event_id": "p5v3-120-30-high-3",
+          "offset_ms": 23379
+        },
+        {
+          "slot": "medium-1",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-30-medium-1",
+          "offset_ms": 25403
+        },
+        {
+          "slot": "medium-3",
+          "criticality": "Medium",
+          "event_id": "p5v3-120-30-medium-3",
+          "offset_ms": 25783
+        }
+      ],
+      "duration_s": 72,
+      "warmup_ms": 927
+    }
+  ]
+}
