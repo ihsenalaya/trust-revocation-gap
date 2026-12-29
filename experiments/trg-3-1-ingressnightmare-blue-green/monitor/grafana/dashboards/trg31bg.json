@@ -1,0 +1,1725 @@
+{
+  "uid": "trg31-bg",
+  "title": "TRG Blue-Green · Protection et continuité",
+  "tags": [
+    "TRG",
+    "3.1"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "utc",
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Collecte et fraîcheur · contrôle préalable",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Scrape disponible",
+      "description": "Contrôler aussi les cibles attendues. Une cible disparue peut ne plus être affichée.",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "up{job=~\"trg31-bg-.*\"}",
+          "legendFormat": "{{job}} · {{instance}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Agent en activité",
+      "description": "Indique le dernier cycle complet. Aucune preuve d’application par paquet.",
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_agent_up",
+          "legendFormat": "{{nodename}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Watch de l’ancre",
+      "description": "Flux établi. Un watch connecté ne garantit pas la fraîcheur de chaque événement.",
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_watch_up",
+          "legendFormat": "{{nodename}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 4
+    },
+    {
+      "type": "row",
+      "title": "Agent Blue · en direct après un futur déploiement",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 1
+      },
+      "id": 5
+    },
+    {
+      "type": "timeseries",
+      "title": "Pods par phase",
+      "description": "Initial inclut la garde au démarrage. En R, la phase est hypothétique.",
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (phase) (trg31_bg_pods)",
+          "legendFormat": "{{phase}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 6
+    },
+    {
+      "type": "timeseries",
+      "title": "Bail avant retrait",
+      "description": "Autorisation générale. La fenêtre sélective a sa propre échéance.",
+      "gridPos": {
+        "x": 8,
+        "y": 7,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_agent_lease_seconds and (trg31_agent_allowed_pods > 0)",
+          "legendFormat": "{{nodename}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 7
+    },
+    {
+      "type": "timeseries",
+      "title": "Dernière activation locale",
+      "description": "T2 haut moins T1 au dernier retrait mesuré. Aucun délai inter-nœuds ici.",
+      "gridPos": {
+        "x": 16,
+        "y": 7,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_channel_to_activation_seconds",
+          "legendFormat": "{{nodename}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 8
+    },
+    {
+      "type": "timeseries",
+      "title": "Paquets du webhook",
+      "description": "Sur Blue, port local 8443. would_drop est une simulation en R.",
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (direction,outcome) (rate(trg31_bg_packets_total{path=\"webhook\"}[1m]))",
+          "legendFormat": "{{direction}} · {{outcome}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 9
+    },
+    {
+      "type": "timeseries",
+      "title": "Rejets réels après retrait",
+      "description": "Rejets effectifs de la garde E, toutes directions.",
+      "gridPos": {
+        "x": 8,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (path,phase) (rate(trg31_bg_packets_total{outcome=\"dropped\",phase!=\"initial\"}[1m]))",
+          "legendFormat": "{{path}} · {{phase}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 10
+    },
+    {
+      "type": "timeseries",
+      "title": "Trafic applicatif pendant le drainage",
+      "description": "Débit de paquets. Les réponses HTTPS complètes exigent un témoin indépendant.",
+      "gridPos": {
+        "x": 16,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (path,outcome) (rate(trg31_bg_packets_total{path=~\"proxy|backend\",phase=\"selective\"}[1m]))",
+          "legendFormat": "{{path}} · {{outcome}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 11
+    },
+    {
+      "type": "timeseries",
+      "title": "Observations par seconde",
+      "description": "Les observations de refus et d’erreur peuvent se recouvrir.",
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (result) (rate(trg31_agent_events_total[1m]))",
+          "legendFormat": "{{result}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 12
+    },
+    {
+      "type": "timeseries",
+      "title": "Pods restant dans le cycle",
+      "description": "La file de l’agent ne mesure pas la file du contrôleur.",
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_agent_queue_depth",
+          "legendFormat": "{{nodename}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 13
+    },
+    {
+      "type": "row",
+      "title": "Futur export Kubernetes · fichiers du dernier essai traité",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 24,
+        "h": 1
+      },
+      "id": 14
+    },
+    {
+      "type": "stat",
+      "title": "Écritures d’ancre",
+      "description": "Nombre d’événements de validation reçus. Une écriture n’atteste aucun rejet.",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_file_commits",
+          "legendFormat": "{{arm}} · {{side}} · {{result}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 15
+    },
+    {
+      "type": "stat",
+      "title": "Décisions d’admission",
+      "description": "Les requêtes absentes ou mal formées ne peuvent être déduites de ce fichier.",
+      "gridPos": {
+        "x": 8,
+        "y": 32,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_file_admissions",
+          "legendFormat": "{{arm}} · {{result}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 16
+    },
+    {
+      "type": "stat",
+      "title": "Rapprochement des Pods Blue",
+      "description": "Le dénominateur est l’ensemble des UID observés et non l’inventaire réel.",
+      "gridPos": {
+        "x": 16,
+        "y": 32,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_file_blue_pods",
+          "legendFormat": "{{arm}} · observés",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "B",
+          "expr": "trg31_bg_file_matching_pods",
+          "legendFormat": "{{arm}} · {{action}} · rapprochés",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 17
+    },
+    {
+      "type": "timeseries",
+      "title": "Largeur de l’intervalle T0",
+      "description": "Appel d’écriture vu du contrôleur. Aucune soustraction de deux horloges de nœuds différents.",
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_file_commit_width_seconds",
+          "legendFormat": "{{arm}} · {{action}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 18
+    },
+    {
+      "type": "timeseries",
+      "title": "Pire délai local T1 → T2",
+      "description": "Maxima distincts des bornes parmi les Pods rapprochés. Ce délai ne mesure pas T0 → T4.",
+      "gridPos": {
+        "x": 8,
+        "y": 37,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_file_agent_delay_seconds",
+          "legendFormat": "{{arm}} · {{action}} · {{bound}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 19
+    },
+    {
+      "type": "timeseries",
+      "title": "Âge des fichiers",
+      "description": "Temps depuis la publication du fichier. Aucune indication de l’âge réel du retrait.",
+      "gridPos": {
+        "x": 16,
+        "y": 37,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "time() - node_textfile_mtime_seconds{job=\"trg31-bg-export\",file=~\"(.*/)?trg31-(local|cluster)[.]prom\"}",
+          "legendFormat": "{{file}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 20
+    },
+    {
+      "type": "row",
+      "title": "Banc local HTTPS · export facultatif, hors Kubernetes",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 24,
+        "h": 1
+      },
+      "id": 21
+    },
+    {
+      "type": "stat",
+      "title": "Verdict du vérificateur de trafic",
+      "description": "Le mode fault est un contrôle négatif intentionnel.",
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_loop_verdict",
+          "legendFormat": "{{mode}} · {{verdict}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 22
+    },
+    {
+      "type": "stat",
+      "title": "Contrôle local complémentaire",
+      "description": "1 uniquement si le contrôle local est conforme. Indépendant du verdict gelé.",
+      "gridPos": {
+        "x": 8,
+        "y": 46,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_loop_strict_ok",
+          "legendFormat": "{{mode}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 23
+    },
+    {
+      "type": "timeseries",
+      "title": "Interruption maximale",
+      "description": "Plus grand écart entre les succès principaux, bords de fenêtre compris.",
+      "gridPos": {
+        "x": 16,
+        "y": 46,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_loop_max_gap_seconds",
+          "legendFormat": "{{mode}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 24
+    },
+    {
+      "type": "stat",
+      "title": "Requêtes prévues",
+      "description": "main regroupe nouvelles connexions et connexions réutilisées.",
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_loop_requests{client=~\"main|witness\"}",
+          "legendFormat": "{{mode}} · {{client}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 25
+    },
+    {
+      "type": "stat",
+      "title": "Requêtes en défaut",
+      "description": "Le mode fault conserve la requête volontairement en échec.",
+      "gridPos": {
+        "x": 8,
+        "y": 54,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_loop_failures{client=~\"main|witness\"}",
+          "legendFormat": "{{mode}} · {{client}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 26
+    },
+    {
+      "type": "timeseries",
+      "title": "Latence des succès",
+      "description": "Depuis l’instant planifié. Percentiles empiriques et maximum des requêtes principales réussies.",
+      "gridPos": {
+        "x": 16,
+        "y": 54,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_loop_latency_seconds{client=\"main\"}",
+          "legendFormat": "{{mode}} · {{stat}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 27
+    },
+    {
+      "type": "timeseries",
+      "title": "Disponibilité du trafic principal",
+      "description": "Proportion de succès parmi les appels programmés. Hors sondes témoins et flux longs.",
+      "gridPos": {
+        "x": 0,
+        "y": 62,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "1 - trg31_bg_loop_failures{client=\"main\"} / (trg31_bg_loop_requests{client=\"main\"} > 0)",
+          "legendFormat": "{{mode}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 28
+    },
+    {
+      "type": "timeseries",
+      "title": "Durée de la condition",
+      "description": "Contrôle local uniquement. Les durées diffèrent selon le scénario.",
+      "gridPos": {
+        "x": 12,
+        "y": 62,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_loop_duration_seconds",
+          "legendFormat": "{{mode}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 29
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU local par processus",
+      "description": "Secondes CPU de toute la condition locale. Les durées de contrôle peuvent différer.",
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_loop_cpu_seconds",
+          "legendFormat": "{{mode}} · {{process}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 30
+    },
+    {
+      "type": "timeseries",
+      "title": "Pic résident local",
+      "description": "Pic individuel, sans simultanéité supposée.",
+      "gridPos": {
+        "x": 12,
+        "y": 70,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_bg_loop_peak_rss_bytes",
+          "legendFormat": "{{mode}} · {{process}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 31
+    },
+    {
+      "type": "row",
+      "title": "Consommation Kubernetes · cible cAdvisor facultative",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 78,
+        "w": 24,
+        "h": 1
+      },
+      "id": 32
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU consommé",
+      "description": "Secondes CPU par seconde sur une minute.",
+      "gridPos": {
+        "x": 0,
+        "y": 79,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (instance,namespace,pod,container) (rate(container_cpu_usage_seconds_total{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"}[1m]))",
+          "legendFormat": "{{namespace}} / {{pod}} · {{container}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cores",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 33
+    },
+    {
+      "type": "timeseries",
+      "title": "Quota CPU",
+      "description": "Rapport quota sur période. Une limite absente ou non positive supprime le ratio. Ne pas interpréter une série absente comme zéro.",
+      "gridPos": {
+        "x": 8,
+        "y": 79,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "max by (instance,namespace,pod,container) (container_spec_cpu_quota{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"} > 0) / max by (instance,namespace,pod,container) (container_spec_cpu_period{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"} > 0)",
+          "legendFormat": "{{namespace}} / {{pod}} · {{container}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cores",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 34
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU sur quota",
+      "description": "Une limite absente ou non positive supprime le ratio. Ne pas interpréter une série absente comme zéro.",
+      "gridPos": {
+        "x": 16,
+        "y": 79,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "(sum by (instance,namespace,pod,container) (rate(container_cpu_usage_seconds_total{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"}[1m]))) / (max by (instance,namespace,pod,container) (container_spec_cpu_quota{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"} > 0) / max by (instance,namespace,pod,container) (container_spec_cpu_period{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"} > 0))",
+          "legendFormat": "{{namespace}} / {{pod}} · {{container}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 35
+    },
+    {
+      "type": "timeseries",
+      "title": "Mémoire active",
+      "description": "Working set observé par conteneur.",
+      "gridPos": {
+        "x": 0,
+        "y": 87,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "max by (instance,namespace,pod,container) (container_memory_working_set_bytes{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"})",
+          "legendFormat": "{{namespace}} / {{pod}} · {{container}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 36
+    },
+    {
+      "type": "timeseries",
+      "title": "Plafond mémoire",
+      "description": "Vérifier la représentation des valeurs illimitées.",
+      "gridPos": {
+        "x": 8,
+        "y": 87,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "max by (instance,namespace,pod,container) (container_spec_memory_limit_bytes{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"} > 0)",
+          "legendFormat": "{{namespace}} / {{pod}} · {{container}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 37
+    },
+    {
+      "type": "timeseries",
+      "title": "Mémoire sur plafond",
+      "description": "Une limite absente ou non positive supprime le ratio. Ne pas interpréter une série absente comme zéro.",
+      "gridPos": {
+        "x": 16,
+        "y": 87,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "(max by (instance,namespace,pod,container) (container_memory_working_set_bytes{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"})) / (max by (instance,namespace,pod,container) (container_spec_memory_limit_bytes{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"} > 0))",
+          "legendFormat": "{{namespace}} / {{pod}} · {{container}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 38
+    },
+    {
+      "type": "timeseries",
+      "title": "Débit reçu",
+      "description": "Trafic du Pod, interfaces agrégées. Aucun lien individuel avec les rejets.",
+      "gridPos": {
+        "x": 0,
+        "y": 95,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (namespace,pod) (rate(container_network_receive_bytes_total{job=\"trg31-bg-cadvisor\",pod!=\"\"}[1m]))",
+          "legendFormat": "{{namespace}} / {{pod}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 39
+    },
+    {
+      "type": "timeseries",
+      "title": "Débit émis",
+      "description": "Trafic du Pod, interfaces agrégées. Aucun lien individuel avec les rejets.",
+      "gridPos": {
+        "x": 12,
+        "y": 95,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-bg-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-bg-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (namespace,pod) (rate(container_network_transmit_bytes_total{job=\"trg31-bg-cadvisor\",pod!=\"\"}[1m]))",
+          "legendFormat": "{{namespace}} / {{pod}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 40
+    }
+  ]
+}
