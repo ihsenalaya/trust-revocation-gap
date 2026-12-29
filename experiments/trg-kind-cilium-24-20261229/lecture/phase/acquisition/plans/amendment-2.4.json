@@ -1,0 +1,77 @@
+{
+  "version": "2.4-kind",
+  "previous_sha256": "4dd0be4577c777a4eb1dd95a743eb2d54b43efa9a6f60afd3d2dba35f72a9d69",
+  "parent_commit": "4690c29daf84df2782d2222ed4fb64e68ce51712",
+  "journal_sha256": "db764b487671ed0be2f491040227a94dd389706a49b33c32d40b13213d242b30",
+  "environment": {
+    "desktop_build": "4.103.0.249122",
+    "engine": "29.10.2",
+    "role": "required_before_admission",
+    "python": "3.12.16",
+    "cryptography": "48.0.1",
+    "kind": "0.31.0",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "node": "v1.35.0",
+    "cilium": "1.20.6",
+    "hubble": "1.20.6",
+    "initial_desktop_build": "4.82.0.233772",
+    "initial_engine": "29.6.1",
+    "identity": [
+      "c4e116909183844038b56f0d2968626e92cd8772e83d20be9d8b17d464adc99b",
+      "1863cd0cdc9dab3a97202c7708e728d99f8d792d4e4e958471940682d5f27e7e",
+      "790ffaae92230fb6ecc45e129f275cb226054a7342f11a543fe68bb872065ad7",
+      "3b50564911ff1a8968c94a99d43e416e7d0f964e618381320f2cc5db63630f42"
+    ],
+    "backups": {
+      "kindnet": {
+        "files": 3342,
+        "manifest": "0ed6c2a180dcf6149907cd13b4020f1f73c68f5cc28fd2031239ddc4182d3b51",
+        "verified": true
+      },
+      "pilot": {
+        "files": 3368,
+        "manifest": "2ecb4c88bd6fc22fa98d3adaaf4e1193db95f748cf85a2257c95f68017250dde",
+        "verified": true
+      }
+    }
+  },
+  "clock": {
+    "period_ns": 250000000,
+    "readings": 481,
+    "span_max_ns": 5000000
+  },
+  "phase": "acquisition",
+  "instrumental_gate": "5ec5872d049e9c431a786a4a561b26c44b297813ab5c9e81f205ad75f9d65733",
+  "plan": "Fresh pilots 01 then 04 require positive native replays. Then exactly 40 main slots in original order.",
+  "scope": "Strict protocol and phase key. Only the new suffix is eligible. Frozen prefix including 2.3 scientific failure is immutable.",
+  "binding": "Pod namespace/name/UID/RV, node/IP/container and CEP owner UID, CEP RV/node/IP, local ID, CNI attachment, identity, agent readiness and continuous watches. Stable adjacent samples only.",
+  "policy": "Exact UID, RV, selectors, origin labels, two opposite default-deny directions only. Realized revision equals repository, host-only allowance, corresponding target and source identities. No competing rule.",
+  "bracket": {
+    "margin_ns": 5000000,
+    "max_outer_ns": 20000000000,
+    "consecutive": true
+  },
+  "network": "TCP IPv4 8080, four flows, five initial successes, 250 ms/180 ms, gap 500 ms, 60s. Unique independent Hubble ingress verdicts, five consecutive denials or five matching control transmissions. UID and RV withdrawal then five successes per flow in 15s.",
+  "classes": [
+    "direct",
+    "indirect_attributed",
+    "indeterminate"
+  ],
+  "refusals": "Any ambiguous origin, stale UID, conflicting or missing evidence, unsupported tuple or lifecycle break prevents attribution. Do not assign a UID to unlabelled packets.",
+  "baseline": "Positive isolated measurement with untargeted witness, two health probes, removal and recovery. Reject stale, ambiguous, missing, altered and out-of-interval evidence in independent negative checks.",
+  "resume": "Single session, 12h at most with 480s reserve. Keep failed and censored as terminal. Invalid requires documented incident, review and retry_of within phase. Preserve full journal. No automatic retries.",
+  "limits": "C free >=1200 MiB, RAM available >=2000 MiB, backup checked, no pressure or open attempt. Checkpoint after each block.",
+  "changed": [
+    "src/lab.py",
+    "src/runner.py",
+    "src/p2_evidence.py",
+    "src/p2_replay.py",
+    "src/p2_live.py",
+    "src/binding24.py",
+    "src/gate24.py",
+    "tests/test_binding24.py",
+    "tools/admission24.py",
+    "tools/tranches24.py",
+    "tools/teardown.py"
+  ]
+}

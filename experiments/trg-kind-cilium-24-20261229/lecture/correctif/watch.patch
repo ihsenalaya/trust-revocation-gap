@@ -1,0 +1,23 @@
+--- a/continuation/src/p2_live.py
++++ b/continuation/src/p2_live.py
+@@ -41,7 +41,10 @@
+ def resource_watch(directory, key, ns, version, stop):
+     """Restart from the last seen resourceVersion only after a normal timeout."""
+     target = directory/("watch-"+key+".jsonl")
+-    while not stop.is_set():
++    while True:
++        # Observe one normal interval starting after stop_ns, even if stop
++        # arrived while persisting the previous segment. Never retry errors.
++        final_segment = stop.is_set()
+         part = dict(rv=version,start_ns=now(),events=[],rc=1)
+         conn = http.client.HTTPConnection("127.0.0.1",18770,timeout=8)
+         try:
+@@ -62,7 +65,7 @@
+             conn.close()
+             part["end_ns"] = now()
+             lab.write(target,part)
+-        if part["rc"]:
++        if part["rc"] or final_segment:
+             return
+ 
+ 
