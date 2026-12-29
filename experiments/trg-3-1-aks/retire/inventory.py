@@ -1,10 +1,10 @@
 """Non-authorizing ARM inventory, with two sealed copies in Azure. Uses the seal.py transport."""
 import sys, tempfile
 from pathlib import Path
-COMMIT="f7adfdfa6a7386d02296e238e2abcc189bcd2972"
-FILES={"control/admit.py":"4059f53bb7b20e2688726c86758767dba6147cd5",
+COMMIT="fa136e5b976c4172208da56661ab7bd12f8b1702"
+FILES={"control/admit.py":"2149277ad08d4085b81a680480731e7d78c32321",
        "control/clock.py":"d8152f586c262fa3ce8a33c912d135d14f7d9bf1",
-       "control/facts.py":"d175eac480bd4e73e80d08cf943f170a1d5896a9",
+       "control/facts.py":"b5c219dc8180afd15d9c61f6cacec701a1c06fb3",
        "terraform/safety/watchdog.json":"7a844b69dc608d3d11625b848282efc3a91213c2"}
 def inventory():
     global STAGE

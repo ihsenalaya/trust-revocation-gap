@@ -1,6 +1,6 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 29 décembre 2026 à 23 h 42 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 29 décembre 2026 à 23 h 57 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
@@ -33,13 +33,26 @@ Point de contrôle du 29 décembre 2026 à 23 h 42 UTC. **Aucune mesure scientif
 
 Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. Toute acquisition depuis la 2.5 reste hors de ces comptes. Les recettes ACI et builds ne remplissent aucune cellule scientifique. Voir [choix et filiation](plans/AVENANT.md).
 
+## État actuel des prérequis
+
+| Propriété vérifiée | Résultat | Ce qui reste à observer |
+|---|---|---|
+| Groupes de préparation archivés puis retirés | [10/10](evidence/retired.json) | Aucune suppression supplémentaire prévue |
+| Quota ACI régional | [0/10 cœurs utilisés](evidence/archive-summary.json) | Vérifier le quota VM séparément avant création |
+| Images construites et relues | 8/8 | Signatures et exécution sur les nœuds |
+| Inventaire de gestion Azure dans le groupe | [15/15 lectures vérifiées](evidence/arm-read-02.json) après un premier écart de chemin du rôle | Contrôles de création et de coût, droits effectifs et arrêt armé |
+| Contrôle indépendant d'inactivité | 1/1 sur ACI | 0/1 exercice d'arrêt et reprise AKS |
+| Terrain AKS | 0/932 positions | Première qualification du cluster, disque, capteurs puis pilotes |
+
+Le [dernier relevé ARM](evidence/power-after-inventory.json) ne contient aucun groupe ACI, aucun cluster et aucun workflow actif. Les quinze tâches ACR ont toutes atteint un état terminal. Les échecs de préparation restent documentés. Les [deux inventaires](retire/review-inventory.ps1) ont été relus et contrôlés sur les deux comptes. Les 15 lectures ne constituent pas les 20 contrôles d’admission du calcul. Le refus de tâche lié au quota est levé. Le poste utilisateur n'héberge aucun résultat privé.
+
 ## Ce qu'indique l'avancement
 
 0/932 positions de terrain ont une mesure. Cette somme indique le nombre d'emplacements dans deux registres. Les contrôles et les pilotes n'ont pas la valeur d'un essai principal. Les [huit références OCI](ENVIRONMENT.lock.json), les [preuves de relecture](evidence/blue-preflight.json) et les [contrôles de stockage](STORAGE_AUDIT.md) sont indépendants des résultats sur le terrain.
 
 Le [cas Blue-Green](INGRESSNIGHTMARE_FR.md), la [comparaison K1 à K4](KYVERNO_TRG_COMPARISON_FR.md) et les [limites du prototype](AUDIT_FAIBLESSES_FR.md) sont suivis séparément. La mesure d'horloge d'ACI donne 179 087 ns d'amplitude pour 481 lectures et 120 000 153 226 ns de durée. Elle ne qualifie aucun nœud AKS.
 
-Un [refus de création en France Central](evidence/not-started.json) a précédé tout lancement du job d’inventaire. La région a déclaré 10 cœurs ACI utilisés sur une limite de 10. Les vérifications de sources publiques et de configuration ont été reportées sur ACR Tasks. La fermeture de la ressource et la libération de son entrée de quota sont deux opérations différentes.
+Un [refus de création en France Central](evidence/not-started.json) a précédé tout lancement du job d’inventaire. La région a déclaré 10 cœurs ACI utilisés sur une limite de 10. Les vérifications de sources publiques et de configuration ont été reportées sur ACR Tasks. Les [archives et reçus de retrait](retire/README.md) documentent la libération ultérieure du quota.
 
 **Arrêt hors AKS prouvé sur ACI.** Le [reçu](evidence/stop-test.json) donne 19 min 36 s avant la demande et 16 s jusqu'à la confirmation, après trois contrôles sans arrêt. Le [relevé ARM](evidence/survey.json) de 23 h 39 min 10 s UTC affiche neuf tâches de préparation terminées, le dixième groupe arrêté, douze workflows désactivés et aucun cluster. Le test d’arrêt AKS reste à faire.
 
