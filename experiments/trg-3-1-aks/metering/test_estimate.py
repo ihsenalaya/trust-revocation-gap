@@ -84,6 +84,15 @@ class Checks(unittest.TestCase):
             with self.assertRaises(meter.Refusal):
                 calc(s, control)
 
+    def test_no_push_is_billable(self):
+        s, control = sample()
+        expected = calc(s,control)["acr_tasks"]["cost_usd"]
+        s["acr"][1].update(verification_only=True)
+        with self.assertRaises(meter.Refusal):
+            calc(s,control)
+        s["acr"][1].update(outputs=["@"])
+        self.assertEqual(calc(s,control)["acr_tasks"]["cost_usd"], expected)
+
     def test_bad_jobs(self):
         for change in (dict(state="Running"), dict(state=None), dict(process="Running"), dict(exit=1),
                        dict(source=None), dict(cpu=True), dict(gib=0), dict(start=None), dict(end=None),

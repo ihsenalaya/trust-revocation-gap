@@ -144,7 +144,8 @@ def aci(row, now, stop):
 
 
 def acr(row, registered, now):
-    fields(row, "id state start end cpu outputs", "acr_shape")
+    verification = row.get("verification_only") is True
+    fields(row, "id state start end cpu outputs" + (" verification_only" if verification else ""), "acr_shape")
     require(re.fullmatch("[a-zA-Z0-9_-]{1,96}", row["id"]), "task_id")
     require(row["state"] in ("Succeeded", "Failed", "Canceled", "Cancelled", "Timeout", "Error"),
             "task_active_or_unsettled")
@@ -153,9 +154,11 @@ def acr(row, registered, now):
     require(cpu == 2, "unexpected_task_profile")
     outputs = row["outputs"]
     require(type(outputs) is list, "task_outputs")
-    if row["state"] != "Succeeded" and outputs == ["@"]:
+    if verification:
+        require(outputs in ([], ["@"]), "inconsistent_verify_only")
+    if (row["state"] != "Succeeded" or verification) and outputs == ["@"]:
         outputs = []  # Empty PowerShell projection of a missing output image.
-    require((outputs or row["state"] != "Succeeded") and len(set(outputs)) == len(outputs)
+    require((outputs or verification or row["state"] != "Succeeded") and len(set(outputs)) == len(outputs)
             and all(type(v) is str and re.fullmatch("[a-z0-9][a-z0-9._/-]*@sha256:[a-f0-9]{64}", v)
                     for v in outputs), "task_outputs")
     return dict(name=row["id"].lower(), state=row["state"], cpu=cpu, gib=D(0),

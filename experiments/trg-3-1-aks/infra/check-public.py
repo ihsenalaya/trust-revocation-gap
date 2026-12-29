@@ -63,5 +63,6 @@ try:
     print("TF_COMPLETE",results,flush=True)
     sys.exit(0 if all(results.values()) else 4)
 except Exception as e:
+    if isinstance(e,urllib.error.URLError):print("TF_CAUSE",type(e.reason).__name__,getattr(e.reason,"verify_code",None),getattr(e,"code",None),flush=True)
     print("TF_ABORT",stage,type(e).__name__,[n for f,n in __import__("traceback").walk_tb(e.__traceback__)],flush=True)
     sys.exit(3)
