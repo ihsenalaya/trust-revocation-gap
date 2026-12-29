@@ -1,0 +1,125 @@
+{
+  "branch": "experiments/trg-3-1-aks",
+  "parent": "19d3b7bb60a951c29bf20e89963715da3588b602",
+  "base_tree": "70b6ed93eeb19271245d09bf03732855a909b99c",
+  "protected_git_blobs": 9344,
+  "refs": {
+    "historical": "76c01618f5ec49505b9accba4ce3d8e60745bc19",
+    "counteraudit": "124b336251f14b3e25f34b710d4a5b9691485df7",
+    "ebpf": "43d634712d43c98496d2c5de936039fbc6f59028"
+  },
+  "plans": {
+    "primary": "40dd935611fa2681ed580c73b4cc63f888edd3c7f2c0ef5afe3dc652e774ce52",
+    "kyverno": "443323c4340bf173e8ce0d2ed1ed2fae09901dff54bcf499e645d6366032aceb"
+  },
+  "region": "francecentral",
+  "target_only": {
+    "sku": "Standard_D4as_v7",
+    "n": 2,
+    "vcpu": 4,
+    "memory_GiB": 16,
+    "aks": "1.35.10",
+    "os": "Ubuntu2404",
+    "network": "azure overlay, cilium managed",
+    "maxPods": 110
+  },
+  "observed_aks": null,
+  "source_verification": "readback sha256 Azure Blob A+B",
+  "aci": {
+    "python": "3.12.16",
+    "image": "mcr.microsoft.com/azurelinux/base/python@sha256:8c6133f05d3247d5a6ae893737dc5a442c56c8315d5e6bdc2a05882696ef7545"
+  },
+  "tf": {
+    "version": "1.14.6",
+    "sha": "364c6ee08b0cb8fcbb28a115aacb2aa48e88abc56c149170bd65c2f75d98ea8d",
+    "azurerm_4700": "674e9289684754583b3b80c9cb65d054bd5f4556475ac50ffb7d7e3626f48f2f",
+    "azapi_250": "9bbddd9312a8e0819c2262d640a6852be64414347f068ffe4513c09b36b7cfe7"
+  },
+  "kyverno": {
+    "app": "1.20.0",
+    "chart": "3.10.0",
+    "chart_sha": "55961392dc0821eb367323f0e9585c061dd4407ef7ada921bd56ea1642c2a301",
+    "cli_sha": "sha256:06b8f3ca7b5626473be8fb4d343ad54ab84e317142766f72420e7d44b80942e2"
+  },
+  "flux": {
+    "version": "2.10.2",
+    "install_sha": "428a968ef6b2bcb3c2b9b99ec03add8cf2384374c2df3fedb2e8c32e3c8fc374"
+  },
+  "acr": [
+    {
+      "config": "sha256:3c7a37ce41204776fd890223af8446ea46f8d7dd961a31a258df2cd6b11e8a67",
+      "cosign": "NOT_RUN",
+      "entry": [
+        "/trg-controller"
+      ],
+      "layers": [
+        "sha256:b2f9d2c4fdcf5a6c0bdddda9cbf95551bc51e5d420dab843cf12f34ade22e8ad"
+      ],
+      "manifest": "sha256:2ecfc319495a1aaac52c386890f9bba92bbd5497fef15d43609b21f975ed5bd7",
+      "platform": "linux/amd64",
+      "repository": "trg/multitrust",
+      "root": "sha256:2ecfc319495a1aaac52c386890f9bba92bbd5497fef15d43609b21f975ed5bd7",
+      "runtime": "NOT_RUN",
+      "tag": "dd1"
+    },
+    {
+      "config": "sha256:bf44d7041b00743ad212e757c281202215a264febcacfef67bdd21ec2355bb4b",
+      "cosign": "NOT_RUN",
+      "entry": [
+        "/trg-admission"
+      ],
+      "layers": [
+        "sha256:3aaa6223affc530f9c2ed0fd5694413a1aa5aced9a7edaec869994b51a552be9"
+      ],
+      "manifest": "sha256:aa4a72d3e049fe82975160c2c6122336bc5463f44c91d38cdcc313fd9c6ea4cc",
+      "platform": "linux/amd64",
+      "repository": "trg/admission",
+      "root": "sha256:aa4a72d3e049fe82975160c2c6122336bc5463f44c91d38cdcc313fd9c6ea4cc",
+      "runtime": "NOT_RUN",
+      "tag": "dd2"
+    },
+    {
+      "config": "sha256:2d1d95f20ee9c61aab75f7736f6c44ed54011feceb8c865571506ee47f432352",
+      "cosign": "NOT_RUN",
+      "entry": [
+        "python3",
+        "-I",
+        "-B",
+        "-S",
+        "/opt/trg/storage/monitor.py"
+      ],
+      "layers": [
+        "sha256:ddaaa6ebbf86b351d505320720ecb1d611256daf0e2f10d82fce204fcfbd6dcd",
+        "sha256:7e91ffa6215880c88dafa2f96c0ce38441f280a54fa934583e1f93f393c6445a",
+        "sha256:f2e5767d6cb3adb52a9df4693432f77d88c3c88b3b533961d952c2cd04e6cfa9",
+        "sha256:e3749dbb8006bfc808c0b9a6ad7911fbede7d111b3eb61e37e95a6ad90a5c5e5",
+        "sha256:4996a235fa655a3f7c0fe9fc6e120417bdefc3ce159fb237b401de7e4baec6c4",
+        "sha256:612b8311747418372c3bb077851145827c42a26a36f65e6e14789b029a7b01ef"
+      ],
+      "manifest": "sha256:ad3bc97367a34e8b11d0ef126f5bcc177431a160b4418f5b153aa92bb834266f",
+      "platform": "linux/amd64",
+      "repository": "trg/buffer",
+      "root": "sha256:ad3bc97367a34e8b11d0ef126f5bcc177431a160b4418f5b153aa92bb834266f",
+      "runtime": "NOT_RUN",
+      "tag": "git-3a32a4e30d68f54efad8d7e61aa5ee0ae17b3be5"
+    },
+    {
+      "config": "sha256:a626f686f8f3cfa1ad4bfc2c9e9a9e7120af7bb0c374463ac18e6e5a8bf22773",
+      "cosign": "NOT_RUN",
+      "entry": [
+        "/trg-agent"
+      ],
+      "layers": [
+        "sha256:962a5ba4aba4c8793eb126d973f8b3629340354afd90e124fe53d67cf7edd0fe",
+        "sha256:bf28e9e3808cabc4f540592c5ba82a8d242e4167fe01dfc9c38a3dce8a9ae4bf",
+        "sha256:c13dc8e35fec4d144fc93e29f27fcc6c9ce14972727d64bc5c68a846e145f085"
+      ],
+      "manifest": "sha256:f49eca138d8206b5492262d4555dcbf75e9b2778320efe03213062c610cd1197",
+      "platform": "linux/amd64",
+      "repository": "trg/agent",
+      "root": "sha256:f49eca138d8206b5492262d4555dcbf75e9b2778320efe03213062c610cd1197",
+      "runtime": "NOT_RUN",
+      "tag": "dd5"
+    }
+  ]
+}
