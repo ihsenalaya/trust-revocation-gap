@@ -1,0 +1,13 @@
+LOCAL plane=loopback nodes=0 CRD=original
+LOCAL backend=B phase=initial generation=1 state=TRUSTED operational=applied
+LOCAL backend=B phase=before_create generation=2 state=REVOKED operational=pending
+LOCAL backend=B phase=failure503 generation=2 state=REVOKED operational=failed
+LOCAL backend=B phase=resume generation=2 state=REVOKED operational=applied
+LOCAL backend=B phase=repair_deleted generation=2 state=REVOKED operational=applied
+LOCAL backend=B phase=fresh_grant generation=3 state=TRUSTED operational=applied
+LOCAL backend=C phase=initial generation=1 state=TRUSTED operational=applied
+LOCAL backend=C phase=before_create generation=2 state=REVOKED operational=pending
+LOCAL backend=C phase=failure503 generation=2 state=REVOKED operational=failed
+LOCAL backend=C phase=resume generation=2 state=REVOKED operational=applied
+LOCAL backend=C phase=repair_deleted generation=2 state=REVOKED operational=applied
+LOCAL backend=C phase=fresh_grant generation=3 state=TRUSTED operational=applied

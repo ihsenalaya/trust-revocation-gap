@@ -1,0 +1,35 @@
+--- a/internal/controller/artifacttrustassessment_controller.go
++++ b/internal/controller/artifacttrustassessment_controller.go
+@@ -546,6 +546,11 @@
+ 
+ // SetupWithManager sets up the controller with the Manager.
+ func (r *ArtifactTrustAssessmentReconciler) SetupWithManager(mgr ctrl.Manager) error {
++	if mode := backend31(); mode == "A" || mode == "" {
++		return fmt.Errorf("TRG31_BACKEND must be B or C in this binary")
++	} else if mode != "" {
++		return setup31(mgr, mode, r.MaxConcurrentReconciles)
++	}
+ 	if r.Recorder == nil {
+ 		r.Recorder = mgr.GetEventRecorderFor("trustgap-operator")
+ 	}
+--- a/internal/collector/controlledevidence.go
++++ b/internal/collector/controlledevidence.go
+@@ -85,6 +85,8 @@
+ 	// ConfigMap an admin/experiment controls), the same root-of-trust-
+ 	// pinning principle real verifiers (cosign's own root CA pinning) use.
+ 	Config ControlledEvidenceConfig
++	// Optional metadata from the same statement verified by Collect.
++	OnVerified func(subject string, version int64, issuedAt, payloadSHA256 string)
+ }
+ 
+ func (ControlledEvidenceCollector) Type() trustv1alpha1.SourceType {
+@@ -201,6 +203,9 @@
+ 		return trust.Evidence{}, &CollectorError{Source: "controlled-evidence", Cause: err}
+ 	}
+ 
++	if c.OnVerified != nil {
++		c.OnVerified(resp.Statement.Subject, resp.Statement.Version, resp.Statement.IssuedAt, resp.PayloadSHA256)
++	}
+ 	now := time.Now()
+ 	switch resp.Statement.Status {
+ 	case "revoked":

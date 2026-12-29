@@ -1,0 +1,31 @@
+# Suivi de TRG 3.1
+
+Le [tableau de bord](grafana/dashboards/trg31.json) comprend 27 panneaux et 5 rubriques. Les [16 règles](prometheus/rules.yml) accompagnent un [exemple Prometheus](prometheus/prometheus.yml) pour le backend C. Les cinq documents utilisent JSON, également valide comme YAML. Aucun service n’a été démarré et aucune série n’a été collectée ici. Il n’existe ni mesure d’exploitation ni preuve de blocage issue de ces panneaux.
+
+## Contrôle hors ligne
+
+Depuis ce dossier, le test contrôle le contenu publié, les liens de provisionnement, la disposition, les métriques attendues, la portée des collectes et la structure des alertes.
+
+```sh
+python3 -I -B test_monitoring.py -v
+```
+
+[generate.py](generate.py) régénère les cinq documents sur une copie de travail. Les tests emploient seulement la bibliothèque standard. Ils ne valident pas la grammaire intégrale de PromQL, la compatibilité des versions locales ou le rendu réel de Grafana. Avant usage autorisé, valider avec les versions retenues, notamment `promtool check rules prometheus/rules.yml` puis `promtool check config prometheus/prometheus.yml` dans un environnement contenant les certificats attendus. Les modèles supposent Prometheus 3 avec `fallback_scrape_protocol` pour la réponse texte du webhook. Aucun Alertmanager ni destinataire n’est configuré.
+
+## Provisionnement proposé
+
+1. Installer la [source Grafana](grafana/provisioning/datasources/trg31.yaml) et le [fournisseur de tableaux](grafana/provisioning/dashboards/trg31.yaml) sous les répertoires correspondants de `/etc/grafana/provisioning`. Monter uniquement le dossier `grafana/dashboards` en lecture seule sous `/var/lib/grafana/dashboards`. La source `trg31-prom` suppose un service interne `prometheus:9090` isolé. Restreindre les lecteurs et utiliser un transport authentifié pour toute frontière réseau.
+2. Prometheus découvre les seuls Pods Running attendus dans `trg31-system` par nom de conteneur et label `app.kubernetes.io/name`. Prévoir un compte distinct autorisé à lire et suivre les Pods uniquement dans ce namespace. L’exemple vise des adresses de Pods IPv4. L’agent HTTP 9090 et le contrôleur HTTP 18080 exigent un accès réseau restreint au collecteur. Le webhook HTTPS 8443 vérifie le nom `webhook.trg31-system.svc` avec sa CA publique. Ne pas monter les clés des serveurs dans Prometheus. Les lectures de métriques du webhook ne sont pas des décisions d’admission.
+3. Remplacer les hôtes réservés `.invalid` seulement après autorisation. La cible kubelet HTTPS 10250 utilise la CA de service du kubelet, le nom couvert par son certificat et un jeton projeté autorisé à lire `nodes/metrics` sur les seuls workers désignés. Aucune permission `nodes/proxy` n’est requise. Un kubelet expose potentiellement tous ses Pods avant le filtrage à l’ingestion. Si ce périmètre est interdit, suspendre ce volet. Les filtres cAdvisor gardent les trois namespaces TRG. Ils ne garantissent pas la présence des séries de limites. Contrôler les conventions des quotas, les plafonds représentant une valeur illimitée et les éventuels doublons réseau par interface.
+4. Le vérificateur hors ligne produit `verdict.prom`. Dans un répertoire réservé au collecteur textfile de node_exporter, déposer atomiquement uniquement le fichier du dernier rapport approuvé. Utiliser un nom temporaire hors suffixe `.prom`, le renommer dans le même répertoire et restreindre le droit d’écriture. L’exemple suppose un collecteur HTTPS dédié, lecture de la CA et métriques de date de modification disponibles. Un fichier ancien peut demeurer affiché, même si les sondes sont interrompues. Son âge ne date pas la révocation. Les délais de ce fichier ne sont ni une distribution ni de nouveaux essais à chaque scrape.
+5. Pour A et B, retirer les tâches absentes et leurs règles de présence. B ne comporte pas d’agent C. Les métriques spécifiques des réconciliations B/C ne doivent pas être exigées du contrôle natif A. Vérifier séparément le nombre de cibles par nœud. Les règles d’absence distinguent une disparition totale et un scrape échoué, sans déduire qu’un DaemonSet est complet.
+
+## Lecture et limites
+
+- Décisions calculées par seconde, avec transitions pour A et générations pour B/C. L’opération API appliquée ne prouve aucune mise en œuvre du plan de données. Le minuteur du contrôleur vaut 0 ou 1. La file de l’agent correspond au nombre de Pods restant dans son cycle.
+- Les erreurs et refus peuvent se recouvrir. Les taux de paquets sont calculés après le premier instantané, sur des différences par processus et par direction. La proportion rejetée divise les rejets par tous les paquets observés dans ce sens sur une minute. L’absence de trafic laisse un intervalle sans valeur. Pour toute attribution, revenir aux preuves du vérificateur.
+- Les débits cAdvisor mesurent les octets du Pod par seconde, toutes interfaces retenues. Les ratios CPU et mémoire prennent respectivement pour dénominateurs le quota sur période et la limite en octets. L’absence de limite mesurée laisse le ratio vide. L’activité des autres processus du nœud et le coût complet de la télémétrie ne sont pas attribués par ces indicateurs.
+- Les services TRG et les règles sont évalués toutes les 5 s, cAdvisor et le rapport toutes les 15 s. Le seuil de bail de 3 s peut être franchi entre deux lectures. Ce signal reste indicatif. Une alerte sur les ressources exige plus de 90 % pendant 2 minutes. Les seuils de 15 s pour les absences et d’une heure pour le rapport sont des exemples à valider selon la fenêtre expérimentale. La cadence ne remplace ni les horloges monotones ni les bornes T1 et T2.
+- Les adresses de cibles, noms de Pods et nœuds créent des données opérationnelles privées. Garder les séries et captures sur le périmètre autorisé. Vérifier les quotas de cartes, de stockage et la contention avant toute utilisation réelle.
+
+Références de configuration pour [Prometheus](https://prometheus.io/docs/prometheus/latest/configuration/configuration/), [Grafana](https://grafana.com/docs/grafana/latest/administration/provisioning/), [l’autorisation kubelet](https://kubernetes.io/docs/reference/access-authn-authz/kubelet-authn-authz/) et [le collecteur de fichier de node_exporter](https://github.com/prometheus/node_exporter#textfile-collector).

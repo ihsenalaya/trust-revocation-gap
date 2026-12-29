@@ -1,0 +1,1397 @@
+{
+  "uid": "trg31-defence",
+  "title": "TRG 3.1 · Révocation et contrôle local",
+  "tags": [
+    "TRG",
+    "3.1"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "utc",
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "État immédiat · vérifier les sources avant toute interprétation",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Cibles joignables",
+      "description": "1 si le dernier scrape a réussi. Les cibles disparues nécessitent un contrôle d’inventaire.",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "up{job=~\"trg31-.*\"}",
+          "legendFormat": "{{job}} · {{instance}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Cycles de l’agent",
+      "description": "1 si le dernier cycle complet est assez récent et sans erreur signalée.",
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_agent_up",
+          "legendFormat": "{{nodename}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Pods suivis et autorisés",
+      "description": "Instantané du cycle. Une émission reste distincte d’un test de connexion.",
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_agent_bound_pods",
+          "legendFormat": "suivis · {{nodename}}",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "B",
+          "expr": "trg31_agent_allowed_pods",
+          "legendFormat": "autorisés · {{nodename}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 4
+    },
+    {
+      "type": "row",
+      "title": "Contrôleur · calcul, publication et admission",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 1
+      },
+      "id": 5
+    },
+    {
+      "type": "timeseries",
+      "title": "Décisions calculées",
+      "description": "Par seconde. A compte les transitions, B et C les générations. Aucune preuve du datapath.",
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (backend,state) (rate(trg31_decisions_total[1m]))",
+          "legendFormat": "{{backend}} · {{state}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 6
+    },
+    {
+      "type": "timeseries",
+      "title": "Publication du canal",
+      "description": "Dernière opération acquittée sur le canal. Une valeur applied ne prouve aucun rejet.",
+      "gridPos": {
+        "x": 8,
+        "y": 7,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_operational",
+          "legendFormat": "{{backend}} · {{operational}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 7
+    },
+    {
+      "type": "timeseries",
+      "title": "Admission des Pods",
+      "description": "Requêtes par seconde. Une admission refusée peut être attendue.",
+      "gridPos": {
+        "x": 16,
+        "y": 7,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (result) (rate(trg31_admissions_total[1m]))",
+          "legendFormat": "{{result}}",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "B",
+          "expr": "sum(rate(trg31_admission_malformed_total[1m]))",
+          "legendFormat": "mal formées",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 8
+    },
+    {
+      "type": "timeseries",
+      "title": "Durée de réconciliation",
+      "description": "Estimations par histogramme. Les temporisations entre deux cycles sont exclues.",
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "histogram_quantile(0.5,sum by (le,backend) (rate(trg31_reconcile_duration_seconds_bucket[2m])))",
+          "legendFormat": "p50 · {{backend}}",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "B",
+          "expr": "histogram_quantile(0.95,sum by (le,backend) (rate(trg31_reconcile_duration_seconds_bucket[2m])))",
+          "legendFormat": "p95 · {{backend}}",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "C",
+          "expr": "histogram_quantile(0.99,sum by (le,backend) (rate(trg31_reconcile_duration_seconds_bucket[2m])))",
+          "legendFormat": "p99 · {{backend}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 9
+    },
+    {
+      "type": "timeseries",
+      "title": "Temporisation après erreur",
+      "description": "Zéro en scrutation normale.",
+      "gridPos": {
+        "x": 8,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_backoff_seconds",
+          "legendFormat": "{{backend}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 10
+    },
+    {
+      "type": "timeseries",
+      "title": "Erreurs du contrôleur",
+      "description": "Les défauts de chronométrage ou de sortie invalident une preuve temporelle.",
+      "gridPos": {
+        "x": 16,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "rate(trg31_reconcile_failures_total[1m])",
+          "legendFormat": "{{backend}} · réconciliation",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "B",
+          "expr": "rate(trg31_trace_failures_total[1m])",
+          "legendFormat": "trace",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 11
+    },
+    {
+      "type": "row",
+      "title": "Agent C · contrôle local, volumes et baux",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 1
+      },
+      "id": 12
+    },
+    {
+      "type": "timeseries",
+      "title": "Échéance minimale restante",
+      "description": "Minimum des autorisations encore ouvertes. Aucune courbe si aucun bail n’est actif.",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_agent_lease_seconds and (trg31_agent_allowed_pods > 0)",
+          "legendFormat": "{{nodename}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 13
+    },
+    {
+      "type": "timeseries",
+      "title": "Travail en attente",
+      "description": "L’agent compte les Pods restant dans son cycle. Le contrôleur indique un minuteur armé (0 ou 1).",
+      "gridPos": {
+        "x": 8,
+        "y": 24,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_agent_queue_depth",
+          "legendFormat": "Pods · {{nodename}}",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "B",
+          "expr": "trg31_queue_depth",
+          "legendFormat": "minuteur · {{backend}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 14
+    },
+    {
+      "type": "timeseries",
+      "title": "Observations de l’agent",
+      "description": "Une erreur et un refus peuvent recouvrir une même observation.",
+      "gridPos": {
+        "x": 16,
+        "y": 24,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (result) (rate(trg31_agent_events_total[1m]))",
+          "legendFormat": "{{result}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 15
+    },
+    {
+      "type": "timeseries",
+      "title": "Paquets observés",
+      "description": "Différences depuis les premiers instantanés, agrégées par sens.",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (direction) (rate(trg31_agent_packets_total[1m]))",
+          "legendFormat": "{{direction}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 16
+    },
+    {
+      "type": "timeseries",
+      "title": "Rejets locaux",
+      "description": "Toutes les connexions concernées. Aucun port ni identifiant de flux dans ces séries.",
+      "gridPos": {
+        "x": 8,
+        "y": 32,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (direction) (rate(trg31_agent_drops_total[1m]))",
+          "legendFormat": "{{direction}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 17
+    },
+    {
+      "type": "timeseries",
+      "title": "Part des paquets refusés",
+      "description": "Rejets divisés par les paquets observés. Dénominateur nul omis.",
+      "gridPos": {
+        "x": 16,
+        "y": 32,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (direction) (rate(trg31_agent_drops_total[1m])) / (sum by (direction) (rate(trg31_agent_packets_total[1m])) > 0)",
+          "legendFormat": "{{direction}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 18
+    },
+    {
+      "type": "row",
+      "title": "Vérificateur · dernier rapport déposé, après analyse",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 1
+      },
+      "id": 19
+    },
+    {
+      "type": "stat",
+      "title": "Verdict exporté",
+      "description": "Un verdict ancien peut rester publié. Comparer à l’âge du fichier.",
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_verifier_verdict{job=\"trg31-verifier\"} == 1",
+          "legendFormat": "{{verdict}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 20
+    },
+    {
+      "type": "stat",
+      "title": "Problèmes détectés",
+      "description": "Nombre de problèmes de ce dernier rapport uniquement.",
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_verifier_issues{job=\"trg31-verifier\"}",
+          "legendFormat": "problèmes",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 21
+    },
+    {
+      "type": "timeseries",
+      "title": "Délais relatifs à T0",
+      "description": "Observation hors ligne, répétée jusqu’au remplacement du fichier. T2_lo et T2_hi sont des bornes.",
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "trg31_verifier_delay_seconds{job=\"trg31-verifier\"}",
+          "legendFormat": "{{marker}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 22
+    },
+    {
+      "type": "timeseries",
+      "title": "Âge du fichier de verdict",
+      "description": "Horloge du collecteur de texte. Ce n’est pas l’âge de la décision.",
+      "gridPos": {
+        "x": 12,
+        "y": 46,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "time() - node_textfile_mtime_seconds{job=\"trg31-verifier\",file=~\"(.*/)?verdict[.]prom\"}",
+          "legendFormat": "{{instance}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 23
+    },
+    {
+      "type": "row",
+      "title": "Consommation · kubelet cAdvisor",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 24,
+        "h": 1
+      },
+      "id": 24
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU consommé",
+      "description": "Secondes CPU par seconde sur une minute.",
+      "gridPos": {
+        "x": 0,
+        "y": 55,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (instance,namespace,pod,container) (rate(container_cpu_usage_seconds_total{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"}[1m]))",
+          "legendFormat": "{{namespace}} / {{pod}} · {{container}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cores",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 25
+    },
+    {
+      "type": "timeseries",
+      "title": "Quota CPU",
+      "description": "Rapport quota sur période. Une limite absente ou non positive supprime le ratio. Ne pas interpréter une série absente comme zéro.",
+      "gridPos": {
+        "x": 8,
+        "y": 55,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "max by (instance,namespace,pod,container) (container_spec_cpu_quota{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"} > 0) / max by (instance,namespace,pod,container) (container_spec_cpu_period{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"} > 0)",
+          "legendFormat": "{{namespace}} / {{pod}} · {{container}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cores",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 26
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU sur quota",
+      "description": "Une limite absente ou non positive supprime le ratio. Ne pas interpréter une série absente comme zéro.",
+      "gridPos": {
+        "x": 16,
+        "y": 55,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "(sum by (instance,namespace,pod,container) (rate(container_cpu_usage_seconds_total{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"}[1m]))) / (max by (instance,namespace,pod,container) (container_spec_cpu_quota{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"} > 0) / max by (instance,namespace,pod,container) (container_spec_cpu_period{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"} > 0))",
+          "legendFormat": "{{namespace}} / {{pod}} · {{container}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 27
+    },
+    {
+      "type": "timeseries",
+      "title": "Mémoire active",
+      "description": "Working set observé par conteneur.",
+      "gridPos": {
+        "x": 0,
+        "y": 63,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "max by (instance,namespace,pod,container) (container_memory_working_set_bytes{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"})",
+          "legendFormat": "{{namespace}} / {{pod}} · {{container}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 28
+    },
+    {
+      "type": "timeseries",
+      "title": "Plafond mémoire",
+      "description": "Vérifier la représentation des valeurs illimitées.",
+      "gridPos": {
+        "x": 8,
+        "y": 63,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "max by (instance,namespace,pod,container) (container_spec_memory_limit_bytes{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"} > 0)",
+          "legendFormat": "{{namespace}} / {{pod}} · {{container}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 29
+    },
+    {
+      "type": "timeseries",
+      "title": "Mémoire sur plafond",
+      "description": "Une limite absente ou non positive supprime le ratio. Ne pas interpréter une série absente comme zéro.",
+      "gridPos": {
+        "x": 16,
+        "y": 63,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "(max by (instance,namespace,pod,container) (container_memory_working_set_bytes{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"})) / (max by (instance,namespace,pod,container) (container_spec_memory_limit_bytes{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"} > 0))",
+          "legendFormat": "{{namespace}} / {{pod}} · {{container}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 30
+    },
+    {
+      "type": "timeseries",
+      "title": "Débit reçu",
+      "description": "Trafic du Pod, interfaces agrégées. Aucun lien individuel avec les rejets.",
+      "gridPos": {
+        "x": 0,
+        "y": 71,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (namespace,pod) (rate(container_network_receive_bytes_total{job=\"trg31-cadvisor\",pod!=\"\"}[1m]))",
+          "legendFormat": "{{namespace}} / {{pod}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 31
+    },
+    {
+      "type": "timeseries",
+      "title": "Débit émis",
+      "description": "Trafic du Pod, interfaces agrégées. Aucun lien individuel avec les rejets.",
+      "gridPos": {
+        "x": 12,
+        "y": 71,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trg31-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "trg31-prom"
+          },
+          "refId": "A",
+          "expr": "sum by (namespace,pod) (rate(container_network_transmit_bytes_total{job=\"trg31-cadvisor\",pod!=\"\"}[1m]))",
+          "legendFormat": "{{namespace}} / {{pod}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "indisponible"
+        },
+        "overrides": []
+      },
+      "id": 32
+    }
+  ]
+}

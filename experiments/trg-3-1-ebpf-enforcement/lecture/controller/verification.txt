@@ -1,0 +1,81 @@
+go version go1.27.5 linux/amd64
+equivalence 1 state=TRUSTED action= replicas=1
+equivalence 2 state=REVOKED action=evict replicas=0
+equivalence 3 state=REVOKED action=evict replicas=0
+equivalence 4 state=TRUSTED action= replicas=0
+--- PASS: TestTRG31Equivalence
+equivalence 1 state=TRUSTED action= replicas=1
+equivalence 2 state=REVOKED action=evict replicas=0
+equivalence 3 state=REVOKED action=evict replicas=0
+equivalence 4 state=TRUSTED action= replicas=0
+--- PASS: TestTRG31Equivalence
+--- PASS: TestTRG31ObservationScope
+--- PASS: TestTRG31Lease
+--- PASS: TestTRG31BadEvidence
+    --- PASS: TestTRG31BadEvidence/subject
+    --- PASS: TestTRG31BadEvidence/signature
+    --- PASS: TestTRG31BadEvidence/future
+    --- PASS: TestTRG31BadEvidence/zero
+    --- PASS: TestTRG31BadEvidence/old
+    --- PASS: TestTRG31BadEvidence/source
+    --- PASS: TestTRG31BadEvidence/pin
+    --- PASS: TestTRG31BadEvidence/unsupported
+    --- PASS: TestTRG31BadEvidence/foreignDigest
+--- PASS: TestTRG31FaultsRebootAndReplacement
+--- PASS: TestTRG31WriteBarriers
+    --- PASS: TestTRG31WriteBarriers/trg31-decision
+    --- PASS: TestTRG31WriteBarriers/trg31-anchor
+    --- PASS: TestTRG31WriteBarriers/status
+--- PASS: TestTRG31ReplayAndRecovery
+--- PASS: TestTRG31Policy
+    --- PASS: TestTRG31Policy/missing
+    --- PASS: TestTRG31Policy/drift
+    --- PASS: TestTRG31Policy/alien
+    --- PASS: TestTRG31Policy/race
+    --- PASS: TestTRG31Policy/conflict
+--- PASS: TestTRG31RefuseIdentity
+    --- PASS: TestTRG31RefuseIdentity/ata
+    --- PASS: TestTRG31RefuseIdentity/work
+    --- PASS: TestTRG31RefuseIdentity/image
+    --- PASS: TestTRG31RefuseIdentity/selector
+    --- PASS: TestTRG31RefuseIdentity/spec
+    --- PASS: TestTRG31RefuseIdentity/pod
+    --- PASS: TestTRG31RefuseIdentity/set
+    --- PASS: TestTRG31RefuseIdentity/anchor
+    --- PASS: TestTRG31RefuseIdentity/public
+    --- PASS: TestTRG31RefuseIdentity/clock
+    --- PASS: TestTRG31RefuseIdentity/bootstrap
+--- PASS: TestTRG31Cilium
+--- PASS: TestTRG31Backoff
+--- PASS: TestTRG31GuardContract
+--- PASS: TestTRG31NoSilentRestore
+    --- PASS: TestTRG31NoSilentRestore/anchor
+    --- PASS: TestTRG31NoSilentRestore/both
+    --- PASS: TestTRG31NoSilentRestore/channel
+    --- PASS: TestTRG31NoSilentRestore/recreate
+    --- PASS: TestTRG31NoSilentRestore/version
+    --- PASS: TestTRG31NoSilentRestore/time
+--- PASS: TestTRG31PolicyUID
+    trg31_test.go:627: step=1 injected=503 state=REVOKED gen=2 operational=failed policy=absent
+    trg31_test.go:645: step=2 recovered gen=2 operational=applied owned=true stable=true
+    trg31_test.go:627: step=1 injected=503 state=REVOKED gen=2 operational=failed policy=absent
+    trg31_test.go:627: step=2 injected=503 state=REVOKED gen=2 operational=failed policy=absent
+    trg31_test.go:627: step=3 injected=429 state=REVOKED gen=2 operational=failed policy=absent
+    trg31_test.go:627: step=4 injected=409 state=REVOKED gen=2 operational=failed policy=absent
+    trg31_test.go:645: step=5 recovered gen=2 operational=applied owned=true stable=true
+    trg31_test.go:627: step=1 injected=503 state=REVOKED gen=2 operational=failed policy=absent
+    trg31_test.go:627: step=2 injected=503 state=REVOKED gen=2 operational=failed policy=absent
+    trg31_test.go:627: step=3 injected=503 state=REVOKED gen=2 operational=failed policy=absent
+    trg31_test.go:627: step=4 injected=503 state=REVOKED gen=2 operational=failed policy=absent
+    trg31_test.go:627: step=5 injected=503 state=REVOKED gen=2 operational=failed policy=absent
+    trg31_test.go:627: step=6 injected=503 state=REVOKED gen=2 operational=failed policy=absent
+    trg31_test.go:627: step=7 injected=503 state=REVOKED gen=2 operational=failed policy=absent
+    trg31_test.go:627: step=8 injected=503 state=REVOKED gen=2 operational=failed policy=absent
+    trg31_test.go:645: step=9 recovered gen=2 operational=applied owned=true stable=true
+--- PASS: TestTRG31QuarantineCreateOutage
+    --- PASS: TestTRG31QuarantineCreateOutage/failures-1
+    --- PASS: TestTRG31QuarantineCreateOutage/failures-4
+    --- PASS: TestTRG31QuarantineCreateOutage/failures-8
+784bcbc1702e2c564b3bc3b030f9bc507e82d8427255128cddaf09c7dedeab90  BC
+0635d3283d7e7486ec5834795f886c39168d15250511662e7d15c010cec13c44  A
+f5661b9c937edfd9f28cacb13650b6c8e3ea026542211fad29b54c607fd568d7  A-t0

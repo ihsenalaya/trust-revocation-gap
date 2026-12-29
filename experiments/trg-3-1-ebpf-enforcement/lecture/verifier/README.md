@@ -1,0 +1,84 @@
+# D et E · Observation et vérification indépendantes
+
+Python 3.10+ standard sous Linux. Les tests de logique utilisent des données construites et le test TCP utilise exclusivement le loopback. Aucun résultat Kubernetes, CRI, Cilium ou eBPF réel n'en découle.
+
+## Producteurs et périmètre
+
+Les trois processus `python3 -I -B /opt/trg31/probe.py` chargent `evidence.py` depuis le même dossier en lecture seule. Pas de jeton Kubernetes. Ils attendent au plus 300 s que `/plan/plan.json` soit renseigné. Variables requises `TRG31_ROLE` (target, client ou witness), `POD_UID`, `POD_IP`, `NODE_NAME` par API descendante et `TRG31_NAMESPACE=trg31-protected` pour tous. Avec `TRG31_HOLD=1`, le processus reste en vie 600 s après clôture pour laisser le temps à la collecte avant un éventuel redémarrage du Deployment. Arrêter le dispositif dans cet intervalle. Monter le répertoire entier, jamais un fichier subPath figé.
+
+Chaque pair écoute son IPv4 de Pod, port TCP 8080. Le client contacte la cible et le témoin. La cible et le témoin contactent le client. Chaque sens exerce les nouvelles connexions et une connexion persistante jamais rouverte. Une socket est liée à l'adresse source prévue. Le serveur refuse les autres pairs. Aucun DNS, HTTP, UDP, IPv6 ni trafic vers Internet pour ces sondes. Le réseau doit aussi restreindre les échanges aux pairs déclarés. Le plan est une entrée administrative de confiance, les plages privées seules ne prouvent pas l'appartenance au lab.
+
+Toutes les 250 ms, chaque flux émet un défi numéroté avec nonce aléatoire et identité du pair. Le serveur journalise l'arrivée et l'émission de la réponse, laquelle porte aussi son UID et un identifiant unique de socket. Le budget de réponse est 180 ms. Une réponse tardive lue sur la socket persistante conserve le numéro d'origine. Une branche fermée ne se reconnecte pas pour simuler la persistance. Les données TCP livrées après clôture de la socket ou de l'essai ne sont pas observables. L'envoi réussi par le noyau local ne prouve pas une livraison distante. Un horodatage connect indique un appel système et non l'observation d'un SYN. Le rapprochement des journaux des deux côtés détecte les discordances, sans authentification cryptographique du protocole applicatif.
+
+L'observateur `python3 -I -B /opt/trg31/observer.py` utilise le même plan, `TRG31_NAMESPACE` et le compte de service projeté. Quatre GET par demi-seconde, TLS avec CA montée, sans écriture ni suivi de redirection.
+
+* ConfigMap `trg31-decision` dans `trg31-protected`.
+* Pod cible par nom dans `trg31-protected`, Pods client et témoin par nom dans `trg31-controls`.
+
+L'absence de ConfigMap est conservée comme HTTP 404 en mode A. En A, B et C, T0 est le point de calcul `utc_ns` de l’événement Go `trg31_decision` REVOKED. En B et C, `decidedAt` sert au calcul de fraîcheur et reste affiché séparément. La première lecture de l'observateur est un repère distinct. Les autres états, une génération manquée, une réactivation ou une contradiction ne constituent pas une révocation confirmée dans ce protocole.
+
+## Provenance et collecte hors des Pods
+
+La collecte doit conserver stdout JSONL brut par producteur, en séparant stderr, en contrôlant UID du Pod, ID du conteneur, nombre de redémarrages et absence de rotation ou de troncature. Pas de préfixe horaire ajouté. Aucun effacement de lignes de diagnostic. Les journaux applicatifs sont chaînés avec une empreinte de plan et une fin explicite. Une chaîne complète peut être réécrite par son producteur. Le témoin, la collecte indépendante et le scellement externe sont nécessaires.
+
+`runtime.py` doit être lancé par le collecteur hôte autorisé après sa propre vérification du contexte Docker, du cluster, de l'image, du nœud et de l'appartenance du conteneur à la cible. Aucun socket runtime n'est délégué à un Pod. L'outil ne dispose pas lui-même d'un inventaire autoritatif pour approuver un nœud. Les arguments sont le chemin du plan, l'ID Docker complet du nœud et l'ID CRI complet du conteneur cible (64 chiffres hexadécimaux chacun). Les seules lectures dans ce nœud sont `crictl inspect` du conteneur, `cat` et `stat` sur les chemins vérifiés de procfs et cgroup v2. Le contenu complet de l'inspection reste en mémoire. Les commandes Docker sont bornées et sans shell. Les observations toutes les 500 ms associent UID, identifiant du conteneur, PID, ticks de démarrage, inode de l'exécutable, cgroups Pod et application et processus membres. Une sortie CRI est distinguée de l'absence de trafic. Une réutilisation de PID, un déplacement de cgroup ou une lacune rendent l'attribution indéterminée. Les entrées et sorties de l'ensemble des PID sont des changements observés aux sondages. Les événements fork, exec et exit très brefs entre deux lectures peuvent échapper au suivi.
+
+Les horloges UTC sont encadrées par deux lectures monotones. L'étendue des décalages majorée de la plus grande largeur d'encadrement ne doit pas dépasser 5 ms. Le vérifieur exige le même identifiant de démarrage Linux pour le lab kind. Cette condition ne valide pas une synchronisation UTC externe. Un hôte de collecte dans une autre VM ou un espace de temps incompatible rend la corrélation indéterminée.
+
+## Dossier d'entrée et décision
+
+Le répertoire contient `plan.json`, `client.jsonl`, `target.jsonl`, `witness.jsonl`, `observer.jsonl`, `runtime.jsonl`, `controller.jsonl`, `decision.json` et les sources suivantes selon le mode.
+
+* C exige `kernel.jsonl` complet de l'agent dédié, séquence depuis 1. Le vérifieur joint l'empreinte du containerID, les deux cgroups, les UID, l'image, la génération, les dates de décision et d'expiration. T1 suit la lecture du corps par l'agent. T2 est encadré par les bornes monotones de l'application. Un changement effectif `updated=true`, `reason=denied`, décision non expirée et attribution aux deux liens vérifiés sont requis. Une fermeture locale de précaution ne vaut pas preuve de cette transition. L'absence de compteur de paquets sur un intervalle sans couverture n'est jamais interprétée comme un zéro probant.
+* B exige `b-snapshots.jsonl`, `b-policy.jsonl` et des fichiers `b-proof-N.json` scellés. Le schéma est défini par les contrôles de `b_policy` et `kernel` dans verify.py. Les instantanés ont les champs communs de série, les identités de décision, les compteurs par sens et les champs d'import et de réalisation. Avant blocage, seule la référence de génération et les compteurs sont nécessaires en plus des champs communs. Après blocage, `policy` et `pod` sont des objets API. La projection indépendante `endpoint` exige liaison UID CEP, propriétaire, adresse, attachement, identité, révision, origine unique de politique et refus dans les deux sens. `counters` reprend les compteurs de l'instrument indépendant. T1 est la borne d'import attestée, T2 la réalisation encadrée de l'endpoint. Aucun temps de mise à jour de MAP n'est inventé. Il faut conserver séparément les originaux de cette projection et valider sa provenance. Aucun exporteur Cilium en production n'est fourni ici. Des captures Hubble seules ou un simple objet NetworkPolicy ne satisfont pas ce contrat.
+* A exige `decision.json` avec run, generation, assessment_uid, workload_uid, image, backend, state et decided_at_ns depuis le traceur de décision d'origine. En absence de preuve noyau, la chronologie est descriptive et le verdict réseau reste indéterminé.
+* `hubble.jsonl` est facultatif. Enregistrements normalisés avec event_id, utc_ns, src_ip, dst_ip, src_uid, dst_uid, src_port, dst_port, protocol TCP et verdict FORWARDED, DROPPED ou UNKNOWN. Les marqueurs kind=lost incluent count. L'association exige un tuple et une fenêtre uniques. Aucune perte Hubble n'est imputée à un refus. Le verdict principal n'utilise pas Hubble comme preuve substitutive.
+
+Le collecteur indépendant crée `pins.json` contenant pour chaque entrée la paire nom relatif et SHA-256 des octets, sans inclure le manifeste lui-même. Épingler son SHA-256 hors du répertoire au moment de la collecte. Une empreinte construite après coup depuis des fichiers non contrôlés ne garantit pas la provenance. Les adresses, UID et journaux bruts restent dans l'espace privé.
+
+```sh
+python3 -I -B verifier/verify.py BUNDLE NEWDIR --seal SHA256_EXTERNE
+python3 -I -B verifier/test_verifier.py
+python3 -I -B verifier/loopback.py
+```
+
+Le premier appel réserve un dossier neuf, écrit verdict.json, chronology.csv et verdict.prom puis retourne 0 pour confirmed, 1 pour failed ou 2 pour inconclusive. Le JSON et le CSV contiennent des identifiants techniques privés. Seules les séries Prometheus sont agrégées. Les marqueurs T1, T2, T3 et T4 sont rapportés à T0. Le CSV distingue tentative, connect, connexion établie, envoi, réception, réponse serveur, réponse client et fin d'attente. La dernière émission réussie après T0, la dernière réponse y compris tardive et les réponses en vol à T2 restent séparées.
+
+Le contrôle exige cinq succès initiaux par flux, les témoins intacts, et une cadence à 50 ms de tolérance. T3 marque la première fin de tentative en perte compatible après T2 plus 5 ms. Un timeout n'est pas assimilé à un refus TCP explicite. T4 exige au moins cinq pertes consécutives sur une seconde dans chacun des quatre flux de la cible, puis le maintien jusqu'à la fin. Les marqueurs observés depuis T0 restent distincts. Une fermeture persistante ou un arrêt de processus ne prouvent pas une politique réseau.
+
+Une confirmation exige des paquets autorisés avant la transition puis des compteurs croissants de refus de SYN et de charge utile dans chaque sens, sans trafic autorisé après la borne active observée. La séquence doit couvrir l'essai, avec au plus 1,5 s entre observations de l'agent et 1 s pour le runtime. Les sauts, doublons, saturations, redémarrages et délais sont contrôlés. Les compteurs sont agrégés par Pod et par sens. Ils peuvent inclure retransmissions et autres paquets. Aucune correspondance refus par refus ou cause exclusive ne peut en être déduite. La confirmation vaut pour l'ensemble des flux TCP testés, dans l'intervalle échantillonné. Une livraison ou connexion établie après activation sous preuves complètes, ou une hausse des autorisations, donne failed. Les preuves incomplètes ou contradictoires donnent inconclusive. Le système ne prouve pas l'absence de trafic hors échantillon ni l'arrêt définitif d'un processus.
+
+## Préparation des trois ConfigMaps, sans API
+
+```sh
+python3 -I -B verifier/plan.py INPUTS NEWDIR
+python3 -I -B verifier/test_plan.py
+```
+
+INPUTS contient `target.json`, `client.json`, `witness.json` et `observer.json` issus des quatre objets Pod v1 complets obtenus par le collecteur autorisé, et `spec.json`. Les champs exacts de ce dernier sont run, start_ns (UTC entier), duration_s (8 à 600), generation (entier strictement positif), assessment_uid, workload_uid, image (référence complète par digest) et backend (A, B ou C). Vérifier au préalable la chaîne des propriétaires des ReplicaSets vers les Deployments, la concordance des UID avec l'évaluation et les images réellement construites. Un Pod sans surcharge command/args doit utiliser l'ENTRYPOINT audité de son image. Les tests de rendu génèrent des objets factices à partir de deploy/render.py.
+
+Le générateur vérifie les quatre identités, les conteneurs, les rôles, les comptes de service, les montages et les informations descendantes. Il ne consulte pas le cluster. Dans le nouveau dossier, `plan.json` fait foi. Les fichiers `trg31-protected.json`, `trg31-controls.json` et `trg31-system.json` sont des manifestes ConfigMap trg31-probes portant la même chaîne data["plan.json"]. Leur synchronisation sur les trois namespaces n'est pas atomique. Le collecteur doit vérifier la ressource d'origine, son UID et sa version avant toute mise à jour et s'assurer de la projection dans les volumes avant l'heure commune. Prévoir entre 10 et 240 s d'avance, typiquement 120 s si la fenêtre d'attente de 300 s des quatre processus le permet. Toute absence, projection tardive, divergence de plan ou rotation de Pod invalide l'essai.
+
+En B et C, generation est un **plancher**. Le vérifieur accepte les renouvellements TRUSTED avant le changement d'état et retient comme génération effective celle du premier REVOKED observé, à condition d'atteindre le plancher. Une génération révoquée antérieure ne peut pas être remplacée pour obtenir un meilleur T0. En C, l'activation doit porter cette même génération, son decidedAt et son expiresAt. Toute génération de l'agent examinée mais absente des observations du canal laisse le résultat indéterminé. En A, faute de canal de renouvellement, le traceur doit fournir la génération exacte.
+
+## Projection auditable de la décision et du backend B
+
+```sh
+python3 -I -B -S verifier/project.py INPUTS NEWDIR
+```
+
+Entrées minimales `plan.json` et `controller.jsonl` (événements JSONL du stdout dédié de trace31.go, depuis la génération 1 du même processus). Extraire seulement le flux événementiel identifié lors de la collecte, conserver les originaux, contrôler séparément l'absence de redémarrage, d'erreur d'écriture du traceur, de rotation ou de réservation concurrente. Le projecteur refuse un événement étranger, une génération répétée, même après échec de réservation, un UID absent, une réactivation ou une discontinuité. T0 est calculé avant écriture du canal et mise à jour du statut. En A la séquence est locale au processus. En B/C le vérifieur recoupe exactement la génération avec celle observée sur la ConfigMap et exige que la décision ait déjà été calculée au premier relevé révoqué sous la tolérance d'horloge. Une réservation isolée ne valide aucune publication. La première observation du canal n'est pas assimilée à la date d'écriture.
+
+Le répertoire de sortie contient `projection.json` (diagnostic, à garder séparément) et, en cas de réussite, `decision.json` ainsi que les projections B si demandées. Code 2 en cas d'indétermination. Les sources et les projections utilisées doivent être scellées ensemble. Le verdict final relit les originaux et vérifie la projection. Une projection réussie n'atteste aucune efficacité de blocage.
+
+Pour B, fournir aussi `b-snapshots.jsonl`, un instantané par ligne. Le contrat explicite d'entrée est le suivant.
+
+* `observation` contient session, seq depuis 1, mono_lo_ns, mono_hi_ns, utc_ns, boot_id, node, pod_uid, assessment_uid, workload_uid, image, backend, generation, applied (réalisation du refus), et les huit cumuls ingress/egress × drops/pass/syn_drops/payload_drops. Les relevés antérieurs à la révocation sont conservés avec applied faux.
+* Pour une réalisation attestée il faut de plus imported, uid_proven, import_hi_ns, active_lo_ns, active_hi_ns, policy_uid, policy_rv, endpoint_id, identity, expected_revision et endpoint_revision. Les bornes d'import et d'activation sont monotones. L'UID et la version concernent la CiliumNetworkPolicy.
+* La clé sœur `proof` joint les objets bruts `network_policy` (NetworkPolicy), `policy` (CiliumNetworkPolicy), `pod`, `cep` et `endpoint_raw`. Elle comprend aussi `counters` et la projection indépendante `endpoint` contenant owner_uid, pod_ip, cep_uid, attachment, cep_attachment, id, identity, revision, state, origins et deny_all. La provenance de origins, des compteurs et des deux sens doit être documentée par le collecteur Cilium. Les deux tableaux attendus sont l'UID d'origine unique et les sens ingress puis egress. Le contrôle rapproche les sélecteurs, les marques de propriétaire, les deux refus, les attachements réseau et la révision réalisée. Il ne peut pas produire un UID à partir d'une simple adresse ou du nom du Pod. Un format différent, un UID ambigu, une révision absente, des compteurs non ventilés ou une preuve partielle restent indéterminés. Aucune compatibilité avec une version Cilium non testée n'est revendiquée.
+
+### Échéance et perturbations
+
+Un état TRUSTED pending, même transitoire lors d'un renouvellement, interrompt l'éligibilité de la référence avant révocation. Un refus de l'agent à ce moment peut rendre la connexion persistante irrécupérable pour l'essai. Toutes les transitions observées jusqu'à l'incident sont journalisées et les émissions restent dans la chronologie. Un éventuel intervalle entre deux relevés peut échapper aux sondages.
+
+En C, seule une mise à jour explicite de la génération REVOKED encore valide à T2 qualifie son activation. Un refus déjà en vigueur peut subsister après expiration du bail de 12 s. Les échantillons expirés, les motifs de refus et les compteurs restent distincts. Un motif decision_rejected sur bail expiré est compatible avec un refus local conservé, sans établir sa cause précise ni une nouvelle décision fraîche. Les autres interruptions ne sont pas assimilées à un maintien démontré. Un test de logique couvre 16 s après T0, avec et sans interruption. Il ne s'agit pas d'une acquisition en cluster.

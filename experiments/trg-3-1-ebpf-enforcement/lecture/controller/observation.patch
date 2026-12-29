@@ -1,0 +1,101 @@
+--- a/cmd/main.go
++++ b/cmd/main.go
+@@ -27,8 +27,10 @@
+ 
+ 	"k8s.io/apimachinery/pkg/runtime"
+ 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
++	"k8s.io/apimachinery/pkg/util/validation"
+ 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
+ 	ctrl "sigs.k8s.io/controller-runtime"
++	"sigs.k8s.io/controller-runtime/pkg/cache"
+ 	"sigs.k8s.io/controller-runtime/pkg/healthz"
+ 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
+ 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
+@@ -99,7 +101,13 @@
+ 		TLSOpts: tlsOpts,
+ 	})
+ 
++	ns := os.Getenv("TRG31_NAMESPACE")
++	if os.Getenv("TRG31_BACKEND") != "A" || len(validation.IsDNS1123Label(ns)) > 0 || maxConcurrentReconciles != 1 || os.Getenv("TRG31_ASSESSMENT") == "" || os.Getenv("TRG31_WORKLOAD") == "" || os.Getenv("TRG31_IMAGE") == "" {
++		setupLog.Info("invalid A-t0 scope")
++		os.Exit(1)
++	}
+ 	mgr, err := ctrl.NewManager(ctrl.GetConfigOrDie(), ctrl.Options{
++		Cache:  cache.Options{DefaultNamespaces: map[string]cache.Config{ns: {}}},
+ 		Scheme: scheme,
+ 		Metrics: metricsserver.Options{
+ 			BindAddress:   metricsAddr,
+--- a/internal/controller/artifacttrustassessment_controller.go
++++ b/internal/controller/artifacttrustassessment_controller.go
+@@ -20,6 +20,8 @@
+ 	"context"
+ 	"fmt"
+ 	"net/http"
++	"os"
++	"sync/atomic"
+ 	"time"
+ 
+ 	corev1 "k8s.io/api/core/v1"
+@@ -120,12 +122,17 @@
+ //+kubebuilder:rbac:groups=networking.k8s.io,resources=networkpolicies,verbs=get;list;watch;create
+ //+kubebuilder:rbac:groups="",resources=events,verbs=create;patch
+ 
++var decisionSeq31 atomic.Uint64
++
+ // Reconcile computes CT(a,t) for one ArtifactTrustAssessment by running each
+ // configured collector, folding the results with trust.CompositeWithExplanation,
+ // and — if the composite state changed — recording the mandatory
+ // instrumentation (model/FORMAL_MODEL.md) and applying
+ // the configured enforcement action.
+ func (r *ArtifactTrustAssessmentReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
++	if req.Namespace != os.Getenv("TRG31_NAMESPACE") || req.Name != os.Getenv("TRG31_ASSESSMENT") {
++		return ctrl.Result{}, nil
++	}
+ 	logger := log.FromContext(ctx)
+ 
+ 	var ata trustv1alpha1.ArtifactTrustAssessment
+@@ -136,6 +143,9 @@
+ 		return ctrl.Result{}, err
+ 	}
+ 
++	if ata.Spec.Workload != (trustv1alpha1.WorkloadRef{Kind: "Deployment", Namespace: req.Namespace, Name: os.Getenv("TRG31_WORKLOAD")}) || ata.Spec.ArtifactRef != os.Getenv("TRG31_IMAGE") {
++		return ctrl.Result{}, fmt.Errorf("out of A-t0 scope")
++	}
+ 	now := time.Now()
+ 	reconcileStart := now
+ 	var collectorPhaseDuration, verificationPhaseDuration, statusPhaseDuration time.Duration
+@@ -165,7 +175,8 @@
+ 	// unknown/error case in this codebase.
+ 	workloadChanged := true
+ 	var currentWorkloadGeneration int64
+-	if dep, err := r.getWorkloadGeneration(ctx, ata.Spec.Workload); err == nil {
++	var workloadUID string
++	if dep, err := r.getWorkloadGeneration(ctx, ata.Spec.Workload, &workloadUID); err == nil {
+ 		currentWorkloadGeneration = dep
+ 		workloadChanged = dep != ata.Status.LastWorkloadGeneration
+ 	}
+@@ -306,6 +317,7 @@
+ 	ata.Status.ObservedGeneration = ata.Generation
+ 
+ 	if newTrustState != prevTrustState {
++		t031("A", &ata, workloadUID, decisionSeq31.Add(1), newTrustState)
+ 		action, hasAction := policy.Decide(composite, ata.Spec.EnforcementPolicy)
+ 		record := &trustv1alpha1.TransitionRecord{
+ 			From:               prevTrustState,
+@@ -363,7 +375,7 @@
+ // Deployment is implemented, matching enforcement.Executor's current
+ // scope (operator/internal/enforcement/actions.go) — the same
+ // ErrUnsupportedWorkloadKind boundary, not a new, separate limitation.
+-func (r *ArtifactTrustAssessmentReconciler) getWorkloadGeneration(ctx context.Context, w trustv1alpha1.WorkloadRef) (int64, error) {
++func (r *ArtifactTrustAssessmentReconciler) getWorkloadGeneration(ctx context.Context, w trustv1alpha1.WorkloadRef, uid *string) (int64, error) {
+ 	if w.Kind != "Deployment" {
+ 		return 0, enforcement.ErrUnsupportedWorkloadKind
+ 	}
+@@ -371,6 +383,7 @@
+ 	if err := r.Get(ctx, types.NamespacedName{Name: w.Name, Namespace: w.Namespace}, &dep); err != nil {
+ 		return 0, err
+ 	}
++	*uid = string(dep.UID)
+ 	return dep.Generation, nil
+ }
+ 

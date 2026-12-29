@@ -1,0 +1,146 @@
+{
+  "id": "trg31.kind/1",
+  "seed": 310129,
+  "source": "124b336251f14b3e25f34b710d4a5b9691485df7",
+  "history": "76c01618f5ec49505b9accba4ce3d8e60745bc19",
+  "operator": "adf00586b5ac594ca779f1dba1b24a26ca570bd6",
+  "clock": {
+    "sample_count": 481,
+    "step_ms": 250,
+    "min_duration_s": 120,
+    "max_amplitude_ns": 5000000
+  },
+  "guards_MiB": {
+    "memory": 2000,
+    "host_stop": 1200,
+    "results": 4096,
+    "kindnet_create": 4096,
+    "p2_create": 12288,
+    "p2_install": 8192
+  },
+  "decisions": {
+    "poll_ms": 1000,
+    "lease_max_s": 12,
+    "renewal_s": 4,
+    "retry_ms": [
+      250,
+      500,
+      1000,
+      2000,
+      4000
+    ]
+  },
+  "traffic": {
+    "protocol": "TCP4",
+    "modes": [
+      "new",
+      "persistent"
+    ],
+    "step_ms": 250,
+    "timeout_ms": 180,
+    "pre_success": 5,
+    "minimum_denials": 5,
+    "stable_ms": 1000,
+    "period_tolerance_ms": 50,
+    "nominal_start_revoke_s": 10,
+    "duration_s": 80,
+    "min_after_T0_s": 60
+  },
+  "runtime": {
+    "step_ms": 250,
+    "max_gap_ms": 750,
+    "stable_ms": 1000,
+    "horizon_s": 120,
+    "cap_s": 180
+  },
+  "objectives": {
+    "C_stable_start_ms": 1000,
+    "leaks": 0,
+    "replacements": 0,
+    "isolation_losses": 0,
+    "silent_failures": 0,
+    "cpu_relative_max": 0.1
+  },
+  "pilots": [
+    {
+      "run": "trg31-pilot-A-P2",
+      "backend": "A",
+      "endpoint": "P2",
+      "state": "not_run"
+    },
+    {
+      "run": "trg31-pilot-A-P14",
+      "backend": "A",
+      "endpoint": "P14",
+      "state": "not_run"
+    },
+    {
+      "run": "trg31-pilot-B-P2",
+      "backend": "B",
+      "endpoint": "P2",
+      "state": "not_run"
+    },
+    {
+      "run": "trg31-pilot-B-P14",
+      "backend": "B",
+      "endpoint": "P14",
+      "state": "not_run"
+    },
+    {
+      "run": "trg31-pilot-C-P2",
+      "backend": "C",
+      "endpoint": "P2",
+      "state": "not_run"
+    },
+    {
+      "run": "trg31-pilot-C-P14",
+      "backend": "C",
+      "endpoint": "P14",
+      "state": "not_run"
+    }
+  ],
+  "faults": {
+    "common": [
+      "503x2",
+      "429-409",
+      "503-sustained",
+      "delete-owned",
+      "collision",
+      "controller-restart",
+      "source-offline",
+      "stale-recreate"
+    ],
+    "only_C": [
+      "agent-crash",
+      "controller-agent-partition",
+      "partition-then-agent-stop"
+    ],
+    "independent_repeats": 3,
+    "paired_control": true
+  },
+  "performance": {
+    "eligible": false,
+    "reason": "singleton backend, no matched multi-ATA scheduler",
+    "treatments": [
+      "base",
+      "monitor",
+      "full"
+    ],
+    "repeats": 3
+  },
+  "main": {
+    "p2": 72,
+    "p14": 72,
+    "experimental_unit": "ordered block of three",
+    "auto_extend": false
+  },
+  "stats": {
+    "resamples": 5000,
+    "unit": "block",
+    "alpha": 0.05,
+    "seed": 310129,
+    "extremes": "descriptive"
+  },
+  "attempted": 0,
+  "admitted": false
+}

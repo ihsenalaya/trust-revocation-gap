@@ -1,0 +1,186 @@
+{
+  "groups": [
+    {
+      "name": "trg31-c",
+      "interval": "5s",
+      "rules": [
+        {
+          "alert": "TRG31TargetDown",
+          "expr": "up{job=~\"trg31-.*\"} == 0",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Échec de collecte d’une cible TRG."
+          },
+          "for": "15s"
+        },
+        {
+          "alert": "TRG31CycleStalled",
+          "expr": "trg31_agent_up == 0",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Cycle de l’agent en défaut ou en retard."
+          },
+          "for": "10s"
+        },
+        {
+          "alert": "TRG31LeaseShort",
+          "expr": "(trg31_agent_lease_seconds < 3) and (trg31_agent_allowed_pods > 0)",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Un bail actif arrive à échéance. Contrôler le canal et le renouvellement."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31ControllerFail",
+          "expr": "increase(trg31_reconcile_failures_total[1m]) > 0",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Le contrôleur signale une erreur de réconciliation."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31TraceLoss",
+          "expr": "increase(trg31_trace_failures_total[1m]) > 0",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Une trace temporelle manque."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31AgentError",
+          "expr": "increase(trg31_agent_events_total{result=\"error\"}[1m]) > 0",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "L’agent signale un problème de liaison ou de lecture."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31AdmissionMalformed",
+          "expr": "increase(trg31_admission_malformed_total[1m]) > 0",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Une demande d’admission est mal formée."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31ChannelNotApplied",
+          "expr": "trg31_operational{operational=~\"pending|failed\"} == 1",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Le canal ne confirme pas son application."
+          },
+          "for": "15s"
+        },
+        {
+          "alert": "TRG31VerifierFailed",
+          "expr": "trg31_verifier_verdict{job=\"trg31-verifier\",verdict=~\"failed|inconclusive\"} == 1",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Le rapport ne confirme pas le blocage."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31VerifierMissing",
+          "expr": "absent(trg31_verifier_verdict{job=\"trg31-verifier\"}) or absent(node_textfile_mtime_seconds{job=\"trg31-verifier\",file=~\"(.*/)?verdict[.]prom\"}) or (node_textfile_scrape_error{job=\"trg31-verifier\"} > 0)",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Verdict non exposé ou lecture du fichier en échec."
+          },
+          "for": "2m"
+        },
+        {
+          "alert": "TRG31VerifierStale",
+          "expr": "(time() - node_textfile_mtime_seconds{job=\"trg31-verifier\",file=~\"(.*/)?verdict[.]prom\"} > 3600) or (time() - node_textfile_mtime_seconds{job=\"trg31-verifier\",file=~\"(.*/)?verdict[.]prom\"} < 0)",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Le dépôt du rapport remonte à plus d’une heure ou son horloge est incohérente."
+          },
+          "for": "30s"
+        },
+        {
+          "alert": "TRG31CpuPressure",
+          "expr": "((sum by (instance,namespace,pod,container) (rate(container_cpu_usage_seconds_total{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"}[1m]))) / (max by (instance,namespace,pod,container) (container_spec_cpu_quota{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"} > 0) / max by (instance,namespace,pod,container) (container_spec_cpu_period{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"} > 0))) > 0.9",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "CPU supérieur à 90 % du quota."
+          },
+          "for": "2m"
+        },
+        {
+          "alert": "TRG31MemoryPressure",
+          "expr": "((max by (instance,namespace,pod,container) (container_memory_working_set_bytes{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"})) / (max by (instance,namespace,pod,container) (container_spec_memory_limit_bytes{job=\"trg31-cadvisor\",container!=\"\",container!=\"POD\"} > 0))) > 0.9",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Mémoire active supérieure à 90 % du plafond."
+          },
+          "for": "2m"
+        },
+        {
+          "alert": "TRG31AgentAbsent",
+          "expr": "absent(up{job=\"trg31-agent\"})",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Aucune cible découverte pour agent."
+          },
+          "for": "15s"
+        },
+        {
+          "alert": "TRG31ControllerAbsent",
+          "expr": "absent(up{job=\"trg31-controller\"})",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Aucune cible découverte pour controller."
+          },
+          "for": "15s"
+        },
+        {
+          "alert": "TRG31WebhookAbsent",
+          "expr": "absent(up{job=\"trg31-webhook\"})",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Aucune cible découverte pour webhook."
+          },
+          "for": "15s"
+        }
+      ]
+    }
+  ]
+}
