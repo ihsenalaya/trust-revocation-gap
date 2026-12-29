@@ -1,0 +1,182 @@
+--- a/src/p14.py
++++ b/src/p14.py
+@@ -15,0 +16,3 @@
++    "trap0": (0, ["sh", "-c", "trap 'exit 0' TERM; sleep 3600 & wait"]),
++    "http30": (30, ["httpd", "-f", "-p", "8088", "-h", "/www"]),
++    "http0": (0, ["httpd", "-f", "-p", "8088", "-h", "/www"]),
+--- a/src/p14_trial.py
++++ b/src/p14_trial.py
+@@ -20 +20,2 @@
+-CAMPAIGN = "trg-kind-20261228t1329z-3b4e2d1"
++from . import passive30
++CAMPAIGN = "trg30-20261229t1904z-76c0161"
+@@ -25 +26 @@
+-NODES = ["trg-suite-3b4e2d1-worker", "trg-suite-3b4e2d1-worker2"]
++NODES = ["trg30-suite-76c0161-worker", "trg30-suite-76c0161-worker2"]
+@@ -54,0 +56,5 @@
++    if profile in ("http30", "http0"):
++        # UID seul. Pas de Secret, jeton, Service ou accès à un autre Pod.
++        pod["volumes"] = [dict(name="uid", downwardAPI=dict(items=[
++            dict(path="uid", fieldRef=dict(apiVersion="v1", fieldPath="metadata.uid"))]))]
++        c["volumeMounts"] = [dict(name="uid", mountPath="/www", readOnly=True)]
+@@ -183 +189 @@
+-                    p.require(m["labels"][LABEL] == CAMPAIGN, "wrong_campaign")
++                    p.require(m["labels"][LABEL] == CAMPAIGN and m["uid"] == self.expected_namespace_uid, "wrong_campaign")
+@@ -281,0 +288,4 @@
++            monitor.launch(passive30.watch_status, self, monitor)
++            if self.meta["profile"].startswith("http"):
++                monitor.http_ready = threading.Event()
++                monitor.launch(passive30.service, self, monitor)
+@@ -282,0 +293,2 @@
++            if self.meta["profile"].startswith("http"):
++                p.require(monitor.http_ready.is_set(), "no_service_baseline")
+@@ -285,0 +298,2 @@
++            proof = self.srv.RequestHandlerClass.store.clock30[2]
++            self.emit(dict(probe="publication", stages=proof, **o.start()))
+@@ -389 +403 @@
+-def run(*, campaign, attempt, namespace, profile, pilot, long, block, **kwargs):
++def run(*, campaign, attempt, namespace, profile, pilot, long, block, guard, plan_entry, **kwargs):
+@@ -392,0 +407 @@
++    guard.validate_trial(plan_entry, namespace, attempt, campaign, profile, pilot, block, long)
+@@ -400 +415 @@
+-                experiment="P1-long" if long else "P4+P1")
++                experiment="P14-3.0")
+@@ -424,0 +440 @@
++                    trial.expected_namespace_uid = guard.namespace_uid
+--- a/src/p14_live.py
++++ b/src/p14_live.py
+@@ -27,2 +27 @@
+-from .lab import source_path
+-AGENT = source_path("tools/p14-agent")
++AGENT = ROOT / "tools/p14-agent"
+@@ -100 +99 @@
+-    def __init__(self, namespace, labels, profile, digests, attempt, nodes, proxy, emit, duration_s=235):
++    def __init__(self, namespace, labels, profile, digests, attempt, nodes, proxy, emit, duration_s=450):
+@@ -291 +290 @@
+-            expected = sorted(k for k in ident if re.fullmatch("trg-[a-z0-9-]+-worker[0-9]*", k))
++            expected = sorted(k for k in ident if re.fullmatch("trg30-suite-76c0161-worker2?", k))
+--- a/src/p14_follow.py
++++ b/src/p14_follow.py
+@@ -7,3 +7,3 @@
+-EXTRA_S = 10
+-LIMIT_S = 30
+-BEFORE_REFERENCE_S = 90
++EXTRA_S = 0
++LIMIT_S = 120
++BEFORE_REFERENCE_S = 120
+@@ -13 +13 @@
+-    return dict(original_s=60 if long else 1, extra_s=EXTRA_S, limit_after_original_s=LIMIT_S,
++    return dict(original_s=120, extra_s=EXTRA_S, limit_after_original_s=LIMIT_S,
+@@ -15 +15 @@
+-                max_gap_ns=p.GAP, stable_ns=p.SECOND, version=2)
++                max_gap_ns=p.GAP, stable_ns=p.SECOND, version=3)
+--- a/src/p14_agent.go
++++ b/src/p14_agent.go
+@@ -132,0 +133,26 @@
++// Champs 14 et 15 en ticks, champ 22 pour l'identité. Une lecture indisponible reste inconnue.
++func cpu30(base, ticks string) obj {
++    raw, err := os.ReadFile(base+"/stat")
++    if err != nil {return nil}
++    text := string(raw)
++    i := strings.LastIndex(text,")")
++    if i<0 {return nil}
++    f := strings.Fields(text[i+1:])
++    if len(f)<20 {return nil}
++    must(f[19]==ticks,"cpu_pid_reuse")
++    u,e := strconv.ParseUint(f[11],10,64)
++    s,g := strconv.ParseUint(f[12],10,64)
++    if e!=nil || g!=nil {return nil}
++    return obj{"user_ticks":u,"system_ticks":s}
++}
++func usage30(dir string) any {
++    raw,err := os.ReadFile(dir+"/cpu.stat")
++    if err!=nil {return nil}
++    for _,line:=range strings.Split(string(raw),"\n") {
++        f:=strings.Fields(line)
++        if len(f)==2 && f[0]=="usage_usec" {
++            if n,e:=strconv.ParseUint(f[1],10,64);e==nil {return n}
++        }
++    }
++    return nil
++}
+@@ -151,0 +178 @@
++	cpu := cpu30(base,ticks)
+@@ -154 +181 @@
+-	return obj{"pid": pid, "state": state, "ppid": ppid, "start_ticks": ticks, "nspid": ids, "cgroup": group}
++	return obj{"cpu":cpu, "pid": pid, "state": state, "ppid": ppid, "start_ticks": ticks, "nspid": ids, "cgroup": group}
+@@ -186,0 +214 @@
++	item["usage_usec"] = nil
+@@ -188,0 +217 @@
++		item["usage_usec"] = usage30(t.dir)
+@@ -368 +397 @@
+-	must(err == nil && real == host && strings.HasPrefix(host, "trg-"), "node_mismatch")
++	must(err == nil && real == host && (host=="trg30-suite-76c0161-worker" || host=="trg30-suite-76c0161-worker2"), "node_mismatch")
+--- a/work/scripts/phase10/evidence_source.py
++++ b/work/scripts/phase10/evidence_source.py
+@@ -140,0 +141 @@
++        self.clock30 = {}
+@@ -199,0 +201,3 @@
++            def mark30():
++                return [time.monotonic_ns(), time.time_ns(), time.monotonic_ns()]
++            stamps = {"sign_start":mark30()}
+@@ -200,0 +205 @@
++            stamps["signed"] = mark30()
+@@ -211,0 +217 @@
++                stamps["before_fsync"] = mark30()
+@@ -212,0 +219 @@
++                stamps["after_fsync"] = mark30()
+@@ -213,0 +221,2 @@
++            stamps["committed"] = mark30()
++            self.clock30[version] = stamps
+--- a/work/operator/internal/trgtrace/trace.go
++++ b/work/operator/internal/trgtrace/trace.go
+@@ -17 +17 @@
+-var cf, sf *os.File
++var cf, sf, stages *os.File
+@@ -30 +30 @@
+-func init() { cf = open("TRG_COLLECTOR"); sf = open("TRG_STATUS") }
++func init() { cf = open("TRG_COLLECTOR"); sf = open("TRG_STATUS"); stages = open("TRG_STAGES") }
+@@ -79,0 +80,5 @@
++func Stage(ctx context.Context, phase, uid, name, rv, state string) {
++    before:=Mono()
++    utc:=time.Now().UnixNano()
++    write(stages,map[string]any{"phase":phase,"reconcile_id":ID(ctx),"request_id":Request(ctx),"uid":uid,"name":name,"resource_version":rv,"state":state,"before_ns":before,"utc_ns":utc,"mono_ns":Mono()})
++}
+@@ -81 +86,2 @@
+-	write(sf, map[string]any{"reconcile_id": ID(ctx), "phase": phase, "uid": uid, "name": name, "resource_version": rv, "state": state, "action": action, "failed": failed, "utc_ns": time.Now().UnixNano(), "mono_ns": Mono()})
++    before:=Mono()
++	write(sf, map[string]any{"before_ns":before,"reconcile_id": ID(ctx), "phase": phase, "uid": uid, "name": name, "resource_version": rv, "state": state, "action": action, "failed": failed, "utc_ns": time.Now().UnixNano(), "mono_ns": Mono()})
+--- a/work/operator/internal/controller/artifacttrustassessment_controller.go
++++ b/work/operator/internal/controller/artifacttrustassessment_controller.go
+@@ -130,0 +131 @@
++	trgtrace.Stage(ctx,"entry","",req.Name,"","")
+@@ -141,2 +142,3 @@
+-	now := time.Now()
+-	reconcileStart := now
++	trgtrace.Stage(ctx,"cache",string(ata.UID),ata.Name,ata.ResourceVersion,string(ata.Status.TrustState))
++    now := time.Now()
++    reconcileStart := now
+@@ -323,0 +326 @@
++			trgtrace.Stage(ctx,"apply",string(ata.UID),ata.Name,ata.ResourceVersion,string(action))
+--- a/work/operator/internal/collector/controlledevidence.go
++++ b/work/operator/internal/collector/controlledevidence.go
+@@ -208,2 +208,3 @@
+-	now := time.Now()
+-	switch resp.Statement.Status {
++	trgtrace.Stage(ctx,"verified","","","",resp.Statement.Status)
++    now := time.Now()
++    switch resp.Statement.Status {
+--- a/work/operator/cmd/main.go
++++ b/work/operator/cmd/main.go
+@@ -170,0 +171 @@
++	rid := request30.Add(1)
+@@ -176 +177,3 @@
+-	if resp != nil {
++    audit := ""
++    if resp != nil {
++        audit = resp.Header.Get("Audit-Id")
+@@ -180 +183 @@
+-		"reconcile_id": trgtrace.ID(req.Context()), "start_clock_mono_ns": mono, "headers_clock_mono_ns": trgtrace.Mono(), "method": req.Method, "path": req.URL.Path, "code": code, "failed": err != nil,
++		"request_number":rid,"audit_id":audit,"reconcile_id": trgtrace.ID(req.Context()), "start_clock_mono_ns": mono, "headers_clock_mono_ns": trgtrace.Mono(), "method": req.Method, "path": req.URL.Path, "code": code, "failed": err != nil,
+@@ -193,0 +197 @@
++var request30 atomic.Uint64

@@ -1,0 +1,18 @@
+{
+  "controller": "232a2d62de1fffa1122cada7650217385b5445b52d710f17a857b15372608e97",
+  "identical_to_first_compiled": true,
+  "node_agent": "1cff242fada160f9133fd9eb1866e639a949e8b32e2cf10a790aa5c493d6d372",
+  "build": "CGO_ENABLED=0 GOWORK=off GOPROXY=off GOTOOLCHAIN=local GOMAXPROCS=2 GOMEMLIMIT=512MiB go build -mod=readonly -trimpath -buildvcs=false -p 1 -o \"$DEST\" ./cmd",
+  "go": "1.27.5",
+  "native_tests": [
+    "TestAdaptiveNeverExceedsTau",
+    "TestPeriodicUniformEqualsTau",
+    "TestNaiveRecheckAllIgnoresTau",
+    "TestEventDrivenHasNoPeriodicCheck",
+    "TestHybridSafetyNetIsLongerThanTauByDesign",
+    "TestAdaptiveIsMonotoneInCriticality"
+  ],
+  "oci": "3 services, 2 builds identical and local HTTP smoke passed",
+  "initial_controller_build": "interrupted_storage",
+  "kind": false
+}

@@ -1,0 +1,17 @@
+{
+  "id": "TRG3.0-RQ1-1",
+  "seed": 20261229,
+  "retrospective": "publication_metadata_only",
+  "historical_sha256": {
+    "rekor.csv": "273263f36a34f2103feb3b6b5dc28a1a4efbefdc68d36969f1370fd7fbd51b2d",
+    "timestamps.csv": "339e4f9f782f6771c0d422e8654d77ddc1c94e64cf203549427a7d77535be268"
+  },
+  "dates": {"year": "publication_utc", "periods": ["<2022-05", "2022-05", ">2022-05"], "exclude_by": "ghsa.published_at UTC", "zero": "exact", "negative": "keep"},
+  "historical_bootstrap": {"seed": 20261227, "draws": 5000, "indices": [124,4874]},
+  "frame": {"api": "https://api.github.com/advisories", "api_version": "2022-11-28", "start_month": "2024-01", "end_month": "2025-12", "type": "reviewed", "sort": "published", "direction": "asc", "per_page": 100, "pages_per_month": 1, "per_month": 20, "order": "sha256(utf8(20261229|YYYY-MM|CVE-ID)), CVE-ID", "exclude_historical": 300},
+  "target": 480,
+  "precision": {"target_halfwidth": 0.05, "z": 1.96, "minimum_iid": 385},
+  "matching": {"nvd": "https://services.nvd.nist.gov/rest/json/cves/2.0", "batch": 20, "osv": "https://api.osv.dev/v1/vulns/", "id": "exact CVE"},
+  "http": {"seconds_between_requests": {"ghsa": 2, "nvd": 7, "osv": 1}, "timeout_seconds": 18, "maximum_bytes": 16777216, "max_consecutive_failures": 3, "stop_status": [401,403,429,451], "retries": 0, "allow_redirects": false, "auth": false},
+  "sensitivity": {"new_seed": 20261229, "draws": 5000, "minimum_clusters": 8, "resample_unit": "GHSA UTC month", "ties": "keep", "alternative_match": "common_three", "imputation": "none"}
+}

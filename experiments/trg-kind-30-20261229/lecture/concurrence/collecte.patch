@@ -1,0 +1,173 @@
+--- a/src/p3.py
++++ b/src/p3.py
+@@ -31,7 +31,7 @@
+ NODES = ("trg-suite-3b4e2d1-worker", "trg-suite-3b4e2d1-worker2")
+ SIZES = (10, 20, 40, 80)
+ WORKERS = (1, 2, 4, 8)
+-HORIZONS = (5, 10, 30, 60)
++HORIZONS = (5, 10, 20, 30, 60)
+ NS = 10**9
+ GAP = 750_000_000
+ POLL = .250
+@@ -492,7 +492,7 @@
+         now=stamp()
+         self.log("plan",now,now,result=dict(refs=self.refs,placements=self.placements,
+                  pod_profile=deps[0]["spec"]["template"]["spec"],ata_spec=atas[0]["spec"],
+-                 horizon_s=HORIZONS,poll_s=POLL,stable_s=1,gap_ns=GAP,follow_s=FOLLOW))
++                 horizon_s=HORIZONS,poll_s=POLL,stable_s=1,gap_ns=GAP,follow_s=60,legacy_follow_s=FOLLOW))
+         self.create(self.core+"/configmaps",cfg)
+         for i,(slot,obj) in enumerate(zip(self.refs,deps)):
+             if i and i%10==0:
+@@ -582,7 +582,7 @@
+                 state=self.assess(False)
+                 if due>=next_owner:
+                     dep=self.owners(False)
+-                    next_owner=due+.5
++                    next_owner=due
+                 if due>=guard_due:
+                     nodes=self.guard()
+                     require({k:v["uid"] for k,v in nodes.items()}==self.node_ids,"node identity changed")
+@@ -596,7 +596,7 @@
+                     next_stats=due+3
+                 ready=(len(self.revoked)==len(self.scaled)==self.size and
+                        all(t.confirmed for t in self.tracks.values()))
+-                closed=window.observe(pod,ready,max(state["end"]["mono_ns"],dep["end"]["mono_ns"]))
++                closed=window.observe(pod,ready,state,dep)
+                 now=stamp()
+                 self.log("follow_cycle",now,now,result=dict(pods=pod["event_id"],window=window.result(pod)))
+                 if stop is not None:
+@@ -606,7 +606,7 @@
+                     if legacy is None and (due>=stop or (ready and time.monotonic()>=all_done+FOLLOW)):
+                         legacy=now
+                         self.log("legacy_cut",now,now,result=dict(pods=pod["event_id"],ready=ready))
+-                    if legacy and (closed or due>=min(stop+10,legacy["mono_ns"]/NS+10)):break
++                    if legacy and (closed or due>=stop+70):break
+                 time.sleep(max(0,due+POLL-time.monotonic()))
+             for job in jobs+probes:
+                 job.result()
+@@ -768,7 +768,7 @@
+         older[x["slot"]].confirmed and
+         older[x["slot"]].confirmed["end"]["utc_ns"]-x["t0_ns"]<=60*NS and
+         all(x[f] is not None and x[f]<=60 for f in ("state_seen_s","scale_seen_s")) for x in participation))
+-    return dict(meta,follow=audit,complete=True,variant="kind-wsl-api-grace0",
++    return dict(meta,follow=audit,complete=True,variant="kind30-all-60s",
+         status="ok" if count_by(max(HORIZONS))==n and audit["strict"] else "censored",
+         effective=len(verified),all_effective=len(verified)==n,
+         counts=dict(digests=n,assessments=len(assessments),deployments=len(deployments),
+--- a/src/p3_follow.py
++++ b/src/p3_follow.py
+@@ -1,62 +1,54 @@
+-"""Separate full-wave surveillance from the per-digest convergence deadline."""
++"""Vague 3.0, fenêtre après convergence. Aucun résultat imputé."""
+ NS=10**9
++GAP=750_000_000
++KINDS=('pods','assessments','deployments')
+ class Window:
+-    def __init__(self):
+-        self.origin=self.last=self.closing=None
+-        self.resets=0
+-    def observe(self,pods,ready,cut):
+-        if not pods or pods.get("status")!="OK" or pods.get("returncode")!=0 or not pods.get("event_id"):
+-            self.origin=self.last=self.closing=None
+-            self.resets+=1
+-            return False
+-        lo,hi=pods["start"]["mono_ns"],pods["end"]["mono_ns"]
+-        if hi<lo or (self.last is not None and hi<=self.last):raise ValueError("Pods clock")
+-        if self.last is not None and hi-self.last>750_000_000:
+-            self.resets+=1
+-            self.origin=self.closing=None
+-        self.last=hi
+-        if not ready or pods["result"]:
+-            if self.origin is not None:self.resets+=1
+-            self.origin=self.closing=None
+-            return False
+-        if self.origin is None:self.origin=max(cut,hi)
+-        if lo>=self.origin+3*NS:
+-            self.closing=pods["event_id"]
+-            return True
+-        return False
+-    def result(self,pods):
+-        return dict(origin_mono_ns=self.origin,closing_event=self.closing,final_pods=pods["event_id"],
+-                    lower_ns=None if self.origin is None else pods["start"]["mono_ns"]-self.origin,
+-                    resets=self.resets,strict=bool(self.closing))
+-
+-def audit(rows,slots,track):
+-    """Use only the sampled state, without trusting the live summaries."""
+-    tracks={s:track()for s in slots}
+-    window=Window()
+-    scaled=revoked=set()
+-    pods=state=dep=None
+-    for row in rows:
+-        kind=row["name"]
+-        if kind=="pods":
+-            pods=row
+-            seen={p["slot"] for p in row["result"]}
+-            for k,t in tracks.items():t.add(row,k in seen)
+-        elif kind=="assessments":
+-            state=row
+-            revoked={k for k,v in row["result"].items() if v["state"]=="REVOKED" and v["action"]=="evict"}
+-        elif kind=="deployments":
+-            dep=row
+-            scaled={k for k,v in row["result"].items() if v["desired"]==0 and v["marker"]=="true"}
+-        elif kind=="follow_cycle":
+-            if not (pods and state and dep) or row["result"]["pods"]!=pods["event_id"]:raise ValueError("cycle identity")
+-            cut=max(state["end"]["mono_ns"],dep["end"]["mono_ns"])
+-            ready=revoked==scaled==set(slots) and all(t.confirmed for t in tracks.values())
+-            window.observe(pods,ready,cut)
+-            if row["result"]["window"]!=window.result(pods):raise ValueError("replay discrepancy")
+-    if window.last is None or window.last!=pods["end"]["mono_ns"]:raise ValueError("missing final cycle")
+-    out=window.result(pods)
+-    out["last_lower_ns_by_stream"]={key:(r["start"]["mono_ns"]-window.origin if window.origin is not None else None)
+-                                    for key,r in (("pods",pods),("assessments",state),("deployments",dep))}
+-    out["last_event_by_stream"]={key:r["event_id"] for key,r in (("pods",pods),("assessments",state),("deployments",dep))}
+-    out["sensitivity_all_start_3s"]=bool(out["strict"] and all(v is not None and v>=3*NS for v in out["last_lower_ns_by_stream"].values()))
+-    return out
++ def __init__(self):
++  self.origin=None;self.last={};self.seen=set();self.resets=0;self.closing={};self.coverage={}
++ def observe(self,pods,ready,state,dep):
++  rows=(pods,state,dep);fence=0;bad=False
++  for k,r in zip(KINDS,rows,strict=True):
++   if not r or r['name']!=k or r['status']!='OK' or r['code']!=200 or r['returncode']!=0 or not r.get('event_id'):raise ValueError('API')
++   a,b=r['start']['mono_ns'],r['end']['mono_ns']
++   if not(0<a<=b) or r['event_id']in self.seen:raise ValueError('chronologie ou doublon')
++   self.seen.add(r['event_id'])
++   if k in self.last:
++    if a<self.last[k]or b<=self.last[k]:raise ValueError('ordre')
++    bad|=b-self.last[k]>GAP
++   self.last[k]=b;fence=max(b,fence)
++  if pods['result'] or not ready or bad:
++   if self.origin is not None:self.resets+=1
++   self.origin=None;self.coverage={};self.closing={}
++  if not ready or pods['result']:return False
++  if self.origin is None:self.origin=fence
++  self.coverage={k:r['start']['mono_ns']-self.origin for k,r in zip(KINDS,rows)}
++  if min(self.coverage.values())>=60*NS:
++   self.closing={r['name']:r['event_id']for r in rows}
++  return bool(self.closing)
++ def result(self,pods):
++  return dict(origin_mono_ns=self.origin,closing_event=self.closing.get('pods'),final_pods=pods['event_id'],
++     lower_ns=self.coverage.get('pods'),resets=self.resets,strict=len(self.closing)==3,
++     last_lower_ns_by_stream=dict(self.coverage),last_event_by_stream=dict(self.closing),
++     sensitivity_all_start_3s=len(self.coverage)==3 and min(self.coverage.values())>=3*NS)
++def audit(rows,slots,track,compare=True):
++ # Compare le cycle enregistré au cycle reconstruit. Les dernières lectures de nettoyage ne ferment rien.
++ ts={s:track()for s in slots};win=Window();cycle={};out=None;observed=0
++ for r in rows:
++  k=r['name']
++  if k in KINDS:
++   if k in cycle:raise ValueError('doublon dans un cycle')
++   cycle[k]=r
++  elif k=='follow_cycle':
++   if set(cycle)!=set(KINDS):raise ValueError('cycle incomplet')
++   p,s,d=[cycle[j]for j in KINDS]
++   if r['result']['pods']!=p['event_id']:raise ValueError('identité')
++   if set(s['result'])!=set(ts) or set(d['result'])!=set(ts):raise ValueError('cohorte')
++   present={a['slot']for a in p['result']}
++   if present-set(ts):raise ValueError('Pod étranger')
++   for j,v in ts.items():v.add(p,j in present)
++   ready=all(t.confirmed for t in ts.values()) and all(x['state']=='REVOKED'and x['action']=='evict'for x in s['result'].values()) and all(x['desired']==0 and x['marker']=='true'for x in d['result'].values())
++   win.observe(p,ready,s,d);out=win.result(p);observed+=1
++   if compare and out!=r['result']['window']:raise ValueError('discordance')
++   cycle={}
++ if not observed or set(cycle)-{'deployments'}:raise ValueError('fin tronquée')
++ return out

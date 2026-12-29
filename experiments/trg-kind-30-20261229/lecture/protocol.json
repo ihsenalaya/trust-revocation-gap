@@ -1,0 +1,134 @@
+{
+  "version": "3.0-kind",
+  "campaign": "trg30-20261229t1904z-76c0161",
+  "freeze_kind_utc": "2026-12-29T19:31:31.490585+00:00",
+  "pre_external_core": "2020e13ae8660a98ca28023bf2db5883814539f134fd41133babd4fde85e1386",
+  "parent": "76c01618f5ec49505b9accba4ce3d8e60745bc19",
+  "seed": 20261229,
+  "authorized_for_live": false,
+  "clock": {
+    "samples": 481,
+    "step_ns": 250000000,
+    "span_ns_max": 5000000
+  },
+  "host_mib": {
+    "stop_below": 1200,
+    "kindnet_create": 4096,
+    "cilium_create": 12288,
+    "cilium_install": 8192,
+    "ram": 2000
+  },
+  "slice_s": 7200,
+  "watchdog_s": 450,
+  "prior_denom": 420,
+  "p14": {
+    "blocks": 30,
+    "factorial": 24,
+    "horizon": 120,
+    "cap": 240,
+    "qualification": 6
+  },
+  "p2": {
+    "blocks": 10,
+    "n": 240,
+    "qualifications_outside": 12,
+    "window": 60,
+    "attribution": "as 2.5"
+  },
+  "p3": {
+    "blocks": 10,
+    "n": 160,
+    "follow_all_s": 60,
+    "deadline": 60,
+    "end_cap": 130,
+    "contrasts": [
+      "80:8-1 convergence",
+      "80:8-1 final10"
+    ],
+    "holm": [
+      2,
+      15,
+      60
+    ]
+  },
+  "p5": {
+    "n_pairs": 120,
+    "native_duration": 72,
+    "controlled_duration": 180,
+    "controlled_tau": [
+      10,
+      7
+    ],
+    "utility": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        6,
+        3,
+        1
+      ]
+    ],
+    "low_max_delay": 1,
+    "n_per_budget_per_design": 30
+  },
+  "apps": {
+    "blocks": 10,
+    "n": 60
+  },
+  "pins": {
+    "PROTOCOL.md": "55338ab597019140e0c011faffe38afac0ce4bafe64a9deb26eb506a5ef12ab5",
+    "budget/scheduler.py": "983d27cdf3032bc639b7674329d1053799ca75e6bff22a6c3323302df1e5f83e",
+    "checks/build.json": "655e26f758a9a7bcd4529dfab59780ce8e2a07ef55e1a5f2e34a52c4c5e1576b",
+    "checks/environment.json": "4cea4ff7538688f5d0bd058a191137342fc3f612ffd6762eb4c6be3b3aba4301",
+    "concurrence/assemble.py": "75b7e8fd473d65d24fbed92cd8c4d555e9624fcaca0e3d552919b73112a4b782",
+    "concurrence/collecte.patch": "4a34baf43a9b9de4ecc3e86d0f5f2e250bfd969756136cfb49d80a302bc08e2b",
+    "concurrence/window30.py": "37a1b9cbecf87bca1b83af993e70df32ffd89fc2e404611d05c5e120248d03b1",
+    "design.py": "4ffbfe4229283b5240c1c748b60474edb304f58a08485ed53db191652bbce255",
+    "guard.py": "2834fe76a97809c479007511d99bf16dfc858b4bd047d37ebd39c8fc3d3035b8",
+    "kindnet/AVENANT.md": "63f1c76c8ea910a73a730bc59d7d6c3b9b18f27abd7b5e47d112f053a9e627c6",
+    "kindnet/INSTRUMENTATION.md": "3c560b1a18093327aea286801f3c8b9c95d9236c1ec085ea53ed87173d357a5a",
+    "kindnet/README.md": "ca6968159dfd497b39ffcbb4f9288998751e4a370868216060dcd4d5bfec09d4",
+    "kindnet/code/assemble.py": "99b9c137901f97e121b16d60a76e09b186d617d118b23174c03416486f4ed79d",
+    "kindnet/code/design30.py": "7a47c6cedadd3ff440ffa796cf2210bedb559742c1df21c72595ea62584a4099",
+    "kindnet/code/history30.py": "585389a1e1d29d0dee04687b28434e652d82fb7d5427a53be8de639e3a28b497",
+    "kindnet/code/panel30.py": "99d657dffd56ee9a0b26078b8ef0dcad69beaabd788477445db9be16a0f308bf",
+    "kindnet/code/passive30.py": "20f1a1fcb44f680dd8f4033947e359f8e9e898ba6a64c98a5b6eb9f636d9ffcd",
+    "kindnet/code/plot30.py": "af68c41559923280672bcdc3ea7fbb384e83f1ff9e33c434598cc002609c768d",
+    "kindnet/code/receipt30.py": "dac456e03d3b933023819ad8fd7d38b6cb898c74178b84da1aab5ed743f678a0",
+    "kindnet/code/replay30.py": "08ab87ffd7e4078fd25edd225ef450503c2990fb522f4300a5f5c0d157e5820f",
+    "kindnet/code/runner30.py": "ffad6a783fff7762c2cdf84b085286e5bd516f1d5a50e5e5ebbb73703a7ba695",
+    "kindnet/plan/changes.patch": "67a08e190d36ed7a8cdd30a2f26ede92243d748292e275b43d42252a15bd2790",
+    "kindnet/plan/plan.json": "5f58ee786b8d1090d2f96721d0645a44a1cfebf2a02355d13f70ecebebf1a91f",
+    "kindnet/plan/puissance.json": "167725c8fe85d20907a3c07c3fe6e0a5f58b6a2911f55525c6fbf5f4e28e5ea8",
+    "kindnet/plan/sources.json": "bf947eca3cdcc18a71422a55ecde8f485be47e99f8cff6ac18f513357ea2d596",
+    "kindnet/tests/assembled30.py": "c0ff11df4158bc3fb65b650429d056efb08624ecd986d6e75f63eb82b669104f",
+    "kindnet/tests/test_kindnet30.py": "34d1c17980558a83b518483b17cdbade178bf11a25f7ba461c41804540124fcb",
+    "p2/DIAGNOSTIC.md": "171a99c792af85bd12a92974d5afc81de7546f5cd8115a44aaa94dd4fe4a0a55",
+    "p2/PINS.sha256": "2c8fd2330a2f4a0aad526848db53b0450dd710ad86d227c25d388cc36c38f926",
+    "p2/PLAN.md": "42c02533e527dbe553497770ce058ef26fcc24e751a478718e04f99238054a44",
+    "p2/README.md": "7ef237a54795ee8c1ef671700a80c4dc6a5b65848bba59b8d37dd207cc9b23b4",
+    "p2/apply30.py": "7027fa15e4b38dd105224cec93807de4ed8d2a51a445a1946ab348ae1bc6f747",
+    "p2/archive.patch": "e4fefe289d1cd08dd1c348c1615d39546cf8aebeb2ac511f4d81c9a661ab910b",
+    "p2/design/matrix.csv": "a6134d397435407fa82af3394582369a5f6855447d9d76f41a6ea8ba71ced273",
+    "p2/design/sensitivity.csv": "59dbacc6c5aa3b7c29d6262e79bc227bb3e6963b7d18156fd8f9fe56b1e22a3d",
+    "p2/diagnostic25.py": "5e70b56e9e54a465f81fcccb9087ed614128f121dfd285bc6c9bea52bdf14538",
+    "p2/probe_archive.py": "b0afbd6abee1ada565dfc76041aef9ca7b0fcc6e8b7a2d7382c7c5d6030e0e91",
+    "p2/study30.py": "1170667330093924a2f76f2ba504a8f36e929df3395e849cf1799e8fadb310bb",
+    "p2/test_archive.py": "0433a0e493a4c8e280c9637ce09695888401b647e45eb3cd3b89b0f0731ec6e5",
+    "p2/test_study30.py": "9b2bf1606cf8e645e940456695e5c99656cff729756d9b7ff37253e80cc1cc9a",
+    "p2/traffic30.py": "3afe031a6829a96bbe2991300bfcb2b739791586fdc32359f7e512d71837fcad",
+    "p2/verify30.py": "2ca186cb2e44cf36dff012e481fa3dd5142889a60b992ad8d00a91cc4218fc2d",
+    "plan/plan.json": "bbd968b3a93bbb5f3410f594e350ff6f859ed0568a7df72d8a00a678b2da164a",
+    "prereg/core.json": "2020e13ae8660a98ca28023bf2db5883814539f134fd41133babd4fde85e1386",
+    "rq1/gel-suite.sha256": "2d5eb1e811b5375718b3fe7c718e7315ebabbfa8ea6e011e786d10a95dfdcefd",
+    "rq1/gel.sha256": "17b115d8ec85aeb94528ae37bedf8ab5bc1abf276609fad24d85a1cac7292c7e",
+    "target.py": "5fb9f5beaa9b58b0697d730966033441a4763bebbb802bfb4bc4ea1277716035",
+    "tests/regression.py": "aa5636d65bce52c1e002a798d0106152287cd11fe707ffc128fa8ccb01aced2e",
+    "validite/app.c": "768c819686cf0d30404524ee33d0f9c94a64f2f4872170a5578786915e1000f3",
+    "validite/build.py": "9606798cf6c73330ee1062515ebe32a7b692cf8fd5cd68ba0227eb2a3ebda915",
+    "validite/images.json": "fe43ef487ec01283e972bd74ed234227f0df6f69e377c05ff87cd9250165382b"
+  }
+}

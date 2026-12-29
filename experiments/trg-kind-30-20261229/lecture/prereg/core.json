@@ -1,0 +1,37 @@
+{
+  "version": "3.0-kind",
+  "freeze_utc": "2026-12-29T19:09:28.488615+00:00",
+  "base": "76c01618f5ec49505b9accba4ce3d8e60745bc19",
+  "seed": 20261229,
+  "immutable": [
+    420,
+    39,
+    16
+  ],
+  "preparation": "Chaque volet est scellé séparément avant acquisition. Aucune analyse historique confirmatoire. Aucune simulation dans les résultats.",
+  "files": {
+    "THREATS_TO_VALIDITY.md": "c7e8e5c323432025c72b4cd61c17409c180d2919844e95ea1ecf2fb2f79f0224",
+    "rq1/protocole.json": "62ce17ec66622e133835920d5969e463361a19c6792bd500c9913dba5b016454",
+    "rq1/PROTOCOLE.md": "7fb80ae6f3eeb7ded256c12f841dba0fd5833892ec94fd0adb92d0d11cb83365"
+  },
+  "sources": "RQ1 collecte indépendante selon plan associé, uniquement métadonnées publiques de publication, aucun test de système",
+  "lab": {
+    "admission": "verrous, journaux, intégrité, sauvegardes, contexte, identités exactes, ressources et horloge",
+    "clock": [
+      481,
+      250000000,
+      5000000
+    ],
+    "no_unsafe_change": true,
+    "no_scientific_retry": true,
+    "censored": "bornes, dénominateurs explicites",
+    "missing": "inconnue, bornes extrêmes, aucune imputation"
+  },
+  "inference": {
+    "primary": "préspécifiée dans chaque volet",
+    "bootstrap": "blocs entiers, paires ou mois, 5000 tirages à 95 % sauf plan local",
+    "multiple": "Holm par famille confirmatoire",
+    "stopping": "aucun arrêt pour significativité, arrêt technique documenté, reprise après contrôle et avec lien explicite"
+  },
+  "scope": "Laboratoire kind uniquement pour conclusions opérationnelles. Qualification de composant local isolée, sans substitution."
+}
