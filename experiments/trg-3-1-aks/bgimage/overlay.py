@@ -140,6 +140,28 @@ BLUE = REGISTRY + "/trg/ingress-nginx/controller@sha256:'''),
     tests = replace(tests, '=="Never"', '=="IfNotPresent"')
     tests = replace(tests, 'TRG31_GATE_IMAGE=c["control"]', 'TRG31_GATE_IMAGE=c["gate"]')
     tests = replace(tests, '("blue","green","agent","bench","control")', '("blue","green","agent","bench","control","gate")')
+    # Resolve environment variables by name. TRG_BG_REGISTRY was inserted
+    # before TRG_BG_BACKEND, so the former positional mutation hit the FQDN.
+    tests = replace(tests, 'required=dict(TRG_BG_BACKEND=c["arm"]',
+                    'required=dict(TRG_BG_REGISTRY=R["REGISTRY"],TRG_BG_BACKEND=c["arm"]')
+    tests = replace(tests, '("mode","target","duplicate","read"', '("mode","registry","target","duplicate","read"')
+    tests = replace(tests, '                app["env"][0]["value"]="R"', '''                field, = [entry for entry in app["env"] if entry["name"] == "TRG_BG_BACKEND"]
+                self.assertEqual(c["arm"], "E")
+                self.assertEqual(field["value"], "E")
+                self.assertEqual(values(app)["TRG_BG_REGISTRY"], R["REGISTRY"])
+                field["value"] = "R"
+                self.assertEqual(values(app)["TRG_BG_BACKEND"], "R")
+                self.assertEqual(values(app)["TRG_BG_REGISTRY"], R["REGISTRY"])
+            elif mutation=="registry":
+                field, = [entry for entry in app["env"] if entry["name"] == "TRG_BG_REGISTRY"]
+                self.assertEqual(field["value"], R["REGISTRY"])
+                field["value"] = "other.invalid"
+                self.assertEqual(values(app)["TRG_BG_REGISTRY"], "other.invalid")
+                self.assertEqual(values(app)["TRG_BG_BACKEND"], c["arm"])''')
+    tests = replace(tests, '                app["env"].append(app["env"][0])', '''                field, = [entry for entry in app["env"] if entry["name"] == "TRG_BG_BACKEND"]
+                self.assertEqual(field["value"], c["arm"])
+                app["env"].append(dict(field))
+                self.assertEqual(sum(entry["name"] == "TRG_BG_BACKEND" for entry in app["env"]), 2)''')
     path.write_text(tests)
 
 
