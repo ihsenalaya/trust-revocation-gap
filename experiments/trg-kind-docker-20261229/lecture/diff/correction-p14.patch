@@ -1,0 +1,157 @@
+--- a/analyse/p14/synthese.py
++++ b/analyse/p14/synthese.py
+@@ -155,17 +155,86 @@
+     for k in ('api','cri'):
+         r[k+'_confirmation_delay']=diff(t[k+'_confirmed'],t[k+'_first'],w)
+ 
+-def read_ref(h):
++def _records(path,fields):
++    with path.open(encoding='utf-8-sig',newline='') as f:
++        reader=csv.DictReader(f)
++        names=reader.fieldnames or []
++        check(len(names)==len(set(names)) and set(fields)<=set(names),
++              f'{path.name} · en-tête absent, incomplet ou dupliqué')
++        rows=list(reader)
++    check(all(None not in row and None not in row.values() for row in rows),
++          f'{path.name} · ligne incomplète')
++    return rows
++
++def _index(rows,source):
++    out={}
++    for row in rows:
++        k=row.get('attempt')
++        check(k and k not in out, f'{source} · tentative absente ou dupliquée')
++        out[k]=row
++    return out
++
++def reference_verdicts(h,registry,evidence):
++    """L’inclusion vient du rejeu. Seul un verdict concordant des deux registres est accepté."""
++    trials=_index(_records(h/'p14-trials.csv',('attempt','block','profile','long','retry_of')),
++                  'p14-trials.csv')
++    raw=_index(evidence,'p14-evidence.json')
++    check(all(type(x['valid']) is bool for x in evidence) and
++          set(trials)=={k for k,x in raw.items() if x['valid']},
++          'p14-trials.csv · ensemble des tentatives rejouées')
++    shared=('attempt','trial','exp','lane','protocol','version','raw_sha256','receipt_sha256','first')
++    coverage=_records(registry/'coverage.csv',shared+('profile','block','outcome','attempts','evidence'))
++    attempts=_records(registry/'attempts.csv',shared+('stage','cell','status','first_outcome',
++                     'retry_of','verified_in_complete','raw'))
++    # Des cases du plan hors P1/P4 peuvent ne pas avoir de tentative.
++    cov=_index((r for r in coverage if r['attempt'] in raw),'coverage.csv')
++    log=_index((r for r in attempts if r['attempt'] in raw),'attempts.csv')
++    check(set(cov)==set(trials),'coverage.csv · correspondance historique absente ou excédentaire')
++    check(set(log)==set(raw),'attempts.csv · correspondance historique absente ou excédentaire')
++    by_trial=Counter((r['lane'],r['trial']) for r in coverage)
++    checked={}
++    for aid,row in trials.items():
++        x,c,a=raw[aid],cov[aid],log[aid]
++        long=x['long']
++        b,p=x['block'],x['profile']
++        check(type(long) is bool and type(b) is int and p in PROFILES and
++              (not long or p=='grace0'),'identité historique invalide')
++        exp='p1' if long else 'p4'
++        trial=f'p1-long-{b:02d}' if long else f'p4-b{b:02d}-{p}'
++        check(row['long']==str(long) and row['block']==c['block']==str(b) and
++              row['profile']==c['profile']==p,'bloc, profil ou durée historique en désaccord')
++        check(c['lane']==a['lane']=='kindnet' and c['trial']==a['trial']==trial and
++              c['exp']==a['exp']==exp and a['stage']=='main' and
++              a['cell']==('P1/long' if long else 'P4+P1/'+p) and
++              by_trial['kindnet',trial]==1 and aid.startswith('main-'+trial+'-'),
++              'série historique absente, contradictoire ou dupliquée')
++        check(c['version']==a['version'] in ('1.0','1.1') and
++              all(c[k] and c[k]==a[k] for k in ('protocol','raw_sha256','receipt_sha256')) and
++              c['evidence']==a['raw'] and c['evidence'],'sources historiques discordantes')
++        retry=x['retry_of'] or ''
++        check(row['retry_of']==a['retry_of']==retry and a['first']==str(not retry) and
++              c['attempts']==('2' if retry else '1') and c['first']==a['first_outcome'] and
++              c['first']==('invalid' if retry else c['outcome']),'données de reprise discordantes')
++        if retry:
++            check(retry in raw and not raw[retry]['valid'] and log[retry]['status']=='invalid'
++                  and log[retry]['trial']==trial and log[retry]['stage']=='main'
++                  and log[retry]['first']=='True' and log[retry]['lane']=='kindnet',
++                  'tentative invalide antérieure absente ou contradictoire')
++        check(a['verified_in_complete']=='True' and a['status']==c['outcome'] in ('ok','failed'),
++              'verdict historique absent ou contradictoire')
++        checked[aid]=(row,a['status'])
++    return checked
++
++def read_ref(h,registry=None):
+     rows=[]; streams=[]; episodes=[]
+     evidence=json.loads((h/'p14-evidence.json').read_text())
+-    with (h/'p14-trials.csv').open() as f:
+-        summary={x['attempt']:x for x in csv.DictReader(f)}
++    summary=reference_verdicts(h,registry if registry is not None else h.parent/'export',evidence)
+     uids=set(); cids=set()
+     for x in evidence:
+         if not x['valid']:
+             continue
+         row=identity('ref_long' if x['long'] else 'ref_short',x)
+-        key=summary[x['attempt']]
++        key,verdict=summary[x['attempt']]
+         t=x['timing_ns']
+         zero=t['t0']
+         w=zero[1]-zero[0]
+@@ -203,7 +272,7 @@
+         check(len(spans)==5 and min(s[0] for s in spans)==x['simultaneous_span_ns'][0])
+         check((min(s[0] for s in spans)>=cutoff)==x['simultaneous_covered'])
+         check(int(key['new_cids'])==len(ids)-2)
+-        row.update(events=x['events'],status='retained',original_s=x['horizon_s'],extra_s=0,
++        row.update(events=x['events'],status=verdict,included=x['valid'],original_s=x['horizon_s'],extra_s=0,
+             evidence='unique_candidate' if len(t['put_candidates'])==1 else 'get_bounds',
+             status_candidates=len(t['put_candidates']),replacement_cids=len(ids)-2,
+             replacement_uids=len({i['uid'] for i in ids.values()}-set(originals)),
+@@ -349,7 +418,7 @@
+         check(x['witness_count']==2 and x['control_seconds']>=5)
+         recheck_follow(x,flows)
+         sequences.extend(recheck_history(x,flows,histories[aid],processes[aid]))
+-        row.update(events=None,status=x['status'],original_s=x['original_s'],extra_s=x['extra_s'],
++        row.update(events=None,status=x['status'],included=True,original_s=x['original_s'],extra_s=x['extra_s'],
+             evidence=x['state_evidence'],status_candidates=x['status_candidates'],
+             replacement_cids=x['replacement_cids'],replacement_uids=x['replacement_uids'],
+             negative_positive=x['returns_after_absence']>0,flag_reappeared=x['reappeared'],manager_s=x['manager_elapsed_s'],reference=x['reference_ns'],
+@@ -532,6 +601,9 @@
+     return [quantile(fractions,q) for q in (.025,.975)]
+ 
+ def tabulate(rows):
++    check(all(type(r.get('included')) is bool for r in rows),'indicateur d’inclusion absent')
++    rows=[r for r in rows if r['included']]
++    check(all(r['status'] in ('ok','failed','censored') for r in rows),'verdict expérimental invalide')
+     by=group_by(rows,'stratum')
+     by['selected_baseline']=[x for x in by['ref_short'] if x['block'] in SELECT]
+     by['selected_long']=[x for x in by['ref_long'] if x['block']==4]
+@@ -542,8 +614,9 @@
+             g=[r for r in group if profile in ('all',r['profile'])]
+             if not g:
+                 continue
++            verdicts=Counter(x['status'] for x in g)
+             data=dict(stratum=name,profile=profile,n=len(g),blocks=len(set(x['block'] for x in g)),
+-                      recovered=sum(x['recovered'] for x in g),failed=sum(x['status']=='failed' for x in g),
++                      recovered=sum(x['recovered'] for x in g),failed=verdicts['failed'],
+                       censored=sum(x.get('censored',False) for x in g),rearmed=sum(x.get('rearmed',False) for x in g),
+                       replacements=sum(x['replacement_cids']>0 for x in g),replacement_cids=sum(x['replacement_cids'] for x in g),
+                       replacement_uids=sum(x['replacement_uids'] for x in g),
+@@ -789,6 +862,7 @@
+ 
+ def source_hashes(h,n):
+     paths={'reference':(h,('p14-evidence.json','p14-trials.csv','p14-sign.csv','p14-decomposition.csv','p14-sensitivity.csv','rq2-e1.csv','historical.json')),
++           'verdicts':(n.parent,('coverage.csv','attempts.csv')),
+            'reprise':(n,('trials.json','qualifications.json','streams.json','episodes.json','history.json',
+                   'processes.json','summary.json','triplets.json','signs.json'))}
+     return {name:{f:hashlib.sha256((root/f).read_bytes()).hexdigest() for f in files}
+@@ -797,7 +871,7 @@
+ def build(h,n,dest):
+     check(not dest.exists(),'destination déjà occupée')
+     hashes=source_hashes(h,n)
+-    old,fs,ep=read_ref(h)
++    old,fs,ep=read_ref(h,n.parent)
+     recent,ns,ne,summary,seq=read_new(n)
+     rows=old+recent
+     check(len(fs+ns)==5*len(rows))
+@@ -805,6 +879,7 @@
+     stats=panels(effect_blocks)
+     checks=validate(h,n,effect_blocks,stats)
+     checks.update(verify_old_tables(h,old,effect_blocks))
++    checks['reference_verdicts_joined']=len(old)
+     profiles,timeline=tabulate(rows)
+     confirm_summary(profiles,summary)
+     e=e1(h)

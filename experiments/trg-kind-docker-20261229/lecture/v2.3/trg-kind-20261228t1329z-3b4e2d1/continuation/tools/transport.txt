@@ -1,0 +1,29 @@
+// Passive request timings. No request bodies, tokens, headers or query strings.
+type timingTransport struct { rt http.RoundTripper }
+func (t timingTransport) RoundTrip(req *http.Request) (*http.Response,error) {
+    started := time.Now()
+    resp, err := t.rt.RoundTrip(req)
+    finished := time.Now()
+    code := 0
+    if resp != nil { code = resp.StatusCode }
+    event, _ := json.Marshal(map[string]any{
+        "method": req.Method, "path": req.URL.Path, "code":code, "failed":err!=nil,
+        "start_ns": started.UnixNano(), "headers_ns": finished.UnixNano(),
+        "elapsed_mono_ns":finished.Sub(started).Nanoseconds(),
+        "start_mono_ns":started.Sub(trialEpoch).Nanoseconds(),
+        "sequence":sequence.Add(1),
+    })
+    if _, e := timingFile.Write(append(event, '\n')); e!=nil { panic("instrument write failure") }
+    return resp,err
+}
+var trialEpoch = time.Now()
+var timingFile *os.File
+var sequence atomic.Uint64
+func scopedConfig() *rest.Config {
+    var err error
+    timingFile, err = os.OpenFile(os.Getenv("TRG_TRANSPORT"), os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0600)
+    if err!=nil { panic("instrument file unavailable") }
+    cfg := ctrl.GetConfigOrDie()
+    cfg.Wrap(func(rt http.RoundTripper) http.RoundTripper {return timingTransport{rt}})
+    return cfg
+}
