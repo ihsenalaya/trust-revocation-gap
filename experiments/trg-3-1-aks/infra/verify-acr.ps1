@@ -9,7 +9,7 @@ if ($t.properties.status -in @('Failed','Succeeded','Error','Canceled','Timeout'
  if(([uri]$logurl).Scheme -ne 'https' -or !([uri]$logurl).Host.EndsWith('.blob.core.windows.net')){throw 'log endpoint'}
  $bytes=(Invoke-WebRequest -Uri $logurl -MaximumRedirection 0).Content
  if($bytes -is [byte[]]){$bytes=[Text.Encoding]::UTF8.GetString($bytes)}
- $bytes -split "\n" | Where-Object { $_ -match '^TRG31_MULTITRUST tests=|^[a-f0-9]{64}  [a-z_-]+ $t.properties.outputImages |ForEach-Object {$_.repository+" "+$_.tag+" "+$_.digest};$t.properties.agentConfiguration.cpu
-} }
- $t.properties.outputImages |ForEach-Object {$_.repository+" "+$_.tag+" "+$_.digest};$t.properties.agentConfiguration.cpu
+ $bytes -split "\n" | Where-Object { $_ -match '^TRG31_MULTITRUST tests=[0-9]+$|^[a-f0-9]{64}  [a-z_-]+$|^Run ID: [a-z0-9]+ was successful after [0-9hms]+$' }
+ $t.properties.outputImages |ForEach-Object {$_.repository+" "+$_.tag+" "+$_.digest}
+ $t.properties.agentConfiguration.cpu
 }

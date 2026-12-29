@@ -66,7 +66,12 @@ def verify(refresh,spec):
     require(c["os"]=="linux" and c["architecture"]=="amd64" and m["layers"])
     for layer in m["layers"]:
         get("blobs/"+layer["digest"],layer["digest"],layer["size"])
-    return dict(repository=name,tag=tag,root=digest,manifest=manifest,config=cfg["digest"],
+    if name in {"trg/bg-gate","trg/bg-control"}:
+        require(c["config"].get("Entrypoint")==["/trg-bg"])
+        require(c["config"].get("User")=="10001:10001")
+        require(c["config"].get("Labels",{}).get("org.opencontainers.image.title")==name.replace("trg/","trg-"))
+        require((c["config"].get("Cmd") or [])==(["gate"] if name=="trg/bg-gate" else []))
+    return dict(command=c["config"].get("Cmd"),user=c["config"].get("User"),repository=name,tag=tag,root=digest,manifest=manifest,config=cfg["digest"],
                 layers=[x["digest"] for x in m["layers"]],entry=c["config"].get("Entrypoint"),platform="linux/amd64",
                 runtime="NOT_RUN",cosign="NOT_RUN")
 def main():

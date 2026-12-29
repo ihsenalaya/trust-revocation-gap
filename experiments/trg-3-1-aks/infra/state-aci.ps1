@@ -11,5 +11,5 @@ $c.currentState |Select-Object state,exitCode,startTime,finishTime
 $c.events |Select-Object -Last 4 -Property name,count
 if($c.currentState.state -eq 'Terminated'){
  $z=Invoke-LabArm GET "$cid/containers/runner/logs" 2023-05-01
- $z.content -split "`n"|Where-Object {$_ -match '^(TF_|KY_|abort |receipt_error|sealed |PLAN_|\{"(stage|checks|attempt))' }|ForEach-Object {$_.Substring(0,[Math]::Min($_.Length,1300))}
+ $z.content -split "`n"|Where-Object {$_ -match '^(OCI_|TF_|KY_|abort |receipt_error|sealed |PLAN_|\{"(stage|checks|attempt))' }|ForEach-Object {$_.Substring(0,[Math]::Min($_.Length,1300))}
 }
