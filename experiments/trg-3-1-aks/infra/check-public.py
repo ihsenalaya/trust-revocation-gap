@@ -27,7 +27,7 @@ try:
     config=pathlib.Path("/tmp/terraform.rc")
     config.write_text('disable_checkpoint=true\nprovider_installation {\nfilesystem_mirror {\npath="/tmp/mirror"\n}\n}\n')
     os.environ.update(TF_CLI_CONFIG_FILE=str(config),TF_IN_AUTOMATION="1",CHECKPOINT_DISABLE="1",
-        TF_INPUT="0",ARM_USE_MSI="true",ARM_USE_CLI="false",ARM_CLIENT_ID=os.environ["AZURE_CLIENT_ID"])
+        TF_INPUT="0",ARM_USE_MSI="false",ARM_USE_CLI="false")
     def safe(msg):
         msg=re.sub(r'(?:[a-fA-F0-9]{8}-[a-fA-F0-9-]{27,}|https?://\S+|/subscriptions/\S+)','[id]',msg)
         return ' '.join(x[:200] for x in msg.splitlines() if x.strip() and not re.search(r'(?i)secret|token|key=|authorization|signature|sas',x))[:660]

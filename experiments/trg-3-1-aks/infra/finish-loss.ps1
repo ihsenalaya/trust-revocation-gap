@@ -17,7 +17,7 @@ foreach ($run in (Invoke-LabArm GET "$wf/runs" 2019-05-01).value){
  if($run.properties.status -ne 'Succeeded'){throw 'unsettled protection'}
  $acts=(Invoke-LabArm GET "$($run.id)/actions" 2019-05-01).value
  $ok=@{}; foreach($a in $acts){if ($a.properties.status -eq 'Succeeded'){$ok[$a.name]=$a.properties}}
- if ($ok.Keep){$kept++}
+ if ($ok.Keep -and !$ok.Stop -and (($acts|Where-Object {$_.name -eq "Stop"}).properties.status -eq "Skipped")){$kept++}
  if (!$ok.Stop){continue}
  if (!$ok.ReadLease -or !$ok.Decode -or !$ok.Validate -or !$ok.Verify -or !$ok.ReadTarget){throw 'missing stop cause'}
  $confirmation=if($ok.Last){$ok.Last.endTime}else{$ok.Verify.endTime}

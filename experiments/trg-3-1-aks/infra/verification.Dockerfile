@@ -12,6 +12,8 @@ COPY qualification/ qualification/
 COPY terraform/ terraform/
 COPY infra/check-public.py infra/
 COPY evidence/ evidence/
+COPY infra/review.py infra/
 RUN python3 -I -B -S control/test_admit.py && python3 -I -B -S control/test_facts.py
 RUN python3 -I -B -S kinfer/test_infer.py && python3 -I -B -S metering/test_estimate.py
 RUN python3 -I -B -S infra/check-public.py
+RUN python3 -I -B -S infra/review.py

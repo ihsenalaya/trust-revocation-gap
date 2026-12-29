@@ -1,15 +1,15 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 29 décembre 2026 à 23 h 06 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 29 décembre 2026 à 23 h 39 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
-| Infrastructure | 19 imports Terraform sans mutation, deuxième plan sans changement | Arrêt indépendant et autorisation de tranche |
+| Infrastructure | 19 imports de fondation et 1 de garde Terraform sans mutation, deuxième plan sans changement | Arrêt indépendant et autorisation de tranche |
 | Sauvegarde | Deux conteneurs GPv2, restauration synthétique depuis B | Test CSI sur disque monté, capacité et redimensionnement |
-| Prototype | Contrôleur multi-artefacts construit dans ACR, 32 tests | Admission, agent et observations sur deux nœuds |
+| Prototype | Huit images construites et relues, dont le contrôleur multi-artefacts, 32 tests | Admission, agent et observations sur deux nœuds |
 | GitOps | Sept tests et rendu de deux canaux Flux | Réconciliation réelle, gel pendant les mesures |
 | Admission | Trois décisions de la CLI Kyverno sur des fixtures | Signature Cosign, politiques déployées, refus attribués |
-| Cluster | Aucun créé | Contrôler le coût et simuler la disparition de l’orchestrateur avant l’acquisition |
+| Cluster | Aucun créé | Tester l’arrêt réel et la reprise avant toute acquisition |
 | Expériences | Plan relu dans Azure, armement interdit | Qualifications indépendantes par voie |
 | Audit final | En attente | Rejeu des mesures, comparaison des versions et arrêts vérifiés |
 
@@ -32,3 +32,13 @@ Point de contrôle du 29 décembre 2026 à 23 h 06 UTC. **Aucune mesure scientif
 | Kyverno séparé | 34 |0|0|0|0|0|0|34|
 
 Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. Toute acquisition depuis la 2.5 reste hors de ces comptes. Les recettes ACI et builds ne remplissent aucune cellule scientifique. Voir [choix et filiation](plans/AVENANT.md).
+
+## Ce qu'indique l'avancement
+
+0/932 positions de terrain ont une mesure. Cette somme indique le nombre d'emplacements dans deux registres. Les contrôles et les pilotes n'ont pas la valeur d'un essai principal. Les [huit références OCI](ENVIRONMENT.lock.json), les [preuves de relecture](evidence/blue-preflight.json) et les [contrôles de stockage](STORAGE_AUDIT.md) sont indépendants des résultats sur le terrain.
+
+Le [cas Blue-Green](INGRESSNIGHTMARE_FR.md), la [comparaison K1 à K4](KYVERNO_TRG_COMPARISON_FR.md) et les [limites du prototype](AUDIT_FAIBLESSES_FR.md) sont suivis séparément. La mesure d'horloge d'ACI donne 179 087 ns d'amplitude pour 481 lectures et 120 000 153 226 ns de durée. Elle ne qualifie aucun nœud AKS.
+
+Un [refus de création en France Central](evidence/not-started.json) a précédé tout lancement du job d’inventaire. La région a déclaré 10 cœurs ACI utilisés sur une limite de 10. Les vérifications de sources publiques et de configuration ont été reportées sur ACR Tasks. La fermeture de la ressource et la libération de son entrée de quota sont deux opérations différentes.
+
+**Arrêt hors AKS prouvé sur ACI.** Le [reçu](evidence/stop-test.json) donne 19 min 36 s avant la demande et 16 s jusqu'à la confirmation, après trois contrôles sans arrêt. Le [relevé ARM](evidence/survey.json) de 23 h 39 min 10 s UTC affiche neuf tâches de préparation terminées, le dixième groupe arrêté, douze workflows désactivés et aucun cluster. Le test d’arrêt AKS reste à faire.
