@@ -67,6 +67,55 @@ resource "azurerm_role_assignment" "invoke" {
   principal_type     = "ServicePrincipal"
 }
 
+# Separate Kubernetes data plane rights from ARM Run Command.
+# The action list is checked against qualification/permissions.py in the Azure job.
+locals {
+  temp_prefix = "Microsoft.ContainerService/managedClusters/"
+  temp_scopes = {
+    inventory = [
+      "namespaces/read", "nodes/read", "persistentvolumes/read", "persistentvolumeclaims/read",
+      "pods/read", "replicationcontrollers/read", "apps/deployments/read", "apps/statefulsets/read",
+      "apps/replicasets/read", "apps/daemonsets/read", "batch/jobs/read", "batch/cronjobs/read",
+      "storage.k8s.io/storageclasses/read", "storage.k8s.io/csidrivers/read",
+      "rbac.authorization.k8s.io/clusterroles/read", "rbac.authorization.k8s.io/clusterrolebindings/read",
+    ]
+    system = [
+      "namespaces/write", "storage.k8s.io/storageclasses/write",
+      "rbac.authorization.k8s.io/clusterroles/write", "rbac.authorization.k8s.io/clusterrolebindings/write",
+      "rbac.authorization.k8s.io/clusterrolebindings/delete",
+    ]
+    collector = [
+      "serviceaccounts/read", "rbac.authorization.k8s.io/roles/read", "rbac.authorization.k8s.io/rolebindings/read",
+      "serviceaccounts/write", "pods/write", "persistentvolumeclaims/write",
+      "rbac.authorization.k8s.io/roles/write", "rbac.authorization.k8s.io/rolebindings/write",
+      "rbac.authorization.k8s.io/rolebindings/delete",
+    ]
+  }
+}
+
+resource "azurerm_role_definition" "qualification" {
+  for_each    = var.bootstrap_command ? toset(keys(local.temp_scopes)) : toset([])
+  name        = "${local.campaign}-temporary-${each.key}"
+  scope       = data.azurerm_resource_group.lab.id
+  description = "Transient TRG CSI preparation only"
+  permissions {
+    actions          = []
+    data_actions     = [for name in local.temp_scopes[each.key] : "${local.temp_prefix}${name}"]
+    not_actions      = []
+    not_data_actions = []
+  }
+  assignable_scopes = [data.azurerm_resource_group.lab.id]
+  depends_on        = [terraform_data.admission]
+}
+
+resource "azurerm_role_assignment" "qualification" {
+  for_each           = azurerm_role_definition.qualification
+  scope              = each.key == "collector" ? "${azurerm_kubernetes_cluster.lab.id}/namespaces/trg-aks-system" : azurerm_kubernetes_cluster.lab.id
+  role_definition_id = each.value.role_definition_resource_id
+  principal_id       = var.bootstrap_principal_id
+  principal_type     = "ServicePrincipal"
+}
+
 output "cluster_name" {
   value = azurerm_kubernetes_cluster.lab.name
 }
