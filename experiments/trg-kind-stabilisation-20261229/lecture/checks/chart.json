@@ -1,0 +1,157 @@
+{
+  "agents_observed": null,
+  "chart_sha256": "f7039072dc5b78e038aa6327deb37f6e74f9a0a659b9a2113e9616aab750d46a",
+  "chart_size": 222140,
+  "chart_url": "https://helm.cilium.io/cilium-1.20.6.tgz",
+  "chart_version": "1.20.6",
+  "cluster_access": false,
+  "details": {
+    "agent_image": "quay.io/cilium/cilium:v1.20.6@sha256:1c74d06a0214bb81b427a4b1f975834664348aad8519b0a1b070b90a0db6fee7",
+    "expected_linux_agents": 3,
+    "expected_operators": 1,
+    "flags": {
+      "bpf-events-drop-enabled": "true",
+      "bpf-events-policy-verdict-enabled": "true",
+      "bpf-events-trace-enabled": "true",
+      "enable-hubble": "true",
+      "enable-k8s-networkpolicy": "true",
+      "enable-l7-proxy": "false",
+      "enable-policy": "default",
+      "hubble-disable-tls": "false",
+      "hubble-network-policy-correlation-enabled": "true",
+      "ipam": "kubernetes",
+      "kube-proxy-replacement": "false",
+      "policy-deny-response": "none"
+    },
+    "generated_policies": 0,
+    "hubble_peer": "ClusterIP_TLS",
+    "init_containers": 6,
+    "kinds": {
+      "ClusterRole": 2,
+      "ClusterRoleBinding": 2,
+      "ConfigMap": 1,
+      "DaemonSet": 1,
+      "Deployment": 1,
+      "Namespace": 1,
+      "Role": 4,
+      "RoleBinding": 4,
+      "Secret": 2,
+      "Service": 1,
+      "ServiceAccount": 2
+    },
+    "local_socket": true,
+    "operator_image": "quay.io/cilium/operator-generic:v1.20.6@sha256:f921e4fa5085f5b9f4d58778e41abe523c67ddc06903968c28554506fb37ad6c",
+    "permissions": {
+      "agent_networkpolicies": [
+        "get",
+        "list",
+        "watch"
+      ],
+      "agent_secrets_cluster": [],
+      "cilium_operator_secrets_cluster": [
+        "get",
+        "list",
+        "watch"
+      ],
+      "trg_networkpolicies": [
+        "create"
+      ],
+      "trg_pods": [
+        "get",
+        "list",
+        "patch",
+        "watch"
+      ],
+      "trg_secrets": []
+    }
+  },
+  "equivalent_without_secret_data": true,
+  "helm": "v3.18.6+gb76a950",
+  "inputs": {
+    "manifests/p2-cilium.yaml": {
+      "current_sha256": "ed5cca5a9aaf409f6dd0188c9aaeed4d04a99fadd1e6fce37e9699895c035bf0",
+      "reference_sha256": "ed5cca5a9aaf409f6dd0188c9aaeed4d04a99fadd1e6fce37e9699895c035bf0"
+    },
+    "manifests/p2-kind.yaml": {
+      "current_sha256": "96a21e76bed6dcedb1c3cf86f39aaf35cf8add92a5df9785d7ea1d35c2790963",
+      "reference_sha256": "96a21e76bed6dcedb1c3cf86f39aaf35cf8add92a5df9785d7ea1d35c2790963"
+    },
+    "manifests/p2-plan.jsonl": {
+      "current_sha256": "f44d69c6b53c622c34b28da5a7e848ec1c549a70c2cc5e63badcfdbc8f9bfede",
+      "reference_sha256": "f44d69c6b53c622c34b28da5a7e848ec1c549a70c2cc5e63badcfdbc8f9bfede"
+    },
+    "src/p2.py": {
+      "current_sha256": "03813f25e09d78faecce241d5647f6240977ed9ff5353eb69f83a09245c36864",
+      "reference_sha256": "03813f25e09d78faecce241d5647f6240977ed9ff5353eb69f83a09245c36864"
+    },
+    "src/p2_evidence.py": {
+      "current_sha256": "ef4a15bd5d815ba21bf6c16ee1bb45c577888555139ce384e7fc72908c2887b6",
+      "reference_sha256": "ef4a15bd5d815ba21bf6c16ee1bb45c577888555139ce384e7fc72908c2887b6"
+    },
+    "src/p2_live.py": {
+      "current_sha256": "0e219abb6c0722f41af3d27b72bdb3e276cb280ea2ec3ea2edaa9641c99e0503",
+      "reference_sha256": "0e219abb6c0722f41af3d27b72bdb3e276cb280ea2ec3ea2edaa9641c99e0503"
+    },
+    "src/p2_replay.py": {
+      "current_sha256": "e415470a860de3288070607f48518b7ae4de489c3d7d1f8d10333a2a90e6e55f",
+      "reference_sha256": "e415470a860de3288070607f48518b7ae4de489c3d7d1f8d10333a2a90e6e55f"
+    },
+    "tools/p2_bootstrap.py": {
+      "current_sha256": "c413611b9287b76976c3903212bf85ce6221f0e8dd913b83c2346faf86b10bb0",
+      "reference_sha256": "97c6846e06e13a6d3574097ebcd5eaf9481ed1eb448067a4b638ec790e9be41d"
+    }
+  },
+  "installation": false,
+  "kube_version": "1.35.0",
+  "method": "helm_template_only",
+  "plan": {
+    "cells": {
+      "control_inter": 5,
+      "control_intra": 5,
+      "quarantine_inter": 15,
+      "quarantine_intra": 15
+    },
+    "pilots": [
+      {
+        "arm": "quarantine",
+        "block": 1,
+        "experiment": "P2",
+        "placement": "inter",
+        "trial": 1
+      },
+      {
+        "arm": "control",
+        "block": 1,
+        "experiment": "P2",
+        "placement": "intra",
+        "trial": 4
+      }
+    ]
+  },
+  "qualification": "not_run",
+  "reference": {
+    "bytes": 55961,
+    "raw_sha256": "a4b8dc43b04d7ecb3b382af2a42e412de86d9251770fab2d919475b85d39e963",
+    "without_secret_data_sha256": "354e8d226de19b11716e20a341b3bff3233b62b1730ca434abf1fc4fbe749804"
+  },
+  "reference_guards": {
+    "src/lab.py": {
+      "reference_allows_rendered_namespace": false,
+      "version_21_invokes_check": true
+    },
+    "tools/teardown.py": {
+      "reference_allows_rendered_namespace": false,
+      "version_21_invokes_check": true
+    }
+  },
+  "rendered_namespaces": [
+    "cilium-secrets"
+  ],
+  "utc": "2026-12-28T17:29:10.106156+00:00",
+  "verdicts_observed": null,
+  "version_21": {
+    "bytes": 55969,
+    "raw_sha256": "d2d0c4d588fb7ab1dc005c4387a2b9d3a077ca1d4e1df67325172cf277766080",
+    "without_secret_data_sha256": "354e8d226de19b11716e20a341b3bff3233b62b1730ca434abf1fc4fbe749804"
+  }
+}

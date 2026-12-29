@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Vérification du lot public. 0 complet, 2 partiel, 3 incohérent. Aucun accès au réseau."""
+from pathlib import Path
+import json,csv,hashlib,sys,subprocess,tempfile,collections,os,re
+D=Path(__file__).resolve().parent
+N=D/'v2.2/trg-kind-20261228t1329z-3b4e2d1'
+def check(b,why):
+    if not b:raise ValueError(why)
+def sha(f):
+    with f.open('rb') as r:return hashlib.file_digest(r,'sha256').hexdigest()
+def load(f):return json.loads(f.read_bytes())
+def rows(f):
+    with f.open(newline='',encoding='utf-8')as r:return list(csv.DictReader(r))
+def manifest(d):
+    return {f.relative_to(d).as_posix():sha(f)for f in sorted(d.rglob('*')) if f.is_file()}
+def independent():
+    import statistics,datetime,itertools
+    hist=load(D/'historique/historical.json')
+    src=D/'reference/history'
+    def utc(t):
+        result=datetime.datetime.fromisoformat(t)
+        return result if result.tzinfo else result.replace(tzinfo=datetime.timezone.utc)
+    def compare(field,seq):
+        check((len(seq),statistics.median(seq),sum(x<0 for x in seq))==tuple(hist[field][k]for k in ('n','median','negative')),'historique '+field)
+    sign=rows(src/'rekor.csv')
+    check(len(sign)==1000 and len({r['index']for r in sign})==hist['rekor_indices'],'index Rekor')
+    compare('rekor_s',[int(r['integrated_time'])-utc(r['cert_not_before']).timestamp()for r in sign if r['cert_not_before']])
+    stamps=rows(src/'timestamps.csv')
+    check(len(stamps)==len({r['cve']for r in stamps})==300,'population CVE')
+    for k in ('osv','nvd','ghsa'):
+        check(collections.Counter(r[k+'_state']for r in stamps)==hist['source_status'][k],'sources '+k)
+    for k,query,keep in [('nvd','nvd_minus_osv_s',None),('ghsa','ghsa_minus_osv_s',None),('ghsa','ghsa_no_may_s',False),('ghsa','ghsa_may_only_s',True)]:
+        compare(query,[(utc(r[k])-utc(r['osv'])).total_seconds()for r in stamps if r['osv'] and r[k] and (keep is None or r[k].startswith('2022-05')==keep)])
+    m=rows(src/'manifest.csv')
+    check(len(m)==63 and all(i['expected']==i['actual'] for i in m),'comparaison historique')
+    seq=collections.defaultdict(list)
+    for t in rows(D/'export/coverage.csv'):
+        if t['exp']=='p4':seq[t['block']].append(t['profile'])
+    check(collections.Counter(tuple(v) for v in seq.values())=={x:5 for x in itertools.permutations(('default','grace0','sigterm'))},'ordres P4')
+    rel=rows(D/'checks/horloges-relatives.csv')
+    for r in rows(D/'checks/horloges.csv'):
+        v=[s for s in rel if s['receipt']==r['receipt']]
+        check(len(v)==int(r['resolution_samples']) and max(int(s['offset_max_ns'])for s in v)-min(int(s['offset_min_ns'])for s in v)==int(r['variation_ns']),'continuité des horloges')
+    print('Historique, ordres des triplets et amplitudes des horloges vérifiés.',flush=True)
+def run():
+    expected={}
+    for line in (D/'SHA256SUMS').read_text('ascii').splitlines():
+        h,n=line.split('  ',1)
+        p=D/n
+        check(n not in expected and p.resolve()==p and D in p.parents and p.is_file(),'chemin ou doublon '+n)
+        expected[n]=h
+    got=manifest(D);got.pop('SHA256SUMS')
+    check(expected==got,'contenu modifié ou incomplet')
+    independent()
+    h=sha(N/'protocol.yaml')
+    check(h=='dcdf45a146c4e85f52db74d6ea1958424997b2ceaebc6566f73a3fe54cf8b69b','identité du protocole')
+    protocol=load(N/'protocol.yaml')
+    for f,hashes in [('',protocol['support']),('continuation',protocol['inputs'])]:
+        for n,d in hashes.items():
+            item=N/f/n
+            if item.exists():check(sha(item)==d,'entrée épinglée '+n)
+    report=load(D/'checks/complete.json')
+    status=load(D/'export/status.json')
+    check(all(status[k]==v for k,v in report.items()) and status['report']==sha(D/'checks/complete.json') and status['journal']==(D/'checks/journal.sha256').read_text().strip(),'rapport de voie')
+    check(status['protocol']==h and status['version']==protocol['version'],'version')
+    pins=[x.split()[0] for x in (D/'checks/pins.txt').read_text().splitlines()]
+    check(pins==[h,sha(N/'tools/complete.py'),status['report'],sha(N/'tools/filter_22.py')],'provenance')
+    env={**os.environ,'PYTHONUTF8':'1','PYTHONDONTWRITEBYTECODE':'1'}
+    for lane in ['kindnet','p2','all']:
+        proc=subprocess.run([sys.executable,'-I','-B','-c','import sys,runpy;sys.path.insert(0,sys.argv[1]);sys.argv=sys.argv[2:];runpy.run_path(sys.argv[0],run_name="__main__")',str(N/'tools'),str(N/'tools/filter_22.py'),lane,'--protocol',str(N/'protocol.yaml'),'--report',str(D/'checks/complete.json')],env=env,capture_output=True)
+        check(proc.returncode in (0,2),'filtre '+lane)
+        check(proc.returncode==load(D/'checks/filtres.json')[lane],'code du filtre '+lane)
+        out=json.loads(proc.stdout)
+        check(out==load(D/'checks'/(lane+'.json')) and out['couverture_voie_suffisante']==(proc.returncode==0),'filtre archivé '+lane)
+        if lane=='all':check((proc.returncode==0)==report['complete'],'couverture')
+    new=rows(D/'export/new-attempts.csv');c=rows(D/'export/coverage.csv');supp=rows(D/'export/supplementary.csv')
+    trials=rows(D/'export/attempts.csv')
+    baseline=rows(N/'attempts.csv')
+    def key(r):return r['stage'],r['trial']
+    check(len(c)==420 and len(supp)==39 and len(baseline)==190,'effectifs')
+    check(len(set(i['trial'] for i in c))==420 and len(set(i['id']for i in supp))==39,'unités dupliquées')
+    for a,b in zip(baseline,trials):
+        check(all(b[k]==v for k,v in a.items()),'tentative historique transformée')
+    check([x['attempt'] for x in new if x['stage']=='main']==[x['attempt'] for x in trials[190:]],'tentatives cumulées')
+    prefix=load(N/'plans/lineage-2.1.json')
+    check(prefix['protocol']==protocol['previous_protocol_sha256'],'filiation')
+    check({x['attempt']:x['status'] for x in new if x['protocol']==prefix['protocol']}==prefix['attempts'],'pilotes antérieurs')
+    proofrows=rows(D/'export/proofs.csv')
+    proofs=collections.defaultdict(dict)
+    for p in proofrows:
+        a=p['attempt'];path=p['proof']
+        check(a in path and path not in proofs[a] and int(p['bytes'])>=0 and re.fullmatch('[a-f0-9]{64}',p['sha256']),'identité de preuve')
+        proofs[a][path]=p['sha256']
+    seen=set();latest={};completed={};valid={'ok','failed','censored'}
+    for r in baseline+new:
+        a=r['attempt'];k=key(r)
+        check(a not in seen and k not in completed and r['retry_of']==latest.get(k,''),'reprise ou tentative dupliquée '+a)
+        seen.add(a);latest[k]=a
+        if r['status']in valid:completed[k]=r
+        else:check(r['status']in ('invalid','pending'),'statut')
+        if a in {t['attempt'] for t in baseline}:continue
+        pin=prefix['protocol'] if a in prefix['attempts'] else h
+        check(r['protocol']==pin and r['lane']==('p2' if r['exp']=='p2' else 'kindnet'),'protocole ou voie')
+        check(int(r['evidence_files'])==len(proofs[a]),'nombre de preuves')
+        part={p:q for p,q in proofs[a].items()if not p.startswith('logs/')}
+        if part:
+            raw=hashlib.sha256(''.join(part[p]+'  '+p+'\n' for p in sorted(part)).encode()).hexdigest()
+            check(raw==r['raw_manifest_sha256'],'empreinte des preuves '+a)
+        if r['status']in valid:
+            check(r['verified_in_complete']=='True' and r['clean']=='True' and r['replayed_in_lane']=='True','rejeu manquant')
+            check(proofs[a]['logs/'+a+'-result.jsonl']==r['receipt_sha256'] and part,'reçu absent')
+    check(set(proofs)<=seen,'preuve non reliée')
+    # Même réalisation pour chaque stage. Aucun essai principal ne remplace un pilote.
+    for path in ('protected-before.json','protected-after.json'):
+        result=load(D/'checks'/path)
+        check(result['git_matches'] is True and not result['unavailable'] and not result['changed'] and
+              sum(result['ok'].values())==result['total'],'fichiers protégés '+path)
+    check(load(D/'checks/protected-before.json')['ok']==load(D/'checks/protected-after.json')['ok'],'périmètre des mesures')
+    diff=load(D/'checks/diff-protege.json')
+    check(diff['commit']=='796b068f7323cc06455b6a17346aa0790b81ef3a' and diff['branch']=='main' and all(diff[k]==0 for k in ('diff_exit','diff_lines','cached_exit','cached_lines','status_lines')),'périmètre du diff')
+    base=load(D/'checks/base-e6fff33.json')
+    check(base['commit']=='e6fff331e238b0c1fc5d060a539e6ed4ebcf5424' and
+          base['archive']=='7564c994a3ee4de2c326f2547d165190946bad6fabf69578ad65ced79a168d1c' and
+          base['manifest_entries']==376 and base['verify_rc']==2,'référence e6fff33')
+    mapping=load(D/'checks/correction-p14.json')
+    for f,expected_hash in {**mapping['outputs'],**mapping['identical_files']}.items():
+        check(sha(D/'synthese/p14'/f)==expected_hash,'contrôle de correction P1/P4 '+f)
+    check(mapping['input_hashes']=={name:sha(D/'export'/name)for name in ('attempts.csv','coverage.csv')},'jointure P1/P4')
+    check(report['pending']==[],'tentative ouverte')
+    q=rows(D/'export/qualifications.csv')
+    check(len(q)==len(set(t['trial'] for t in q))==16,'qualifications')
+    for t in q:
+        k=('pilot' if t['stage']=='ramp' else t['stage'],t['trial'])
+        check(t['status']==completed.get(k,{}).get('status','unrun'),'qualification '+t['trial'])
+        if k in completed:
+            check(t['protocol']==completed[k]['protocol'] and t['exp']==completed[k]['exp'],'filiation de qualification')
+    check(len(trials)==190+sum(x['stage']=='main' for x in new),'taille du registre')
+    check(set(report['pending'])=={r['attempt'] for r in new if r['status']=='pending'},'tentatives ouvertes')
+    check(status['attempts']==len(new) and status['invalid']==sum(x['status']=='invalid' for x in new),'statut incident')
+    check(len(proofs)==len(new) or all(r['status'] in ('invalid','pending') for r in new if r['attempt'] not in proofs),'preuves par tentative')
+    
+    for t in c:
+        k=('main',t['trial'])
+        if k not in completed:check(t['outcome']=='unrun','unité sans reçu')
+        else:
+            r=completed[k]
+            check(t['attempt']==r['attempt'] and t['outcome']==r['status'] and t['exp']==r['exp'] and t['protocol']==r['protocol'],'couverture cellule '+t['trial'])
+    for t in supp:
+        check(completed['main',t['linked']]['attempt']==t['linked_attempt'],'lien historique')
+        check(t['status']==completed.get(('supplementary',t['id']),{}).get('status','unrun'),'état du contrôle')
+    check({t['trial']for t in c if t['outcome']=='unrun'}==set(report['missing']),'lacunes')
+    check([t for t in c if t['outcome']=='unrun']==rows(D/'export/missing.csv'),'file restante')
+    check({t['id']for t in supp if t['status']=='unrun'}==set(report['controls_missing']),'contrôles manquants')
+    check(collections.Counter(t['exp']for t in c if t['outcome']!='unrun')=={k:v for k,v in report['by_experiment'].items() if v},'effectifs par série')
+    print(len(expected),'empreintes conformes,',report['covered'],'/ 420 et',report['controls_executed'],'/ 39. Trois filtres vérifiés.',flush=True)
+    with tempfile.TemporaryDirectory()as tmp:
+        for unit,script,src in [('diagnostic','diagnostic.py','export/diagnostic'),
+                                ('p2','p2/replay.py','export/p2'),
+                                ('prequalification','qualification.py','export/prequalification'),
+                                ('concordance','concordance.py','.')]:
+            d=Path(tmp)/unit
+            proc=subprocess.run([sys.executable,'-I','-B',str(D/'analyse'/script),str(D/src),str(d)],env=env,capture_output=True)
+            check(proc.returncode==0,'preuve ou identité incohérente '+unit)
+            check(manifest(d)==manifest(D/'synthese'/unit),'reproduction divergente '+unit)
+            print(unit,len(manifest(d)),'fichiers régénérés à l’identique',flush=True)
+        for unit in ('p14','p3','p5'):
+            d=Path(tmp)/unit
+            proc=subprocess.run([sys.executable,'-I','-B',str(D/'analyse'/unit/'synthese.py'),str(D/'historique'),str(D/'export'/unit),str(d)],env=env,capture_output=True)
+            check(proc.returncode==0,'calcul '+unit+' interrompu')
+            check(manifest(d)==manifest(D/'synthese'/unit),'reproduction divergente '+unit)
+            print(unit,len(manifest(d)),'fichiers régénérés à l’identique',flush=True)
+        for name,script,inputs in [
+            ('p14-put','p14/controle_put.py',['export/p14','export/status-transitions.csv','synthese/p14']),
+            ('p3-adjacent','p3/adjacent.py',['synthese/p3']),
+            ('p3-temps','p3/windows.py',['replay','historique','synthese/p3-temps/reprise.csv']),
+            ('p5-put','p5/put.py',['replay','synthese/p5-put/rq4-put-events.csv'])]:
+            d=Path(tmp)/name
+            cmd=[sys.executable,'-I','-B',str(D/'analyse'/script)]+[i if i=='replay' else str(D/i)for i in inputs]+[str(d)]
+            proc=subprocess.run(cmd,env=env,capture_output=True)
+            check(proc.returncode==0 and manifest(d)==manifest(D/'synthese'/name),'reproduction divergente '+name)
+            print(name,len(manifest(d)),'fichiers régénérés à l’identique',flush=True)
+        img=Path(tmp)/'figures'
+        proc=subprocess.run([sys.executable,'-I','-B',str(D/'analyse/figures22.py'),str(D/'synthese'),str(img)],env=env,capture_output=True)
+        check(proc.returncode==0 and manifest(img)==manifest(D/'figures'),'reproduction des figures')
+        print(len(manifest(img)),'figures régénérées à l’identique',flush=True)
+        docs=Path(tmp)/'rapport'
+        proc=subprocess.run([sys.executable,'-I','-B',str(D/'analyse/rapport.py'),str(D),str(docs)],env=env,capture_output=True)
+        check(proc.returncode==0 and manifest(docs)=={name:sha(D/name)for name in ['STATUS.md','RAPPORT_TRG_KIND_FR.md']},'rapport ou état divergent')
+        print('Rapport français et état régénérés à l’identique.',flush=True)
+    if not report['complete']:
+        check(not (D/'checks/closure-p2.json').exists(),'fermeture sur plan incomplet')
+    if report['complete']:
+        check(len(c)==420 and len(supp)==39 and len(q)==16 and not report['pending'] and not report['pairs_incomplete'],'fermeture impossible')
+        check(all(t['status'] in valid for t in supp+q) and all(t['outcome'] in valid for t in c),'verdict absent')
+        check(load(D/'synthese/p2/summary.json')['available'] is True,'pilotes réseau non qualifiés')
+        if not (D/'checks/closure-p2.json').exists():
+            print('Acquisition complète. Reçu de fermeture P2 encore absent.')
+            return 2
+        for lane in ('kindnet','p2'):
+            record=load(D/'checks'/('closure-'+lane+'.json'))
+            check(record['backup_verified'] is True and record['kind_removed'] is True and record['volumes_remaining']==[] and record['campaign_namespaces']==0 and record['credential_file_remaining'] is False and record['control_uid_match'] is True and record['remaining_assessments']==0 and record['backup_files']>0 and re.fullmatch('[a-f0-9]{64}',record['backup_manifest_sha256']),'fermeture '+lane)
+        return 0
+    return 2
+if __name__=='__main__':
+    try:rc=run()
+    except Exception as e:
+        print('Contrôle impossible',repr(e),file=sys.stderr)
+        rc=3
+    sys.exit(rc)

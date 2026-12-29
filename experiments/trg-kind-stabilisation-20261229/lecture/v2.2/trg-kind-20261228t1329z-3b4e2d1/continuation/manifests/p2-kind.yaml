@@ -1,0 +1,10 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: trg-cilium-3b4e2d1
+networking:
+  apiServerAddress: "127.0.0.1"
+  disableDefaultCNI: true
+nodes:
+- role: control-plane
+- role: worker
+- role: worker

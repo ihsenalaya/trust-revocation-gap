@@ -1,0 +1,15 @@
+{
+  "version": "2.1-kind",
+  "previous_sha256": "aba7dc968b98679e563223a7772ef5d699203fa3bad8c08a7b85fada03a3821d",
+  "resume_commit": "5862ed52a6006419e8b965f59759e3e4362739ab",
+  "base": "plans/protocol-2.0.yaml",
+  "inheritance": "Reprendre intégralement les seuils, hypothèses, mesures, bornes, populations, contrôles et ordres du protocole 2.0. La version d'instrument et le SHA du protocole distinguent les résultats 2.1. Conserver les références antérieures en lecture seule.",
+  "order": "Deux voies successives. Rejeu du registre et verrou partagé avec 2.0. Interdire toute nouvelle capture 2.1 si 2.0 a reçu une tentative. Aucun redémarrage de résultat scientifique, de censure ou de pilote défavorable.",
+  "storage": { "kindnet_start_MiB":4096, "p2_start_MiB":12288,"p2_post_nodes_MiB":8192,"C_stop_below_MiB":1200,"memory_min_MiB":2000,"backup_reserve_MiB":1500, "target_optional_MiB":20480 },
+  "outcomes": "P1/P4, P2 et P3 portent un statut terminal explicite contrôlé contre leurs preuves. P5 fournit complete et source_complete. Après contrôle strict de l'identité, de la fenêtre, des événements, des deux dénombrements et du rejeu, dériver censored si une détection demeure sans borne et ok autrement. Une calibration ne comporte pas de changement. Aucun statut par défaut. Une preuve invalide déclenche invalid avec journal. Les échecs scientifiques et les censures sont conservés. Une divergence nominale de coût reste une divergence.",
+  "P3": "Conserver le départ monotone du dernier relevé Pods comme critère de suivi. Mesurer aussi la borne de départ des trois flux sans nouvelle exclusion.",
+  "P2": "Autoriser le seul namespace additionnel prévu par le rendu Helm épinglé, si identité, labels, annotations, UID et état sont tous vérifiés. Garder la politique de Cilium et les pilotes 1 et 4. Aucune mesure avant la qualification.",
+  "arm": "Rejouer les preuves sans opérateur avant la clôture de la tentative. Vérifier la concordance du résumé et de la trace. Mesurer séparément la complétude, le coût et la conclusion scientifique. La durée du rejeu intervient hors fenêtre d'observation.",
+  "closure": "La revue ne vaut pas couverture. Demander manuellement la clôture, uniquement après filtre frais sous verrou, sauvegarde vérifiée et propriété exclusive. Vérifier de nouveau l'empreinte du registre. Interdire la collecte P2 sans retrait validé de kindnet.",
+  "physical_inputs": "Le code 2.1 lit directement les exécutables contrôlés de la copie privée 2.0 et le sous-arbre baseline original. Aucun changement de cible runtime, de CNI sur l'existant ou de binaire."
+}
