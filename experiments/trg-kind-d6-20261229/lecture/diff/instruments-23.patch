@@ -1,0 +1,958 @@
+--- a/continuation/src/lab.py
++++ b/continuation/src/lab.py
+@@ -7,7 +7,11 @@
+ C='trg-kind-20261228t1329z-3b4e2d1'
+ ARCHIVE=Path.home()/"trg-azure"/C
+ OLD_SHA="aba7dc968b98679e563223a7772ef5d699203fa3bad8c08a7b85fada03a3821d"
+-PRIOR=ROOT.parent.parents[1]/"v2.1"/C
++BASE=Path.home()/"trg-azure"/"reprise-20261228t1721z-5862ed5"
++PRIOR=BASE/"v2.1"/C
++FROZEN=BASE/"v2.2"/C
++SHA22="dcdf45a146c4e85f52db74d6ea1958424997b2ceaebc6566f73a3fe54cf8b69b"
++J22="f754198b9050a893e38096d2d3a8cbddf5aa28c00997b35c4419a1a1ce8ffd82"
+ PRIOR_SHA="696b9df1f620e74dda8da46137b6fe91560e44a289f7c79dcfd9ac2586e2c69f"
+ INHERITED=frozenset(("tools/trg","tools/p14-agent"))
+ def source_path(entry):
+@@ -71,6 +75,8 @@
+     return ident
+ def preflight():
+     check_space()
++    env=json.loads((ROOT/"protocol.yaml").read_bytes())["amendment"]["environment"]
++    ok(LANE=="p2" and cmd(["docker","version","--format","{{.Server.Version}}"]).decode().strip()==env["engine"],"engine drift")
+     ident=identity()
+     nodes=get('nodes')['items']
+     validate_nodes(nodes)
+@@ -229,34 +235,63 @@
+     blob=records.read_bytes()
+     ok(blob and blob.endswith(b"\n") and hashlib.sha256(blob).hexdigest()==proof["journal_sha256"],"prior journal drift")
+     return blob
++def prefix22():
++    f=FROZEN/"continuation/logs/attempts.jsonl"
++    raw=f.read_bytes()
++    ok(f.resolve()==f and raw.startswith(prefix()) and len(raw)==892952 and
++       raw.endswith(b"\n") and hashlib.sha256(raw).hexdigest()==J22,"2.2 prefix drift")
++    return raw
+ def assert_journal(raw):
+     prior=prefix()
+-    ok(raw.startswith(prior) and raw.endswith(b"\n"),"journal does not extend sealed 2.1")
++    sealed=prefix22()
++    ok(raw.startswith(sealed) and raw.endswith(b"\n"),"journal does not extend sealed 2.2")
+     now=hashlib.sha256((ROOT/"protocol.yaml").read_bytes()).hexdigest()
+-    for part,pin in ((prior,PRIOR_SHA),(raw[len(prior):],now)):
++    owned={}
++    for part,pin in ((prior,PRIOR_SHA),(sealed[len(prior):],SHA22),(raw[len(sealed):],now)):
+         for line in part.splitlines():
+             row=json.loads(line)
+             ok(row["campaign"]==C,"journal campaign")
++            if pin==now:
++                if row["tag"]=="clean":
++                    ok(row["uid"] in owned and owned.pop(row["uid"])==row["namespace"],"wrong cleanup")
++                else:
++                    ok(row["tag"] in ("start","owned","end","replayed","incident") and row.get("lane")=="p2" and row.get("stage") in ("pilot","main"),"non-P2 addition")
++                    if row["tag"]=="owned":owned[row["uid"]]=row["namespace"]
+             if row["tag"] in ("start","owned","end"):
+                 ok(row["protocol"]==pin,"journal phase mismatch")
+ def expected_protocol(row):
+     # The only eligible 2.1 attempts are in the sealed prefix.
+     seen=json.loads((ROOT.parent/"plans/lineage-2.1.json").read_bytes())["attempts"]
+-    return PRIOR_SHA if row["attempt"] in seen else hashlib.sha256((ROOT/"protocol.yaml").read_bytes()).hexdigest()
++    if row["attempt"] in seen:return PRIOR_SHA
++    if row["attempt"] in json.loads((ROOT.parent/"plans/lineage-2.2.json").read_bytes())["attempts"]:return SHA22
++    return hashlib.sha256((ROOT/"protocol.yaml").read_bytes()).hexdigest()
+ def verify_inputs():
+     protocol=ROOT/'protocol.yaml'
+     ok(protocol.resolve()==protocol and (ROOT/'inventory/protocol.sha256').read_text().strip()==hashlib.sha256(protocol.read_bytes()).hexdigest(),'protocol drift')
+     ok((ROOT.parent/"protocol.yaml").read_bytes()==protocol.read_bytes(),"root protocol drift")
+-    ok((ROOT.parent.parents[1]/"inventory/protocol-2.2.sha256").read_text().strip()==hashlib.sha256(protocol.read_bytes()).hexdigest(),"external protocol drift")
++    ok((ROOT.parent.parents[1]/"inventory/protocol-2.3.sha256").read_text().strip()==hashlib.sha256(protocol.read_bytes()).hexdigest(),"external protocol drift")
+     frozen=json.loads(protocol.read_text())
+     old=(ARCHIVE/"protocol.yaml").read_bytes()
+     ok(ARCHIVE.resolve()==ARCHIVE and ARCHIVE!=ROOT.parent and
+        (ARCHIVE/"continuation/protocol.yaml").read_bytes()==old and
+        hashlib.sha256(old).hexdigest()==OLD_SHA and
+-       frozen["version"]=="2.2-kind" and frozen["campaign"]==C,"wrong ancestry")
++       frozen["version"]=="2.3-kind" and frozen["campaign"]==C,"wrong ancestry")
++    previous=(FROZEN/"protocol.yaml").read_bytes()
++    ok(previous==(FROZEN/"continuation/protocol.yaml").read_bytes()==(ROOT.parent/"plans/protocol-2.2.yaml").read_bytes()
++       and hashlib.sha256(previous).hexdigest()==SHA22==frozen["previous_protocol_sha256"]==frozen["amendment"]["previous_sha256"],"bad direct parent")
++    p22=json.loads(previous)
++    ok(p22["version"]=="2.2-kind" and p22["amendment"]==frozen["conditions_22"] and
++       all(p22[k]==frozen[k] for k in p22 if k not in ("inputs","support","frozen_utc","version","previous_protocol_sha256","amendment")),"changed plan")
++    ok(set(p22["inputs"])<=set(frozen["inputs"]) and set(p22["support"])<=set(frozen["support"]),"missing parent pins")
++    oldreg=prefix22()
++    ok(frozen["parent_journal_sha256"]==J22 and frozen["parent_journal_bytes"]==len(oldreg),"journal mismatch")
++    history=json.loads((ROOT.parent/"plans/lineage-2.2.json").read_bytes())
++    ok(history=={"protocol":SHA22,"journal_sha256":J22,"bytes":len(oldreg),"attempts":{
++       r["attempt"]:r["status"] for r in map(json.loads,oldreg.splitlines()) if r["tag"]=="end" and r["protocol"]==SHA22}},"history mismatch")
++    assert_journal(J.read_bytes())
+     direct=(PRIOR/"protocol.yaml").read_bytes()
+     ok(PRIOR.resolve()==PRIOR and direct==(PRIOR/"continuation/protocol.yaml").read_bytes()==(ROOT.parent/"plans/protocol-2.1.yaml").read_bytes()
+-       and hashlib.sha256(direct).hexdigest()==PRIOR_SHA==frozen["previous_protocol_sha256"]==frozen["amendment"]["previous_sha256"],"bad direct parent")
++       and hashlib.sha256(direct).hexdigest()==PRIOR_SHA==p22["previous_protocol_sha256"]==p22["amendment"]["previous_sha256"],"bad direct parent")
+     parent=json.loads(direct)
+     ok(parent["previous_protocol_sha256"]==OLD_SHA and parent["amendment"]==frozen["conditions_21"] and all(parent[k]==frozen[k] for k in ("main","p2","supplementary","code","parent_sha256","seed","total","previous")),"2.1 drift")
+     ok(set(parent["inputs"])<=set(frozen["inputs"]) and set(parent["support"])<=set(frozen["support"]),"missing 2.1 inputs")
+@@ -264,7 +299,7 @@
+     prior=json.loads(old)
+     ok(all(frozen[k]==prior[k] for k in ("code","parent_sha256","seed","total","previous","main","p2","supplementary")),"frozen plan mismatch")
+     ok(set(prior["support"])<=set(frozen["support"]) and set(prior["inputs"])<=set(frozen["inputs"]),"missing pins")
+-    ok(frozen["amendment"]==json.loads((ROOT.parent/"plans/amendment-2.2.json").read_bytes()),"amendment drift")
++    ok(frozen["amendment"]==json.loads((ROOT.parent/"plans/amendment-2.3.json").read_bytes()),"amendment drift")
+     ok((ROOT.parent/"runtime/deps").resolve()==ARCHIVE/"runtime/deps","runtime origin")
+     ok(frozen["parent_amendment"]==prior["amendment"],"reference conditions drift")
+     for name in frozen["support"]:
+--- a/continuation/src/p2_live.py
++++ b/continuation/src/p2_live.py
+@@ -319,12 +319,7 @@
+     slot = offline.check_plan(trial)
+     require((not pilot or slot["trial"] in (1,4)) and
+             attempt.startswith(("pilot-" if pilot else "main-")+trial["id"]+"-"), "wrong stage")
+-    if not pilot:
+-        require(offline.progress(pilots_only=True)["available"], "missing verified positive and negative P2 pilots")
+-    if pilot and slot["trial"]==4:
+-        positives = offline.progress(pilots_only=True)["pilot"]["cells"]
+-        require(len(positives)==1 and positives[0]["trial"]==1,
+-                "positive pilot not completed")
++    offline.require_admission("pilot" if pilot else "main", trial, current_attempt=attempt)
+     scope = "pilots" if pilot else "raw"
+     directory = ROOT/scope/p5_source.checked_id(attempt)
+     require(directory==directory.resolve(), "linked path")
+--- a/continuation/src/p2_replay.py
++++ b/continuation/src/p2_replay.py
+@@ -1,6 +1,7 @@
+ """Recompute the evidence from the original Kubernetes lists, watches and probe logs."""
+ import base64
+ import collections
++import hashlib
+ import json
+ from pathlib import Path
+ import re
+@@ -398,6 +399,111 @@
+     return json.loads(json.dumps(summary, allow_nan=False))
+ 
+ 
++def require_admission(stage, trial, *, current_attempt=None):
++    """Check under the runner lock, before lab.run and again inside the active attempt.
++
++    A progress cell is descriptive. Qualification needs the complete private replay,
++    its status join, the terminal ledger row and the later replay acknowledgement.
++    """
++    from . import lab, outcome, runner
++    require(lab.C == CAMPAIGN and lab.LANE == "p2" and lab.ROOT == ROOT == runner.ROOT,
++            "wrong P2 campaign or lane")
++    protocol = (ROOT / "protocol.yaml").read_bytes()
++    phase = hashlib.sha256(protocol).hexdigest()
++    frozen = json.loads(protocol)
++    plan = frozen["p2"]
++    slots = p2.plan()
++    require(frozen["campaign"] == CAMPAIGN and frozen["stage"] == "frozen"
++            and plan == [dict(slot, exp="p2", id=f"p2-plan-{slot['trial']:02d}", workers=1)
++                         for slot in slots], "P2 frozen plan drift")
++    slot = check_plan(trial)
++    require(stage in ("pilot", "main") and trial == plan[slot["trial"] - 1],
++            "foreign P2 request")
++    journal = runner.journal()
++    _, pending = runner.validate(journal)
++    require([r["attempt"] for r in pending] == ([] if current_attempt is None
++            else [current_attempt]), "unexpected pending attempt")
++    order = [("pilot", 1), ("pilot", 4)] + [("main", i) for i in range(1, len(plan)+1)]
++    starts, ends, receipts = [], {}, collections.defaultdict(list)
++    for index, row in enumerate(journal):
++        tag = row["tag"]
++        if tag == "start" and (row["lane"] == "p2" or row["plan"].get("exp") == "p2"
++                               or row["trial"].startswith("p2-plan-")):
++            starts.append((index, row))
++        elif tag == "end":
++            ends[row["attempt"]] = (index, row)
++        elif tag == "replayed":
++            receipts[row["attempt"]].append((index, row))
++    known = {start["attempt"] for _, start in starts}
++    require(all(attempt in known or not any(m.get("lane") == "p2"
++                or m.get("trial", "").startswith("p2-plan-") for _, m in marks)
++                for attempt, marks in receipts.items()), "orphan P2 replay")
++    position = 0
++    pilots = []
++    for i, (start_at, start) in enumerate(starts):
++        next_start = starts[i+1][0] if i+1 < len(starts) else len(journal)
++        require(position < len(order), "P2 plan already complete")
++        expected_stage, ordinal = order[position]
++        task = plan[ordinal-1]
++        attempt = start["attempt"]
++        require(start["stage"] == expected_stage and start["plan"] == task
++                and type(start["plan"]["trial"]) is int
++                and start["lane"] == "p2" and start["campaign"] == CAMPAIGN
++                and start["protocol"] == lab.expected_protocol(start)
++                and re.fullmatch(r"trg-[0-9a-f]{12}", start["namespace"])
++                and attempt == expected_stage + "-" + task["id"] + "-" + start["namespace"][4:],
++                "wrong P2 order, identity or protocol")
++        marks = receipts.get(attempt, [])
++        if attempt == current_attempt:
++            require(i+1 == len(starts) and attempt not in ends and not marks
++                    and start["protocol"] == phase, "active P2 attempt already closed")
++            continue
++        end_at, end = ends[attempt]
++        require(start_at < end_at < next_start, "overlapping P2 attempts")
++        if end["status"] == "invalid":
++            # Never use a later instrumentation incident to erase an existing outcome.
++            result = ROOT / "logs" / (attempt + "-result.jsonl")
++            error = end.get("error")
++            technical = (isinstance(error, str) and
++                (error in ("interruption", "SystemExit", "KeyboardInterrupt", "TimeoutExpired",
++                           "InvalidOutcome") or re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*Error", error)))
++            require(not marks and technical
++                    and not result.exists() and not result.is_symlink(),
++                    "undocumented incident or recorded P2 outcome")
++            directory = ROOT / ("pilots" if expected_stage == "pilot" else "raw") / attempt
++            snapshot = directory / "p2.json"
++            require(not snapshot.is_symlink(), "linked P2 evidence")
++            if snapshot.exists():
++                # The manager may have failed between capture and the result write.
++                # Preserve any independently reconstructible scientific outcome.
++                try:
++                    observed = replay(directory)
++                except ValueError as exc:
++                    require(type(exc).__name__ == error, "inconsistent technical incident")
++                else:
++                    require(observed["status"] not in runner.TERMINAL,
++                            "terminal P2 evidence cannot be retried")
++            continue
++        require(start["protocol"] == phase and len(marks) == 1, "unverified P2 phase or replay")
++        replay_at, ack = marks[0]
++        require(end_at < replay_at < next_start and all(ack[k] == start[k]
++                for k in ("campaign","lane","stage","trial","attempt")), "P2 replay out of sequence")
++        if expected_stage == "pilot":
++            require(end["status"] == "ok", "unsuccessful P2 pilot")
++            pilots.append((end, ordinal))
++        position += 1
++    require(position < len(order) and order[position] == (stage, slot["trial"]),
++            "P2 qualification missing or scientific retry")
++    if current_attempt is not None:
++        require(starts and starts[-1][1]["attempt"] == current_attempt, "foreign active attempt")
++    for end, ordinal in pilots:
++        result = runner.replay(end)
++        expected = "POLICY_BLOCK_OBSERVED" if ordinal == 1 else "CONTROL_OK"
++        require(outcome.validate(end["plan"], "pilot", result, attempt=end["attempt"]) == "ok"
++                and result["trial"] == slots[ordinal-1] and result["p2"] == expected,
++                "P2 pilot did not meet its native qualification")
++
++
+ def progress(root=ROOT,verify=True,pilots_only=False):
+     """Count plan slots once. Never mix pilot or retried attempts with the primary denominator."""
+     reg = root/"logs/attempts.jsonl"
+--- a/continuation/src/runner.py
++++ b/continuation/src/runner.py
+@@ -16,6 +16,10 @@
+             from . import p3
+             return p3.run(images=list(imgs)[:t['size']],workers=t['workers'],block=t['block'],image_ids=imgs,**kw)
+         raise ValueError('unsupported experiment')
++    if t["exp"]=="p2":
++        # Direct callers must not bypass the pre-start check in launch().
++        from .p2_replay import require_admission
++        require_admission(stage,t)
+     lab.run(t,stage,execute)
+ def pilots():
+     pair=next(p for p in p5.plan() if p['budget_cpm']==120)
+@@ -101,9 +105,8 @@
+ def prerequisites(stage,t,done,proto,seen):
+     exp=t["exp"]
+     if exp=="p2":
+-        if stage=="main":
+-            from .p2_replay import progress
+-            ok(progress(pilots_only=True)["available"],"Cilium pilot attribution absent")
++        from .p2_replay import require_admission
++        require_admission(stage,t)
+         return
+     required=[]
+     if stage!="pilot" or t["id"].startswith("p3-ramp"):
+@@ -130,11 +133,15 @@
+             ok(prior["plan"]==t and prior["lane"]==lab.LANE and prior["protocol"]==lab.expected_protocol(prior),"previous attempt drift")
+             continue
+         if time.monotonic()+480>=end:raise SystemExit(75)
++        if t["exp"]=="p2":
++            # Refusal is read-only, before probes, start, ownership or incident logging.
++            prerequisites(stage,t,done,proto,seen)
+         lab.preflight()
+         lab.verify_inputs()
+         ok(not (ROOT/"tmp/PAUSE").exists(),"paused")
+         try:
+-            prerequisites(stage,t,done,proto,seen)
++            if t["exp"]!="p2":
++                prerequisites(stage,t,done,proto,seen)
+             if stage in ("main","supplementary"):
+                 stage_tasks=proto["p2"] if lab.LANE=="p2" else proto[stage]
+                 ok(t in stage_tasks,"outside planned slots")
+@@ -172,7 +179,8 @@
+         for r in done.values():replay(r)
+         print(len(done),"verified, including pilots and calibrations")
+         return
+-    lab.preflight()
++    if lab.LANE!="p2" or args.stage=="dry":
++        lab.preflight()
+     if lab.LANE=="kindnet":
+         from tools import images
+         receipt=ROOT/"inventory"/("oci-"+lab.NAME+".json")
+--- /dev/null
++++ b/continuation/tests/test_p2_gate23.py
+@@ -0,0 +1,473 @@
++"""Offline gate tests. Temporary ledger, private replay inputs and lab boundary only."""
++import copy
++import hashlib
++import importlib
++import importlib.util
++import json
++import os
++from pathlib import Path
++import sys
++import tempfile
++from types import ModuleType
++import unittest
++from unittest.mock import Mock, patch
++
++
++def check(value, why):
++    if not value:
++        raise RuntimeError(why)
++
++
++def save(path, *rows):
++    path.write_text("".join(json.dumps(r, separators=(",", ":")) + "\n" for r in rows))
++
++
++def fingerprint(root):
++    return {p.relative_to(root): hashlib.sha256(p.read_bytes()).digest() if p.is_file() else None
++            for p in root.rglob("*")}
++
++
++def isolated(root):
++    """Use production runner, verifier, native outcome checks and live entry without lab imports."""
++    tag = "_p2_gate23"
++    pkg = ModuleType(tag)
++    pkg.__path__ = [str(Path(__file__).resolve().parents[1] / "src")]
++    sys.modules[tag] = pkg
++    for name in ("p5", "p5_live", "p14", "p5_source", "status_join", "lab"):
++        mod = ModuleType(tag+"."+name)
++        setattr(pkg, name, mod)
++        sys.modules[mod.__name__] = mod
++    images = ModuleType("tools")
++    images.p2_images = ModuleType("p2_images")
++    sys.modules["tools"] = images
++    lab = pkg.lab
++    lab.ROOT, lab.J, lab.LANE, lab.ok = root, root/"logs/attempts.jsonl", "p2", check
++    lab.KCFG = root/"not-a-config"
++    lab.assert_journal = Mock()
++    lab.verify_inputs = Mock()
++    def forbidden(*args, **kwargs):
++        raise AssertionError("lab or probe call during refusal")
++    for name in ("run","log","preflight","identity","k","operator_identity","local","write"):
++        setattr(lab, name, Mock(side_effect=forbidden))
++    pkg.p5_source.make_server = Mock(side_effect=forbidden)
++    pkg.status_join.for_attempt = lambda base, a: [dict(owner=a)]
++    for name in ("p2_replay", "outcome", "p2_live", "runner"):
++        importlib.import_module(tag+"."+name)
++    pkg.p2_replay.ROOT = pkg.p2_live.ROOT = root
++    lab.C = pkg.p2_replay.CAMPAIGN
++    lab.NAME = pkg.p2_replay.NAME
++    lab.CTX = "kind-" + lab.NAME
++    # Substitute only the raw Kubernetes source. runner.replay still checks joined
++    # links, overhead, archived vs recomputed rows and both native statuses.
++    pkg.p2_replay.replay = Mock(side_effect=lambda path: json.loads((path/"p2.json").read_bytes()))
++    return pkg
++
++
++class Admission(unittest.TestCase):
++    def setUp(self):
++        tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.root = root = Path(tmp.name)
++        for sub in ("pilots","raw","manifests","logs"):
++            (root/sub).mkdir()
++        modules = patch.dict(sys.modules, {})
++        modules.start()
++        self.addCleanup(modules.stop)
++        self.pkg = isolated(root)
++        self.runner, self.lab = self.pkg.runner, self.pkg.lab
++        self.offline = self.pkg.p2_replay
++        self.slots = self.pkg.p2.plan()
++        self.plan = [dict(t, exp="p2", id=f"p2-plan-{t['trial']:02d}", workers=1) for t in self.slots]
++        self.proto = dict(campaign=self.lab.C, stage="frozen", p2=self.plan)
++        save(root/"protocol.yaml", self.proto)
++        save(root/"manifests/p2-plan.jsonl", *self.slots)
++        self.phase = hashlib.sha256((root/"protocol.yaml").read_bytes()).hexdigest()
++        self.inherited = {}
++        self.lab.expected_protocol = lambda r:self.inherited.get(r["attempt"], self.phase)
++        self.rows = []
++        self.sync()
++
++    def sync(self):
++        save(self.lab.J, *self.rows)
++
++    def summary(self, n, attempt, status):
++        trial = self.slots[n-1]
++        control = trial["arm"] == "control"
++        result = "CONTROL_OK" if control else "POLICY_BLOCK_OBSERVED"
++        if status == "failed":
++            result = "CONTROL_DISRUPTED" if control else "REACHABILITY_LOSS"
++        if status == "censored":
++            result = "NO_STABLE_LOSS_BY_HORIZON"
++        observed = result == "POLICY_BLOCK_OBSERVED"
++        flows = self.offline.FLOWS
++        report = dict(arm=trial["arm"], placement=trial["placement"], status=result,
++            pre=dict.fromkeys(flows, True), coverage=dict.fromkeys(flows, True),
++            instrument={f:dict(n=240, errors=0, missing_rounds=0, counts=dict(OK=240)) for f in flows},
++            attribution=dict(events=list("ABCDE"), verdicts=list("VWXYZ")) if observed else None,
++            recovery={f:dict(event_id=f) for f in flows} if observed else None,
++            policy=dict(uid="rule") if not control else None)
++        if observed:
++            report["instrument"]["target"]["counts"] = dict(OK=235, TIMEOUT=5)
++        return dict(trial=trial, attempt=attempt, status=status, p2=result, report=report,
++                    causal="control" if control else "confirmed" if observed else "indeterminate",
++                    problems=[], wall_probe_bytes=1000, t0=[100,101],
++                    visibility=dict(samples=1, forwarded_probes=5, dropped=0 if control else 5),
++                    source=dict(before={"e":1}, after={"e":2}, chain={"request_id":"r"}))
++
++    def append(self, n, status="ok", *, stage="pilot", retry=None, old=False, replayed=True,
++               error="ValueError", modify=None):
++        task = self.plan[n-1]
++        ident = f"{len(self.rows)+1:012x}"
++        attempt = f"{stage}-{task['id']}-{ident}"
++        phase = self.phase if not old else "a"*64
++        if old:
++            self.inherited[attempt] = phase
++        base = dict(stage=stage, campaign=self.lab.C, lane="p2", trial=task["id"], attempt=attempt)
++        info = dict(base, plan=task, namespace="trg-"+ident, protocol=phase)
++        self.rows.append(dict(info, tag="start", retry_of=retry))
++        if status is not None:
++            end = dict(info, tag="end", status=status)
++            self.rows.append(end)
++            if status == "invalid":
++                end["error"] = error
++            else:
++                path = self.root/("pilots" if stage=="pilot" else "raw")/attempt
++                (path/"source").mkdir(parents=True)
++                (path/"source/public.raw").write_bytes(b"test")
++                save(path/"source/access.jsonl",dict(event="read"))
++                result = self.summary(n,attempt,status)
++                if modify:
++                    modify(result)
++                save(path/"p2.json",result)
++                save(self.root/"logs"/(attempt+"-result.jsonl"),result)
++                save(self.root/"logs"/(attempt+"-joined.jsonl"),dict(links=[dict(owner=attempt)]))
++                save(self.root/"logs"/(attempt+"-overhead.jsonl"),dict(cpu_self_s=0.1))
++                if replayed:
++                    self.rows.append(dict(base,tag="replayed"))
++        self.sync()
++        return attempt
++
++    def request(self,n,stage="pilot"):
++        done,_ = self.runner.validate(self.runner.journal())
++        self.runner.prerequisites(stage,self.plan[n-1],done,self.proto,set())
++
++    def refuses(self,n=4,stage="pilot"):
++        before = fingerprint(self.root)
++        with patch.object(self.runner, "invoke") as invoke:
++            with self.assertRaises((ValueError,RuntimeError,OSError)):
++                self.runner.launch(stage,[self.plan[n-1]])
++            invoke.assert_not_called()
++        for f in ("run","log","preflight","identity","k","operator_identity","local","write"):
++            getattr(self.lab,f).assert_not_called()
++        self.pkg.p5_source.make_server.assert_not_called()
++        self.assertEqual(before, fingerprint(self.root))
++
++    def closed(self,n,stage="pilot"):
++        # Resuming the full plan skips closed cells. Explicitly opening the same
++        # cell again must fail the gate, including when its outcome was adverse.
++        before = fingerprint(self.root)
++        with patch.object(self.runner, "invoke") as invoke:
++            self.runner.launch(stage,[self.plan[n-1]])
++            invoke.assert_not_called()
++        with self.assertRaises((ValueError,RuntimeError)):
++            self.request(n,stage)
++        self.lab.run.assert_not_called()
++        self.assertEqual(before, fingerprint(self.root))
++
++    def live(self,n,stage,attempt):
++        with patch.dict(os.environ, {"TRG_LANE":"p2"}):
++            return self.pkg.p2_live.run(trial=self.plan[n-1],campaign=self.lab.C,attempt=attempt,
++                namespace="trg-"+attempt[-12:],kubeconfig=str(self.lab.KCFG),context=self.lab.CTX,
++                pilot=(stage=="pilot"))
++
++    def test_missing_01_no_start_or_namespace(self):
++        self.refuses()
++        self.request(1)
++        with self.assertRaises(ValueError):
++            self.runner.invoke(self.plan[3],"pilot")
++        self.lab.run.assert_not_called()
++
++    def test_historical_technical_incident_through_all_40_cells(self):
++        old = self.append(1,"invalid",old=True,error="ValueError")
++        self.rows.append(dict(tag="incident", campaign=self.lab.C, stage="pilot",
++                              trial=self.plan[0]["id"], lane="p2", error="ValueError",
++                              frames=[["p2_replay.py","clocks",119]]))
++        self.sync()
++        prefix = self.lab.J.read_bytes()
++        self.request(1)
++        self.append(1,retry=old)
++        self.request(4)
++        self.append(4)
++        for n in range(1,41):
++            self.request(n,"main")
++            self.append(n,stage="main")
++        self.assertTrue(self.lab.J.read_bytes().startswith(prefix))
++        self.closed(40,"main")
++        self.closed(1)
++        self.closed(4)
++        self.assertEqual(len(self.runner.validate(self.runner.journal())[0]),42)
++
++    def test_incomplete_01(self):
++        self.append(1,None)
++        self.refuses()
++
++    def test_invalid_is_not_positive_and_only_linked_retry_can_proceed(self):
++        previous = self.append(1,"invalid",old=True)
++        self.refuses()
++        self.request(1)
++        self.append(1,retry=previous)
++        self.request(4)
++        self.rows[2]["retry_of"] = None
++        self.sync()
++        self.refuses()
++
++    def test_invalid_without_incident(self):
++        self.append(1,"invalid",error=None)
++        self.refuses(1)
++
++    def test_invalid_with_terminal_evidence(self):
++        a = self.append(1,"invalid")
++        save(self.root/"logs"/(a+"-result.jsonl"),self.summary(1,a,"failed"))
++        self.refuses(1)
++
++    def test_terminal_native_capture_before_manager_failure(self):
++        a = self.append(1,"invalid",error="RuntimeError")
++        raw = self.root/"pilots"/a
++        raw.mkdir()
++        save(raw/"p2.json",self.summary(1,a,"failed"))
++        self.refuses(1)
++
++    def test_terminal_failure_neither_qualifies_nor_reopens(self):
++        self.append(1,"failed")
++        self.refuses()
++        self.closed(1)
++
++    def test_terminal_censor_neither_qualifies_nor_reopens(self):
++        self.append(1,"censored")
++        self.refuses()
++        self.closed(1)
++
++    def test_successful_01_and_04_before_main(self):
++        a = self.append(1)
++        self.request(4)
++        self.offline.replay.assert_called_once_with(self.root/"pilots"/a)
++        self.refuses(1,"main")
++        b = self.append(4)
++        self.request(1,"main")
++        self.assertEqual([x.args[0].name for x in self.offline.replay.call_args_list], [a,a,b])
++        self.refuses(2,"main")
++        self.append(1,"failed",stage="main")
++        self.request(2,"main")
++        self.closed(1,"main")
++
++    def test_main_without_qualification(self):
++        self.refuses(1,"main")
++
++    def test_negative_pilot_failed(self):
++        self.append(1)
++        self.append(4,"failed")
++        self.refuses(1,"main")
++        self.closed(4)
++
++    def test_out_of_order(self):
++        self.append(4)
++        self.append(1)
++        self.refuses(1,"main")
++
++    def test_cannot_mask_scientific_failure_as_technical(self):
++        self.append(1,"invalid",error="failed")
++        self.refuses(1)
++
++    def test_orphan_receipt(self):
++        self.append(1)
++        self.rows.append(dict(self.rows[-1],attempt="pilot-p2-plan-01-000000000033"))
++        self.sync()
++        self.refuses()
++
++    def test_duplicate_attempt(self):
++        previous = self.append(1)
++        self.append(1,retry=previous)
++        self.refuses()
++
++    def test_duplicate_end(self):
++        self.append(1)
++        self.rows.append(copy.deepcopy(self.rows[1]))
++        self.sync()
++        self.refuses()
++
++    def test_duplicate_replay(self):
++        self.append(1)
++        self.rows.append(copy.deepcopy(self.rows[-1]))
++        self.sync()
++        self.refuses()
++
++    def test_early_replay(self):
++        self.append(1)
++        self.rows[1], self.rows[2] = self.rows[2], self.rows[1]
++        self.sync()
++        self.refuses()
++
++    def test_missing_replay(self):
++        self.append(1,replayed=False)
++        self.refuses()
++
++    def test_other_campaign(self):
++        self.append(1)
++        self.rows[-1]["campaign"] = "foreign"
++        self.sync()
++        self.refuses()
++
++    def test_historical_success_cannot_qualify_this_phase(self):
++        self.append(1,old=True)
++        self.refuses()
++
++    def test_wrong_stage(self):
++        self.append(1,stage="main")
++        self.refuses()
++
++    def test_wrong_lane(self):
++        self.append(1)
++        for row in self.rows:
++            row["lane"] = "other"
++        self.sync()
++        self.refuses()
++
++    def test_tampered_private_inputs(self):
++        a = self.append(1)
++        path = self.root/"pilots"/a/"p2.json"
++        row = json.loads(path.read_bytes())
++        row["visibility"]["samples"] += 1
++        save(path,row)
++        self.refuses()
++
++    def test_tampered_join(self):
++        a = self.append(1)
++        save(self.root/"logs"/(a+"-joined.jsonl"),dict(links=[]))
++        self.refuses()
++
++    def test_missing_private_source(self):
++        a = self.append(1)
++        (self.root/"pilots"/a/"source/public.raw").unlink()
++        self.refuses()
++
++    def test_missing_or_unverifiable_replay(self):
++        self.append(1)
++        self.offline.replay.side_effect = ValueError("unverifiable")
++        self.refuses()
++
++    def test_five_distinct_verdicts_required(self):
++        self.append(1,modify=lambda r:r["report"]["attribution"].update(verdicts=["one"]*5))
++        self.refuses()
++
++    def test_full_recovery_required(self):
++        self.append(1,modify=lambda r:r["report"]["recovery"].update(witness_health=None))
++        self.refuses()
++
++    def test_non_attributed_success_refused(self):
++        self.append(1,modify=lambda r:r.update(causal="indeterminate"))
++        self.refuses()
++
++    def test_unsubstantiated_control(self):
++        self.append(1)
++        self.append(4,modify=lambda r:r["visibility"].update(forwarded_probes=4))
++        self.refuses(1,"main")
++
++    def test_live_refuses_before_side_effects(self):
++        self.append(1,"failed")
++        current = self.append(4,None)
++        before = fingerprint(self.root)
++        with self.assertRaises(ValueError):
++            self.live(4,"pilot",current)
++        self.lab.operator_identity.assert_not_called()
++        self.pkg.p5_source.make_server.assert_not_called()
++        self.assertEqual(before, fingerprint(self.root))
++
++    def test_live_requires_exact_pending_attempt(self):
++        self.append(1)
++        a = self.append(4,None)
++        self.offline.require_admission("pilot",self.plan[3],current_attempt=a)
++        with self.assertRaises(ValueError):
++            self.live(4,"pilot",a[:-1]+"f")
++        self.lab.operator_identity.assert_not_called()
++
++    def test_invoke_and_launch_order(self):
++        self.append(1)
++        order = []
++        native = self.offline.require_admission
++        def admission(*args,**kwargs):
++            native(*args,**kwargs)
++            order.append("verified")
++        def fake_run(task,stage,command):
++            order.append("start")
++            self.append(4,replayed=False)
++        self.lab.run.side_effect = fake_run
++        self.lab.preflight.side_effect = lambda:order.append("preflight")
++        self.lab.log.side_effect = lambda tag,**kw:order.append(tag)
++        with patch.object(self.offline,"require_admission",side_effect=admission):
++            self.runner.launch("pilot",[self.plan[3]])
++        self.assertEqual(order,["verified","preflight","verified","start","replayed"])
++
++
++class NativePrivateReplay(unittest.TestCase):
++    def test_signed_qualification_and_raw_event_tampering(self):
++        # The existing private fixture supplies real signed test statements, all
++        # four probe streams and local API, watch and Hubble observations.
++        home = Path(__file__).resolve().parents[1]
++        with tempfile.TemporaryDirectory() as tmp, patch.dict(sys.modules, {}), \
++                patch.object(sys, "path", [str(home), *sys.path, str(home.parent/"runtime/deps")]):
++            root = Path(tmp)
++            for name in ("logs","manifests","pilots"):
++                (root/name).mkdir()
++            spec = importlib.util.spec_from_file_location("_p2_fixture23",home/"tests/test_p2_live.py")
++            fx = importlib.util.module_from_spec(spec)
++            spec.loader.exec_module(fx)
++            from src import runner, p2_replay, lab, status_join
++            plan = [dict(t,exp="p2",id=f"p2-plan-{t['trial']:02d}",workers=1)
++                    for t in fx.p2.plan()]
++            save(root/"manifests/p2-plan.jsonl",*fx.p2.plan())
++            proto = dict(stage="frozen", campaign=lab.C, p2=plan)
++            save(root/"protocol.yaml",proto)
++            pin = hashlib.sha256((root/"protocol.yaml").read_bytes()).hexdigest()
++            ledger = root/"logs/attempts.jsonl"
++            def fixture_dict(*args, **kw):
++                # The older test uses "p2-01". Generate the frozen task ID before
++                # any synthetic object, signature or access record is produced.
++                if kw.get("exp") == "p2" and "id" in kw:
++                    kw["id"] = plan[args[0]["trial"]-1]["id"]
++                return dict(*args, **kw)
++            with patch.object(fx, "dict", fixture_dict, create=True), \
++                    patch.object(p2_replay, "ROOT", root), patch.object(runner,"ROOT",root), \
++                    patch.multiple(lab, ROOT=root, J=ledger, LANE="p2", assert_journal=lambda raw:None,
++                                   expected_protocol=lambda row: pin):
++                rows = []
++                for n in (1,4):
++                    directory,trial = fx.fixture(root,n)
++                    result = p2_replay.replay(directory)
++                    self.assertEqual(result["status"],"ok")
++                    a = directory.name
++                    save(root/"logs"/(a+"-result.jsonl"),result)
++                    save(root/"logs"/(a+"-joined.jsonl"),dict(links=status_join.for_attempt(root,a)))
++                    save(root/"logs"/(a+"-overhead.jsonl"),dict(cpu_self_s=0.1))
++                    base = dict(stage="pilot",lane="p2",campaign=lab.C,attempt=a,trial=trial["id"])
++                    details = dict(base,protocol=pin,namespace=fx.NAMESPACE,plan=trial)
++                    rows.extend([dict(details,tag="start",retry_of=None), dict(details,tag="end",status="ok"),
++                                 dict(base,tag="replayed")])
++                    save(ledger,*rows)
++                    done,_ = runner.validate(rows)
++                    if n == 1:
++                        runner.prerequisites("pilot",plan[3],done,proto,set())
++                        source = directory/"cilium.jsonl"
++                    else:
++                        runner.prerequisites("main",plan[0],done,proto,set())
++                data = p2_replay.records(source)
++                data[-1]["flows"] = []
++                save(source,*data)
++                with patch.object(lab,"run") as run, patch.object(lab,"preflight") as preflight:
++                    with self.assertRaises((ValueError,RuntimeError)):
++                        runner.launch("main",[plan[0]])
++                    run.assert_not_called()
++                    preflight.assert_not_called()
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ b/continuation/tools/admission23.py
+@@ -0,0 +1,74 @@
++"""Admission P2 sur la cible déjà provisionnée, sous les verrous de reprise."""
++from pathlib import Path
++import hashlib,json,os,subprocess,sys,time
++from src import lab,runner,p2_replay
++from tools import p2_bootstrap
++def require(condition,text):
++    if not condition:raise ValueError(text)
++def sha(f):
++    return hashlib.sha256(Path(f).read_bytes()).hexdigest()
++def measure(readings):
++    require(len(readings)==481,'missing observation')
++    previous=None
++    for i,(u,l,h) in enumerate(readings):
++        require(all(type(x) is int for x in (u,l,h)) and l<=h,'invalid interval')
++        a,b=u-h,u-l
++        require(previous is None or a>previous,'non-monotone')
++        if not i:first=a+b
++        require(abs(a+b-first-500000000*i)<250000000,'off grid')
++        previous=b
++    return max(r[2] for r in readings)-min(r[1] for r in readings)
++def main():
++    lease=lab.activate()
++    lab.verify_inputs()
++    env=json.loads((lab.ROOT/'protocol.yaml').read_bytes())['amendment']['environment']
++    require(lab.LANE=='p2','wrong lane')
++    version=subprocess.check_output(['powershell.exe','-NoProfile','-NonInteractive','-Command',
++        '(Get-Item "$env:ProgramFiles\\Docker\\Docker\\Docker Desktop.exe").VersionInfo.FileVersion'],timeout=20).decode().strip()
++    require(version==env['desktop_build'],'wrong Desktop')
++    require([sha(x) for x in (lab.KCFG,lab.ID_FILE,lab.PIN,lab.ROOT/'inventory/p2-bootstrap.jsonl')]==env['identity'],'pinned identity')
++    require(lab.preflight()==p2_bootstrap.check_target(),'target mismatch')
++    boot=json.loads((lab.ROOT/'inventory/p2-bootstrap.jsonl').read_bytes().splitlines()[-1])
++    agents=lab.get('pods','-n','kube-system','-l','k8s-app=cilium')['items']
++    require(len(agents)==3 and {p['metadata']['uid'] for p in agents}=={p['uid'] for p in boot['agents']},'Cilium identity')
++    for p in agents:
++        prefix=['-n','kube-system','exec',p['metadata']['name'],'-c','cilium-agent','--']
++        lab.k(*prefix,'cilium-dbg','status','--brief')
++        lab.k(*prefix,'hubble','status')
++        require(lab.k(*prefix,'hubble','version').decode().startswith('hubble v1.20.6'),'Hubble version')
++    for which in ['kindnet','pilot']:
++        backup=lab.ROOT.parent/'backup-kindnet' if which=='kindnet' else lab.BASE/'private/kindnet-20261228t1939z/backup-partial-08'
++        require(sha(backup/'SHA256SUMS')==env['backups'][which]['manifest'],'backup changed')
++        subprocess.run(['sha256sum','-c','--quiet','SHA256SUMS'],cwd=backup,check=True)
++    require(subprocess.check_output(['systemctl','show','systemd-timesyncd','-p','ActiveState','--value']).strip()==b'inactive','time service')
++    require(b'#* PHC0' in subprocess.check_output(['wsl.exe','--system','--exec','chronyc','-n','sources'],timeout=20,cwd='/mnt/c'),'PHC0')
++    done,pending=runner.validate(runner.journal())
++    require(not pending and not (lab.ROOT/'tmp/PAUSE').exists(),'pending')
++    plan=json.loads((lab.ROOT/'protocol.yaml').read_bytes())['p2']
++    stages=[('pilot',plan[i]) for i in [0,3]]+[('main',t) for t in plan]
++    todo=[(s,t) for s,t in stages if (s,t['id']) not in done]
++    require(todo,'complete')
++    p2_replay.require_admission(*todo[0])
++    src=Path('/sys/devices/system/clocksource/clocksource0/current_clocksource')
++    clock=src.read_text().strip()
++    prior=sha(lab.J)
++    proof=Path(os.environ['TRG_CLOCK_RECEIPT'])
++    require(proof.resolve()==proof and proof.parent==lab.ROOT.parent/'tmp' and proof.stat().st_size==0,'wrong destination')
++    seq=[]
++    t=time.monotonic_ns()
++    for i in range(481):
++        time.sleep(max(0,(t+250000000*i-time.monotonic_ns())/1e9))
++        a=time.monotonic_ns();u=time.time_ns();b=time.monotonic_ns()
++        seq.append((u,u-b,u-a))
++    span=max(x[2] for x in seq)-min(x[1] for x in seq)
++    try: cadence=(span==measure(seq))
++    except ValueError:cadence=False
++    stable=clock==src.read_text().strip()=='tsc' and prior==sha(lab.J)
++    ok=span<=5000000 and stable and cadence
++    with proof.open('r+') as f:
++        json.dump(dict(clock=clock,span_ns=span,accepted=ok,journal=prior,readings=seq,
++                    cadence=cadence,stable=stable,protocol=sha(lab.ROOT/'protocol.yaml')),f)
++        f.flush();os.fsync(f.fileno())
++    print('Amplitude UTC moins monotone en ms',span/1e6,flush=True)
++    if not ok:sys.exit(75)
++if __name__=='__main__':main()
+--- a/tools/preclose.py
++++ b/tools/preclose.py
+@@ -1,7 +1,7 @@
+ """Read-only evidence gate for the explicit close action. Never launches teardown."""
+ from pathlib import Path
+ import hashlib,sys,os,subprocess,tempfile,json,time
+-import filter_22 as filter_21
++import filter_23 as filter_21
+ ROOT=Path(__file__).resolve().parents[1]
+ def sha(path):
+     if path.resolve()!=path:raise ValueError("linked journal or receipt")
+--- a/tools/resume.sh
++++ b/tools/resume.sh
+@@ -18,18 +18,22 @@
+ flock -n 7
+ exec 6<"$parent/continuation/tmp/lock"
+ flock -n 6
+-prior="$(dirname "$(dirname "$R")")/v2.1/$(basename "$R")"
++test "$1" = p2
++base="$HOME/trg-azure/reprise-20261228t1721z-5862ed5"
++prior="$base/v2.1/$(basename "$R")"
+ test "$prior" != "$R" && test -d "$prior/continuation/tmp"
+ exec 5<"$prior/continuation/tmp/session.lock"
+ flock -n 5
+ exec 4<"$prior/continuation/tmp/lock"
+ flock -n 4
++exec 10<"$base/v2.2/$(basename "$R")/continuation/tmp/session.lock"; flock -n 10
++exec 11<"$base/v2.2/$(basename "$R")/continuation/tmp/lock"; flock -n 11
+ exec 8>>tmp/session.lock
+ flock -n 8
+ run(){ python3 -B -m src.runner "$@"; }
+ python3 -B -c 'from src import lab; lab.verify_inputs()'
+ case "$2" in
+- check) python3 -B -m tools.create --check;;
++ check) python3 -B -m tools.create --check-owned;;
+  recover) run recover;;
+  review) run verify;;
+  collect)
+@@ -39,15 +43,17 @@
+     test ! -e "$parent/continuation/tmp/kind-p2.conf"
+     test ! -e "$parent/continuation/inventory/cluster-id.json"
+     test ! -e "$parent/continuation/inventory/cluster-id-p2.json"
+-    if test ! -e "$f"; then python3 -B -m tools.create --check; fi
++    test -s "$f"; test ! -e inventory/cleanup-p2.json; test -f tmp/kind-p2.conf
+     if test "$1" = p2; then python3 -B "$R/tools/preclose.py" before-p2; fi
+     test ! -e tmp/PAUSE
++    python3 -B -m tools.create --check-owned
++    python3 -B -m tools.admission23
++    python3 -B -m tools.create --check-owned
+     started=$(date -u +%s)
+     receipt="logs/session-$TRG_LANE-$started.jsonl"
+     test ! -e "$receipt"
+     printf '{"lane":"%s","start":%s}\n' "$TRG_LANE" "$started" >> "$receipt"
+     trap 'rc=$?; printf "{\"exit\":%s,\"end\":%s}\n" "$rc" "$(date -u +%s)" >> "$receipt"; sync -f "$receipt"' EXIT
+-    if test ! -e "$f"; then python3 -B -m tools.create --create; fi
+     run dry
+     nextstage(){
+        local remain=$((43200 - $(date -u +%s) + started))
+--- /dev/null
++++ b/tools/filter_23.py
+@@ -0,0 +1,51 @@
++"""Filiation 2.0 à 2.3 sur le même plan, filtres de couverture inchangés."""
++import argparse,sys,json,hashlib
++from pathlib import Path
++import filter_22 as parent
++from filter_22 import unique_pairs,require,evaluate,ROOT
++PARENT='dcdf45a146c4e85f52db74d6ea1958424997b2ceaebc6566f73a3fe54cf8b69b'
++J='f754198b9050a893e38096d2d3a8cbddf5aa28c00997b35c4419a1a1ce8ffd82'
++def pin():
++    f=ROOT/'continuation/inventory/protocol.sha256'
++    g=ROOT.parents[1]/'inventory/protocol-2.3.sha256'
++    require(all(p.resolve()==p and p.is_file() for p in (f,g)), 'missing independent pin')
++    value=f.read_text().strip()
++    require(len(value)==64 and value==g.read_text().strip(),'inconsistent protocol pins')
++    return value
++def load(path):
++    old=parent.previous.original.load_protocol(ROOT/'plans/protocol-2.0.yaml')
++    raw=(ROOT/'plans/protocol-2.1.yaml').read_bytes()
++    require(hashlib.sha256(raw).hexdigest()==parent.PARENT,'wrong 2.1')
++    first=json.loads(raw,object_pairs_hook=unique_pairs)
++    parent.previous.correspondence(old,first)
++    raw=(ROOT/'plans/protocol-2.2.yaml').read_bytes()
++    require(hashlib.sha256(raw).hexdigest()==PARENT,'wrong 2.2')
++    previous=json.loads(raw,object_pairs_hook=unique_pairs)
++    require(previous['version']=='2.2-kind' and previous['previous_protocol_sha256']==parent.PARENT==previous['amendment']['previous_sha256'],'wrong ancestry')
++    for k in ('campaign','main','p2','supplementary','total','previous','parent_commit','parent_sha256','code','seed','resume_commit'):
++        require(json.dumps(previous[k],sort_keys=True)==json.dumps(first[k],sort_keys=True),'plan drift '+k)
++    data=Path(path).read_bytes()
++    require(hashlib.sha256(data).hexdigest()==pin(),'unexpected 2.3 protocol')
++    v=json.loads(data,object_pairs_hook=unique_pairs)
++    require(v['version']=='2.3-kind' and v['stage']=='frozen' and v['previous_protocol_sha256']==PARENT==v['amendment']['previous_sha256'] and v['conditions_22']==previous['amendment'] and v['parent_journal_sha256']==J and v['parent_journal_bytes']==892952,'wrong lineage')
++    for k in set(previous)-{'support','inputs','previous_protocol_sha256','amendment','version','frozen_utc'}:
++        require(json.dumps(v[k],sort_keys=True)==json.dumps(previous[k],sort_keys=True),'plan drift '+k)
++    for k in ('inputs','support'):
++        require(set(first[k])<=set(previous[k])<=set(v[k]),'missing pins')
++    return v
++
++def main():
++    parser=argparse.ArgumentParser()
++    parser.add_argument("lane",choices=("kindnet","p2","all"))
++    parser.add_argument("--protocol",type=Path,default=Path("protocol.yaml"))
++    parser.add_argument("--report",type=Path,required=True)
++    opt=parser.parse_args()
++    try:
++        p=load(opt.protocol)
++        result=evaluate(p,json.loads(opt.report.read_bytes(),object_pairs_hook=unique_pairs),opt.lane)
++    except (OSError,ValueError,TypeError,KeyError,IndexError)as exc:
++        print("Contrôle impossible — "+str(exc),file=sys.stderr)
++        return 3
++    print(json.dumps(result,ensure_ascii=False,indent=2))
++    return 0 if result["couverture_voie_suffisante"] else 2
++if __name__=="__main__":sys.exit(main())

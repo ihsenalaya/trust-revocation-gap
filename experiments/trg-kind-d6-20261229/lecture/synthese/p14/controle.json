@@ -1,0 +1,107 @@
+{
+  "inputs_sha256": {
+    "reference": {
+      "p14-evidence.json": "01ed6216867307792f8b5d6bf724a445dd5a4b6ccb5954fd04b67157f473ce04",
+      "p14-trials.csv": "c2cd48b19ffa03351b567511bd62aa667d19d09126a35b29cf688d6e94649f44",
+      "p14-sign.csv": "4bdf5a61a3b596f6a782883850dd992518dc60faeffd7925af0c49727052b737",
+      "p14-decomposition.csv": "4c97661ba7f0d37bfa955373ea6340c64c9cd6fabcebedeb85109eb7ac753102",
+      "p14-sensitivity.csv": "4a977abffd3a6d38258f9a4fb894b7a0b6b6878d2832042b8ca9e66db3cde735",
+      "rq2-e1.csv": "5512f958ca529e65294d933e16eecba11959fe3094df6562aba21057bbd75c88",
+      "historical.json": "13062ca8f7f6a86459845cbd3c1bee2754f7f350bdd87b457aa4e43208bdff5d"
+    },
+    "verdicts": {
+      "coverage.csv": "e731176089a876713635c7ca14274b4fab6c2e1a2db5e559e3ff2e8d8445c458",
+      "attempts.csv": "1d11fe90d4094b9cdd5f7e318fd8b9a452767b2c55722bfa170cace95f2948b8"
+    },
+    "reprise": {
+      "trials.json": "46f0671308bacf4574bff5191ffaa108aba9157f3ca8599f858fee9820dde6fb",
+      "qualifications.json": "05f437138f24e790c6517674f94568f14184d8d51fc27ab2b560627b59a873a1",
+      "streams.json": "89d549b6ef10f095ac43596ff0329eeee275ef0cdf3f9aea508f334589f0eb31",
+      "episodes.json": "6c80aefc1f5380228c0d914e424bd3001ca633b82bbfb7fdfd19b1ff26f77224",
+      "history.json": "2b5e705909e6cd01c817af8243f307bd20012f50b3f7efc6ca6ba7396ae8973f",
+      "processes.json": "02b0bf3a6f1c3e7676f97d35165f4217aef2d4e14f04b86770730c81808ddec8",
+      "summary.json": "d7de59253de2e5b80c33b04bee5ed9d06a10c1ad1f2ba2728a8f0ae41c74cf00",
+      "triplets.json": "70d14ee7b9e7eb91403c9a34bef75730734a53e87e4c1c6ac8ba4c43209f3d1a",
+      "signs.json": "dbd2ed1ff02c179aa748412e9bc46c4fb76b111c1a7c9d5d2c560511c2438279"
+    }
+  },
+  "reference_valid": 50,
+  "reference_invalid": 1,
+  "reference_events": 38789,
+  "reference_original_uids": 100,
+  "reference_cids": 130,
+  "reference_streams": 250,
+  "reference_first_anchor_covered": 21,
+  "reference_simultaneous_covered": 20,
+  "controls": {
+    "reference_contrasts": 57,
+    "new_contrasts": 116,
+    "new_triplets_checked": 25,
+    "reference_decomposition": 384,
+    "reference_omission": 192,
+    "reference_verdicts_joined": 50
+  },
+  "protocol_sha256": "dcdf45a146c4e85f52db74d6ea1958424997b2ceaebc6566f73a3fe54cf8b69b",
+  "e1": {
+    "marker_ratio_pct": 90.2590438208744,
+    "post_write_lower_s": 33.674317,
+    "post_write_upper_s": 37.885735,
+    "t0_to_api_s": 37.885735,
+    "n": 30,
+    "outlier_ratio_pct": 101.93785592637902,
+    "outlier_delta_s": -0.655533
+  },
+  "qualifications": 4,
+  "new_trials": 81,
+  "invalid": 4,
+  "invalid_prior": 2,
+  "new_follow_censored": 2,
+  "new_streams_checked": 425,
+  "new_runs_checked": 1119,
+  "strata": {
+    "ref_short": 45,
+    "ref_long": 5,
+    "main_short": 45,
+    "main_long": 5,
+    "supplementary_short": 30,
+    "supplementary_long": 1,
+    "qualification_short": 3,
+    "qualification_long": 1
+  },
+  "seed": 20261227,
+  "resamples": 10000,
+  "complete_triplets": {
+    "main_short": 15,
+    "ref_short": 15,
+    "supplementary_short": 10
+  },
+  "units": {
+    "essais,flux,episodes-linux,blocs,sequences": "ns depuis t0 ou differences en ns sauf suffixes explicites",
+    "chronologies,signes": "secondes pour les intervalles temporels",
+    "profils": "effectifs et IC de proportions entre 0 et 1"
+  },
+  "holm_family_sizes": {
+    "combined": {
+      "api_cri": 8,
+      "extended": 13
+    },
+    "main_short": {
+      "api_cri": 8,
+      "extended": 15,
+      "post_sensitivity": 6
+    },
+    "ref_short": {
+      "api_cri": 8,
+      "extended": 19
+    },
+    "selected_baseline": {
+      "api_cri": 8,
+      "extended": 19
+    },
+    "supplementary_short": {
+      "api_cri": 8,
+      "extended": 15,
+      "post_sensitivity": 6
+    }
+  }
+}

@@ -1,0 +1,14 @@
+rq,mesure,effectif,resultat,incertitude,table,evenements,verdict
+RQ1,Rekor,944 sur 1000,18 s,IC 95 % 16 à 20.5,history/rekor.csv,cert_not_before et integrated_time,décalage descriptif
+RQ1,NVD moins OSV,274 sur 300,1056.1965 s,IC 95 % 0.457 à 1977.940,derived/rq1-pairs.csv,publications par CVE,décalage descriptif
+RQ1,GHSA moins OSV,253 puis 155,86422 s puis 11304.562 s,98 paires de mai exclues,derived/rq1-pairs.csv,exclude_may_2022,sensible au filtre
+RQ2,marqueur E1,30,90.259 %,101.938 % pour rep 1,derived/rq2-e1.csv,rep 1 t0 et transition,ne mesure pas la part après écriture
+RQ2,confirmation API,15 par profil,default 38.244 à 38.259 s,1 PUT unique sur 50,derived/p14-decomposition.csv,state et api_confirmed,profils distincts
+RQ2,grace0 moins sigterm,15 blocs,API négatif 14 et CRI positif 15,Holm depuis état API 0.0703,derived/p14-sign.csv,original_recovered et original_first,inversion depuis t0
+RQ3,présence Linux,45 essais,26 après API et 11 après CRI,10 fins globales censurées,derived/p14-episodes.csv,first_event et last_event,distinction établie sur les cas observés
+RQ3,retours longs,5,04 et 05,4 suivis stricts sur 5,derived/chronologies.csv,remplaçants de 04 et 05,suivi partiel
+RQ3,quarantaine,0 sur 40,aucun verdict Hubble,aucun pilote,inventory/p2-availability.json,p2-plan-01 à 40,indéterminé
+RQ4,débit source,28 paires,55 bras nominaux conformes sur 56,143 contre 142 puis 143,derived/p5-edges.csv,120-24 ligne 167,coût non établi
+RQ4,délai apparié,672 événements,672 à 10 s,6 IC API recouvrent zéro,derived/p5-sensitivity.csv,7 disjonctions UTC et monotone,bénéfice indéterminé
+RQ5,convergence à 10 s taille 80,16 vagues sur 20,363 finales et 941 premières sur 1280,320 inconnues,derived/p3-horizons.csv,confirmed et early,descriptif local
+RQ5,concurrence taille 80,4 4 3 5 vagues,30.09 à 23.46 s,aucun test adjacent concluant,derived/p3-cells.csv,convergence et queue_mean,causalité non établie

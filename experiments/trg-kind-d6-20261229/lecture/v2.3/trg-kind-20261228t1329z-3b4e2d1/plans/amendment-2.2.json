@@ -1,0 +1,8 @@
+{
+  "version": "2.2-kind",
+  "previous_sha256": "696b9df1f620e74dda8da46137b6fe91560e44a289f7c79dcfd9ac2586e2c69f",
+  "scope": "Avenant de qualification et de traçabilité uniquement. Les plans, ordres, critères, seuils, algorithmes, actions, versions, graine 20261227, origine et endpoints 2.0 et 2.1 sont inchangés. Conserver les strates par empreinte.",
+  "reason": "Deux incidents de rejeu metadata_drift sur les pilotes P4 grace0 et P1 long. Dans deux éléments bind par pilote le champ target de la sonde a masqué la cible de campagne. La version 2.2 distingue binding_target et target, avec contrôle d'identité complet. Les pilotes invalides restent invalides, quelle que soit leur issue brute.",
+  "lineage": "Préfixe de journal 2.1 scellé, mêmes UID et cible, sans concurrence. Rejouer chaque preuve terminale, ne répéter ni les deux pilotes P5 ni le pilote P3 terminés. Reprendre uniquement les deux pilotes invalides avec retry_of et continuer les qualifications. Les traces historiques et de diagnostic ne remplissent aucune nouvelle case. Le journal des incidents conserve désormais le nom des fonctions et les numéros de ligne sans argument ni contenu sensible.",
+  "interpretation": "Les corrections interviennent dans les métadonnées des liaisons et le rejeu, sans changement du rythme demandé. Les observations 2.2 restent séparées. Toute divergence ultérieure doit interrompre la série touchée. Ne jamais fermer sur la seule revue."
+}

@@ -1,0 +1,255 @@
+{
+  "id": "A000002",
+  "stage": "pilot",
+  "trial": 1,
+  "placement": "inter",
+  "prior_invalid": "A000001",
+  "historical_span_ns": 49619590,
+  "clock_span_ns": 61566,
+  "status": "failed",
+  "observed": "REACHABILITY_LOSS",
+  "causal": "indeterminate",
+  "reason": "no_identifiable_rule",
+  "verified_realizations": 0,
+  "rejected_realizations": 11,
+  "first_failed_check": {
+    "depot_vide": 4,
+    "nom_pod_absent": 7
+  },
+  "source": {
+    "source_reads": 29,
+    "reads_revoked": 25,
+    "reads_trusted": 4,
+    "policy_uid": "U000005",
+    "selected_uid": "U000002",
+    "creation_ns": [
+      25865502435,
+      25876686823
+    ],
+    "removal_ns": [
+      83033354245,
+      83363470141
+    ],
+    "read_ns": [
+      25733592180,
+      25734062538
+    ]
+  },
+  "network": {
+    "events_total": 866,
+    "forward_in_window": 155,
+    "denied_in_window": 408,
+    "dropped_outside": 4,
+    "denied_without_rule_uid": 408,
+    "packet_explicit_pod_uids": 0,
+    "unpaired_events": 0,
+    "matching_full_losses": 406,
+    "matching_full_successes": 0,
+    "matching_boundary": 2,
+    "probes_with_drops": 203,
+    "drops_per_loss": {
+      "2": 203
+    },
+    "first_drop_ns": 32125655735,
+    "rule_attributions": 0
+  },
+  "flows": [
+    {
+      "flow": "target",
+      "total": 307,
+      "baseline_ok": 5,
+      "n": 239,
+      "OK": 36,
+      "PROBE_ERROR": 0,
+      "HTTP_ERROR": 0,
+      "IDENTITY_ERROR": 0,
+      "REFUSED": 0,
+      "TIMEOUT": 203,
+      "TARGET_UNAVAILABLE": 0,
+      "cpu_ns": 272573790,
+      "post_n": 59,
+      "post_ok": 58,
+      "post_timeout": 1,
+      "recovery_fifth": "E001209",
+      "restored_low_ns": 1265865389,
+      "restored_high_ns": 1595981287
+    },
+    {
+      "flow": "witness",
+      "total": 307,
+      "baseline_ok": 5,
+      "n": 240,
+      "OK": 240,
+      "PROBE_ERROR": 0,
+      "HTTP_ERROR": 0,
+      "IDENTITY_ERROR": 0,
+      "REFUSED": 0,
+      "TIMEOUT": 0,
+      "TARGET_UNAVAILABLE": 0,
+      "cpu_ns": 547607810,
+      "post_n": 59,
+      "post_ok": 59,
+      "post_timeout": 0,
+      "recovery_fifth": "E001207",
+      "restored_low_ns": 1015302309,
+      "restored_high_ns": 1345418207
+    },
+    {
+      "flow": "target_health",
+      "total": 353,
+      "baseline_ok": 5,
+      "n": 240,
+      "OK": 240,
+      "PROBE_ERROR": 0,
+      "HTTP_ERROR": 0,
+      "IDENTITY_ERROR": 0,
+      "REFUSED": 0,
+      "TIMEOUT": 0,
+      "TARGET_UNAVAILABLE": 0,
+      "cpu_ns": 225733629,
+      "post_n": 59,
+      "post_ok": 59,
+      "post_timeout": 0,
+      "recovery_fifth": "E000298",
+      "restored_low_ns": 1167976681,
+      "restored_high_ns": 1498092579
+    },
+    {
+      "flow": "witness_health",
+      "total": 353,
+      "baseline_ok": 5,
+      "n": 240,
+      "OK": 240,
+      "PROBE_ERROR": 0,
+      "HTTP_ERROR": 0,
+      "IDENTITY_ERROR": 0,
+      "REFUSED": 0,
+      "TIMEOUT": 0,
+      "TARGET_UNAVAILABLE": 0,
+      "cpu_ns": 229416397,
+      "post_n": 59,
+      "post_ok": 59,
+      "post_timeout": 0,
+      "recovery_fifth": "E000650",
+      "restored_low_ns": 1124603283,
+      "restored_high_ns": 1454719181
+    }
+  ],
+  "chronology": [
+    {
+      "event": "revocation",
+      "reference": "t0",
+      "low_ns": 0,
+      "high_ns": 0
+    },
+    {
+      "event": "lecture_revoquee",
+      "reference": "t0",
+      "low_ns": 2784076149,
+      "high_ns": 2794931109
+    },
+    {
+      "event": "decision",
+      "reference": "t0",
+      "low_ns": 2784969361,
+      "high_ns": 2795353963
+    },
+    {
+      "event": "etiquetage",
+      "reference": "t0",
+      "low_ns": 2891034795,
+      "high_ns": 2921290836
+    },
+    {
+      "event": "creation_regle",
+      "reference": "t0",
+      "low_ns": 2915986404,
+      "high_ns": 2937555394
+    },
+    {
+      "event": "dernier_succes_avant_perte",
+      "reference": "t0",
+      "low_ns": 8929639958,
+      "high_ns": 8940024562
+    },
+    {
+      "event": "premier_rejet_hubble",
+      "reference": "t0",
+      "low_ns": 9176139704,
+      "high_ns": 9186524306
+    },
+    {
+      "event": "premiere_perte",
+      "reference": "t0",
+      "low_ns": 9356875252,
+      "high_ns": 9367259856
+    },
+    {
+      "event": "cinquieme_perte",
+      "reference": "t0",
+      "low_ns": 10356779477,
+      "high_ns": 10367164081
+    },
+    {
+      "event": "retrait",
+      "reference": "t0",
+      "low_ns": 60083838214,
+      "high_ns": 60424338712
+    },
+    {
+      "event": "retour_target",
+      "reference": "retrait",
+      "low_ns": 1265865389,
+      "high_ns": 1595981287
+    },
+    {
+      "event": "retour_witness",
+      "reference": "retrait",
+      "low_ns": 1015302309,
+      "high_ns": 1345418207
+    },
+    {
+      "event": "retour_target_health",
+      "reference": "retrait",
+      "low_ns": 1167976681,
+      "high_ns": 1498092579
+    },
+    {
+      "event": "retour_witness_health",
+      "reference": "retrait",
+      "low_ns": 1124603283,
+      "high_ns": 1454719181
+    }
+  ],
+  "longest_loss_run": 203,
+  "restoration": {
+    "target": {
+      "event_id": "E001209",
+      "elapsed_ns": [
+        1265865389,
+        1595981287
+      ]
+    },
+    "witness": {
+      "event_id": "E001207",
+      "elapsed_ns": [
+        1015302309,
+        1345418207
+      ]
+    },
+    "target_health": {
+      "event_id": "E000298",
+      "elapsed_ns": [
+        1167976681,
+        1498092579
+      ]
+    },
+    "witness_health": {
+      "event_id": "E000650",
+      "elapsed_ns": [
+        1124603283,
+        1454719181
+      ]
+    }
+  }
+}

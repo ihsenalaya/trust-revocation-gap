@@ -1,0 +1,1449 @@
+--- a/continuation/src/freeze.py
++++ b/continuation/src/freeze.py
+@@ -42,16 +42,27 @@
+     for d in ("src","work","manifests"):
+         files.extend(p for p in (ROOT/d).rglob("*") if p.is_file())
+     files+=[ROOT/"inventory/images.json",ROOT/"inventory/busybox-index.json"]
+-    manifest={str(p.relative_to(ROOT)):digest(p) for p in sorted(files)}
+-    config=dict(campaign=lab.C,version="2.0-kind",stage="frozen",frozen_utc=lab.stamp()["utc"],seed=SEED,
++    old=load("plans/protocol-2.0.yaml")
++    ok(digest(base/"plans/protocol-2.0.yaml")==lab.OLD_SHA,"original protocol")
++    ok(old["main"]==main and old["p2"]==p2 and old["supplementary"]==extra,"different plan")
++    manifest={str(p.relative_to(ROOT)):digest(lab.source_path(str(p.relative_to(ROOT)))) for p in sorted(files)}
++    ok(set(old["inputs"])<=set(manifest),"missing inputs")
++    inherited=load("plans/amendment-2.0.json")
++    ok(inherited==old["amendment"],"parent amendment")
++    support=("tools/oci.py","tools/resume.sh","tools/complete.py","tools/backup.py","plans/parent.yaml","plans/amendment-2.0.json",
++        "plans/amendment-2.1.json","tools/filter_21.py","tools/controle_TRG_5862ed5.py","tools/preclose.py","tools/matrix.py",
++        "plans/protocol-2.0.yaml","plans/extras.json","plans/p2.json","plans/remaining.json","runtime/images.oci.tar",
++        "coverage.csv","attempts.csv","missing.csv","supplementary.csv")
++    config=dict(campaign=lab.C,version="2.1-kind",previous_protocol_sha256=lab.OLD_SHA,resume_commit="5862ed52a6006419e8b965f59759e3e4362739ab",stage="frozen",frozen_utc=lab.stamp()["utc"],seed=SEED,
+         parent_sha256=digest(base/"plans/parent.yaml"),parent_commit="3b4e2d18a7b9ae707c9622fcc2e1520b69b306c4",
+-        code="796b068f7323cc06455b6a17346aa0790b81ef3a",amendment=load("plans/amendment-2.0.json"),
++        code="796b068f7323cc06455b6a17346aa0790b81ef3a",parent_amendment=inherited,amendment=load("plans/amendment-2.1.json"),
+         total=420,previous=184,main=main,p2=p2,supplementary=extra,inputs=manifest,
+-        support={n:digest(base/n)for n in ("tools/oci.py","tools/resume.sh","tools/complete.py","tools/backup.py","plans/parent.yaml","plans/amendment-2.0.json")},
++        support={n:digest(base/n)for n in support},
+         controls_outside_plan=True,readiness="separate preflight and pilot proofs required")
+     with path.open("x")as f:json.dump(config,f,indent=2,ensure_ascii=False);f.flush();os.fsync(f.fileno())
+     with saved.open("x")as f:f.write(digest(path)+"\n")
+     with (base/"protocol.yaml").open("xb")as f:f.write(path.read_bytes())
++    with (base.parents[1]/"inventory/protocol-2.1.sha256").open("x")as f:f.write(digest(path)+"\n")
+     lab.verify_inputs()
+     print(config["version"],config["frozen_utc"],digest(path),len(manifest))
+ if __name__=="__main__":freeze()
+--- a/continuation/src/lab.py
++++ b/continuation/src/lab.py
+@@ -5,6 +5,11 @@
+ from .p5_source import stamp, checked_id
+ ROOT=Path(__file__).resolve().parents[1]
+ C='trg-kind-20261228t1329z-3b4e2d1'
++ARCHIVE=Path.home()/"trg-azure"/C
++OLD_SHA="aba7dc968b98679e563223a7772ef5d699203fa3bad8c08a7b85fada03a3821d"
++INHERITED=frozenset(("tools/trg","tools/p14-agent"))
++def source_path(entry):
++    return ((ARCHIVE/"continuation") if entry in INHERITED else ROOT)/entry
+ LANE=os.environ.get('TRG_LANE','kindnet')
+ NAME={'p2':'trg-cilium-3b4e2d1','kindnet':'trg-suite-3b4e2d1'}[LANE]
+ SUFFIX='-p2' if LANE=='p2' else ''
+@@ -72,7 +77,12 @@
+     ok(not get('artifacttrustassessments','-A')['items'],'residual ATA')
+     ok(not get('namespaces','-l',L+'='+C)['items'],'residual namespace')
+     ok(all(x['status']['phase']=='Running' for x in pods),'system health')
+-    ok({n['metadata']['name'] for n in get('ns')['items']}=={'default','kube-system','kube-public','kube-node-lease','local-path-storage'},'unknown namespace')
++    namespaces=get('ns')['items']
++    if LANE=="p2":
++        from tools.p2_bootstrap import verify_namespaces
++        verify_namespaces(namespaces,ident['system_uid'])
++    else:
++        ok({n['metadata']['name'] for n in namespaces}=={'default','kube-system','kube-public','kube-node-lease','local-path-storage'},'unknown namespace')
+     daemonsets={x['metadata']['name'] for x in get('daemonsets','-A')['items']}
+     ok(('kindnet' in daemonsets and 'cilium' not in daemonsets) if LANE=='kindnet' else
+        ('cilium' in daemonsets and 'kindnet' not in daemonsets),'CNI lane mismatch')
+@@ -138,7 +148,7 @@
+     ok(child is not None and child.poll() is None,'controller missing')
+     stat=Path('/proc',str(child.pid),'stat').read_text()
+     ticks=int(stat.rsplit(')',1)[1].split()[19])
+-    ok(ticks>0 and child.poll() is None and Path('/proc',str(child.pid),'exe').resolve()==ROOT/'tools/trg','unverified operator identity')
++    ok(ticks>0 and child.poll() is None and Path('/proc',str(child.pid),'exe').resolve()==source_path('tools/trg'),'unverified operator identity')
+     return Path('/proc/sys/kernel/random/boot_id').read_text().strip()+':'+str(child.pid)+':'+str(ticks)
+ @contextlib.contextmanager
+ def operator(ns,workers,attempt):
+@@ -156,7 +166,7 @@
+         env=dict(os.environ,KUBECONFIG='/proc/self/fd/'+str(fd),TRG_NAMESPACE=ns,TRG_TRANSPORT=str(ROOT/'logs'/(attempt+'-transport.jsonl')),
+                  TRG_STATUS=str(ROOT/'logs'/(attempt+'-status.jsonl')),TRG_COLLECTOR=str(ROOT/'logs'/(attempt+'-collector.jsonl')))
+         with (ROOT/'logs'/(attempt+'-operator.log')).open('xb') as f:
+-            p=sp.Popen([str(ROOT/'tools/trg'),'--metrics-bind-address=127.0.0.1:18771','--health-probe-bind-address=127.0.0.1:18772','--max-concurrent-reconciles='+str(workers)],env=env,pass_fds=(fd,),stdout=f,stderr=sp.STDOUT)
++            p=sp.Popen([str(source_path('tools/trg')),'--metrics-bind-address=127.0.0.1:18771','--health-probe-bind-address=127.0.0.1:18772','--max-concurrent-reconciles='+str(workers)],env=env,pass_fds=(fd,),stdout=f,stderr=sp.STDOUT)
+             await_server(p,'18772/readyz',lambda data:data.strip()==b'ok')
+             _op=p
+             identity=operator_identity()
+@@ -214,13 +224,28 @@
+     protocol=ROOT/'protocol.yaml'
+     ok(protocol.resolve()==protocol and (ROOT/'inventory/protocol.sha256').read_text().strip()==hashlib.sha256(protocol.read_bytes()).hexdigest(),'protocol drift')
+     ok((ROOT.parent/"protocol.yaml").read_bytes()==protocol.read_bytes(),"root protocol drift")
++    ok((ROOT.parent.parents[1]/"inventory/protocol-2.1.sha256").read_text().strip()==hashlib.sha256(protocol.read_bytes()).hexdigest(),"external protocol drift")
+     frozen=json.loads(protocol.read_text())
+-    for name in ("tools/oci.py","tools/resume.sh","tools/complete.py","tools/backup.py","plans/parent.yaml","plans/amendment-2.0.json"):
++    old=(ARCHIVE/"protocol.yaml").read_bytes()
++    ok(ARCHIVE.resolve()==ARCHIVE and ARCHIVE!=ROOT.parent and
++       (ARCHIVE/"continuation/protocol.yaml").read_bytes()==old and
++       hashlib.sha256(old).hexdigest()==OLD_SHA==frozen["previous_protocol_sha256"] and
++       frozen["version"]=="2.1-kind" and frozen["campaign"]==C,"wrong ancestry")
++    prior=json.loads(old)
++    ok(all(frozen[k]==prior[k] for k in ("code","parent_sha256","seed","total","previous","main","p2","supplementary")),"frozen plan mismatch")
++    ok(set(prior["support"])<=set(frozen["support"]) and set(prior["inputs"])<=set(frozen["inputs"]),"missing pins")
++    ok(frozen["amendment"]==json.loads((ROOT.parent/"plans/amendment-2.1.json").read_bytes()),"amendment drift")
++    ok((ROOT.parent/"runtime/deps").resolve()==ARCHIVE/"runtime/deps","runtime origin")
++    ok(frozen["parent_amendment"]==prior["amendment"],"reference conditions drift")
++    for name in frozen["support"]:
+         src=ROOT.parent/name
+         ok(src.resolve()==src and hashlib.sha256(src.read_bytes()).hexdigest()==frozen["support"][name],"support drift "+name)
+     for path,sha in frozen['inputs'].items():
+-        p=ROOT/path
+-        ok(p.is_relative_to(ROOT) and p.resolve()==p and hashlib.sha256(p.read_bytes()).hexdigest()==sha,'input drift: '+path)
++        p=source_path(path)
++        root=ARCHIVE/"continuation" if path in INHERITED else ROOT
++        if path in INHERITED:
++            ok(prior["inputs"][path]==sha and os.access(p,os.X_OK),"executable changed")
++        ok(p.is_relative_to(root) and p.resolve()==p and hashlib.sha256(p.read_bytes()).hexdigest()==sha,'input drift: '+path)
+ 
+ def run(trial,stage,fun):
+     preflight()
+@@ -260,10 +285,9 @@
+             row=fun(campaign=C,attempt=attempt,namespace=ns,kubeconfig=str(KCFG),context=CTX,pilot=stage=='pilot')
+             ok(px.poll() is None and op.poll() is None,'instrument failure')
+             ok(isinstance(row,dict) and row,'empty runner result')
+-            status=row.get('status','ok')
+-            ok(status in ('ok','censored','failed','complete','completed'),'invalid result '+str(status))
+-            if status in ('complete','completed'):status='ok'
+             final=snapshot()
++            from . import outcome
++            status=outcome.validate(trial,stage,row,attempt=attempt)
+         from .status_join import for_attempt
+         linked=for_attempt(ROOT,attempt)
+         write(ROOT/'logs'/(attempt+'-joined.jsonl'),dict(links=linked))
+@@ -271,6 +295,8 @@
+             cpu_self_s=sum(final[k]-initial[k]for k in ("user_s","sys_s")),
+             method="manager incl. observers and embedded source; excludes remote workers and operator"))
+         write(ROOT/'logs'/(attempt+'-result.jsonl'),row)
++        from . import runner
++        runner.replay(dict(info,status=status))
+         log('end',**info,status=status,space_MiB=check_space())
+     except BaseException as e:
+         log('end',**info,status='invalid',error=type(e).__name__)
+--- /dev/null
++++ b/continuation/src/outcome.py
+@@ -0,0 +1,332 @@
++"""Terminal outcomes shared by the live ledger and independent replay.
++
++A terminal outcome is not a qualification decision. A technical exception must
++leave an invalid entry, never a successful default. The native evidence and its
++full replay remain authoritative. Do not edit the producer's result in place.
++"""
++import math
++from . import p5
++
++TERMINAL = frozenset(("ok", "failed", "censored"))
++NS = 10**9
++FLOWS = frozenset(("target", "witness", "target_health", "witness_health"))
++
++
++class InvalidOutcome(ValueError):
++    """Missing, malformed or contradictory native outcome evidence."""
++
++
++def need(test, reason):
++    if not test:
++        raise InvalidOutcome(reason)
++
++
++def text(value):
++    return type(value) is str and bool(value.strip())
++
++
++def count(value):
++    need(type(value) is int and value >= 0, "missing or invalid count")
++    return value
++
++
++def scalar(value):
++    need(type(value) in (float, int) and math.isfinite(value), "invalid observation")
++    return value
++
++
++def interval_ns(value):
++    need(type(value) is list and len(value) == 2 and
++         0 <= count(value[0]) <= count(value[1]), "invalid time bounds")
++
++
++def flag(value):
++    need(type(value) is bool, "boolean evidence required")
++    return value
++
++
++def _p14(t, stage, row):
++    long = t["exp"] == "p1"
++    series = (("additional" if long else "sensitivity") if stage == "supplementary"
++              else "pilot" if stage == "pilot" else "continuation")
++    need(row["long"] is long and row["profile"] == t["profile"] and row["series"] == series
++         and row["experiment"] == ("P1-long" if long else "P4+P1"), "wrong P1/P4 treatment")
++    obs, follow, ev = row["observers"], row["followup"], row["evidence"]
++    times = row["timing_ns"]
++    interval_ns(times["t0"])
++    need(ev["v1"] is True and ev["v2"] is True and
++         count(ev["reads"]) > count(ev["failed_reads"]), "missing P1/P4 evidence")
++    if times["t_state"] is not None:
++        interval_ns(times["t_state"])
++        need(ev["controller_v2"] is True and times["transition_record"]["to"] == "REVOKED",
++             "unobserved transition")
++    if flag(ev["controller_v2"]):
++        interval_ns(times["controller_get"])
++    need(row["control"]["probe"] == "control_ok" and len(row["witnesses"]) == 2
++         and sum(flag(b["initial"]) for b in row["bindings"].values()) == 2,
++         "missing control or baseline binding")
++    channels = follow["streams"]
++    need(set(channels) == set(obs["stats"]) and len(channels) == 5 and
++         sorted(k.split("/")[0] for k in channels) == ["api", "cri", "cri", "linux", "linux"],
++         "incomplete observer population")
++    need(follow["contract"]["original_s"] == (60 if long else 1)
++         and flag(follow["censored"]) != flag(follow["covered"]),
++         "follow-up evidence missing")
++    for item in channels.values():
++        last = item["last"]
++        need(text(last["event"]) and last["state"] in ("ABSENT", "PRESENT", "UNKNOWN"),
++             "missing final observation")
++        if flag(item["met"]):
++            interval_ns(last["bounds_ns"])
++            need(last["state"] == "ABSENT" and count(follow["required_ns"]) <= last["bounds_ns"][0]
++                 and last["bounds_ns"][1] <= count(follow["cap_ns"]), "unsubstantiated follow-up")
++    covered = (flag(follow["legacy"]["covered"]) and all(d["met"] for d in channels.values())
++               and not follow["unbound"])
++    need(follow["covered"] is covered, "contradictory coverage")
++    for view in ("api", "cri", "linux"):
++        if obs[view]["confirmed"] is not None:
++            interval_ns(obs[view]["confirmed"])
++    need(flag(obs["confirmed"]) is all(obs[v]["confirmed"] is not None for v in ("api", "cri", "linux")),
++         "contradictory confirmations")
++    returned = bool(obs["replacement_uids"] or obs["replacement_cids"] or
++                    any(x["reappearances"] for x in obs["stats"].values()))
++    need(flag(obs["reappeared"]) is returned, "contradictory replacement evidence")
++    # Only the producer sees the action even if there is no unique status PUT.
++    # A non-evict action is a second valid reason for a scientific failure.
++    if row["status"] == "failed":
++        need(returned or times["t_state"] is not None, "no failure observation")
++    else:
++        positive = obs["confirmed"] and times["t_state"] is not None and covered
++        need(not returned and row["status"] == ("ok" if positive else "censored"),
++             "P1/P4 outcome mismatch")
++
++
++def _p2(t, stage, row):
++    need(stage in ("main", "pilot") and row["trial"]["experiment"] == "P2"
++         and all(row["trial"][k] == t[k] for k in ("trial", "block", "arm", "placement")),
++         "wrong P2 trial")
++    interval_ns(row["t0"])
++    report = row["report"]
++    arm, native = t["arm"], row["p2"]
++    need(arm in ("control", "quarantine") and arm == report["arm"] and
++         report["placement"] == t["placement"] and native == report["status"] and
++         count(row["wall_probe_bytes"]) > 0, "inconsistent P2 report")
++    need(set(report["pre"]) == set(report["coverage"]) == set(report["instrument"]) == FLOWS
++         and all(x is True for x in report["pre"].values()), "unverified P2 baseline")
++    for name in FLOWS:
++        data = report["instrument"][name]
++        n = count(data["n"])
++        need(n == sum(count(v) for v in data["counts"].values()), "P2 probe population")
++        if flag(report["coverage"][name]):
++            need(n and count(data["errors"]) == 0 and count(data["missing_rounds"]) == 0,
++                 "P2 observation gap")
++    problems = row["problems"]
++    need(isinstance(problems, list) and all(text(x) for x in problems), "ambiguous P2 problems")
++    # Technical limitations explicitly classified as failed by p2_replay
++    # are retained, and must not become eligible for a scientific retry.
++    incomplete = not all(report["coverage"].values())
++    if native in ("INCOMPLETE_OBSERVATION", "INCOMPLETE_CONTROL", "UNKNOWN"):
++        need(incomplete and (native == "UNKNOWN" or
++             (native == "INCOMPLETE_CONTROL") == (arm == "control")), "unjustified P2 gap")
++    else:
++        need(not incomplete, "P2 coverage contradicts reported outcome")
++    if not problems:
++        need(row["source"]["before"] and row["source"]["after"] and row["source"]["chain"]
++             and count(row["visibility"]["samples"]) > 0, "P2 missing source or visibility")
++    observed = native == "POLICY_BLOCK_OBSERVED"
++    if arm == "control":
++        need(native in ("CONTROL_OK", "INCOMPLETE_CONTROL", "CONTROL_DISRUPTED", "UNKNOWN")
++             and row["causal"] == "control" and report["attribution"] is None, "P2 control outcome")
++        if native == "CONTROL_OK" and not problems:
++            need(count(row["visibility"]["forwarded_probes"]) >= 5 and
++                 row["visibility"]["dropped"] == 0 and
++                 all(x["counts"]["OK"] == x["n"] for x in report["instrument"].values()),
++                 "P2 control not substantiated")
++        positive = native == "CONTROL_OK"
++    else:
++        need(native in ("UNKNOWN", "INCOMPLETE_OBSERVATION", "TARGET_UNAVAILABLE",
++                        "CONTROL_DISRUPTED", "NO_STABLE_LOSS_BY_HORIZON", "REACHABILITY_LOSS",
++                        "POLICY_BLOCK_OBSERVED") and
++             row["causal"] == ("confirmed" if observed else "indeterminate"), "P2 treatment outcome")
++        attribution, recovery = report["attribution"], report["recovery"]
++        need(bool(attribution) == observed, "P2 attribution mismatch")
++        if observed:
++            need(not problems and report["policy"]["uid"] and
++                 len(attribution["events"]) == len(set(attribution["events"])) == 5 and
++                 len(attribution["verdicts"]) == len(set(attribution["verdicts"])) == 5,
++                 "unsubstantiated P2 attribution")
++        if recovery is not None:
++            need(set(recovery) == FLOWS, "missing recovery channel")
++        positive = observed and bool(recovery) and all(recovery.values())
++    expected = ("failed" if problems else "ok" if positive else "censored"
++                if native == "NO_STABLE_LOSS_BY_HORIZON" else "failed")
++    need(row["status"] == expected, "P2 status mismatch")
++
++
++def _p3(t, row):
++    need(row["experiment"] == "P3" and row["variant"] == "kind-wsl-api-grace0" and
++         row["size"] == t["size"] and row["workers"] == t["workers"], "wrong P3 treatment")
++    n = count(row["size"])
++    counts, follow, items = row["counts"], row["follow"], row["artifacts"]
++    need(n > 0 and all(count(counts[k]) == n for k in ("digests","assessments","deployments","pods"))
++         and len(items) == n and len({x["ref"] for x in items}) == n and
++         {x["slot"] for x in items} == {f"d{i:03}" for i in range(n)}, "P3 population")
++    for x in items:
++        need(text(x["source_event"]) and text(x["trigger_event"]), "P3 missing source")
++        if x["verified_s"] is not None:
++            need(x["outcome"] == "confirmed" and scalar(x["verified_s"]) >= 0 and
++                 x["scale_zero"] is True and x["final_state"] == "REVOKED" and
++                 all(text(x[k]) for k in ("api_event","scale_event","state_event")),
++                 "P3 missing confirmation")
++        else:
++            need(x["outcome"] in ("observation_gap","incomplete"), "P3 missing censoring evidence")
++    effective = sum(x["verified_s"] is not None for x in items)
++    need(count(row["effective"]) == effective and row["all_effective"] is (effective == n),
++         "P3 contradictory population")
++    for h in (5,10,30,60):
++        event = row["by_horizon"][str(h)]
++        total = sum(x["verified_s"] is not None and x["verified_s"] <= h for x in items)
++        need(count(event["total"]) == n and count(event["confirmed"]) == total,
++             "P3 horizon mismatch")
++    strict = flag(follow["strict"])
++    need(text(follow["final_pods"]) and
++         (not strict or (follow["closing_event"] == follow["final_pods"]
++                         and count(follow["lower_ns"]) >= 3*NS)), "P3 closing observation")
++    positive = strict and row["by_horizon"]["60"]["confirmed"] == n
++    need(row["status"] == ("ok" if positive else "censored"), "P3 status mismatch")
++
++def _p5_account(row, duration):
++    account = row["accounting"]
++    before, after = count(row["calls_start"]), count(row["calls_end"])
++    requests = row["requests"]
++    need(after >= before and count(account["counter_delta"]) == after-before and
++         row["operator_identity_source"] == "boot:pid:ticks" and text(row["operator_uid"]) and
++         row["operator_uid"] == row["operator_uid_end"] and
++         account["operator_lifetime_verified"] is True, "P5 counter reset or missing identity")
++    need(type(requests) is list and all(text(x["id"]) and text(x["request_id"]) and
++         x["slot"] in p5.SLOTS and 0 <= scalar(x["at_s"]) < duration and x["status"] == "OK"
++         for x in requests) and len({x["id"] for x in requests}) == len(requests),
++         "P5 unverified source record")
++    for pos,value in (("initial",before),("final",after)):
++        sample = account[pos]
++        low, high = sample["possible"]
++        need(count(sample["measured"]) == value and count(low) <= value <= count(high)
++             and count(sample["start_mono_ns"]) <= count(sample["end_mono_ns"]),
++             "P5 unavailable or contradictory sample")
++    t0 = account["initial"]["end_mono_ns"]
++    cut = t0 + duration*NS
++    finish = account["final"]["start_mono_ns"]
++    need(cut <= finish and math.isclose(scalar(row["metrics_window_s"]),
++         (account["final"]["end_mono_ns"]-t0)/NS, rel_tol=0, abs_tol=1e-8), "P5 truncated window")
++    for key,limit in (("nominal",cut),("between",finish)):
++        w = account[key]
++        n = count(w["gets"])
++        need(w["start_mono_ns"] == t0 and w["end_mono_ns"] == limit and
++             w["duration_ns"] == limit-t0 and count(w["source_errors"]) == 0 and
++             type(w["counter_delta_minus_gets"]) is int and
++             w["counter_delta_minus_gets"] == after-before-n, "P5 window or count inconsistency")
++    nominal = account["nominal"]
++    need(count(nominal["gets"]) == len(requests) and
++         count(nominal["distinct_request_ids"]) == len({x["request_id"] for x in requests}) and
++         count(account["between"]["gets"]) == len(requests)+len(account["tail_get_ids"]) and
++         type(row["delta_calls_minus_requests"]) is int and
++         row["delta_calls_minus_requests"] == nominal["counter_delta_minus_gets"] and
++         math.isclose(scalar(row["source_cpm"]),len(requests)*60/duration,rel_tol=0,abs_tol=1e-8),
++         "P5 inconsistent GET population")
++    need(set(account["in_flight"]) == {"begin_start","begin_end","nominal_end","end_start","end_end"}
++         and all(type(x[side]) is list for x in account["in_flight"].values()
++                 for side in ("collector","source")), "P5 incomplete boundaries")
++    # A *recorded* nonzero difference is a cost diagnostic, not instrument loss.
++    # Do not impose the paired aggregate tolerance on an individual arm.
++
++
++def _p5(t, stage, row):
++    pair = t["pair"]
++    calibration = stage == "calibration"
++    pilot = stage == "pilot"
++    duration = 30 if pilot else 72
++    need(row["source_complete"] is True and row["calibration"] is calibration and
++         row["supplementary"] is (stage == "supplementary") and row["duration_s"] == duration
++         and (pilot or pair["duration_s"] == 72), "P5 incomplete source or wrong window")
++    need(pair["pair_id"] == row["pair_id"] and pair["budget_cpm"] == row["budget_cpm"] and
++         t["strategy"] == row["strategy"] and row["strategy"] in pair["order"]
++         and row["strategy"] in p5.STRATEGIES, "P5 wrong pair or strategy")
++    _p5_account(row,duration)
++    checks = row["checks"]
++    need(set(checks) == set(p5.SLOTS), "P5 missing subject")
++    for values in checks.values():
++        need(type(values) is list and values and scalar(values[0]) <= 0 and
++             all(scalar(a) < scalar(b) for a,b in zip(values,values[1:])) and
++             (len(values) == 1 or (values[1] > 0 and values[-2] < duration)), "P5 check chronology")
++    events = row["events"]
++    need(type(events) is list, "P5 missing event evidence")
++    if calibration:
++        need(not events, "P5 mutation during calibration")
++    else:
++        expected = {e["slot"]:e["event_id"] for e in pair["events"]}
++        need(len(events) == len(pair["events"]) == len(p5.SLOTS) and
++             set(expected) == set(p5.SLOTS) and
++             {e["slot"]:e["event_id"] for e in events} == expected, "P5 event population mismatch")
++        digests = set()
++        for e in events:
++            match = p5.REF.fullmatch(e["artifact_ref"])
++            need(match and match[1] not in digests and
++                 e["trusted_ready"] is True and e["signed_verified"] is True and
++                 e["version_initial"] == 1 and e["version_revoked"] == 2 and
++                 e["observed_through_end"] is True and e["accepted_s"] == checks[e["slot"]],
++                 "P5 missing signature, observations or coverage")
++            digests.add(match[1])
++            low,high = e["t0_bounds_s"]
++            need(0 <= scalar(low) <= scalar(high) <= duration, "P5 unbounded revocation")
++            flag(e["read_revoked"])
++            if e["state_bounds_s"] is not None:
++                left,right=e["state_bounds_s"]
++                need(scalar(left) <= scalar(right) and low <= right <= duration+2 and
++                     e["read_revoked"], "P5 state without a verified read")
++        if not pilot:
++            p5.analyze_arm(row,pair)
++    # P5 exports no native status. Derive solely after proving capture and
++    # coverage. A measured non-detection is kept, not eligible for retry.
++    expected = "censored" if any(e["state_bounds_s"] is None for e in events) else "ok"
++    if "status" in row:
++        need(type(row["status"]) is str and row["status"] in TERMINAL and
++             (row["status"] != "ok" or expected == "ok"), "P5 unexpected explicit outcome")
++        return row["status"]
++    return expected
++
++
++def validate(trial, stage, row, *, attempt):
++    """Return a terminal label or raise InvalidOutcome. No defaults or mutation.
++
++    Call on every live result and on both the archived summary and the
++    reconstructed result. Compare both labels to the explicit ledger end.
++    """
++    try:
++        need(type(trial) is dict and type(row) is dict and text(attempt) and text(trial["id"])
++             and stage in ("pilot","calibration","main","supplementary") and
++             attempt.startswith(stage+"-"+trial["id"]+"-"), "invalid result scope")
++        exp = trial["exp"]
++        need(exp in ("p1","p2","p3","p4","p5") and (stage != "calibration" or exp == "p5"),
++             "unsupported producer or stage")
++        need(row["attempt_id" if exp in ("p3","p5") else "attempt"] == attempt, "foreign attempt")
++        if exp != "p2":
++            need(row["complete"] is True and row["pilot"] is (stage == "pilot") and
++                 row["target"] == "kind-wsl", "incomplete result or wrong scope")
++        if exp == "p5":
++            return _p5(trial,stage,row)
++        status = row["status"]
++        need(type(status) is str and status in TERMINAL, "explicit terminal status required")
++        if exp == "p2":
++            _p2(trial,stage,row)
++        else:
++            need(count(row["block"]) == count(trial["block"]), "wrong block")
++            if exp == "p3":
++                _p3(trial,row)
++            else:
++                _p14(trial,stage,row)
++        return status
++    except InvalidOutcome:
++        raise
++    except (KeyError, IndexError, TypeError, ValueError, AttributeError, ArithmeticError):
++        raise InvalidOutcome("missing or malformed producer evidence") from None
++
+--- a/continuation/src/p14_live.py
++++ b/continuation/src/p14_live.py
+@@ -24,7 +24,8 @@
+     import p14_observe as o
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-AGENT = ROOT / "tools/p14-agent"
++from .lab import source_path
++AGENT = source_path("tools/p14-agent")
+ IDENTITY = ROOT / "inventory/cluster-id.json"
+ 
+ # Dépôt temporaire exclusivement dans les conteneurs kind identifiés par ID.
+--- a/continuation/src/p3_follow.py
++++ b/continuation/src/p3_follow.py
+@@ -54,4 +54,9 @@
+             window.observe(pods,ready,cut)
+             if row["result"]["window"]!=window.result(pods):raise ValueError("replay discrepancy")
+     if window.last is None or window.last!=pods["end"]["mono_ns"]:raise ValueError("missing final cycle")
+-    return window.result(pods)
++    out=window.result(pods)
++    out["last_lower_ns_by_stream"]={key:(r["start"]["mono_ns"]-window.origin if window.origin is not None else None)
++                                    for key,r in (("pods",pods),("assessments",state),("deployments",dep))}
++    out["last_event_by_stream"]={key:r["event_id"] for key,r in (("pods",pods),("assessments",state),("deployments",dep))}
++    out["sensitivity_all_start_3s"]=bool(out["strict"] and all(v is not None and v>=3*NS for v in out["last_lower_ns_by_stream"].values()))
++    return out
+--- a/continuation/src/runner.py
++++ b/continuation/src/runner.py
+@@ -44,6 +44,10 @@
+             if r["status"] in TERMINAL:done[key]=r
+     return done,[v for a,v in started.items() if a not in ended]
+ def recover(reg):
++    done,pending=validate(reg)
++    incomplete=[x for x in reg if x.get("lane")==lab.LANE and x["tag"]=="owned"
++                and not any(r["tag"]=="clean" and r["uid"]==x["uid"] for r in reg)]
++    ok(incomplete or any(r["lane"]==lab.LANE for r in pending),"no documented interruption")
+     lab.identity()
+     _,pending=validate(reg)
+     for x in reg:
+@@ -88,7 +92,9 @@
+         res=p14_replay.replay(a,pilot=pilot)
+         ok(res["validation"]["matched"] and all(res.get(k)==v for k,v in summary.items()) and res["profile"]==t["profile"] and
+            (res["status"]!="ok" or res["followup"]["covered"]),"P14 replay")
+-    ok(res.get("status","ok")==r["status"],"result status")
++    from . import outcome
++    ok(outcome.validate(t,r["stage"],summary,attempt=a)==r["status"] and
++       outcome.validate(t,r["stage"],res,attempt=a)==r["status"],"result status")
+     return res
+ def prerequisites(stage,t,done,proto,seen):
+     exp=t["exp"]
+@@ -117,7 +123,10 @@
+         if t["exp"] in blocked:continue
+         done,pending=validate(journal())
+         ok(not pending,"recover interrupted attempt before new work")
+-        if (stage,t["id"]) in done:continue
++        if (stage,t["id"]) in done:
++            prior=done[stage,t["id"]]
++            ok(prior["plan"]==t and prior["lane"]==lab.LANE and prior["protocol"]==hashlib.sha256((ROOT/"protocol.yaml").read_bytes()).hexdigest(),"previous attempt drift")
++            continue
+         if time.monotonic()+480>=end:raise SystemExit(75)
+         lab.preflight()
+         lab.verify_inputs()
+@@ -148,6 +157,11 @@
+     reg=journal()
+     if args.stage=="recover":return recover(reg)
+     done,pending=validate(reg)
++    if args.stage in ("main","supplementary","pilot","ramp","calibration"):
++        ok(not pending,"document interruption and recover")
++        for r in done.values():
++            ok(r["protocol"]==hashlib.sha256((ROOT/"protocol.yaml").read_bytes()).hexdigest(),"protocol drift")
++            replay(r)
+     if args.stage=="verify":
+         ok(not pending,"pending")
+         for r in done.values():replay(r)
+--- /dev/null
++++ b/continuation/tests/test_chart.py
+@@ -0,0 +1,87 @@
++"""Offline negative cases for P2 v2.1 ownership. No cluster or real credentials."""
++import hashlib
++import json
++from unittest import TestCase, mock
++
++from tools import p2_bootstrap as p2
++
++
++def resource(name):
++    meta = dict(name=name,uid="test-"+name)
++    if name=="cilium-secrets":
++        meta.update(labels={"app.kubernetes.io/part-of":"cilium",
++                            "app.kubernetes.io/managed-by":"Helm","helm.sh/chart":"cilium-"+p2.VERSION},
++                    annotations={"meta.helm.sh/release-name":"cilium",
++                                 "meta.helm.sh/release-namespace":"kube-system"})
++    return dict(kind="Namespace",metadata=meta,status=dict(phase="Active"))
++
++
++class ChartGuards(TestCase):
++    def setUp(self):
++        self.items = [resource(k) for k in sorted(p2.SYSTEM)]+[resource("cilium-secrets")]
++        self.ns = self.items[-1]["metadata"]
++        self.expected = ["cilium-secrets"]
++        self.uid = "test-kube-system"
++        self.owner = {i["metadata"]["name"]:i["metadata"]["uid"] for i in self.items}
++
++    def test_namespace_condition(self):
++        raw = b'---\nkind: Namespace\nmetadata:\n  name: "cilium-secrets"\n'
++        self.assertEqual(p2.rendered_namespaces(raw),self.expected)
++        self.assertEqual(p2.rendered_namespaces(b'kind: Service\n'),[])
++        with self.assertRaises(ValueError):
++            p2.rendered_namespaces(raw+raw)
++        with self.assertRaises(ValueError):
++            p2.rendered_namespaces(raw.replace(b"cilium-secrets",b"unrelated"))
++        self.assertEqual(p2.namespace_uids(self.items,self.expected,self.uid),self.owner)
++        self.assertEqual(set(p2.namespace_uids(self.items[:-1],[],self.uid)),p2.SYSTEM)
++        for items,names in ((self.items,[]),(self.items[:-1],self.expected),
++                            (self.items+[resource("unrelated")],self.expected),
++                            (self.items+[resource("default")],self.expected)):
++            with self.assertRaises(ValueError):
++                p2.namespace_uids(items,names,self.uid)
++
++    def test_wrong_owner_and_deleted(self):
++        for part in ("annotations","labels"):
++            for key in self.ns[part]:
++                with self.subTest(key=key),mock.patch.dict(self.ns[part],{key:"other"}):
++                    with self.assertRaises(ValueError):
++                        p2.namespace_uids(self.items,self.expected,self.uid)
++        with self.assertRaises(ValueError):
++            p2.namespace_uids(self.items,self.expected,"wrong-control")
++        self.ns["deletionTimestamp"]="already-deleting"
++        with self.assertRaises(ValueError):
++            p2.namespace_uids(self.items,self.expected,self.uid)
++
++    def test_recorded_membership_and_version(self):
++        root=mock.MagicMock()
++        status=mock.Mock()
++        status.is_file.return_value=True
++        status.resolve.return_value=status
++        status.stat.return_value.st_nlink=1
++        values=mock.Mock()
++        values.read_bytes.return_value=b"test values"
++        root.__truediv__.side_effect={"inventory/p2-bootstrap.jsonl":status,
++                                     "manifests/p2-cilium.yaml":values}.__getitem__
++        install=dict(stage="install",version=p2.VERSION,chart_sha256=p2.CHART,
++            system_uid=self.uid,lane="p2",campaign=p2.offline.CAMPAIGN,
++            values_sha256=hashlib.sha256(values.read_bytes()).hexdigest(),
++            rendered_namespaces=self.expected)
++        rows=[install,dict(stage="ownership",namespace_uids=self.owner),dict(stage="complete")]
++        def load():
++            status.read_bytes.return_value=b"".join(json.dumps(r).encode()+b"\n" for r in rows)
++            return p2.verify_namespaces(self.items,self.uid)
++        with mock.patch.multiple(p2.lab,LANE="p2",NAME=p2.offline.NAME,ROOT=root):
++            self.assertEqual(load(),self.owner)
++            for meta in (self.ns,self.items[1]["metadata"]):
++                with mock.patch.dict(meta,uid="replacement"):
++                    with self.assertRaises(ValueError):
++                        load()
++            with mock.patch.dict(install,chart_sha256="changed"):
++                with self.assertRaises(ValueError):
++                    load()
++            with mock.patch.dict(install,rendered_namespaces=[]):
++                with self.assertRaises(ValueError):
++                    load()
++            rows.pop()
++            with self.assertRaises(ValueError):
++                load()
+--- /dev/null
++++ b/continuation/tests/test_outcome.py
+@@ -0,0 +1,315 @@
++"""Offline contracts. No cluster, real credentials or raw campaign files."""
++from copy import deepcopy
++import json
++import unittest
++
++from src import outcome as o, p5, p5_accounting as accounting
++
++NS = o.NS
++
++
++def frame(exp, stage, **kw):
++    trial = dict(id=exp+"-test", exp=exp, **kw)
++    attempt = stage+"-"+trial["id"]+"-000000000001"
++    row = dict(attempt_id=attempt) if exp in ("p3","p5") else dict(attempt=attempt)
++    if exp != "p2":
++        row.update(complete=True, pilot=stage=="pilot", target="kind-wsl")
++    if exp != "p5":
++        row["status"] = "ok"
++    return trial,stage,row,attempt
++
++
++def p5_case(stage="main", tail=False, censored=False):
++    pilot = stage=="pilot"
++    calibration = stage=="calibration"
++    pair = next(x for x in p5.plan(accelerated=not pilot) if x["budget_cpm"]==120)
++    strategy = "Adaptive"
++    trial,_,row,attempt = frame("p5",stage,pair=pair,strategy=strategy)
++    duration=30 if pilot else 72
++    uid="operator"
++    row.update(pair_id=pair["pair_id"], strategy=strategy, budget_cpm=120, calibration=calibration,
++               source_complete=True,supplementary=stage=="supplementary",operator_uid=uid,
++               operator_uid_end=uid,operator_identity_source="boot:pid:ticks",calls_start=12,
++               calls_end=24+int(tail),duration_s=duration,checks={},requests=[],events=[],
++               skipped_start=None, skipped_end=None,source_cpm=12*60/duration,
++               metrics_window_s=duration+.01,delta_calls_minus_requests=int(tail))
++    def snap(a,b,n):
++        return dict(start=dict(mono_ns=a),end=dict(mono_ns=b),code=200,returncode=0,status="OK",
++                    result=dict(calls=n,operator_identity=uid))
++    t=3*NS
++    stop=t+duration*NS
++    start=snap(t-1000,t,12)
++    end=snap(stop+6_000_000,stop+10_000_000,24+int(tail))
++    ops,access=[],[]
++    def add(slot,when,ref,rid):
++        ops.append(dict(start_mono_ns=when-5,increment_mono_ns=when-4,increment_done_mono_ns=when-3,
++                        end_mono_ns=when+2,start_ns=when,increment_ns=when+1,end_ns=when+2,
++                        request_id=rid,reconcile_id="r-"+rid,artifact_ref=ref,strategy=strategy,
++                        source_type="ControlledEvidence",failed=False))
++        event=dict(start=dict(mono_ns=when),end=dict(mono_ns=when+1),method="GET",route="get",
++                   request_id=rid,event_id="s-"+rid,subject=ref,status="OK",http_code=200)
++        access.append(event)
++        if t<=when<stop:
++            row["requests"].append(dict(id=event["event_id"],request_id=rid,at_s=(when-t)/NS,
++                                        slot=slot,status="OK"))
++    refs=set()
++    for i,e in enumerate(pair["events"]):
++        slot=e["slot"]
++        ref=f"example.invalid/study@sha256:{i:064x}"
++        refs.add(ref)
++        when=3+i*.5 if pilot or calibration else e["offset_ms"]/1000
++        add(slot,t-NS+i,ref,"warm-"+slot)
++        add(slot,t+round((when+1)*NS),ref,"obs-"+slot)
++        row["checks"][slot]=[-1,when+1]
++        if not calibration:
++            miss=censored and i==0
++            row["events"].append(dict(slot=slot,event_id=e["event_id"],artifact_ref=ref,
++                trusted_ready=True,signed_verified=True,version_initial=1,version_revoked=2,
++                observed_through_end=True,accepted_s=row["checks"][slot],t0_s=when,
++                t0_bounds_s=[when,when+.01],read_revoked=not miss,
++                state_bounds_s=None if miss else [when+1,when+1.5]))
++        if tail and i==0:
++            add(slot,stop+1_855_524,ref,"tail")
++    row["accounting"]=accounting.account(start,end,ops,access,refs,strategy,duration)
++    return trial,stage,row,attempt
++
++
++def p14_case(exp="p4",stage="main"):
++    trial,_,row,attempt=frame(exp,stage,profile="grace0",block=1)
++    long=exp=="p1"
++    channels=("api/manager","cri/a","cri/b","linux/a","linux/b")
++    stream={k:dict(met=True,last=dict(state="ABSENT",event=k,bounds_ns=[200,210])) for k in channels}
++    row.update(experiment="P1-long" if long else "P4+P1",long=long,block=1,profile="grace0",
++        series=(("additional" if long else "sensitivity") if stage=="supplementary"
++                else "pilot" if stage=="pilot" else "continuation"),
++        evidence=dict(v1=True,v2=True,controller_v2=True,reads=2,failed_reads=0),
++        timing_ns=dict(t0=[1,2],controller_get=[3,4],t_state=[4,5],transition_record=dict(to="REVOKED")),
++        bindings={"c1":dict(initial=True),"c2":dict(initial=True)},witnesses={"a":{},"b":{}},
++        control=dict(probe="control_ok"),
++        observers=dict(confirmed=True,reappeared=False,replacement_uids=[],replacement_cids=[],
++                       stats={k:dict(reappearances=0) for k in channels},
++                       api=dict(confirmed=[20,21]),cri=dict(confirmed=[22,23]),linux=dict(confirmed=[24,25])),
++        followup=dict(covered=True,censored=False,legacy=dict(covered=True),required_ns=195,cap_ns=220,
++                      streams=stream,unbound=[],contract=dict(original_s=60 if long else 1)))
++    return trial,stage,row,attempt
++
++
++def p3_case():
++    trial,stage,row,attempt=frame("p3","main",size=10,workers=4,block=1)
++    row.update(experiment="P3",variant="kind-wsl-api-grace0",block=1,size=10,workers=4,
++        counts=dict(digests=10,deployments=10,assessments=10,pods=10),effective=10,all_effective=True,
++        artifacts=[dict(slot=f"d{i:03}",ref=str(i),verified_s=2,outcome="confirmed",scale_zero=True,
++                        final_state="REVOKED",api_event="a",scale_event="s",state_event="t",
++                        trigger_event=f"t{i}",source_event=f"r{i}") for i in range(10)],
++        by_horizon={str(h):dict(confirmed=10,total=10) for h in (5,10,30,60)},
++        follow=dict(strict=True,closing_event="p",final_pods="p",lower_ns=3*NS))
++    return trial,stage,row,attempt
++
++
++def p2_case(control=False):
++    trial,stage,row,attempt=frame("p2","pilot",trial=4 if control else 1,block=1,
++                                arm="control" if control else "quarantine",
++                                placement="intra" if control else "inter")
++    pos=dict(events=list("abcde"),verdicts=list("uvwxy"))
++    result="CONTROL_OK" if control else "POLICY_BLOCK_OBSERVED"
++    report=dict(arm=trial["arm"],placement=trial["placement"],status=result,
++                pre={k:True for k in o.FLOWS},coverage={k:True for k in o.FLOWS},
++                instrument={k:dict(n=5,errors=0,missing_rounds=0,counts=dict(OK=5)) for k in o.FLOWS},
++                attribution=None if control else pos,policy=None if control else dict(uid="p"),
++                recovery=None if control else {k:dict(event_id=k) for k in o.FLOWS})
++    if not control:
++        report["instrument"]["target"]["counts"]={"OK":0,"TIMEOUT":5}
++    row.update(p2=result,trial=dict(trial,experiment="P2"),causal="control" if control else "confirmed",
++               t0=[100,101],report=report,problems=[],wall_probe_bytes=1000,
++               source=dict(before={"e":1},after={"e":2},chain={"request_id":"r"}),
++               visibility=dict(samples=1,forwarded_probes=5,dropped=0))
++    return trial,stage,row,attempt
++
++class Outcomes(unittest.TestCase):
++    def assert_label(self,case,expected):
++        t,stage,row,attempt=case
++        original=deepcopy(row)
++        self.assertEqual(o.validate(t,stage,row,attempt=attempt),expected)
++        self.assertEqual(row,original)
++        saved=json.loads(json.dumps(row))
++        self.assertEqual(o.validate(t,stage,saved,attempt=attempt),expected)
++
++    def rejected(self,case):
++        t,stage,row,attempt=case
++        with self.assertRaises(o.InvalidOutcome):
++            o.validate(t,stage,row,attempt=attempt)
++
++    def test_explicit_native_outcomes_only(self):
++        for case in (p14_case(),p14_case("p1"),p2_case(),p3_case()):
++            self.assert_label(case,"ok")
++            for value in (None,"","success","complete","completed","invalid",True,[]):
++                bad=deepcopy(case)
++                bad[2]["status"]=value
++                self.rejected(bad)
++            del case[2]["status"]
++            self.rejected(case)
++
++    def test_no_default_even_for_partial_evidence(self):
++        for t,stage,row,attempt in (p14_case(),p3_case(),p2_case(),p5_case()):
++            for bad in (None, {}, "ok", {"status":"ok"}, {"complete":True,"source_complete":True}):
++                self.rejected((t,stage,bad,attempt))
++            self.rejected((t,stage,row,attempt+"x"))
++            self.rejected((dict(t,exp="other"),stage,row,attempt))
++
++    def test_p14_unfavorable_is_terminal_even_if_followup_censored(self):
++        for exp in ("p1","p4"):
++            for stage in ("pilot","main","supplementary"):
++                case=p14_case(exp,stage)
++                self.assert_label(case,"ok")
++                row=case[2]
++                row["followup"]["streams"]["cri/b"]["met"]=False
++                row["followup"].update(covered=False,censored=True)
++                self.rejected(case)
++                row["status"]="censored"
++                self.assert_label(case,"censored")
++                row["observers"].update(reappeared=True,replacement_cids=["new"])
++                row["status"]="failed"
++                self.assert_label(case,"failed")
++                row["status"]="ok"
++                self.rejected(case)
++
++    def test_missing_technical_evidence(self):
++        for key in ("evidence","control","followup","observers","bindings","witnesses"):
++            case=p14_case()
++            del case[2][key]
++            self.rejected(case)
++        case=p14_case()
++        del case[2]["followup"]["streams"]["cri/b"]
++        self.rejected(case)
++
++    def test_p2_loss_or_missing_instrument_not_a_success(self):
++        for control in (False,True):
++            case=p2_case(control)
++            self.assert_label(case,"ok")
++            row=case[2]
++            row["report"]["coverage"]["target"]=False
++            self.rejected(case)
++            row["p2"]=row["report"]["status"]="INCOMPLETE_CONTROL" if control else "INCOMPLETE_OBSERVATION"
++            row["report"]["attribution"]=None
++            row["causal"]="control" if control else "indeterminate"
++            row["status"]="failed"
++            self.assert_label(case,"failed")
++            del row["report"]["instrument"]["target"]
++            self.rejected(case)
++
++    def test_p2_recovery_attribution_and_censoring(self):
++        case=p2_case()
++        row=case[2]
++        row["report"]["recovery"]["target"]=None
++        self.rejected(case)
++        row["status"]="failed"
++        self.assert_label(case,"failed")
++        row["report"]["attribution"]["verdicts"][2]="u"
++        self.rejected(case)
++        row["report"]["attribution"]=None
++        row["p2"]=row["report"]["status"]="NO_STABLE_LOSS_BY_HORIZON"
++        row["causal"]="indeterminate"
++        row["status"]="censored"
++        self.assert_label(case,"censored")
++        row["problems"]=["no_identifiable_rule"]
++        self.rejected(case)
++        row["status"]="failed"
++        self.assert_label(case,"failed")
++
++    def test_p3_followup_and_horizon(self):
++        case=p3_case()
++        row=case[2]
++        row["follow"]["lower_ns"]=3*NS-1
++        self.rejected(case)
++        row["follow"].update(strict=False,closing_event=None)
++        self.rejected(case)
++        row["status"]="censored"
++        self.assert_label(case,"censored")
++        row["by_horizon"]["60"]["confirmed"]=9
++        self.rejected(case)
++        del row["by_horizon"]["60"]
++        self.rejected(case)
++
++    def test_p3_unconfirmed_artifact_is_retained(self):
++        case=p3_case()
++        row=case[2]
++        row.update(status="censored",effective=9,all_effective=False)
++        row["artifacts"][3].update(verified_s=None,outcome="observation_gap",api_event=None)
++        row["follow"].update(strict=False,closing_event=None)
++        for h in row["by_horizon"].values():
++            h["confirmed"]=9
++        self.assert_label(case,"censored")
++        row["artifacts"].pop()
++        self.rejected(case)
++
++    def test_p5_producer_has_no_status_field(self):
++        for stage in ("pilot","main","calibration","supplementary"):
++            case=p5_case(stage)
++            self.assertNotIn("status",case[2])
++            self.assert_label(case,"ok")
++            self.assertNotIn("status",case[2])
++            case[2]["status"]="failed"
++            self.assert_label(case,"failed")
++            case[2]["status"]=None
++            self.rejected(case)
++
++    def test_p5_strict_proof_flags(self):
++        for stage in ("pilot","main","calibration","supplementary"):
++            for key in ("source_complete","complete"):
++                case=p5_case(stage)
++                for bad in (False,1,"true",None):
++                    case[2][key]=bad
++                    self.rejected(case)
++                del case[2][key]
++                self.rejected(case)
++
++    def test_p5_censoring_is_not_lost_observation(self):
++        case=p5_case(censored=True)
++        self.assert_label(case,"censored")
++        row=case[2]
++        row["status"]="ok"
++        self.rejected(case)
++        row.pop("status")
++        row["events"][0]["observed_through_end"]=False
++        self.rejected(case)
++
++    def test_p5_cost_difference_is_preserved(self):
++        case=p5_case(tail=True)
++        self.assert_label(case,"ok")
++        row=case[2]
++        self.assertEqual(row["delta_calls_minus_requests"],1)
++        self.assertEqual(row["accounting"]["between"]["counter_delta_minus_gets"],0)
++        row["delta_calls_minus_requests"]=0
++        self.rejected(case)
++
++    def test_p5_probe_loss_or_counter_reset(self):
++        for key in ("request","account","between","operator","op_lifetime","source","lost","time","missing_id"):
++            case=p5_case()
++            row=case[2]
++            if key=="request": row["requests"].pop()
++            if key=="account": del row["accounting"]
++            if key=="between": del row["accounting"]["between"]
++            if key=="operator": row["operator_uid_end"]="other"
++            if key=="op_lifetime": row["accounting"]["operator_lifetime_verified"]=False
++            if key=="source": row["requests"][0]["status"]="UNKNOWN"
++            if key=="lost": row["calls_end"]=1
++            if key=="time": row["metrics_window_s"]=71
++            if key=="missing_id": del row["requests"][0]["request_id"]
++            with self.subTest(key=key):
++                self.rejected(case)
++
++    def test_p5_missing_or_extra_events(self):
++        case=p5_case("pilot")
++        case[2]["events"].pop()
++        self.rejected(case)
++        case=p5_case("calibration")
++        case[2]["events"].append({})
++        self.rejected(case)
++        case=p5_case()
++        case[2]["events"][0]["signed_verified"]=False
++        self.rejected(case)
++
++
++if __name__=="__main__":
++    unittest.main()
++
+--- a/continuation/tools/p2_bootstrap.py
++++ b/continuation/tools/p2_bootstrap.py
+@@ -40,9 +40,68 @@
+             "unexpected chart images or Hubble configuration")
+ 
+ 
++def rendered_namespaces(render):
++    """The pinned chart may create a namespace for TLS policy secrets. Never infer it."""
++    names = []
++    for doc in re.split(r"(?m)^---[ \t]*$", render.decode()):
++        if not re.search(r"(?m)^kind: Namespace[ \t]*$",doc):
++            continue
++        found = re.findall(r"(?m)^  name: *[\"']?([a-z0-9-]+)[\"']?[ \t]*$",doc)
++        require(found==["cilium-secrets"], "unexpected Helm namespace")
++        names.extend(found)
++    require(names in ([],["cilium-secrets"]), "duplicate Helm namespace")
++    return names
++
++
++def namespace_uids(items, rendered, system_uid):
++    """Validate the full set and ownership metadata without reading any secrets."""
++    require(rendered in ([],["cilium-secrets"]), "unexpected Helm namespace inventory")
++    uids = {}
++    for item in items:
++        m = item["metadata"]
++        name, uid = m["name"], m["uid"]
++        require(item.get("kind","Namespace")=="Namespace" and item["status"]["phase"]=="Active" and
++                not m.get("deletionTimestamp") and name not in uids and isinstance(uid,str)
++                and uid and uid not in uids.values(), "inactive or ambiguous namespace")
++        if name in rendered:
++            labels, annotations = m.get("labels",{}),m.get("annotations",{})
++            require(labels.get("app.kubernetes.io/part-of")=="cilium" and
++                    labels.get("helm.sh/chart")=="cilium-"+VERSION and
++                    labels.get("app.kubernetes.io/managed-by")=="Helm" and
++                    annotations.get("meta.helm.sh/release-name")=="cilium" and
++                    annotations.get("meta.helm.sh/release-namespace")=="kube-system",
++                    "unexpected Helm owner")
++        uids[name] = uid
++    require(set(uids)==SYSTEM|set(rendered) and uids["kube-system"]==system_uid,
++            "namespace set or control UID mismatch")
++    return uids
++
++
++def verify_namespaces(items, system_uid):
++    """After lab.identity(), enforce the exact namespace set in preflight and teardown."""
++    require(lab.LANE=="p2" and lab.NAME==offline.NAME and lab.C==offline.CAMPAIGN,
++            "wrong P2 lane")
++    path = lab.ROOT/"inventory/p2-bootstrap.jsonl"
++    require(path.is_file() and path.resolve()==path and path.stat().st_nlink==1, "missing ownership")
++    rows = [json.loads(row) for row in path.read_bytes().splitlines()]
++    require([r["stage"] for r in rows]==["install","ownership","complete"],
++            "incomplete P2 installation")
++    install, owner, _ = rows
++    require(install["chart_sha256"]==CHART and install["version"]==VERSION and
++            install["values_sha256"]==hashlib.sha256((lab.ROOT/"manifests/p2-cilium.yaml").read_bytes()).hexdigest()
++            and install["system_uid"]==system_uid and install["campaign"]==lab.C
++            and install["lane"]=="p2", "installation provenance mismatch")
++    actual = namespace_uids(items,install["rendered_namespaces"],system_uid)
++    require(actual==owner["namespace_uids"], "namespace UID changed")
++    return actual
++
++
+ def check_empty(ids):
+     require({n["metadata"]["name"] for n in lab.get("nodes")["items"]}==NODES, "nodes")
+-    require({n["metadata"]["name"] for n in lab.get("ns")["items"]}<=SYSTEM, "foreign namespace")
++    namespaces = lab.get("ns")["items"]
++    existing = {n["metadata"]["name"]:n["metadata"]["uid"] for n in namespaces}
++    require(len(existing)==len(namespaces) and set(existing)<=SYSTEM and
++            existing.get("kube-system")==ids["system_uid"], "foreign namespace")
+     require(not lab.get("crds")["items"] and not lab.get("networkpolicies","-A")["items"],
+             "existing extension or policy")
+     ds = lab.get("daemonsets","-A")["items"]
+@@ -57,6 +116,7 @@
+         names = lab.cmd(["docker","exec",ids[node],"ls","-A","/etc/cni/net.d"]).splitlines()
+         require(not any(n.endswith((b".conf",b".conflist",b".json")) for n in names),
+                 "CNI already configured")
++    return existing
+ 
+ 
+ def preload(ids):
+@@ -97,14 +157,21 @@
+         tmp.flush()
+         args = ["cilium",tmp.name,"--namespace","kube-system","--values",str(values),
+                 "--kube-context",lab.CTX,"--kubeconfig",str(lab.KCFG)]
+-        verify_render(lab.cmd([HELM,"template",*args,"--kube-version","1.35.0"],timeout=30))
++        render = lab.cmd([HELM,"template",*args,"--kube-version","1.35.0"],timeout=30)
++        verify_render(render)
++        expected = rendered_namespaces(render)
++        del render
+         require(check_target()==ids and lab.check_space()[0]>=8192,"drift before install")
+-        check_empty(ids)
++        previous = check_empty(ids)
+         lab.write(path,dict(stage="install",at=stamp(),version=VERSION,helm=helm,
++            campaign=lab.C,lane=lab.LANE,rendered_namespaces=expected,
+             chart_sha256=CHART,values_sha256=hashlib.sha256(values.read_bytes()).hexdigest(),
+             system_uid=ids["system_uid"],agent=ev.AGENT,operator=ev.OPERATOR))
+         lab.cmd([HELM,"install",*args,"--wait","--timeout","6m"],timeout=390)
+     require(check_target()==ids,"identity changed")
++    uids = namespace_uids(lab.get("namespaces")["items"],expected,ids["system_uid"])
++    require(all(uids[k]==uid for k,uid in previous.items()), "namespace replaced during install")
++    lab.write(path,dict(stage="ownership",at=stamp(),namespace_uids=uids))
+     lab.validate_nodes(lab.get("nodes")["items"])
+     pod_list = lab.get("pods","-n","kube-system","-l","k8s-app=cilium")["items"]
+     require(len(pod_list)==3 and {p["spec"]["nodeName"] for p in pod_list}==NODES,"Cilium agents")
+--- a/continuation/tools/teardown.py
++++ b/continuation/tools/teardown.py
+@@ -15,8 +15,13 @@
+     ok(lab.get('ns','kube-system')['metadata']['uid']==ids['system_uid'],'uid mismatch')
+     ok(not lab.get('namespaces','-l',lab.L+'='+lab.C)['items'],'remaining namespaces')
+     ok(not lab.get('artifacttrustassessments','-A')['items'],'remaining ATA')
+-    ns={x['metadata']['name'] for x in lab.get('namespaces')['items']}
+-    ok(ns=={'default','kube-public','kube-node-lease','kube-system','local-path-storage'},'unknown namespace')
++    namespaces=lab.get("namespaces")["items"]
++    if lab.LANE=="p2":
++        from tools.p2_bootstrap import verify_namespaces
++        verify_namespaces(namespaces,ids["system_uid"])
++    else:
++        ns={x["metadata"]["name"] for x in namespaces}
++        ok(ns=={'default','kube-public','kube-node-lease','kube-system','local-path-storage'},'unknown namespace')
+     pods=lab.get('pods','-A')['items']
+     ok(all(x['metadata']['namespace'] in ['kube-system','local-path-storage'] for x in pods),'unexpected workload')
+     before=set(line.split()[2] for line in (C/('inventory/initial-pods'+lab.SUFFIX+'.txt')).read_text().splitlines()[1:] if line.strip())
+@@ -32,6 +37,9 @@
+         volumes.extend(x['Name'] for x in json.loads(v) if x['Type']=='volume')
+     print(report,flush=True)
+     if sys.argv[1:]!=['--delete-owned']:return
++    sys.path.insert(0,str(C.parent/"tools"))
++    import preclose
++    preclose.require_fresh(lab.LANE)
+     from src import runner
+     done,pending=runner.validate(runner.journal())
+     ok(not pending,"interrupted campaign")
+@@ -44,6 +52,7 @@
+             if not file.is_file() or file.name=="calls.jsonl":continue
+             copy=save/file.relative_to(C)
+             ok(copy.is_file() and copy.resolve()==copy and hashlib.sha256(copy.read_bytes()).digest()==hashlib.sha256(file.read_bytes()).digest(),'backup mismatch')
++    preclose.require_fresh(lab.LANE)
+     lab.cmd(['kind','delete','cluster','--name',lab.NAME,'--kubeconfig',str(lab.KCFG)],timeout=240)
+     ok(not lab.cmd(['docker','ps','-aq','--filter','label=io.x-k8s.kind.cluster='+lab.NAME]).strip(),'remaining kind node')
+     report['volumes_remaining']=sorted(set(volumes)&set(lab.cmd(['docker','volume','ls','-q']).decode().split()))
+--- /dev/null
++++ b/plans/amendment-2.1.json
+@@ -0,0 +1,15 @@
++{
++  "version": "2.1-kind",
++  "previous_sha256": "aba7dc968b98679e563223a7772ef5d699203fa3bad8c08a7b85fada03a3821d",
++  "resume_commit": "5862ed52a6006419e8b965f59759e3e4362739ab",
++  "base": "plans/protocol-2.0.yaml",
++  "inheritance": "Reprendre intégralement les seuils, hypothèses, mesures, bornes, populations, contrôles et ordres du protocole 2.0. La version d'instrument et le SHA du protocole distinguent les résultats 2.1. Conserver les références antérieures en lecture seule.",
++  "order": "Deux voies successives. Rejeu du registre et verrou partagé avec 2.0. Interdire toute nouvelle capture 2.1 si 2.0 a reçu une tentative. Aucun redémarrage de résultat scientifique, de censure ou de pilote défavorable.",
++  "storage": { "kindnet_start_MiB":4096, "p2_start_MiB":12288,"p2_post_nodes_MiB":8192,"C_stop_below_MiB":1200,"memory_min_MiB":2000,"backup_reserve_MiB":1500, "target_optional_MiB":20480 },
++  "outcomes": "P1/P4, P2 et P3 portent un statut terminal explicite contrôlé contre leurs preuves. P5 fournit complete et source_complete. Après contrôle strict de l'identité, de la fenêtre, des événements, des deux dénombrements et du rejeu, dériver censored si une détection demeure sans borne et ok autrement. Une calibration ne comporte pas de changement. Aucun statut par défaut. Une preuve invalide déclenche invalid avec journal. Les échecs scientifiques et les censures sont conservés. Une divergence nominale de coût reste une divergence.",
++  "P3": "Conserver le départ monotone du dernier relevé Pods comme critère de suivi. Mesurer aussi la borne de départ des trois flux sans nouvelle exclusion.",
++  "P2": "Autoriser le seul namespace additionnel prévu par le rendu Helm épinglé, si identité, labels, annotations, UID et état sont tous vérifiés. Garder la politique de Cilium et les pilotes 1 et 4. Aucune mesure avant la qualification.",
++  "arm": "Rejouer les preuves sans opérateur avant la clôture de la tentative. Vérifier la concordance du résumé et de la trace. Mesurer séparément la complétude, le coût et la conclusion scientifique. La durée du rejeu intervient hors fenêtre d'observation.",
++  "closure": "La revue ne vaut pas couverture. Demander manuellement la clôture, uniquement après filtre frais sous verrou, sauvegarde vérifiée et propriété exclusive. Vérifier de nouveau l'empreinte du registre. Interdire la collecte P2 sans retrait validé de kindnet.",
++  "physical_inputs": "Le code 2.1 lit directement les exécutables contrôlés de la copie privée 2.0 et le sous-arbre baseline original. Aucun changement de cible runtime, de CNI sur l'existant ou de binaire."
++}
+--- a/tools/complete.py
++++ b/tools/complete.py
+@@ -18,8 +18,9 @@
+     return sorted(k for k,v in seen.items() if len(v)!=2)
+ def run():
+     lab.verify_inputs()
++    check(not (lab.ARCHIVE/"continuation/logs/attempts.jsonl").exists(),"new 2.0 attempts require reconciliation")
+     proto=read(R/'protocol.yaml')
+-    check(proto['parent_sha256']==matrix.sha(R/'baseline/protocol.yaml'),'protocol parent')
++    check(proto['parent_sha256']==matrix.sha(matrix.B/'protocol.yaml'),'protocol parent')
+     with tempfile.TemporaryDirectory(dir=R/'tmp')as temp:
+         dest=Path(temp)
+         (dest/'plans').mkdir()
+@@ -27,7 +28,7 @@
+         with contextlib.redirect_stdout(sys.stderr):matrix.generate(dest,dest/'plans')
+         for f in dest.rglob('*'):
+             if f.is_file():check(f.read_bytes()==(R/f.relative_to(dest)).read_bytes(),'coverage drift '+f.name)
+-    all_units=matrix.make(read(R/'baseline/protocol.yaml'))
++    all_units=matrix.make(read(matrix.B/'protocol.yaml'))
+     planned={x['id']:x for x in all_units}
+     todo=proto['main']+proto['p2']
+     supplementary=proto['supplementary']
+@@ -49,10 +50,18 @@
+         if x['stage'] in ('main','supplementary'):
+             check(targets.get((x['stage'],x['trial']))==x['plan'],'wrong unit')
+             check(x['lane']==('p2' if x['plan']['exp']=='p2' else 'kindnet'),'lane drift')
++    pilots=runner.pilots()+runner.ramps()+[proto['p2'][i] for i in [0,3]]
++    qualifications={("pilot",p["id"]):p for p in pilots}
++    qualifications.update({("calibration",p["id"]):p for p in runner.calibration()})
++    for s in [x for x in reg if x["tag"]=="start"]:
++        if s["stage"] not in ("main","supplementary"):
++            check(qualifications.get((s["stage"],s["trial"]))==s["plan"],"wrong qualification plan")
++        check(s["lane"]==("p2" if s["plan"]["exp"]=="p2" else "kindnet"),"wrong lane")
+     valid=set(historic);extra=set()
+     for (stage,trial),r in done.items():
+         row=runner.replay(r)
+-        check(any(x['tag']=='clean' and x['namespace']==r['namespace'] for x in reg),'missing cleanup')
++        owner=[x for x in reg if x["tag"]=="owned" and x["attempt"]==r["attempt"] and x["namespace"]==r["namespace"]]
++        check(len(owner)==1 and len([x for x in reg if x["tag"]=="clean" and x["namespace"]==r["namespace"] and x["uid"]==owner[0]["uid"]])==1,"missing cleanup or UID mismatch")
+         check(row and r['status'] in runner.TERMINAL,'missing verdict')
+         if stage=='main':
+             check(trial not in valid and planned[trial]==r['plan'],'repeat')
+--- /dev/null
++++ b/tools/controle_TRG_5862ed5.py
+@@ -0,0 +1,131 @@
++#!/usr/bin/env python3
++"""Filtre hors ligne pour la sortie JSON de tools/complete.py de TRG 2.0-kind.
++
++Exemple depuis la racine de la reprise privée, avec un rapport fraîchement généré
++    python3 controle_TRG_5862ed5.py kindnet --report /chemin/controle.json
++
++Lecture seule. Aucun accès à Docker, à Kubernetes ou au réseau. Ce filtre vérifie
++la cohérence du rapport pour chaque voie. Il ne garantit ni la fraîcheur ni
++l'authenticité du rapport. En exploitation, le produire avec tools/complete.py
++sous verrou et le confronter au rejeu. Ne jamais utiliser un rapport simulé.
++Codes de sortie 0 = couverture de la voie, 2 = partielle, 3 = fichier incohérent.
++Ce programme ne ferme aucun cluster. Le statut scientifique reste distinct.
++"""
++import argparse
++import hashlib
++import json
++from collections import Counter
++from pathlib import Path
++import sys
++
++SHA = "aba7dc968b98679e563223a7772ef5d699203fa3bad8c08a7b85fada03a3821d"
++P2_PILOTS = "p2-attributed-pilots"
++KIN_QUAL = {
++    "p5-periodicuniform", "p5-adaptive", "p4-grace0", "p4-sigterm", "p4-default",
++    "p1-long", "p3-wave", "p3-ramp-20", "p3-ramp-40", "p3-ramp-80",
++    "p5-cal-120-periodicuniform", "p5-cal-120-adaptive",
++    "p5-cal-180-adaptive", "p5-cal-180-periodicuniform",
++}
++CAP = dict(p1=10, p2=40, p3=160, p4=90, p5=120)
++
++
++def require(value, msg):
++    if not value:
++        raise ValueError(msg)
++
++
++def unique_pairs(items):
++    result = {}
++    for k, v in items:
++        require(k not in result, "Clé JSON dupliquée " + k)
++        result[k] = v
++    return result
++
++
++def load_protocol(path):
++    data = Path(path).read_bytes()
++    require(hashlib.sha256(data).hexdigest() == SHA, "Protocole différent de TRG 2.0-kind")
++    return json.loads(data, object_pairs_hook=unique_pairs)
++
++
++def ids(report, name):
++    v = report[name]
++    require(isinstance(v, list) and all(isinstance(s, str) and s.strip() for s in v), name)
++    require(len(set(v)) == len(v), "Doublon dans " + name)
++    return set(v)
++
++
++def evaluate(proto, r, lane):
++    require(lane in ("kindnet", "p2", "all"), "Voie inconnue")
++    kin = {t["id"]: t["exp"] for t in proto["main"]}
++    p2 = {t["id"]: t["exp"] for t in proto["p2"]}
++    extras = {t["id"] for t in proto["supplementary"]}
++    require((len(kin), len(p2), len(extras)) == (196, 40, 39), "Plan inattendu")
++    main = {**kin, **p2}
++    require(len(main) == 236 and not extras.intersection(main), "Chevauchement des plans")
++    missing, controls = ids(r, "missing"), ids(r, "controls_missing")
++    qual, pending = ids(r, "qualifications_missing"), ids(r, "pending")
++    gaps = ids(r, "pairs_incomplete")
++    require(missing <= set(main) and controls <= extras, "Identifiant inconnu ou historique")
++    require(qual <= KIN_QUAL | {P2_PILOTS}, "Qualification inconnue")
++    by_exp = Counter(main[k] for k in missing)
++    expected = {k: total - by_exp[k] for k, total in CAP.items()}
++    require(r["by_experiment"] == expected, "Sous-totaux par expérience incohérents")
++    expected_nums = dict(denominator=420, covered=420-len(missing), missing_count=len(missing),
++                         controls_expected=39, controls_executed=39-len(controls))
++    for k, v in expected_nums.items():
++        require(type(r[k]) is int and r[k] == v, "Total incohérent " + k)
++    require(r["complete"] is (not any((missing, controls, qual, pending, gaps))),
++            "Indicateur global incohérent")
++    expected_gaps = set()
++    for seq, absent in [(proto["main"], missing), (proto["supplementary"], controls)]:
++        pairs = {}
++        for trial in seq:
++            if trial["exp"] == "p5":
++                pairs.setdefault(trial["pair"]["pair_id"], []).append(trial["id"])
++        for name, pair in pairs.items():
++            require(len(pair) == 2, "Paire du plan invalide")
++            a, b = [key in absent for key in pair]
++            require(not (a and not b), "Ordre de paire impossible")
++            if a != b:
++                expected_gaps.add(name)
++    require(gaps == expected_gaps, "Liste des paires incomplètes incohérente")
++    need_kin, need_p2 = lane != "p2", lane != "kindnet"
++    q = qual & ((KIN_QUAL if need_kin else set()) | ({P2_PILOTS} if need_p2 else set()))
++    wanted = (set(kin) if need_kin else set()) | (set(p2) if need_p2 else set())
++    missing_here = missing & wanted
++    blocked = bool(missing_here or (need_kin and (controls or gaps)) or q or pending)
++    return {
++        "voie": lane, "couverture_voie_suffisante": not blocked,
++        "couverture_globale_complete": r["complete"],
++        "cumul": r["covered"], "plan_initial": 420,
++        "kindnet_ajoutes": 196 - len(missing & set(kin)), "kindnet_attendus": 196,
++        "p2_ajoutes": 40 - len(missing & set(p2)), "p2_attendus": 40,
++        "controles_realises": 39-len(controls), "controles_attendus": 39,
++        "unites_principales_manquantes_voie": len(missing_here),
++        "qualifications_manquantes_voie": sorted(q),
++        "tentatives_ouvertes_toutes_voies": len(pending),
++        "paires_incompletes_kindnet": sorted(gaps),
++        "portee": "Couverture déclarée dans le rapport. Rejeu et sauvegarde restent nécessaires.",
++    }
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("lane", choices=("kindnet", "p2", "all"))
++    parser.add_argument("--protocol", type=Path, default=Path("protocol.yaml"))
++    parser.add_argument("--report", type=Path, required=True)
++    opt = parser.parse_args()
++    try:
++        proto = load_protocol(opt.protocol)
++        report = json.loads(opt.report.read_bytes(), object_pairs_hook=unique_pairs)
++        result = evaluate(proto, report, opt.lane)
++    except (OSError, KeyError, ValueError, TypeError, IndexError) as exc:
++        print("Contrôle impossible — " + str(exc), file=sys.stderr)
++        return 3
++    print(json.dumps(result, indent=2, ensure_ascii=False))
++    return 0 if result["couverture_voie_suffisante"] else 2
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+--- /dev/null
++++ b/tools/filter_21.py
+@@ -0,0 +1,48 @@
++#!/usr/bin/env python3
++"""Portage 2.1 du filtre 5862ed5. Lecture seule et double épinglage."""
++import sys,json,hashlib,argparse
++from pathlib import Path
++import controle_TRG_5862ed5 as original
++from controle_TRG_5862ed5 import require,unique_pairs
++ROOT=Path(__file__).resolve().parents[1]
++def pin():
++    saved=ROOT/'continuation/inventory/protocol.sha256'
++    independent=ROOT.parents[1]/'inventory/protocol-2.1.sha256'
++    for f in (saved,independent):
++        require(f.resolve()==f and f.is_file(),"empreinte externe absente")
++    value=saved.read_text().strip()
++    require(len(value)==64 and value==independent.read_text().strip(),"empreintes 2.1 discordantes")
++    return value
++def correspondence(prior,new):
++    require(new["version"]=="2.1-kind" and new["previous_protocol_sha256"]==original.SHA and
++            new["resume_commit"]=="5862ed52a6006419e8b965f59759e3e4362739ab" and new["stage"]=="frozen",
++            "mauvaise filiation")
++    for field in ("campaign","main","p2","supplementary","total","previous","parent_commit","parent_sha256","code","seed"):
++        require(json.dumps(prior[field],sort_keys=True)==json.dumps(new[field],sort_keys=True),"plan divergent "+field)
++    require(set(prior["inputs"])<=set(new["inputs"]) and set(prior["support"])<=set(new["support"]),"entrée d’origine absente")
++    require(new["amendment"]["previous_sha256"]==original.SHA,"avenant différent")
++def load(path):
++    old=original.load_protocol(ROOT/'plans/protocol-2.0.yaml')
++    data=Path(path).read_bytes()
++    require(hashlib.sha256(data).hexdigest()==pin(),"protocole 2.1 non épinglé")
++    p=json.loads(data,object_pairs_hook=unique_pairs)
++    correspondence(old,p)
++    return p
++def evaluate(p,r,lane):
++    require(type(r["by_experiment"]) is dict and all(type(v) is int for v in r["by_experiment"].values()),"sous-total non entier")
++    return original.evaluate(p,r,lane)
++def main():
++    parser=argparse.ArgumentParser()
++    parser.add_argument("lane",choices=("kindnet","p2","all"))
++    parser.add_argument("--protocol",type=Path,default=Path("protocol.yaml"))
++    parser.add_argument("--report",type=Path,required=True)
++    opt=parser.parse_args()
++    try:
++        p=load(opt.protocol)
++        result=evaluate(p,json.loads(opt.report.read_bytes(),object_pairs_hook=unique_pairs),opt.lane)
++    except (OSError,ValueError,TypeError,KeyError,IndexError)as exc:
++        print("Contrôle impossible — "+str(exc),file=sys.stderr)
++        return 3
++    print(json.dumps(result,ensure_ascii=False,indent=2))
++    return 0 if result["couverture_voie_suffisante"] else 2
++if __name__=="__main__":sys.exit(main())
+--- a/tools/matrix.py
++++ b/tools/matrix.py
+@@ -2,7 +2,8 @@
+ import json,csv,hashlib,gzip,collections,base64,os,sys,subprocess
+ from pathlib import Path
+ C=Path(__file__).resolve().parents[1]
+-B=C/'baseline'
++B=Path.home()/'trg-azure'/C.name/'baseline'
++if not B.is_dir() or B.resolve()!=B or B==C/'baseline':raise RuntimeError('wrong historical input root')
+ EXIT={'ok','failed','censored'}
+ def check(x,msg):
+     if not x:raise ValueError(msg)
+--- /dev/null
++++ b/tools/preclose.py
+@@ -0,0 +1,62 @@
++"""Read-only evidence gate for the explicit close action. Never launches teardown."""
++from pathlib import Path
++import hashlib,sys,os,subprocess,tempfile,json,time
++import filter_21
++ROOT=Path(__file__).resolve().parents[1]
++def sha(path):
++    if path.resolve()!=path:raise ValueError("linked journal or receipt")
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++def journal():
++    path=ROOT/'continuation/logs/attempts.jsonl'
++    return sha(path) if path.exists() else 'absent'
++def proof(lane):
++    if lane not in ('kindnet','p2'):raise ValueError('bad lane')
++    return ROOT/'tmp'/('preclose-'+lane+'.json')
++def rerun(lane):
++    before=journal()
++    proto=filter_21.load(ROOT/'protocol.yaml')
++    with tempfile.TemporaryDirectory(dir=ROOT/'tmp')as temp:
++        path=Path(temp)/'report.json'
++        with path.open('xb') as f:
++            p=subprocess.run([sys.executable,'-B',str(ROOT/'tools/complete.py')],stdout=f,cwd=ROOT)
++        if p.returncode not in (0,2):raise ValueError("private replay failed")
++        result=filter_21.evaluate(proto,json.loads(path.read_bytes(),object_pairs_hook=filter_21.unique_pairs),lane)
++        if not result["couverture_voie_suffisante"] or before=='absent':raise ValueError("partial coverage or missing journal")
++        if lane=='p2' and (p.returncode!=0 or not result["couverture_globale_complete"]):raise ValueError('partial overall coverage')
++        if before!=journal():raise ValueError('journal changed during replay')
++        return dict(journal=before,protocol=filter_21.pin(),lane=lane,report=sha(path))
++def require_fresh(lane):
++    file=proof(lane)
++    if file.resolve()!=file:raise ValueError('unexpected link')
++    d=json.loads(file.read_bytes())
++    if (d["journal"]!=journal() or d["journal"]=='absent' or d["lane"]!=lane or
++        d["protocol"]!=filter_21.pin() or not 0<=time.monotonic()-d["monotonic"]<=3600 or
++        d["boot"]!=sha(Path('/proc/sys/kernel/random/boot_id'))):
++        raise ValueError("stale coverage certificate")
++def verify_kindnet_closed():
++    receipt=ROOT/'continuation/inventory/cleanup.json'
++    if receipt.resolve()!=receipt:raise ValueError("linked cleanup")
++    d=json.loads(receipt.read_bytes())
++    if not (d["kind_removed"] is True and d["control_uid_match"] is True and not d["credential_file_remaining"]
++            and not d["volumes_remaining"] and not d["campaign_namespaces"] and not d["remaining_assessments"]):
++        raise ValueError("kindnet closure not proved")
++    backup=ROOT/'backup-kindnet'
++    if backup.resolve()!=backup:raise ValueError("linked backup")
++    if not (backup/'SHA256SUMS').is_file():raise ValueError("backup absent")
++    subprocess.run(['sha256sum','--quiet','-c','SHA256SUMS'],check=True,cwd=backup)
++    rerun('kindnet')
++    if subprocess.check_output(['docker','ps','-aq','--filter','label=io.x-k8s.kind.cluster=trg-suite-3b4e2d1']).strip():
++        raise ValueError("kindnet containers remain")
++def main():
++    if sys.argv[1:]==['before-p2']:
++        verify_kindnet_closed()
++        return
++    lane=sys.argv[1]
++    d=rerun(lane)
++    d.update(monotonic=time.monotonic(),boot=sha(Path('/proc/sys/kernel/random/boot_id')))
++    with tempfile.NamedTemporaryFile(mode='w',dir=ROOT/'tmp',delete=False)as f:
++        json.dump(d,f)
++        f.flush();os.fsync(f.fileno())
++    os.replace(f.name,proof(lane))
++    require_fresh(lane)
++if __name__=='__main__':main()
+--- a/tools/resume.sh
++++ b/tools/resume.sh
+@@ -12,6 +12,12 @@
+  *) exit 64;;
+ esac
+ test "$#" -eq 2
++parent="$HOME/trg-azure/$(basename "$R")"
++test "$parent" != "$R" && test -d "$parent/continuation/tmp"
++exec 7<"$parent/continuation/tmp/session.lock"
++flock -n 7
++exec 6<"$parent/continuation/tmp/lock"
++flock -n 6
+ exec 8>>tmp/session.lock
+ flock -n 8
+ run(){ python3 -B -m src.runner "$@"; }
+@@ -22,6 +28,13 @@
+  review) run verify;;
+  collect)
+     test ! -e "$other"
++    test ! -e "$parent/continuation/logs/attempts.jsonl"
++    test ! -e "$parent/continuation/tmp/kind.conf"
++    test ! -e "$parent/continuation/tmp/kind-p2.conf"
++    test ! -e "$parent/continuation/inventory/cluster-id.json"
++    test ! -e "$parent/continuation/inventory/cluster-id-p2.json"
++    if test ! -e "$f"; then python3 -B -m tools.create --check; fi
++    if test "$1" = p2; then python3 -B "$R/tools/preclose.py" before-p2; fi
+     test ! -e tmp/PAUSE
+     started=$(date -u +%s)
+     receipt="logs/session-$TRG_LANE-$started.jsonl"
+@@ -42,6 +55,7 @@
+     run verify;;
+  close)
+     run verify
++    python3 -B "$R/tools/preclose.py" "$1"
+     if test ! -e "$R/backup-$1"; then python3 -B "$R/tools/backup.py"; fi
+     (cd "$R/backup-$1" && sha256sum --quiet -c SHA256SUMS)
+     python3 -B tools/teardown.py --delete-owned;;
