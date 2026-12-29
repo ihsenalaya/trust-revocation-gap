@@ -1,0 +1,30 @@
+# Coût et arrêt des ressources
+
+Les plafonds de campagne sont **75 USD, 72 h de calcul cumulé et 7 jours**, avec conservation privée de 30 jours. L’ancienne valeur de 30 EUR sert de point de revue. Les deux budgets ne s'additionnent pas. N'ajouter aucune heure à la fenêtre au motif qu’une tâche a échoué. Les coûts de rétention subsistent au-delà de la dernière mesure. Une suppression requiert une décision séparée.
+
+## Point de contrôle de consommation
+
+L'[inventaire ARM](evidence/survey.json) du 29 décembre 2026 à 23 h 39 min 10 s UTC contient uniquement les ressources du groupe autorisé. Les jobs ACI de préparation sont terminés, avec sept codes 0 et deux codes 3. Le dixième a été stoppé par la [garde de test](evidence/stop-test.json). Aucun AKS ni VM auxiliaire et aucun disque CSI de campagne. Douze workflows désactivés. Le groupe de calcul refusé par Azure n’a pas été créé.
+
+| Ressource | Base de calcul à cette borne | Estimation partielle en USD |
+|---|---|---:|
+| ACI | 466 s en préparation, 1 192 s avec délai de confirmation inclus pour la perte de progression | 0,0264 |
+| ACR Tasks | 12 tâches, 1 605 s à 2 vCPU y compris 4 échecs | 0,3210 |
+| ACR Basic | Depuis 22 h 54 min 29 s, prorata du tarif journalier | 0,0052 |
+
+Les durées sont issues du plan de contrôle. Les téléchargements initiaux ACI, transactions du stockage, actions Logic Apps, paiements minimaux, taxes et effets du contrat ne sont pas inclus. À la dernière demande de coût enregistré, aucune ligne n'était disponible. Un [budget Azure](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets) ne fournit pas un arrêt synchrone. Les estimations partielles du [calculateur](metering/README.md) ne peuvent produire aucune autorisation de dépense.
+
+## Devis et dépenses résiduelles
+
+Les tarifs de travail du 29 décembre 2026 viennent de l'[API publique de prix Azure](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices). Les quotas et restrictions sont propres à l’abonnement. West Europe est refusée par politique. Le choix reste France Central. Le D4as_v7 à 0,213 USD/h par nœud est moins cher que le D4s_v6 à 0,235 et le F4as_v6 à 0,321. Le F4s_v2 à 0,202 n'était pas éligible. Le couple retenu coûterait 0,426 USD/h, environ 0,3884 EUR/h au tarif régional EUR. Au maximum théorique des 72 h, 30,672 USD de nœuds, avant déduction du calcul préparatoire. Le plafond de durée est global.
+
+Deux disques système de 64 Gio au tarif indicatif P6 de 12,3499 USD chacun par mois, un tampon Standard SSD E10 de 128 Gio à 10,56 ou E15 de 256 Gio à 21,12 et le registre à 0,1666 par jour nécessitent une provision même à l'arrêt. Deux copies de 50 Go à 0,0192 par Go sur 30 jours ajoutent 1,92 USD. L’IP de sortie, le répartiteur, DNS, métriques, transactions et transferts doivent être recalculés avant chaque tranche. Ces montants ne sont pas engagés pour les ressources absentes. Aucune durée de survie des preuves n’implique une suppression automatique.
+
+## Contrôle externe
+
+Un seul test d'inactivité a été effectué, sur ACI. Les [groupes terminés](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-stop-start) peuvent demeurer visibles. Le [quota ACI](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-resource-and-quota-limits) est propre à l'abonnement. L'API a encore répondu 10 StandardCores sur 10 après arrêt. Aucun groupe supprimé. La garde AKS est désarmée tant qu'il n'y a pas de cible. Avant le premier allumage, armer le contrôleur, vérifier le bail, l’échéance absolue et les permissions, puis tester la perte de progression. Confirmer Stopped par l’API du cluster et attendre 30 minutes avant reprise conformément aux [recommandations AKS](https://learn.microsoft.com/en-us/azure/aks/start-stop-cluster). Une VM auxiliaire devrait être [désallouée](https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing). Aucun arrêt direct de VMSS n'est prévu.
+## Dernière vérification
+
+La [tâche de vérification ddd](evidence/verification-acr.json) retrouve 0,352558 USD pour le sous-total au premier point de contrôle. Les 3 263 secondes de préparation comptent les tâches simultanées séparément. La tâche ddd a ensuite consommé 102 s sur deux vCPU, soit 0,0204 USD supplémentaires. Avec le registre jusqu’au [relevé de 23 h 42 min 05 s UTC](evidence/power.json), le sous-total indicatif atteint environ **0,3733 USD**, hors coûts annexes. Ce dernier relevé montre les treize tâches ACR terminées et confirme l'absence de calcul actif dans le groupe. L'état des dix groupes ACI est inchangé. Le plafond de 75 USD ne correspond donc pas à un solde certifié de 74,63 USD.
+
+Les travaux y compris ceux en échec représentent environ 3 365 s cumulées. Le devis nominal de 61,55 h précède l’ajout des 34 positions Kyverno. La projection à 73,86 h avec 20 % de marge dépasse déjà les 72 h autorisées. Les mesures de calibration doivent guider l’admission de chaque lot. Aucun raccourcissement d’une fenêtre de mesure ni abandon d’un contrôle pour forcer le calendrier.
