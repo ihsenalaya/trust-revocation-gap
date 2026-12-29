@@ -1,0 +1,419 @@
+--- 2.4/continuation/src/lab.py
++++ 2.5/continuation/src/lab.py
+@@ -35,7 +35,7 @@
+         f.write(json.dumps(event,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n')
+         f.flush();os.fsync(f.fileno())
+ def log(tag,**kw):
+-    d=dict(tag=tag,version="2.4-kind",phase=ROOT.parent.parent.name,campaign=C,host=socket.gethostname(),event=uuid.uuid4().hex,**stamp(),**kw)
++    d=dict(tag=tag,version="2.5-kind",phase=ROOT.parent.parent.name,campaign=C,host=socket.gethostname(),event=uuid.uuid4().hex,**stamp(),**kw)
+     write(J,d)
+     print(tag,d['utc'],kw.get('attempt',''),kw.get('status',''),flush=True)
+ def cmd(args,data=None,timeout=22,allow=()):
+@@ -250,21 +250,30 @@
+     ok(f.resolve()==f and raw.startswith(prefix22()) and len(raw)==895315 and
+        raw.endswith(b"\n") and hashlib.sha256(raw).hexdigest()==J23,"2.3 prefix drift")
+     return raw
++P24=Path.home()/"trg-azure"/"phase24-20261229t1448z-4690c29"/"private"/"acquisition"/C
++SHA24="2fd05c481bd178bfac200991c5d4d2dbd5d70f70d259ca8aeefeea6895600f87"
++J24="be621b10357f3901bd963425cfa86f8230da7503e2187687dcc33fb257211226"
++def prefix24():
++    f=P24/"continuation/logs/attempts.jsonl"
++    raw=f.read_bytes()
++    ok(f.resolve()==f and raw.startswith(prefix23()) and len(raw)==897866 and
++       raw.endswith(b"\n") and hashlib.sha256(raw).hexdigest()==J24,"2.4 prefix drift")
++    return raw
+ def phase_rows(raw):
+     assert_journal(raw)
+-    return list(map(json.loads,raw[len(prefix23()):].splitlines()))
++    return list(map(json.loads,raw[len(prefix24()):].splitlines()))
+ def assert_journal(raw):
+     prior=prefix()
+-    sealed=prefix23()
++    sealed=prefix24()
+     ok(raw.startswith(sealed) and raw.endswith(b"\n"),"journal does not extend sealed 2.2")
+     now=hashlib.sha256((ROOT/"protocol.yaml").read_bytes()).hexdigest()
+     owned={}
+-    for part,pin in ((prior,PRIOR_SHA),(prefix22()[len(prior):],SHA22),(sealed[len(prefix22()):],SHA23),(raw[len(sealed):],now)):
++    for part,pin in ((prior,PRIOR_SHA),(prefix22()[len(prior):],SHA22),(prefix23()[len(prefix22()):],SHA23),(sealed[len(prefix23()):],SHA24),(raw[len(sealed):],now)):
+         for line in part.splitlines():
+             row=json.loads(line)
+             ok(row["campaign"]==C,"journal campaign")
+             if pin==now:
+-                ok(row.get("version")=="2.4-kind" and row.get("phase")==ROOT.parent.parent.name,"foreign phase")
++                ok(row.get("version")=="2.5-kind" and row.get("phase")==ROOT.parent.parent.name,"foreign phase")
+                 if row["tag"]=="clean":
+                     ok(row["uid"] in owned and owned.pop(row["uid"])==row["namespace"],"wrong cleanup")
+                 else:
+@@ -278,6 +287,7 @@
+     if row["attempt"] in seen:return PRIOR_SHA
+     if row["attempt"] in json.loads((ROOT.parent/"plans/lineage-2.2.json").read_bytes())["attempts"]:return SHA22
+     if any(x.get("attempt")==row["attempt"] for x in map(json.loads,prefix23().splitlines())):return SHA23
++    if any(x.get("attempt")==row["attempt"] for x in map(json.loads,prefix24().splitlines())):return SHA24
+     return hashlib.sha256((ROOT/"protocol.yaml").read_bytes()).hexdigest()
+ def verify_inputs():
+     protocol=ROOT/'protocol.yaml'
+@@ -285,10 +295,25 @@
+     ok((ROOT.parent/"protocol.yaml").read_bytes()==protocol.read_bytes(),"root protocol drift")
+     ok((ROOT.parent.parent/"pin.sha256").read_text().strip()==hashlib.sha256(protocol.read_bytes()).hexdigest(),"external protocol drift")
+     current=json.loads(protocol.read_text())
++    child=current
++    previous24=(P24/"protocol.yaml").read_bytes()
++    ok(previous24==(P24/"continuation/protocol.yaml").read_bytes()==(ROOT.parent/"plans/protocol-2.4.yaml").read_bytes()
++       and hashlib.sha256(previous24).hexdigest()==SHA24==child['previous_protocol_sha256']==child['amendment']['previous_sha256']
++       and child['version']=='2.5-kind' and child['amendment']['phase']==ROOT.parent.parent.name in ('instrument','acquisition')
++       and child['amendment']==json.loads((ROOT.parent/'plans/amendment-2.5.json').read_bytes())
++       and child['parent_journal_sha256']==J24 and child['parent_journal_bytes']==len(prefix24()),'wrong 2.5 ancestry')
++    current=json.loads(previous24)
++    ok(all(child[k]==v for k,v in current.items() if k not in ('inputs','support','version','amendment','frozen_utc','parent_journal_sha256','parent_journal_bytes','previous_protocol_sha256'))
++       and child["amendment"]["environment"]==current["amendment"]["environment"]
++       and set(current["support"])<=set(child["support"]) and set(current["inputs"])<=set(child["inputs"]),"phase drift")
++    for group,where in [('inputs',P24/'continuation'),('support',P24)]:
++        for name,h in current[group].items():
++            f=source_path(name) if group=='inputs' and name in INHERITED else where/name
++            ok(f.resolve()==f and hashlib.sha256(f.read_bytes()).hexdigest()==h,'2.4 input drift '+name)
+     previous23=(D6/"protocol.yaml").read_bytes()
+     ok(previous23==(D6/"continuation/protocol.yaml").read_bytes()==(ROOT.parent/"plans/protocol-2.3.yaml").read_bytes()
+        and hashlib.sha256(previous23).hexdigest()==SHA23==current['previous_protocol_sha256']==current['amendment']['previous_sha256']
+-       and current['version']=='2.4-kind' and current['amendment']['phase']==ROOT.parent.parent.name in ('instrument','acquisition')
++       and current['version']=='2.4-kind' and current['amendment']['phase']=='acquisition'
+        and current['amendment']==json.loads((ROOT.parent/'plans/amendment-2.4.json').read_bytes())
+        and current['parent_journal_sha256']==J23 and current['parent_journal_bytes']==len(prefix23()),'wrong 2.4 ancestry')
+     frozen=json.loads(previous23)
+@@ -330,7 +355,7 @@
+     ok(frozen["amendment"]==json.loads((ROOT.parent/"plans/amendment-2.3.json").read_bytes()),"amendment drift")
+     ok((ROOT.parent/"runtime/deps").resolve()==ARCHIVE/"runtime/deps","runtime origin")
+     ok(frozen["parent_amendment"]==prior["amendment"],"reference conditions drift")
+-    frozen=current
++    frozen=child
+     for name in frozen["support"]:
+         src=ROOT.parent/name
+         ok(src.resolve()==src and hashlib.sha256(src.read_bytes()).hexdigest()==frozen["support"][name],"support drift "+name)
+--- 2.4/continuation/src/p2_replay.py
++++ 2.5/continuation/src/p2_replay.py
+@@ -263,7 +263,7 @@
+     require(all(a["status"]=="OK" and a["campaign"]==CAMPAIGN and a["attempt"]==meta["attempt"]
+                 and a["route"] in ("revoke","get") and
+                 a["subject"]==expected_ref for a in journal), "unknown source read")
+-    require(meta["version"]=="2.4-kind" and meta["phase"]==ROOT.parent.parent.name,"wrong phase")
++    require(meta["version"]=="2.5-kind" and meta["phase"]==ROOT.parent.parent.name,"wrong phase")
+     arm = meta["trial"]["arm"]
+     issued = records(path/"source/evidence_log.jsonl")
+     require(len(issued)==1+int(arm=="quarantine") and all(p5_source.source.verify_statement(r)
+@@ -298,7 +298,7 @@
+     require(path==path.resolve() and path.parent in (ROOT/"raw",ROOT/"pilots"), "wrong source")
+     data = json.loads((path/"p2.json").read_bytes())
+     meta,t0 = data["meta"],data["t0"]
+-    require(meta["version"]=="2.4-kind" and meta["phase"]==ROOT.parent.parent.name,"wrong phase")
++    require(meta["version"]=="2.5-kind" and meta["phase"]==ROOT.parent.parent.name,"wrong phase")
+     arm = meta["trial"]["arm"]
+     ns = meta["namespace"]
+     require(meta["attempt"]==path.name and meta["pilot"]==(path.parent.name=="pilots") and
+@@ -309,6 +309,11 @@
+     rows = [r for role_name in ROLES for r in records(path/(role_name+".jsonl"))]
+     offsets = clocks(rows,meta)
+     problems = []
++    from . import watch25
++    try:
++        require(watch25.prove(path,data)==data["watch_proof"],"durable watch mismatch")
++    except (TypeError,KeyError,ValueError,AttributeError,IndexError,OSError) as exc:
++        problems.append("watch_integrity:"+type(exc).__name__)
+     active = None
+     policy = removal = signed = None
+     timeline = []
+@@ -430,7 +435,7 @@
+     _, pending = runner.validate(journal)
+     require([r["attempt"] for r in pending] == ([] if current_attempt is None
+             else [current_attempt]), "unexpected pending attempt")
+-    require(frozen["version"]=="2.4-kind" and frozen["amendment"]["phase"]==ROOT.parent.parent.name,"wrong subphase")
++    require(frozen["version"]=="2.5-kind" and frozen["amendment"]["phase"]==ROOT.parent.parent.name,"wrong subphase")
+     if ROOT.parent.parent.name=="instrument":
+         require(stage=="pilot" and slot["trial"]==1,"only the designated control")
+     else:
+--- 2.4/continuation/src/p2_live.py
++++ 2.5/continuation/src/p2_live.py
+@@ -10,6 +10,8 @@
+ from . import lab, p2, p2_evidence as ev, p2_replay as offline, p5_source
+ from .p2 import NS, require
+ 
++from . import watch25
++from .watch25 import WatchStop
+ now = time.time_ns
+ ROOT = offline.ROOT
+ 
+@@ -41,8 +43,15 @@
+ def resource_watch(directory, key, ns, version, stop):
+     """Restart from the last seen resourceVersion only after a normal timeout."""
+     target = directory/("watch-"+key+".jsonl")
+-    while not stop.is_set():
+-        part = dict(rv=version,start_ns=now(),events=[],rc=1)
++    require(not target.exists(),"watch already exists")
++    seq = 0
++    while True:
++        # Observe one normal interval starting after stop_ns, even if stop
++        # arrived while persisting the previous segment. Never retry errors.
++        final_segment = stop.is_set()
++        part = dict(rv=version,start_ns=now(),events=[],rc=1,seq=seq,final=final_segment,
++                    signal_ns=stop.signal if final_segment else None)
++        tick=time.monotonic_ns()
+         conn = http.client.HTTPConnection("127.0.0.1",18770,timeout=8)
+         try:
+             query = urllib.parse.urlencode(dict(watch="true",resourceVersion=version,
+@@ -51,18 +60,24 @@
+             with conn.getresponse() as response:
+                 require(response.status==200,"watch rejected")
+                 for line in response:
++                    require(line.endswith(b"\n"),"truncated stream")
+                     event = json.loads(line)
+                     part["events"].append(event)
+                     require(event["type"]!="ERROR","watch interrupted")
+                     version = event["object"]["metadata"]["resourceVersion"]
++                    require(type(version) is str and version,"empty version")
++            elapsed=time.monotonic_ns()-tick
++            require(4*NS<=elapsed<=12*NS,"abnormal watch duration")
+             part["rc"] = 0
+         except Exception as exc:
+             part["error"] = type(exc).__name__
+         finally:
+             conn.close()
+             part["end_ns"] = now()
++            part["duration_ns"] = time.monotonic_ns()-tick
+             lab.write(target,part)
+-        if part["rc"]:
++            seq+=1
++        if part["rc"] or final_segment:
+             return
+ 
+ 
+@@ -283,7 +298,7 @@
+         ceps=get(api_paths(ns)["ceps"])
+     data = dict(meta=meta,empty=empty,before=before,deletion=None,cep_before=ceps)
+     lab.write(directory/"checkpoints.jsonl",dict(stage="initial",data=data))
+-    stop = threading.Event()
++    stop = WatchStop()
+     with concurrent.futures.ThreadPoolExecutor(max_workers=9) as pool:
+         jobs = [pool.submit(resource_watch,directory,k,ns,(empty if k in ("cnp","ccnp","policies") else before)[k]["metadata"]["resourceVersion"],stop)
+                 for k in offline.WATCH]
+@@ -309,20 +324,25 @@
+                     wait_elapsed(deletion["end_ns"],15*NS)
+                     data["final"] = snapshot(ns)
+             data["cep_final"]=get(api_paths(ns)["ceps"])
+-            data["stop_ns"] = now()
+         finally:
+             stop.set()
++            data["stop_ns"]=stop.boundary
++            data["signal_ns"]=stop.signal
++            lab.write(directory/"checkpoints.jsonl",dict(stage="stop",stop_ns=stop.boundary,signal_ns=stop.signal))
+             for role,rows in logs(ns,initial["identities"]).items():
+                 with (directory/(role+".jsonl")).open("x") as f:
+                     for row in rows:
+                         f.write(json.dumps(row,separators=(",",":"))+"\n")
+                     f.flush()
+                     os.fsync(f.fileno())
+-        for job in jobs:
+-            job.result()
++        data["watch_join_ns"]=watch25.finish(jobs,stop)
++    watch25.durable_directory(directory)
++    data["watch_proof"]=watch25.prove(directory,data)
++    lab.write(directory/"checkpoints.jsonl",dict(stage="joined",join=data["watch_join_ns"],watch=data["watch_proof"]))
+     data["agent_final"] = agent_on_target()
+     data["operator_end"] = lab.operator_identity()
+     lab.write(directory/"p2.json",data)
++    watch25.durable_directory(directory)
+ 
+ 
+ def run(*,trial,campaign,attempt,namespace,kubeconfig,context,pilot):
+@@ -338,7 +358,7 @@
+     scope = "pilots" if pilot else "raw"
+     directory = ROOT/scope/p5_source.checked_id(attempt)
+     require(directory==directory.resolve(), "linked path")
+-    meta = dict(version="2.4-kind",phase=ROOT.parent.parent.name,trial=trial,campaign=campaign,attempt=attempt,namespace=namespace,pilot=pilot,
++    meta = dict(version="2.5-kind",phase=ROOT.parent.parent.name,trial=trial,campaign=campaign,attempt=attempt,namespace=namespace,pilot=pilot,
+         operator=lab.operator_identity(),clock_id=p2.clock_id(),epoch=p5_source.stamp())
+     offline.prepare(meta)
+     directory.mkdir(mode=0o700,exist_ok=False)
+--- 2.4/continuation/src/watch25.py
++++ 2.5/continuation/src/watch25.py
+@@ -0,0 +1,66 @@
++"""Final Kubernetes watch segment and durable eight-stream evidence. Times in ns."""
++import hashlib,json,os,threading,time
++from concurrent.futures import wait
++KEYS=('policies','cnp','ccnp','pods','deployments','replicasets','ata','ceps')
++NS=10**9
++def need(test,why):
++    if not test:raise ValueError(why)
++class WatchStop(threading.Event):
++    def set(self):
++        need(not self.is_set(),'duplicate stop')
++        self.boundary=time.time_ns()
++        self.signal=time.time_ns()
++        self.monotonic=time.monotonic_ns()
++        super().set()
++def verify_segments(parts,version,boundary,signal):
++    need(parts and type(boundary)is int and type(signal)is int and 0<boundary<=signal,'invalid boundary')
++    need(isinstance(version,str) and version,'missing initial opaque version')
++    seen=set()
++    through=0
++    for i,r in enumerate(parts):
++        last=i==len(parts)-1
++        a,b=r['start_ns'],r['end_ns']
++        need(r['seq']==i and r['rv']==version and r['rc']==0 and 'error' not in r,'watch gap or error')
++        need(type(a)is int and type(b)is int and through<=a<b and
++             4*NS<=r['duration_ns']<=12*NS and abs(b-a-r['duration_ns'])<=5_000_000,'abnormal watch duration')
++        need(r['final'] is last and r['signal_ns']==(signal if last else None),'final segment missing')
++        if last:need(signal<=a and b>boundary,'insufficient final coverage')
++        need(type(r['events'])is list,'lost event stream')
++        for ev in r['events']:
++            typ=ev['type']
++            need(typ in ('ADDED','DELETED','MODIFIED','BOOKMARK'),'watch error')
++            m=ev['object']['metadata']
++            v=m['resourceVersion']
++            need(isinstance(v,str) and v,'missing opaque version')
++            if typ!='BOOKMARK':
++                key=(m['uid'],v)
++                need(key not in seen and m['uid'],'duplicate event')
++                seen.add(key)
++            version=v
++        through=b
++    return dict(segments=len(parts),events=len(seen),margin_ns=through-boundary,last_start_ns=a-signal)
++def finish(jobs,stop):
++    remaining=30-(time.monotonic_ns()-stop.monotonic)/NS
++    need(remaining>0 and not wait(jobs,timeout=remaining).not_done,'worker deadline')
++    for job in jobs:job.result()
++    return time.time_ns()
++def prove(path,data):
++    signal=data['signal_ns']
++    joined=data['watch_join_ns']
++    need(signal<=joined<=signal+30*NS,'watch join deadline')
++    result={}
++    for k in KEYS:
++        first=data['cep_before'] if k=='ceps' else data['empty'if k in KEYS[:3] else 'before'][k]
++        f=path/('watch-'+k+'.jsonl')
++        need(f.is_file() and f.resolve()==f,'missing watch')
++        raw=f.read_bytes()
++        need(raw.endswith(b'\n'),'truncated watch')
++        parts=list(map(json.loads,raw.splitlines()))
++        r=verify_segments(parts,first['metadata']['resourceVersion'],data['stop_ns'],signal)
++        need(parts[-1]['end_ns']<=joined,'unjoined watch')
++        result[k]=dict(r,sha256=hashlib.sha256(raw).hexdigest())
++    return result
++def durable_directory(path):
++    fd=os.open(path,os.O_RDONLY|os.O_DIRECTORY)
++    try:os.fsync(fd)
++    finally:os.close(fd)
+--- 2.4/continuation/src/gate24.py
++++ 2.5/continuation/src/gate24.py
+@@ -14,7 +14,7 @@
+     require(d['instrument']==sha(base/lab.C/'protocol.yaml') and
+             d['journal']==sha(base/lab.C/'continuation/logs/attempts.jsonl') and d['qualified'] is True
+             and d['observed']=='POLICY_BLOCK_OBSERVED' and d['recovery'] is True
+-            and d['negative_checks']>=10 and d['public_match'] is True and d['verdicts']==5,
++            and d['negative_checks']>=10 and d['public_match'] is True and d['verdicts']==5 and d['eight_watches']==8 and d['active_verified'] is True,
+             'instrumental control not qualified')
+ def admitted():
+     from . import lab
+--- 2.4/tools/session25.sh
++++ 2.5/tools/session25.sh
+@@ -0,0 +1,77 @@
++#!/bin/bash
++set -euo pipefail
++umask 077
++export PATH="$HOME/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/bin:/usr/local/bin:$PATH"
++Q=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
++C=trg-kind-20261228t1329z-3b4e2d1
++test "$(basename "$Q")" = "$C"
++parent="$HOME/trg-azure/$C"
++base="$HOME/trg-azure/reprise-20261228t1721z-5862ed5"
++prior="$base/v2.1/$C"
++old="$HOME/trg-azure/docker-20261229t1145z-3989f96/v2.3/$C"
++past="$HOME/trg-azure/reprise-p2-20261229t1311z-2f23927/prive/backup-partial"
++phase=$(basename "$(dirname "$Q")")
++case "$phase" in instrument|acquisition) ;; *) exit 64;; esac
++cd "$Q/continuation"
++export PYTHONPATH="$Q/runtime/deps" PYTHONDONTWRITEBYTECODE=1 TMPDIR="$Q/tmp" TRG_LANE=p2
++exec 7<"$parent/continuation/tmp/session.lock";flock -n 7
++exec 6<"$parent/continuation/tmp/lock";flock -n 6
++exec 5<"$prior/continuation/tmp/session.lock";flock -n 5
++exec 4<"$prior/continuation/tmp/lock";flock -n 4
++exec 10<"$base/v2.2/$C/continuation/tmp/session.lock";flock -n 10
++exec 11<"$base/v2.2/$C/continuation/tmp/lock";flock -n 11
++exec 12<"$old/continuation/tmp/session.lock";flock -n 12
++exec 9<"$old/continuation/tmp/lock";flock -n 9
++hist="$HOME/trg-azure/phase24-20261229t1448z-4690c29/private"
++exec 15<"$hist/instrument/$C/continuation/tmp/session.lock";flock -n 15
++exec 16<"$hist/instrument/$C/continuation/tmp/lock";flock -n 16
++exec 17<"$hist/acquisition/$C/continuation/tmp/session.lock";flock -n 17
++exec 18<"$hist/acquisition/$C/continuation/tmp/lock";flock -n 18
++if test "$phase" = acquisition;then
++ exec 19<"$Q/../../instrument/$C/continuation/tmp/session.lock";flock -n 19
++ exec 20<"$Q/../../instrument/$C/continuation/tmp/lock";flock -n 20
++fi
++exec 8<tmp/session.lock;flock -n 8
++run(){ python3 -B -m src.runner "$@"; }
++python3 -B -c 'from src import lab; lab.verify_inputs()'
++case "$1" in
++verify) run verify; exit;;
++collect) ;;
++*) exit 64;;
++esac
++test ! -e tmp/kind.conf
++test ! -e "$parent/continuation/logs/attempts.jsonl"
++test ! -e "$parent/continuation/tmp/kind.conf"
++test ! -e "$parent/continuation/tmp/kind-p2.conf"
++test ! -e "$parent/continuation/inventory/cluster-id.json"
++test ! -e "$parent/continuation/inventory/cluster-id-p2.json"
++test -s inventory/cluster-id-p2.json;test ! -e inventory/cleanup-p2.json;test -s tmp/kind-p2.conf;test ! -e tmp/PAUSE
++test "$(sha256sum "$past/SHA256SUMS"|cut -d' ' -f1)" = 685666510368e3b1ea51f546199d1ee16d57753835847916c2e8892cd6af99e1
++(cd "$past"; sha256sum --quiet -c SHA256SUMS)
++cmp "$past/logs/attempts.jsonl" "$old/continuation/logs/attempts.jsonl"
++for pp in "instrument/points/45c93e391df1388ebe9606986d1d3484d11f109fa6a5048794d6c9aba823e635" "acquisition/points/be621b10357f3901bd963425cfa86f8230da7503e2187687dcc33fb257211226";do
++ (cd "$hist/$pp";sha256sum --quiet -c SHA256SUMS; cmp logs/attempts.jsonl "$hist/${pp%%/*}/$C/continuation/logs/attempts.jsonl")
++done
++start=$(date -u +%s)
++receipt=logs/session-p2-$start.jsonl
++test ! -e "$receipt"
++printf '{"phase":"%s","start":%s}\n' "$phase" "$start" >>"$receipt"
++trap 'rc=$?; printf "{\"exit\":%s,\"end\":%s}\n" "$rc" "$(date -u +%s)" >> "$receipt"; sync -f "$receipt"' EXIT
++echo "$phase before-p2 $(date -u +%FT%TZ)"
++(cd "$old"; python3 -B tools/preclose.py before-p2)
++python3 -B -m tools.create --check-owned
++export TRG_SESSION_BYTES=$(stat -c %s logs/attempts.jsonl)
++export TRG_CLOCK_RECEIPT="$Q/tmp/clock-$start.json"
++(set -C; : >"$TRG_CLOCK_RECEIPT")
++echo "$phase admission $(date -u +%FT%TZ)"
++python3 -B -m tools.admission24
++python3 -B -m tools.create --check-owned
++run dry
++if test "$phase" = instrument;then
++ run pilot p2-plan-01
++else
++ run pilot
++ python3 -B -m tools.tranches24 "$start"
++fi
++run verify
++
+--- 2.4/tools/preclose24.py
++++ 2.5/tools/preclose24.py
+@@ -1,4 +1,4 @@
+-"""Read-only enforcement for the dedicated 2.4 acquisition. Only guards native teardown."""
++"""Read-only enforcement for the dedicated 2.5 acquisition. Only guards native teardown."""
+ import hashlib,json,time,sys,subprocess
+ from pathlib import Path
+ C=Path(__file__).resolve().parents[1]
+@@ -18,7 +18,7 @@
+     lab.ok(digest(lab.J)==cert['journal'] and cert['protocol']==digest(C/'protocol.yaml') and
+        cert['boot']==digest(Path('/proc/sys/kernel/random/boot_id')) and 0<=time.monotonic()-cert['monotonic']<=3600
+        and cert['matches']==42 and cert['public_replay'] and cert['global']==420 and cert['controls']==39
+-       and cert['qualifications']==16 and cert['prior']==lab.J23,'no fresh coverage')
++       and cert['qualifications']==16 and cert['prior']==lab.J24,'no fresh coverage')
+     reg=runner.journal()
+     done,pending=runner.validate(reg)
+     target=[('pilot',p['p2'][i]['id']) for i in [0,3]]+[('main',t['id']) for t in p['p2']]
+@@ -26,7 +26,7 @@
+     for i,rec in enumerate(done.values()):
+         row=runner.replay(rec)
+         lab.ok(rec['protocol']==cert['protocol'] and row['phase']=='acquisition'
+-          and row['version']=='2.4-kind' and row['status'] in runner.TERMINAL,'invalid evidence')
++          and row['version']=='2.5-kind' and row['status'] in runner.TERMINAL,'invalid evidence')
+         if i<2:lab.ok(row['status']=='ok' and row['p2']==('POLICY_BLOCK_OBSERVED','CONTROL_OK')[i],'pilots')
+         lab.ok(len([x for x in reg if x['tag']=='replayed' and x['attempt']==rec['attempt']])==1,'replay receipt')
+     save=C/'backup-p2'

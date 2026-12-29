@@ -1,0 +1,22 @@
+--- phase/acquisition/tools/session25.sh
++++ analyse/session-reprise.sh
+@@ -2,7 +2,10 @@
+ set -euo pipefail
+ umask 077
+ export PATH="$HOME/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/bin:/usr/local/bin:$PATH"
+-Q=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
++H=$(cd -- "$(dirname -- "$0")" && pwd -P)
++Q=$(cd "$H/../../private/acquisition/trg-kind-20261228t1329z-3b4e2d1" && pwd -P)
++test "$1" = collect
++test "$(sha256sum "$Q/tools/session25.sh"|cut -d' ' -f1)" = 5d43c11b281a6076080d7fbe628bfc83b6b9c970c265a5d3d0f18f07b4210040
+ C=trg-kind-20261228t1329z-3b4e2d1
+ test "$(basename "$Q")" = "$C"
+ parent="$HOME/trg-azure/$C"
+@@ -71,6 +74,7 @@
+  run pilot p2-plan-01
+ else
+  run pilot
++ python3 -B "$H/resume27.py" "$start"
+  python3 -B -m tools.tranches24 "$start"
+ fi
+ run verify
