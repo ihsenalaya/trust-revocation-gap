@@ -1,0 +1,92 @@
+{
+  "scope": "azure-software-only",
+  "aci_image": "mcr.microsoft.com/azurelinux/base/python@sha256:8c6133f05d3247d5a6ae893737dc5a442c56c8315d5e6bdc2a05882696ef7545",
+  "jobs": [
+    {
+      "job": "aci-trg31-preflight-01",
+      "start_utc": "2026-12-29T22:51:29Z",
+      "end_utc": "2026-12-29T22:51:40Z",
+      "exit": 3,
+      "source": "dadf2de576e8656072b1f722be95705d31b22203a18fcb9fc2e8f952731748a6",
+      "status": "Terminated",
+      "restartPolicy": "Never"
+    },
+    {
+      "job": "aci-trg31-preflight-02",
+      "start_utc": "2026-12-29T22:54:38Z",
+      "end_utc": "2026-12-29T22:54:47Z",
+      "exit": 0,
+      "source": "cb013b2c64569b2ad843a81cb583953c9c04db71b44b0a21180b33a95c767ba2",
+      "status": "Terminated",
+      "restartPolicy": "Never"
+    },
+    {
+      "job": "aci-trg31-tf-01",
+      "start_utc": "2026-12-29T23:02:17Z",
+      "end_utc": "2026-12-29T23:03:01Z",
+      "exit": 0,
+      "source": "d01d498a4032f78ddd79a3c3ab20a2e71e2bf1a1b81e89e0bde04973528cf017",
+      "status": "Terminated",
+      "restartPolicy": "Never"
+    },
+    {
+      "job": "aci-trg31-admission-01",
+      "start_utc": "2026-12-29T23:03:20Z",
+      "end_utc": "2026-12-29T23:03:40Z",
+      "exit": 0,
+      "source": "96e62f9fd2aa2db29a41d8df05111720cf66923c91570c66be424ab5b82739",
+      "status": "Terminated",
+      "restartPolicy": "Never"
+    },
+    {
+      "job": "aci-trg31-tf-02",
+      "start_utc": "2026-12-29T23:04:15Z",
+      "end_utc": "2026-12-29T23:05:18Z",
+      "exit": 0,
+      "source": "c05439fd51ed8d3398d2db2ed134f5b48e1b375b34eb9760ee08d910131e4be8",
+      "status": "Terminated",
+      "restartPolicy": "Never"
+    }
+  ],
+  "tf": {
+    "version": "1.14.6",
+    "provider": {
+      "azurerm": "4.70.0",
+      "azapi": "2.5.0"
+    },
+    "foundation": {
+      "first": {
+        "imports": 19,
+        "mutations": 0
+      },
+      "second": {
+        "imports": 0,
+        "mutations": 0
+      }
+    },
+    "cluster": "validate only",
+    "safety": "validate only, prior to workflow change"
+  },
+  "acr": {
+    "run": "dd1",
+    "duration_s": 251,
+    "cpu": 2,
+    "source": "7b9faec03f06b0aa7ffbd95804b547d5dca4ebe6",
+    "tests": 32,
+    "status": "Succeeded",
+    "repository": "trg/multitrust",
+    "digest": "sha256:2ecfc319495a1aaac52c386890f9bba92bbd5497fef15d43609b21f975ed5bd7",
+    "binary": "db0e91ab0b71ecc159fcf153a922eb50cfa4410c6270c5d108ff38b2bc948e5c"
+  },
+  "kyverno": {
+    "receipt_sha256": "b4332c1223f1940cc884f011073fcee8dc608efabca401978f8f9a2555ae4276",
+    "chart": "3.10.0",
+    "app": "1.20.0",
+    "scope": "binding rule offline, namespaceSelector excluded from fixture",
+    "green": 0,
+    "mutable_tag": 1,
+    "blue_as_green": 1,
+    "order_and_render": 13,
+    "flux_tests": 7
+  }
+}

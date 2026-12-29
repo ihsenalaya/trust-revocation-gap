@@ -1,0 +1,267 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "aks": {
+      "type": "String"
+    },
+    "campaign": {
+      "type": "String"
+    },
+    "watchdog": {
+      "type": "String"
+    },
+    "deadline": {
+      "type": "String"
+    }
+  },
+  "triggers": {
+    "FiveMinutes": {
+      "type": "Recurrence",
+      "recurrence": {
+        "frequency": "Minute",
+        "interval": 5
+      },
+      "runtimeConfiguration": {
+        "concurrency": {
+          "runs": 1
+        }
+      }
+    }
+  },
+  "actions": {
+    "ReadTarget": {
+      "type": "Http",
+      "operationOptions": "DisableAsyncPattern",
+      "inputs": {
+        "method": "GET",
+        "uri": "@concat('https://management.azure.com',parameters('aks'),'?api-version=2025-05-01')",
+        "headers": {},
+        "authentication": {
+          "type": "ManagedServiceIdentity",
+          "audience": "https://management.azure.com/"
+        },
+        "retryPolicy": {
+          "type": "fixed",
+          "interval": "PT10S",
+          "count": 2
+        }
+      }
+    },
+    "Validate": {
+      "type": "If",
+      "runAfter": {
+        "ReadTarget": [
+          "Succeeded"
+        ]
+      },
+      "expression": "@and(equals(toLower(body('ReadTarget')?['id']),toLower(parameters('aks'))),equals(body('ReadTarget')?['tags']?['campaign'],parameters('campaign')))",
+      "actions": {
+        "IfNeeded": {
+          "type": "If",
+          "expression": "@not(equals(body('ReadTarget')?['properties']?['powerState']?['code'],'Stopped'))",
+          "actions": {
+            "Guard": {
+              "type": "Scope",
+              "actions": {
+                "ReadLease": {
+                  "type": "Http",
+                  "operationOptions": "DisableAsyncPattern",
+                  "inputs": {
+                    "method": "GET",
+                    "uri": "@parameters('watchdog')",
+                    "headers": {
+                      "x-ms-version": "2023-11-03"
+                    },
+                    "authentication": {
+                      "type": "ManagedServiceIdentity",
+                      "audience": "https://storage.azure.com/"
+                    },
+                    "retryPolicy": {
+                      "type": "fixed",
+                      "interval": "PT10S",
+                      "count": 2
+                    }
+                  },
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs",
+                        "outputs"
+                      ]
+                    }
+                  }
+                },
+                "Decode": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "ReadLease": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@json(base64ToString(body('ReadLease')['$content']))",
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs"
+                      ]
+                    }
+                  }
+                },
+                "Keep": {
+                  "type": "Compose",
+                  "inputs": "@and(equals(outputs('Decode')?['campaign'], parameters('campaign')),equals(outputs('Decode')?['stop'],false),greaterOrEquals(int(outputs('Decode')?['progress']),0),greater(ticks(outputs('Decode')?['leaseUTC']), ticks(utcNow())),greater(ticks(outputs('Decode')?['utcLimit']), ticks(utcNow())), lessOrEquals(ticks(outputs('Decode')?['utcLimit']), ticks(parameters('deadline'))),less(ticks(utcNow()),ticks(parameters('deadline'))),lessOrEquals(ticks(outputs('Decode')?['progressUTC']),ticks(utcNow())),greater(ticks(outputs('Decode')?['progressUTC']),ticks(addMinutes(utcNow(),-15))))",
+                  "runAfter": {
+                    "Decode": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              }
+            },
+            "IsolatedStop": {
+              "type": "If",
+              "expression": "@not(equals(actions('Keep')?['outputs'],true))",
+              "runAfter": {
+                "Guard": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "actions": {
+                "Stop": {
+                  "type": "Http",
+                  "operationOptions": "DisableAsyncPattern",
+                  "inputs": {
+                    "method": "POST",
+                    "uri": "@concat('https://management.azure.com',parameters('aks'),'/stop?api-version=2025-05-01')",
+                    "headers": {},
+                    "authentication": {
+                      "type": "ManagedServiceIdentity",
+                      "audience": "https://management.azure.com/"
+                    },
+                    "retryPolicy": {
+                      "type": "fixed",
+                      "interval": "PT10S",
+                      "count": 2
+                    }
+                  }
+                },
+                "Poll": {
+                  "type": "Until",
+                  "expression": "@equals(body('Verify')?['properties']?['powerState']?['code'],'Stopped')",
+                  "limit": {
+                    "count": 12,
+                    "timeout": "PT4M"
+                  },
+                  "runAfter": {
+                    "Stop": [
+                      "Succeeded",
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "actions": {
+                    "Wait": {
+                      "type": "Wait",
+                      "inputs": {
+                        "interval": {
+                          "count": 15,
+                          "unit": "Second"
+                        }
+                      }
+                    },
+                    "Verify": {
+                      "type": "Http",
+                      "operationOptions": "DisableAsyncPattern",
+                      "inputs": {
+                        "method": "GET",
+                        "uri": "@concat('https://management.azure.com',parameters('aks'),'?api-version=2025-05-01')",
+                        "headers": {},
+                        "authentication": {
+                          "type": "ManagedServiceIdentity",
+                          "audience": "https://management.azure.com/"
+                        },
+                        "retryPolicy": {
+                          "type": "fixed",
+                          "interval": "PT10S",
+                          "count": 2
+                        }
+                      },
+                      "runAfter": {
+                        "Wait": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "Last": {
+                  "type": "Http",
+                  "operationOptions": "DisableAsyncPattern",
+                  "inputs": {
+                    "method": "GET",
+                    "uri": "@concat('https://management.azure.com',parameters('aks'),'?api-version=2025-05-01')",
+                    "headers": {},
+                    "authentication": {
+                      "type": "ManagedServiceIdentity",
+                      "audience": "https://management.azure.com/"
+                    },
+                    "retryPolicy": {
+                      "type": "fixed",
+                      "interval": "PT10S",
+                      "count": 2
+                    }
+                  },
+                  "runAfter": {
+                    "Poll": [
+                      "Succeeded",
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  }
+                },
+                "RequireStop": {
+                  "type": "If",
+                  "expression": "@not(equals(body('Last')?['properties']?['powerState']?['code'],'Stopped'))",
+                  "runAfter": {
+                    "Last": [
+                      "Succeeded"
+                    ]
+                  },
+                  "actions": {
+                    "Incident": {
+                      "type": "Terminate",
+                      "inputs": {
+                        "runStatus": "Failed",
+                        "runError": {
+                          "code": "STOP_UNCONFIRMED",
+                          "message": "STOP_UNCONFIRMED"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "actions": {
+          "Mismatch": {
+            "type": "Terminate",
+            "inputs": {
+              "runStatus": "Failed",
+              "runError": {
+                "code": "OWNERSHIP_MISMATCH",
+                "message": "OWNERSHIP_MISMATCH"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

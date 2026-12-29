@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+# Optional expansion privilege, absent by default. Pair with a positive spending cap.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: trg-aks-system
+  name: trg-storage-expand
+rules:
+- apiGroups: [""]
+  resources: [persistentvolumeclaims]
+  resourceNames: ["${TRG_CLAIM}"]
+  verbs: [patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  namespace: trg-aks-system
+  name: trg-storage-expand
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: trg-storage-expand}
+subjects:
+- kind: ServiceAccount
+  name: trg-collector
+  namespace: trg-aks-system

@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+# Optional cloud-only WI confirmation. No test data on the system volume.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  namespace: trg-aks-system
+  generateName: trg-storage-probe-
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 240
+  template:
+    metadata:
+      labels:
+        azure.workload.identity/use: "true"
+        app.kubernetes.io/name: trg-storage-probe
+    spec:
+      restartPolicy: Never
+      nodeSelector: {kubernetes.io/os: linux}
+      serviceAccountName: trg-collector
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: probe
+        image: "${TRG_IMAGE}"
+        imagePullPolicy: IfNotPresent
+        command: [python3, -I, -B, -S, /opt/trg/storage/azure_probe.py, /dev/shm/result.json]
+        env:
+        - {name: TRG_PRIMARY, value: "${TRG_PRIMARY}"}
+        - {name: TRG_SECONDARY, value: "${TRG_SECONDARY}"}
+        - {name: TRG_CAMPAIGN, value: "${TRG_CAMPAIGN}"}
+        - {name: TRG_IDENTITY, value: wi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: [ALL]}
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {cpu: 500m, memory: 256Mi}
+        volumeMounts:
+        - {name: memory, mountPath: /dev/shm}
+      volumes:
+      - name: memory
+        emptyDir: {medium: Memory, sizeLimit: 32Mi}

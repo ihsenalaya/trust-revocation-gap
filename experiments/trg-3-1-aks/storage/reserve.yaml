@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Optional, separately budgeted standby. Bind only at an approved boundary.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  namespace: trg-aks-system
+  name: trg-reserve
+spec:
+  accessModes: [ReadWriteOnce]
+  volumeMode: Filesystem
+  storageClassName: trg-standard-retain
+  resources:
+    requests:
+      storage: "${TRG_GIB}Gi"

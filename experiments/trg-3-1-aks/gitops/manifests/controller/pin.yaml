@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trg-pin-controller
+  namespace: trg-aks-system
+  labels:
+    trg31.io/gitops: controller
+data:
+  channel: "controller"
+  image: "${TRG_REGISTRY}/trg/multitrust@sha256:2ecfc319495a1aaac52c386890f9bba92bbd5497fef15d43609b21f975ed5bd7"
+  revision: "${TRG_REVISION}"
+  run: "${TRG_RUN}"

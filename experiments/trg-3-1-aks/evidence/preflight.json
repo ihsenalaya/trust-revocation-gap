@@ -1,0 +1,132 @@
+{
+  "first": {
+    "checks": {
+      "plans": {
+        "exit": 3,
+        "sha256": "d51c608f242815f2bca549e175a5634eb6cabc1743128a714a1db2503e18e158"
+      },
+      "storage": {
+        "exit": 0,
+        "sha256": "0effe98802e723efc4a3071730d21fd25f6e32b50e61bde88c5c988eb6824de0"
+      }
+    },
+    "job": "aci-trg31-preflight-01",
+    "kernel": "6.1.158.2-microsoft-standard",
+    "python": "3.12.16",
+    "source": "dadf2de576e8656072b1f722be95705d31b22203a18fcb9fc2e8f952731748a6"
+  },
+  "second": {
+    "artifacts": {
+      "SHA256SUMS": "c3048ab004319990d5ca79caae58e1936fe241616a0117535c0239ec8e5b8db7",
+      "budget.csv": "1fbe01869be4d00f792fabb5596ecdedd289566a83d6aeb752fb948e1de3514b",
+      "contracts.json": "59cd365c303fa68be0ed92de11593695c6d81ae2602b200d64fd33e25e9c9a99",
+      "coverage.csv": "5fd8efa5c292b4e4ad330574ba72ce4dd55d63bb1111c791f4b5605f4a710ee0",
+      "lineage.csv": "58e1e8bc6fdc17850e64b7e2f457a33e2f71e1908e902bf6aa23d5441e90c76c",
+      "pairs.csv": "c565bf8c2a2ecb62e396db3b710539133c39ed9da0039f7f43e4ed19eae721da",
+      "plan.jsonl": "40dd935611fa2681ed580c73b4cc63f888edd3c7f2c0ef5afe3dc652e774ce52",
+      "sources.csv": "a12060a1b78f1ff5fdca59e84926fb255e76bac5a559fccb2f161eecec82ed52"
+    },
+    "checks": {
+      "plan_render": {
+        "exit": 0,
+        "sha256": "c115a1068fafadeb189b48aa820e5f81bed2c8ee680841d4eef9bfed60cfa312"
+      },
+      "plan_tests": {
+        "exit": 0,
+        "sha256": "18e11fe755d9e21ef351fd02fa094acf6f01ef499547736af8035a9aef9331be"
+      },
+      "test_live": {
+        "exit": 0,
+        "sha256": "7f651a454b7b284efe70fac28605ab5d9c389d39a8b6c9aae1f2193f021e78e2"
+      },
+      "test_seal": {
+        "exit": 0,
+        "sha256": "9b51edf968e62ae056b4494f820ec2854629469f91e246f590422ad6e1c12fef"
+      }
+    },
+    "job": "aci-trg31-preflight-02",
+    "kernel": "6.1.158.2-microsoft-standard",
+    "python": "3.12.16",
+    "source": "cb013b2c64569b2ad843a81cb583953c9c04db71b44b0a21180b33a95c767ba2"
+  },
+  "readback": "sha256+server_encrypted, deux comptes",
+  "sha256_first": "9445d2da0f58f2c1586166b8902e7c5adc5e21a4703e6976c81e4a6ac3eca7f1",
+  "sha256_second": "43cab0bf73269b128b496f614e2232ee2dcaaa93e8814647906f7aa49825bf22",
+  "tests": {
+    "test_seal": "Ran 4 tests",
+    "test_live": "Ran 3 tests",
+    "plan_render": "",
+    "plan_tests": "Ran 7 tests"
+  },
+  "synthetic": {
+    "attempt": "p-6010265d069dd4423978",
+    "checks": [
+      "state_compare_and_set",
+      "duplicate",
+      "injected_offline",
+      "injected_lost_ack",
+      "injected_read_corruption",
+      "reopen_and_complete",
+      "if_none_match",
+      "double_read",
+      "restore_b"
+    ],
+    "end_utc_ns": 1798584699087614000,
+    "identity": "aci",
+    "manifest_sha256": "222b3af25baa332c1e4a57a4c842a1965766a8a9c34b6794bd1ed8695ea7665a",
+    "passed": true,
+    "restoration_only_from_b": true,
+    "same_feed_twice": true,
+    "schema": "trg.aks.probe/1",
+    "scope": "synthetic_only",
+    "sse_headers_verified": true,
+    "start_utc_ns": 1798584695096629500,
+    "stats": [
+      {
+        "bytes_read": 9490,
+        "bytes_written": 2060,
+        "conflicts": 7,
+        "errors": 0,
+        "reads": 34,
+        "writes": 8
+      },
+      {
+        "bytes_read": 10369,
+        "bytes_written": 2054,
+        "conflicts": 2,
+        "errors": 0,
+        "reads": 36,
+        "writes": 7
+      },
+      {
+        "bytes_read": 319,
+        "bytes_written": 305,
+        "conflicts": 1,
+        "errors": 0,
+        "reads": 4,
+        "writes": 3
+      }
+    ],
+    "stream": {
+      "bytes": 196617,
+      "count": 3,
+      "sha256": "70fd1940bac95e1fd3e12fd4a8c4a843d6f74830bd10e07209c2e09962056bc6"
+    },
+    "tls_min": "1.2"
+  },
+  "first_refusal": [
+    "PLAN_REFUS import",
+    "PLAN_LIGNE 1054",
+    "PLAN_LIGNE 1085",
+    "PLAN_LIGNE 1141",
+    "PLAN_LIGNE 1332",
+    "PLAN_LIGNE 1381",
+    "PLAN_LIGNE 1386",
+    "PLAN_LIGNE 1432",
+    "PLAN_LIGNE 1527",
+    "PLAN_LIGNE 33",
+    "PLAN_LIGNE 455",
+    "PLAN_LIGNE 67",
+    "PLAN_LIGNE 76"
+  ]
+}
