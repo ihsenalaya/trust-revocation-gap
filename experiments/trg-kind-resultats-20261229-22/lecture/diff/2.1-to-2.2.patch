@@ -1,0 +1,347 @@
+--- a/continuation/src/freeze.py
++++ b/continuation/src/freeze.py
+@@ -50,19 +50,19 @@
+     inherited=load("plans/amendment-2.0.json")
+     ok(inherited==old["amendment"],"parent amendment")
+     support=("tools/oci.py","tools/resume.sh","tools/complete.py","tools/backup.py","plans/parent.yaml","plans/amendment-2.0.json",
+-        "plans/amendment-2.1.json","tools/filter_21.py","tools/controle_TRG_5862ed5.py","tools/preclose.py","tools/matrix.py",
++        "plans/lineage-2.1.json","plans/protocol-2.1.yaml","plans/amendment-2.2.json","tools/filter_22.py","plans/amendment-2.1.json","tools/filter_21.py","tools/controle_TRG_5862ed5.py","tools/preclose.py","tools/matrix.py",
+         "plans/protocol-2.0.yaml","plans/extras.json","plans/p2.json","plans/remaining.json","runtime/images.oci.tar",
+         "coverage.csv","attempts.csv","missing.csv","supplementary.csv")
+-    config=dict(campaign=lab.C,version="2.1-kind",previous_protocol_sha256=lab.OLD_SHA,resume_commit="5862ed52a6006419e8b965f59759e3e4362739ab",stage="frozen",frozen_utc=lab.stamp()["utc"],seed=SEED,
++    config=dict(campaign=lab.C,version="2.2-kind",previous_protocol_sha256=lab.PRIOR_SHA,resume_commit="5862ed52a6006419e8b965f59759e3e4362739ab",stage="frozen",frozen_utc=lab.stamp()["utc"],seed=SEED,
+         parent_sha256=digest(base/"plans/parent.yaml"),parent_commit="3b4e2d18a7b9ae707c9622fcc2e1520b69b306c4",
+-        code="796b068f7323cc06455b6a17346aa0790b81ef3a",parent_amendment=inherited,amendment=load("plans/amendment-2.1.json"),
++        code="796b068f7323cc06455b6a17346aa0790b81ef3a",parent_amendment=inherited,conditions_21=load("plans/amendment-2.1.json"),amendment=load("plans/amendment-2.2.json"),
+         total=420,previous=184,main=main,p2=p2,supplementary=extra,inputs=manifest,
+         support={n:digest(base/n)for n in support},
+         controls_outside_plan=True,readiness="separate preflight and pilot proofs required")
+     with path.open("x")as f:json.dump(config,f,indent=2,ensure_ascii=False);f.flush();os.fsync(f.fileno())
+     with saved.open("x")as f:f.write(digest(path)+"\n")
+     with (base/"protocol.yaml").open("xb")as f:f.write(path.read_bytes())
+-    with (base.parents[1]/"inventory/protocol-2.1.sha256").open("x")as f:f.write(digest(path)+"\n")
++    with (base.parents[1]/"inventory/protocol-2.2.sha256").open("x")as f:f.write(digest(path)+"\n")
+     lab.verify_inputs()
+     print(config["version"],config["frozen_utc"],digest(path),len(manifest))
+ if __name__=="__main__":freeze()
+--- a/continuation/src/lab.py
++++ b/continuation/src/lab.py
+@@ -7,6 +7,8 @@
+ C='trg-kind-20261228t1329z-3b4e2d1'
+ ARCHIVE=Path.home()/"trg-azure"/C
+ OLD_SHA="aba7dc968b98679e563223a7772ef5d699203fa3bad8c08a7b85fada03a3821d"
++PRIOR=ROOT.parent.parents[1]/"v2.1"/C
++PRIOR_SHA="696b9df1f620e74dda8da46137b6fe91560e44a289f7c79dcfd9ac2586e2c69f"
+ INHERITED=frozenset(("tools/trg","tools/p14-agent"))
+ def source_path(entry):
+     return ((ARCHIVE/"continuation") if entry in INHERITED else ROOT)/entry
+@@ -220,21 +222,49 @@
+     try:yield
+     finally:stop_event.set();thread.join(6)
+ 
++def prefix():
++    records=PRIOR/"continuation/logs/attempts.jsonl"
++    proof=json.loads((ROOT.parent/"plans/lineage-2.1.json").read_bytes())
++    ok(records.resolve()==records and records.is_file() and proof["protocol"]==PRIOR_SHA,"invalid prior journal")
++    blob=records.read_bytes()
++    ok(blob and blob.endswith(b"\n") and hashlib.sha256(blob).hexdigest()==proof["journal_sha256"],"prior journal drift")
++    return blob
++def assert_journal(raw):
++    prior=prefix()
++    ok(raw.startswith(prior) and raw.endswith(b"\n"),"journal does not extend sealed 2.1")
++    now=hashlib.sha256((ROOT/"protocol.yaml").read_bytes()).hexdigest()
++    for part,pin in ((prior,PRIOR_SHA),(raw[len(prior):],now)):
++        for line in part.splitlines():
++            row=json.loads(line)
++            ok(row["campaign"]==C,"journal campaign")
++            if row["tag"] in ("start","owned","end"):
++                ok(row["protocol"]==pin,"journal phase mismatch")
++def expected_protocol(row):
++    # The only eligible 2.1 attempts are in the sealed prefix.
++    seen=json.loads((ROOT.parent/"plans/lineage-2.1.json").read_bytes())["attempts"]
++    return PRIOR_SHA if row["attempt"] in seen else hashlib.sha256((ROOT/"protocol.yaml").read_bytes()).hexdigest()
+ def verify_inputs():
+     protocol=ROOT/'protocol.yaml'
+     ok(protocol.resolve()==protocol and (ROOT/'inventory/protocol.sha256').read_text().strip()==hashlib.sha256(protocol.read_bytes()).hexdigest(),'protocol drift')
+     ok((ROOT.parent/"protocol.yaml").read_bytes()==protocol.read_bytes(),"root protocol drift")
+-    ok((ROOT.parent.parents[1]/"inventory/protocol-2.1.sha256").read_text().strip()==hashlib.sha256(protocol.read_bytes()).hexdigest(),"external protocol drift")
++    ok((ROOT.parent.parents[1]/"inventory/protocol-2.2.sha256").read_text().strip()==hashlib.sha256(protocol.read_bytes()).hexdigest(),"external protocol drift")
+     frozen=json.loads(protocol.read_text())
+     old=(ARCHIVE/"protocol.yaml").read_bytes()
+     ok(ARCHIVE.resolve()==ARCHIVE and ARCHIVE!=ROOT.parent and
+        (ARCHIVE/"continuation/protocol.yaml").read_bytes()==old and
+-       hashlib.sha256(old).hexdigest()==OLD_SHA==frozen["previous_protocol_sha256"] and
+-       frozen["version"]=="2.1-kind" and frozen["campaign"]==C,"wrong ancestry")
++       hashlib.sha256(old).hexdigest()==OLD_SHA and
++       frozen["version"]=="2.2-kind" and frozen["campaign"]==C,"wrong ancestry")
++    direct=(PRIOR/"protocol.yaml").read_bytes()
++    ok(PRIOR.resolve()==PRIOR and direct==(PRIOR/"continuation/protocol.yaml").read_bytes()==(ROOT.parent/"plans/protocol-2.1.yaml").read_bytes()
++       and hashlib.sha256(direct).hexdigest()==PRIOR_SHA==frozen["previous_protocol_sha256"]==frozen["amendment"]["previous_sha256"],"bad direct parent")
++    parent=json.loads(direct)
++    ok(parent["previous_protocol_sha256"]==OLD_SHA and parent["amendment"]==frozen["conditions_21"] and all(parent[k]==frozen[k] for k in ("main","p2","supplementary","code","parent_sha256","seed","total","previous")),"2.1 drift")
++    ok(set(parent["inputs"])<=set(frozen["inputs"]) and set(parent["support"])<=set(frozen["support"]),"missing 2.1 inputs")
++    prefix()
+     prior=json.loads(old)
+     ok(all(frozen[k]==prior[k] for k in ("code","parent_sha256","seed","total","previous","main","p2","supplementary")),"frozen plan mismatch")
+     ok(set(prior["support"])<=set(frozen["support"]) and set(prior["inputs"])<=set(frozen["inputs"]),"missing pins")
+-    ok(frozen["amendment"]==json.loads((ROOT.parent/"plans/amendment-2.1.json").read_bytes()),"amendment drift")
++    ok(frozen["amendment"]==json.loads((ROOT.parent/"plans/amendment-2.2.json").read_bytes()),"amendment drift")
+     ok((ROOT.parent/"runtime/deps").resolve()==ARCHIVE/"runtime/deps","runtime origin")
+     ok(frozen["parent_amendment"]==prior["amendment"],"reference conditions drift")
+     for name in frozen["support"]:
+--- a/continuation/src/p14_replay.py
++++ b/continuation/src/p14_replay.py
+@@ -132,6 +132,22 @@
+     return result
+ 
+ 
++def check_journal(rows, meta):
++    """Exiger la même cible de laboratoire et la liaison exacte au CRI antérieur."""
++    seen = {}
++    for row in rows:
++        trial.check_event(row, meta)
++        if row["probe"] == "cri" and row["state"] == "PRESENT" and row["rc"] == 0 and not row["error"]:
++            for item in row["items"]:
++                if item["running"]:
++                    seen[row["host"], row["boot"], item["cid"]] = item
++        if row["probe"] == "bind":
++            target = row["binding_target"]
++            cri = seen.get((row["host"], row["boot"], target["cid"]))
++            p.require(cri and cri.get("running") is True and all(cri.get(k) == v for k,v in target.items()),
++                      "binding_target_without_cri")
++
++
+ def replay(attempt, pilot=False, sensitivity=True):
+     path = live.ROOT / ("pilots" if pilot else "raw") / p5_source.checked_id(attempt)
+     p.require(path.resolve(strict=True) == path, "linked_attempt")
+@@ -141,7 +157,7 @@
+     meta = {k: rows[0][k] for k in keys}
+     p.require(meta["campaign"] == trial.CAMPAIGN and meta["attempt"] == attempt and
+               meta["target"] == trial.TARGET and meta["pilot"] == pilot, "attempt_mismatch")
+-    p.require(all(all(r[k] == v for k, v in meta.items()) for r in rows), "metadata_drift")
++    check_journal(rows, meta)
+     p.require(rows[-1]["probe"] == "finished", "trial_incomplete")
+     exits = [r for r in rows if r["probe"] == "docker_agent"]
+     p.require(len(exits) == 2 and all(r["rc"] == 0 for r in exits), "agent_exit")
+--- a/continuation/src/p14_trial.py
++++ b/continuation/src/p14_trial.py
+@@ -8,6 +8,7 @@
+ import shutil
+ import json
+ import os
++import re
+ from pathlib import Path
+ import threading
+ import time
+@@ -78,6 +79,46 @@
+     return dict(s, committed=record["server_committed_at"], payload_sha256=record["payload_sha256"])
+ 
+ 
++# Le protocole du binaire distingue sa cible de liaison par « target ».
++# Le journal de campagne réserve ce nom à l'environnement de mesure.
++BIND_FIELDS = ("uid", "cid", "pod", "image", "image_id", "image_ref", "name", "running")
++
++
++def check_event(row, meta):
++    p.require(meta.get("target") == TARGET and all(
++        key in row and type(row[key]) is type(value) and row[key] == value for key, value in meta.items()
++    ), "metadata_drift")
++    if row["probe"] != "bind":
++        p.require("binding_target" not in row, "unexpected_binding_target")
++        return
++    target = row.get("binding_target")
++    p.require(type(target) is dict and set(target) == set(BIND_FIELDS)
++              and all(type(target[k]) is str for k in BIND_FIELDS if k != "running")
++              and re.fullmatch(r"[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}", target["uid"])
++              and re.fullmatch(r"[a-f0-9]{64}", target["cid"]) and target["pod"]
++              and target["name"] == "app" and target["running"] is True
++              and p.digest(target["image_ref"] or target["image_id"]) in DIGESTS,
++              "invalid_binding_target")
++    if row["state"] == "UNKNOWN":
++        # Conserver le diagnostic. La collecte et le rejeu refusent une liaison échouée.
++        p.require(row.get("error") and not row.get("items"), "invalid_binding_failure")
++        return
++    items = row.get("items")
++    p.require(row["state"] == "PRESENT" and isinstance(items, list) and len(items) == 1
++              and items[0].get("running") is True
++              and all(items[0].get(k) == v for k,v in target.items()), "binding_target_mismatch")
++
++
++def journal_payload(row):
++    """Séparer uniquement la cible du bind, sans modifier l'événement de l'agent."""
++    p.require("binding_target" not in row, "duplicate_binding_target")
++    payload = dict(row)
++    if row["probe"] == "bind":
++        p.require("target" in payload, "missing_binding_target")
++        payload["binding_target"] = payload.pop("target")
++    return payload
++
++
+ class Trial:
+     def __init__(self, path, meta, f):
+         self.path, self.meta, self.f = path, meta, f
+@@ -93,7 +134,8 @@
+         with self.lock:
+             self.seq += 1
+             r = dict(self.meta, host=o.HOST, boot=o.BOOT, event=uuid.uuid4().hex)
+-            r.update(row, seq=self.seq)
++            r.update(journal_payload(row), seq=self.seq)
++            check_event(r, self.meta)
+             self.f.write(json.dumps(r, separators=(",", ":"), allow_nan=False) + "\n")
+             self.f.flush()
+             return r
+--- a/continuation/src/runner.py
++++ b/continuation/src/runner.py
+@@ -22,7 +22,9 @@
+     return [dict(id='p5-'+s.lower(),exp='p5',pair=pair,strategy=s) for s in p5.STRATEGIES]+[dict(id='p4-'+prof,exp='p4',profile=prof,block=1) for prof in ('grace0','sigterm','default')]+[dict(id='p1-long',exp='p1',profile='grace0',block=1),dict(id='p3-wave',exp='p3',block=1,workers=1,size=10)]
+ TERMINAL={"ok","failed","censored"}
+ def journal():
+-    return [json.loads(x)for x in lab.J.read_text().splitlines()]if lab.J.exists()else []
++    raw=lab.J.read_bytes()
++    lab.assert_journal(raw)
++    return [json.loads(x)for x in raw.splitlines()]
+ def validate(reg):
+     started={};ended={};latest={};done={}
+     for r in reg:
+@@ -125,7 +127,7 @@
+         ok(not pending,"recover interrupted attempt before new work")
+         if (stage,t["id"]) in done:
+             prior=done[stage,t["id"]]
+-            ok(prior["plan"]==t and prior["lane"]==lab.LANE and prior["protocol"]==hashlib.sha256((ROOT/"protocol.yaml").read_bytes()).hexdigest(),"previous attempt drift")
++            ok(prior["plan"]==t and prior["lane"]==lab.LANE and prior["protocol"]==lab.expected_protocol(prior),"previous attempt drift")
+             continue
+         if time.monotonic()+480>=end:raise SystemExit(75)
+         lab.preflight()
+@@ -141,7 +143,10 @@
+             replay(r)
+             lab.log("replayed",attempt=r["attempt"],trial=t["id"],stage=stage,lane=lab.LANE)
+         except Exception as e:
+-            lab.log("incident",trial=t["id"],stage=stage,lane=lab.LANE,error=type(e).__name__)
++            import traceback
++            from pathlib import Path
++            where=[(Path(x.filename).name,x.name,x.lineno) for x in traceback.extract_tb(e.__traceback__)]
++            lab.log("incident",trial=t["id"],stage=stage,lane=lab.LANE,error=type(e).__name__,frames=where)
+             blocked.add(t["exp"])
+             lab.preflight()
+     ok(not blocked,"incidents requiring review "+str(sorted(blocked)))
+@@ -160,7 +165,7 @@
+     if args.stage in ("main","supplementary","pilot","ramp","calibration"):
+         ok(not pending,"document interruption and recover")
+         for r in done.values():
+-            ok(r["protocol"]==hashlib.sha256((ROOT/"protocol.yaml").read_bytes()).hexdigest(),"protocol drift")
++            ok(r["protocol"]==lab.expected_protocol(r),"protocol drift")
+             replay(r)
+     if args.stage=="verify":
+         ok(not pending,"pending")
+--- /dev/null
++++ b/plans/amendment-2.2.json
+@@ -0,0 +1,8 @@
++{
++  "version": "2.2-kind",
++  "previous_sha256": "696b9df1f620e74dda8da46137b6fe91560e44a289f7c79dcfd9ac2586e2c69f",
++  "scope": "Avenant de qualification et de traçabilité uniquement. Les plans, ordres, critères, seuils, algorithmes, actions, versions, graine 20261227, origine et endpoints 2.0 et 2.1 sont inchangés. Conserver les strates par empreinte.",
++  "reason": "Deux incidents de rejeu metadata_drift sur les pilotes P4 grace0 et P1 long. Dans deux éléments bind par pilote le champ target de la sonde a masqué la cible de campagne. La version 2.2 distingue binding_target et target, avec contrôle d'identité complet. Les pilotes invalides restent invalides, quelle que soit leur issue brute.",
++  "lineage": "Préfixe de journal 2.1 scellé, mêmes UID et cible, sans concurrence. Rejouer chaque preuve terminale, ne répéter ni les deux pilotes P5 ni le pilote P3 terminés. Reprendre uniquement les deux pilotes invalides avec retry_of et continuer les qualifications. Les traces historiques et de diagnostic ne remplissent aucune nouvelle case. Le journal des incidents conserve désormais le nom des fonctions et les numéros de ligne sans argument ni contenu sensible.",
++  "interpretation": "Les corrections interviennent dans les métadonnées des liaisons et le rejeu, sans changement du rythme demandé. Les observations 2.2 restent séparées. Toute divergence ultérieure doit interrompre la série touchée. Ne jamais fermer sur la seule revue."
++}
+--- /dev/null
++++ b/plans/lineage-2.1.json
+@@ -0,0 +1,11 @@
++{
++  "protocol": "696b9df1f620e74dda8da46137b6fe91560e44a289f7c79dcfd9ac2586e2c69f",
++  "journal_sha256": "5d47600ff3bbd21c605f5a85eb0f8ac5f6c5650b686fbd70ce145ad6f5bf9481",
++  "attempts": {
++    "pilot-p5-periodicuniform-07dc44ee9e12": "ok",
++    "pilot-p5-adaptive-6acc9973f891": "ok",
++    "pilot-p4-grace0-34e011fd718f": "invalid",
++    "pilot-p1-long-9b882cb99301": "invalid",
++    "pilot-p3-wave-7629f01fcab1": "ok"
++  }
++}
+\ No newline at end of file
+--- a/tools/complete.py
++++ b/tools/complete.py
+@@ -45,7 +45,7 @@
+     done,pending=runner.validate(reg)
+     for x in reg:
+         if x['tag']!='start':continue
+-        check(x['attempt'] not in attempts and x['protocol']==matrix.sha(R/'protocol.yaml'),'duplicate or unpinned attempt')
++        check(x['attempt'] not in attempts and x['protocol']==lab.expected_protocol(x),'duplicate or unpinned attempt')
+         attempts.add(x['attempt'])
+         if x['stage'] in ('main','supplementary'):
+             check(targets.get((x['stage'],x['trial']))==x['plan'],'wrong unit')
+--- /dev/null
++++ b/tools/filter_22.py
+@@ -0,0 +1,46 @@
++"""Contrôle strict de la filiation 2.2, 2.1 et 2.0 et de l'ordre gelé."""
++from pathlib import Path
++import json,sys,hashlib
++import filter_21 as previous
++from filter_21 import unique_pairs, require, evaluate
++ROOT=Path(__file__).resolve().parents[1]
++PARENT='696b9df1f620e74dda8da46137b6fe91560e44a289f7c79dcfd9ac2586e2c69f'
++def pin():
++    f=ROOT/'continuation/inventory/protocol.sha256'
++    g=ROOT.parents[1]/'inventory/protocol-2.2.sha256'
++    require(all(p.resolve()==p and p.is_file() for p in (f,g)), 'missing independent pin')
++    value=f.read_text().strip()
++    require(len(value)==64 and value==g.read_text().strip(),'inconsistent protocol pins')
++    return value
++def load(path):
++    old=previous.original.load_protocol(ROOT/'plans/protocol-2.0.yaml')
++    prior=(ROOT/'plans/protocol-2.1.yaml').read_bytes()
++    require(hashlib.sha256(prior).hexdigest()==PARENT,'wrong 2.1 pin')
++    p=json.loads(prior,object_pairs_hook=unique_pairs)
++    previous.correspondence(old,p)
++    data=Path(path).read_bytes()
++    require(hashlib.sha256(data).hexdigest()==pin(),'unexpected 2.2 protocol')
++    v=json.loads(data,object_pairs_hook=unique_pairs)
++    require(v['version']=='2.2-kind' and v['previous_protocol_sha256']==PARENT and v['amendment']['previous_sha256']==PARENT and v['stage']=='frozen','wrong 2.2 identity')
++    for k in ('campaign','main','p2','supplementary','total','previous','parent_commit','parent_sha256','code','seed','resume_commit'):
++        require(json.dumps(v[k],sort_keys=True)==json.dumps(p[k],sort_keys=True),'plan drift '+k)
++    require(set(p['inputs'])<=set(v['inputs']) and set(p['support'])<=set(v['support']),'omitted proof')
++    return v
++
++import argparse
++
++def main():
++    parser=argparse.ArgumentParser()
++    parser.add_argument("lane",choices=("kindnet","p2","all"))
++    parser.add_argument("--protocol",type=Path,default=Path("protocol.yaml"))
++    parser.add_argument("--report",type=Path,required=True)
++    opt=parser.parse_args()
++    try:
++        p=load(opt.protocol)
++        result=evaluate(p,json.loads(opt.report.read_bytes(),object_pairs_hook=unique_pairs),opt.lane)
++    except (OSError,ValueError,TypeError,KeyError,IndexError)as exc:
++        print("Contrôle impossible — "+str(exc),file=sys.stderr)
++        return 3
++    print(json.dumps(result,ensure_ascii=False,indent=2))
++    return 0 if result["couverture_voie_suffisante"] else 2
++if __name__=="__main__":sys.exit(main())
+--- a/tools/preclose.py
++++ b/tools/preclose.py
+@@ -1,7 +1,7 @@
+ """Read-only evidence gate for the explicit close action. Never launches teardown."""
+ from pathlib import Path
+ import hashlib,sys,os,subprocess,tempfile,json,time
+-import filter_21
++import filter_22 as filter_21
+ ROOT=Path(__file__).resolve().parents[1]
+ def sha(path):
+     if path.resolve()!=path:raise ValueError("linked journal or receipt")
+--- a/tools/resume.sh
++++ b/tools/resume.sh
+@@ -18,6 +18,12 @@
+ flock -n 7
+ exec 6<"$parent/continuation/tmp/lock"
+ flock -n 6
++prior="$(dirname "$(dirname "$R")")/v2.1/$(basename "$R")"
++test "$prior" != "$R" && test -d "$prior/continuation/tmp"
++exec 5<"$prior/continuation/tmp/session.lock"
++flock -n 5
++exec 4<"$prior/continuation/tmp/lock"
++flock -n 4
+ exec 8>>tmp/session.lock
+ flock -n 8
+ run(){ python3 -B -m src.runner "$@"; }

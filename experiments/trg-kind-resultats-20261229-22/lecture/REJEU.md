@@ -1,0 +1,64 @@
+# Rejeu de la livraison
+
+## Copie de contrôle
+
+Depuis le dossier contenant le ZIP et son empreinte, sous Linux avec Python 3.12.16 et les utilitaires GNU, choisir un dossier neuf. Le rejeu public emploie la bibliothèque standard.
+
+```bash
+set -euo pipefail
+sha256sum --check controle-trg-kind-22.zip.sha256
+dest=$(mktemp -d)
+python3 -B -m zipfile -e controle-trg-kind-22.zip "$dest"
+cd "$dest"
+sha256sum --quiet -c SHA256SUMS
+rc=0
+python3 -I -B verify.py || rc=$?
+printf 'Code de couverture %s\n' "$rc"
+exit "$rc"
+```
+
+Dans la copie Git, partir du répertoire `lecture` pour les deux derniers contrôles. Le code attendu pour ce lot est **2**. Le code 0 exige la complétude, le code 3 indique une incohérence. Le vérificateur refait les trois filtres, les contrôles de filiation, l’intégrité des références de preuve, la déduplication et la correspondance des tentatives. Il régénère les tableaux des six analyses et de la sensibilité P3 aux horizons, puis les trois figures dans un répertoire temporaire. Il compare les empreintes des fichiers obtenus. Le rejeu historique contrôle les dates, les appariements et l’effet du filtre de mai 2022.
+
+Le rapport `checks/complete.json` provient de la revue privée. Les preuves individuelles brutes, les identifiants d’accès, les binaires, les couches OCI et les clés n’accompagnent pas cette copie. L’index `export/proofs.csv` donne des empreintes et des tailles. Un lecteur public peut vérifier les calculs sur les observations exportées. Une nouvelle authentification des signatures, des observations et des ressources exige l’archive privée. Les exemples privés ci-dessous supposent cette archive.
+
+## Reprise privée de P2
+
+Les 196 unités kindnet et les 39 contrôles sont clos. Ne recréer aucun cluster. La préqualification indépendante observe le même seuil de 5 ms pendant 120 s. Elle s’ajoute à celui du pilote. Un code 75 de cette sonde impose une nouvelle analyse de l’horloge. Une erreur d’identité interdit la collecte. La commande suivante démarre la collecte uniquement si la préqualification est conforme et si la cible de campagne existe toujours.
+
+```bash
+set -euo pipefail
+umask 077
+A="$HOME/trg-azure/reprise-20261228t1721z-5862ed5"
+cd "$A/v2.2/trg-kind-20261228t1329z-3b4e2d1"
+bash "$A/live-analysis/requalifier-p2.sh"
+```
+
+Le script exécute `bash tools/resume.sh p2 collect` après vérification. Il n’applique aucun réglage système. Ne jamais le lancer en concurrence avec une session existante. Vérifier les reçus de tranche et le dernier état réel. Sur cible existante, la vérification de propriété remplace le contrôle de vacance réservé aux créations.
+
+## Validation privée après arrêt
+
+Depuis la même racine et avec `A` défini, choisir une destination hors des archives. Le sous-shell conserve le code de couverture de la voie. Il n’exécute aucune fermeture.
+
+```bash
+(
+  set -euo pipefail
+  umask 077
+  export TRG_FILTER="$PWD/tools/filter_22.py" TRG_LANE=p2
+  work=$(mktemp -d "$A/private/controle-XXXXXXXX")
+  export TRG_OUT="$work/stop"
+  rc=0
+  bash "$A/tools/locked.sh" || rc=$?
+  case "$rc" in 0|2) ;; *) exit "$rc" ;; esac
+  export PATH="$HOME/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/bin:/usr/local/bin:$PATH"
+  export PYTHONPATH="$PWD/runtime/deps"
+  python3 -B "$A/live-analysis/cumulative22.py" "$PWD" "$TRG_OUT" "$work/export"
+  python3 -B "$A/live-analysis/context22.py" "$PWD" "$work/export"
+  for p in p14 p3 p5; do
+    python3 -B "$A/live-analysis/$p/export22.py" "$PWD" "$work/export/$p"
+  done
+  printf 'Contrôles privés dans %s\n' "$work"
+  exit "$rc"
+)
+```
+
+Ces étapes dépendent des racines sœurs privées 2.0 et 2.1, du préfixe de journal scellé, de l’environnement runtime et des matrices initiales. L’amendement 2.2 exige la chaîne entière. Conserver les rapports précédents. Une clôture globale requiert les reçus de toutes les preuves, le rejeu privé complet, les filtres à 0, l’identité et le journal revalidés sous verrou, la capacité et la sauvegarde vérifiées et le reçu de retrait.
