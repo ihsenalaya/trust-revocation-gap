@@ -1,0 +1,143 @@
+{
+  "global": {
+    "scrape_interval": "5s",
+    "scrape_timeout": "3s",
+    "evaluation_interval": "5s"
+  },
+  "rule_files": [
+    "rules.yml"
+  ],
+  "scrape_configs": [
+    {
+      "job_name": "trg31-bg-agent",
+      "kubernetes_sd_configs": [
+        {
+          "role": "pod",
+          "namespaces": {
+            "names": [
+              "trg31-bg-system"
+            ]
+          }
+        }
+      ],
+      "sample_limit": 5000,
+      "target_limit": 32,
+      "relabel_configs": [
+        {
+          "action": "keep",
+          "source_labels": [
+            "__meta_kubernetes_pod_phase"
+          ],
+          "regex": "Running"
+        },
+        {
+          "action": "keep",
+          "source_labels": [
+            "__meta_kubernetes_pod_label_app"
+          ],
+          "regex": "agent"
+        },
+        {
+          "action": "keep",
+          "source_labels": [
+            "__meta_kubernetes_pod_container_init"
+          ],
+          "regex": "false"
+        },
+        {
+          "action": "keep",
+          "source_labels": [
+            "__meta_kubernetes_pod_ip"
+          ],
+          "regex": "[0-9.]+"
+        },
+        {
+          "source_labels": [
+            "__meta_kubernetes_pod_ip"
+          ],
+          "target_label": "__address__",
+          "regex": "(.+)",
+          "replacement": "${1}:9090"
+        },
+        {
+          "source_labels": [
+            "__meta_kubernetes_pod_node_name"
+          ],
+          "target_label": "nodename"
+        }
+      ],
+      "metric_relabel_configs": [
+        {
+          "source_labels": [
+            "__name__"
+          ],
+          "action": "keep",
+          "regex": "trg31_.*"
+        }
+      ]
+    },
+    {
+      "job_name": "trg31-bg-cadvisor",
+      "scheme": "https",
+      "metrics_path": "/metrics/cadvisor",
+      "scrape_interval": "15s",
+      "scrape_timeout": "8s",
+      "sample_limit": 10000,
+      "authorization": {
+        "credentials_file": "/var/run/secrets/kubernetes.io/serviceaccount/token"
+      },
+      "tls_config": {
+        "ca_file": "/etc/prometheus/trust/kubelet-ca.crt"
+      },
+      "static_configs": [
+        {
+          "targets": [
+            "worker-a.invalid:10250",
+            "worker-b.invalid:10250"
+          ]
+        }
+      ],
+      "metric_relabel_configs": [
+        {
+          "source_labels": [
+            "namespace"
+          ],
+          "action": "keep",
+          "regex": "trg31-bg(-system)?"
+        },
+        {
+          "source_labels": [
+            "__name__"
+          ],
+          "action": "keep",
+          "regex": "container_(cpu_usage_seconds_total|memory_working_set_bytes|spec_cpu_(quota|period)|spec_memory_limit_bytes|network_(receive|transmit)_bytes_total)"
+        }
+      ]
+    },
+    {
+      "job_name": "trg31-bg-export",
+      "scheme": "https",
+      "scrape_interval": "15s",
+      "sample_limit": 512,
+      "tls_config": {
+        "ca_file": "/etc/prometheus/trust/textfile-ca.crt"
+      },
+      "static_configs": [
+        {
+          "targets": [
+            "textfile.invalid:9100"
+          ]
+        }
+      ],
+      "metric_relabel_configs": [
+        {
+          "source_labels": [
+            "__name__"
+          ],
+          "action": "keep",
+          "regex": "trg31_bg_(loop|file)_.*|node_textfile_(mtime_seconds|scrape_error)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "groups": [
+    {
+      "name": "trg31-bg",
+      "interval": "5s",
+      "rules": [
+        {
+          "alert": "TRG31BGTargetDown",
+          "expr": "up{job=~\"trg31-bg-.*\"} == 0",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Cible de télémétrie injoignable."
+          },
+          "for": "15s"
+        },
+        {
+          "alert": "TRG31BGNoAgent",
+          "expr": "absent(up{job=\"trg31-bg-agent\"})",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Aucun agent découvert."
+          },
+          "for": "15s"
+        },
+        {
+          "alert": "TRG31BGAgentStalled",
+          "expr": "trg31_agent_up == 0",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Cycle agent en défaut."
+          },
+          "for": "10s"
+        },
+        {
+          "alert": "TRG31BGWatchLost",
+          "expr": "trg31_bg_watch_up == 0",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Watch de l’ancre Blue perdu."
+          },
+          "for": "5s"
+        },
+        {
+          "alert": "TRG31BGError",
+          "expr": "increase(trg31_agent_events_total{result=\"error\"}[1m]) > 0",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Erreur locale à examiner."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31BGLeaseShort",
+          "expr": "(trg31_agent_lease_seconds < 3) and (trg31_agent_allowed_pods > 0)",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Bail général proche de son terme."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31BGHookPass",
+          "expr": "increase(trg31_bg_packets_total{path=\"webhook\",phase!=\"initial\",outcome=\"passed\"}[30s]) > 0",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Paquet classé admis sur le listener après retrait."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31BGIsolationPass",
+          "expr": "increase(trg31_bg_packets_total{phase=\"isolated\",outcome=\"passed\"}[30s]) > 0",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Paquet classé admis pendant l’isolement."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31BGCommitFailed",
+          "expr": "trg31_bg_file_commits{result=\"failed\"} > 0",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Écriture d’ancre échouée dans le dernier fichier."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31BGIncompleteMatch",
+          "expr": "trg31_bg_file_matching_pods != ignoring(action) group_left trg31_bg_file_blue_pods",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Certains Pods Blue du journal ne sont pas rapprochés."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31BGLocalFailure",
+          "expr": "trg31_bg_loop_verdict{verdict=~\"failed|inconclusive\"} == 1",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Échec ou preuve incomplète du banc local."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31BGExportStale",
+          "expr": "(time() - node_textfile_mtime_seconds{job=\"trg31-bg-export\",file=~\"(.*/)?trg31-(local|cluster)[.]prom\"} > 3600) or (time() - node_textfile_mtime_seconds{job=\"trg31-bg-export\",file=~\"(.*/)?trg31-(local|cluster)[.]prom\"} < 0)",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Date de fichier à vérifier."
+          },
+          "for": "30s"
+        },
+        {
+          "alert": "TRG31BGTextfileError",
+          "expr": "node_textfile_scrape_error{job=\"trg31-bg-export\"} > 0",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Le collecteur de fichiers rencontre une erreur."
+          },
+          "for": "0s"
+        },
+        {
+          "alert": "TRG31BGCpuPressure",
+          "expr": "((sum by (instance,namespace,pod,container) (rate(container_cpu_usage_seconds_total{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"}[1m]))) / (max by (instance,namespace,pod,container) (container_spec_cpu_quota{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"} > 0) / max by (instance,namespace,pod,container) (container_spec_cpu_period{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"} > 0))) > 0.9",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "CPU supérieur à 90 % du quota."
+          },
+          "for": "2m"
+        },
+        {
+          "alert": "TRG31BGMemoryPressure",
+          "expr": "((max by (instance,namespace,pod,container) (container_memory_working_set_bytes{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"})) / (max by (instance,namespace,pod,container) (container_spec_memory_limit_bytes{job=\"trg31-bg-cadvisor\",container!=\"\",container!=\"POD\"} > 0))) > 0.9",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Mémoire active supérieure à 90 % du plafond."
+          },
+          "for": "2m"
+        }
+      ]
+    }
+  ]
+}

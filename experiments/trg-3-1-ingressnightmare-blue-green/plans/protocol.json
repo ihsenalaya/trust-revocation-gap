@@ -1,0 +1,94 @@
+{
+  "protocol": "TRG-3.1-bg.1",
+  "base": "43d634712d43c98496d2c5de936039fbc6f59028",
+  "seed": 311974,
+  "cve": "CVE-2025-1974",
+  "identity": "per linux/amd64 manifest, UID, containerd ID, cgroup and generation",
+  "versions": {
+    "blue": "v1.12.0",
+    "green": "v1.12.1"
+  },
+  "duration_s": 110,
+  "pre_s": 30,
+  "post_min_s": 60,
+  "traffic": {
+    "open_rps": 4,
+    "new_rps": 2,
+    "keepalive_rps": 2,
+    "keepalive_pool": 4,
+    "threads": 16,
+    "witness_rps": 1,
+    "timeout_ms": 1000,
+    "start_jitter_max_ms": 50,
+    "stream_start_s": 26,
+    "stream_duration_s": 12,
+    "heartbeat_ms": 250,
+    "pause_max_ms": 1000,
+    "retries": 0
+  },
+  "local": {
+    "scope": "loopback-relays-no-kubernetes",
+    "modes": [
+      "blue",
+      "green",
+      "switch",
+      "fault"
+    ],
+    "switch_s": 33,
+    "retire_s": 45,
+    "fault_s": 4,
+    "fault_duration_s": 10,
+    "not_in_main": true
+  },
+  "timing": {
+    "probe_ms": 250,
+    "stable_ms": 1000,
+    "rejects": 5,
+    "max_gap_ms": 500,
+    "secondary_goal_ms": 1000,
+    "exception_max_s": 15,
+    "protection_limit_s": 3,
+    "preparation_limit_s": 8,
+    "drain_max_s": 12,
+    "final_probe_end_s": 19,
+    "removal_limit_s": 30,
+    "reference_end_s": 15
+  },
+  "health": {
+    "free_host_floor_mib": 1200,
+    "new_cilium_mib": 12288,
+    "before_cni_mib": 8192,
+    "results_mib": 4096,
+    "memory_mib": 2000,
+    "clock_samples": 481,
+    "clock_period_ms": 250,
+    "clock_duration_s": 120,
+    "clock_bound_ns": 5000000
+  },
+  "analysis": {
+    "paired_blocks": 10,
+    "bootstrap_blocks": 5000,
+    "alpha": 0.05,
+    "percentiles": [
+      0.5,
+      0.95,
+      0.99,
+      1
+    ],
+    "adaptive_extension": false
+  },
+  "eligible": false,
+  "scope": "dedicated disposable private cluster only",
+  "controls": [
+    "green-unavailable",
+    "long-drain",
+    "agent-restart",
+    "controller-restart",
+    "stale",
+    "recreate",
+    "evidence-loss",
+    "client-error",
+    "shared-label",
+    "common-selector"
+  ]
+}
