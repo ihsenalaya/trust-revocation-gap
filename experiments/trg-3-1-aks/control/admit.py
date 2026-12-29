@@ -2,6 +2,7 @@
 import argparse
 import datetime as dt
 import hashlib
+import uuid as guidlib
 import ipaddress
 import json
 import math
@@ -256,12 +257,14 @@ class Gate:
         a = self.actor()
         root = "/subscriptions/"+a["subscription_id"]+"/resourceGroups/rg-"+CAMPAIGN
         provider = root+"/providers/"
+        guid=str(guidlib.UUID(bytes_le=hashlib.sha256((root+"/append-verify").encode()).digest()[:16]))
+        need(uuid(a["append_role_guid"])==guid)
         return dict(actor_id=a["actor_id"],tenant_id=a["tenant_id"],group_id=root,
                     cluster_id=provider+"Microsoft.ContainerService/managedClusters/aks-trg31-19d3b7b",
                     network_id=provider+"Microsoft.Network/virtualNetworks/vnet-"+CAMPAIGN,
                     collector_id=provider+"Microsoft.ManagedIdentity/userAssignedIdentities/trg-collector",
                     registry_id=provider+"Microsoft.ContainerRegistry/registries/trg31img19d3b7b261229",
-                    append_role_id=provider+"Microsoft.Authorization/roleDefinitions/"+uuid(a["append_role_guid"]))
+                    append_role_id="/subscriptions/"+a["subscription_id"]+"/providers/Microsoft.Authorization/roleDefinitions/"+guid)
 
     def creating(self):
         return self.actor()["mode"] == "create"

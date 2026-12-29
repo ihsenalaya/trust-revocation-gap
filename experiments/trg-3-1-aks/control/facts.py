@@ -307,10 +307,16 @@ class Facts:
         key=hashlib.sha256((self.root+"/append-verify").encode()).digest()[:16]
         path=self.api+"Microsoft.Authorization/roleDefinitions/"+str(uuid.UUID(bytes_le=key))
         obj=self.arm.get("append",path,"2022-04-01")
-        a.eq(obj["id"],path)
+        # The scoped GET returns a subscription ID. Verify the sole assignable group too.
+        a.eq(obj["id"],self.sub+"/providers/Microsoft.Authorization/roleDefinitions/"+str(uuid.UUID(bytes_le=key)))
         p=obj["properties"]
         need(p["roleName"] == a.CAMPAIGN+"-append-verify" and
              [v.lower() for v in p["assignableScopes"]] == [self.root.lower()])
+        need(p["type"]=="CustomRole" and len(p["permissions"])==1)
+        row=p["permissions"][0]
+        need(row["actions"]==[] and row["notActions"]==[] and row["notDataActions"]==[]
+             and len(row["dataActions"])==2 and set(x.lower() for x in row["dataActions"])==
+             {"microsoft.storage/storageaccounts/blobservices/containers/blobs/"+op for op in ("read","write")})
         out=keep(p,("roleName","type","assignableScopes"))
         out["permissions"]=[keep(row,("actions","dataActions","notActions","notDataActions")) for row in p["permissions"]]
         return dict(id=obj["id"],properties=out)

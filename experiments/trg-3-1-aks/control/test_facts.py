@@ -42,6 +42,37 @@ class Denied:
 
 
 class Tests(unittest.TestCase):
+    def test_scoped_read_returns_subscription_definition(self):
+        arm=f.ARM(TEST_SUB,None)
+        reader=f.Facts(arm)
+        guid=str(uuid.UUID(bytes_le=a.hashlib.sha256((reader.root+"/append-verify").encode()).digest()[:16]))
+        role="Microsoft.Authorization/roleDefinitions/"+guid
+        canonical=arm.subscription+"/providers/"+role
+        rights=dict(actions=[],dataActions=["Microsoft.Storage/storageAccounts/blobServices/containers/blobs/"+op
+                                             for op in ("read","write")],notActions=[],notDataActions=[])
+        p=dict(roleName=a.CAMPAIGN+"-append-verify",type="CustomRole",
+               assignableScopes=[reader.root],permissions=[rights])
+        doc=dict(id=canonical,properties=p)
+        with patch.object(arm,"get",return_value=doc) as fetch:
+            self.assertEqual(reader.append_role()["id"],canonical)
+            fetch.assert_called_once_with("append",reader.api+role,"2022-04-01")
+            for bad in (reader.api+role, canonical+"a", canonical.replace(TEST_SUB,str(uuid.UUID(int=22)))):
+                doc["id"]=bad
+                self.assertRaises(ValueError,reader.append_role)
+            doc["id"]=canonical
+            p["assignableScopes"]=[arm.subscription]
+            self.assertRaises(ValueError,reader.append_role)
+            p["assignableScopes"]=[reader.root]
+            rights["dataActions"].append("*/delete")
+            self.assertRaises(ValueError,reader.append_role)
+        source=type("Unverified",(),dict(verified=False))()
+        gate=a.Gate(source,"initial",0)
+        actor=dict(subscription_id=TEST_SUB,tenant_id=TEST_SUB,actor_id=TEST_SUB,append_role_guid=guid)
+        with patch.object(gate,"actor",return_value=actor):
+            self.assertEqual(gate.ids()["append_role_id"],canonical)
+            actor["append_role_guid"]=TEST_SUB
+            self.assertRaises(ValueError,gate.ids)
+
     def test_denials_are_independent(self):
         reader=Denied()
         files,trace=f.public_capacity(reader,TEST_SUB,UNTIL)
