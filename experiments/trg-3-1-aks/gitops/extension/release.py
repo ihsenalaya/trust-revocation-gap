@@ -19,5 +19,5 @@ with tempfile.TemporaryDirectory() as d:
     release=json.loads(run("show","-json",d+"/release"))
     require(not release.get("resource_changes"))
     outputs=release["planned_values"]["outputs"]["release"]["value"]
-    require(outputs=={p:hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in ("extension.json","pins.json","resume-stop.json")})
+    require(outputs=={p:hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in ("extension.json","pins.json","resume-stop.json","recovery-watch.json","q1.json","runq.ps1","recover.ps1")})
     print("BGCHECK_POWER",json.dumps(outputs,sort_keys=True),flush=True)

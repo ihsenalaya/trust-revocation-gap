@@ -4,6 +4,7 @@ param([ValidateSet("Status","TestRecovery")][string]$Action="Status",
 . "$PSScriptRoot/../../control/review/region.ps1"
 Assert-LabGroup
 $here=$PSScriptRoot
+. "$here/runq.ps1"
 $target="$root/providers/Microsoft.ContainerService/managedClusters/$aks"
 $wf="$root/providers/Microsoft.Logic/workflows/trg31-q-recovery-stop"
 $old="$root/providers/Microsoft.Logic/workflows/trg31-q-empty-stop"
@@ -13,6 +14,7 @@ $api="2026-03-01"
 $logic="2019-05-01"
 $ext="$target/providers/Microsoft.KubernetesConfiguration/extensions/trg31-flux"
 $pins="$target/providers/Microsoft.KubernetesConfiguration/fluxConfigurations/trg31-qualification"
+$qcfg="$target/providers/Microsoft.KubernetesConfiguration/fluxConfigurations/trg31-q1"
 $baseline=[IO.File]::ReadAllText("$here/../../evidence/aks-ready.json")|ConvertFrom-Json
 function Read-TrgTarget {
  $c=Invoke-LabArm GET $target $api
@@ -30,9 +32,9 @@ function Read-TrgTarget {
 function Get-TrgExtensionState {
  $ex=Invoke-LabArm GET "$target/providers/Microsoft.KubernetesConfiguration/extensions" 2025-03-01
  $fc=Invoke-LabArm GET "$target/providers/Microsoft.KubernetesConfiguration/fluxConfigurations" 2025-04-01
- if($ex.nextLink -or $fc.nextLink -or @($ex.value|Where-Object {$_.id -ine $ext}).Count -or @($fc.value|Where-Object {$_.id -ine $pins}).Count){throw "foreign GitOps resource"}
+ if($ex.nextLink -or $fc.nextLink -or @($ex.value|Where-Object {$_.id -ine $ext}).Count -or @($fc.value|Where-Object {$_.id -ine $pins -and $_.id -ine $qcfg}).Count){throw "foreign GitOps resource"}
  $a=if($ex.value.Count){$ex.value[0].properties}
- $b=if($fc.value.Count){$fc.value[0].properties}
+ $b=($fc.value|Where-Object {$_.id -ieq $pins}).properties
  $source=[string]$b.gitRepository.repositoryRef.commit
  $result=[ordered]@{
   utc=[datetime]::UtcNow.ToString("o");extensions=$ex.value.Count;configurations=$fc.value.Count
@@ -57,7 +59,8 @@ function Confirm-TrgRecoveryGuard {
 }
 function Publish-TrgSubstage([string]$Step){
  Confirm-TrgRecoveryGuard
- if(([datetime]$limit).ToUniversalTime() -lt [datetime]::UtcNow.AddMinutes(4)){throw 'not enough time'}
+ $reserve=if($Step -eq 'q1'){7}else{4}
+ if((Get-Q1End) -lt [datetime]::UtcNow.AddMinutes($reserve)){throw 'not enough time'}
  $p=Read-TrgTarget
  if($p.powerState.code -ne "Running" -or $p.provisioningState -ne "Succeeded" -or $p.agentPoolProfiles[0].count -ne 2){throw 'not ready'}
  $before=Get-TrgExtensionState
@@ -67,6 +70,12 @@ function Publish-TrgSubstage([string]$Step){
  }elseif($Step -ceq 'pins'){
   if($before.extensions -ne 1 -or $before.configurations -or $before.extension -ne 'Succeeded' -or $before.version -ne '1.26.7' -or $before.auto -ne $false -or $before.multi -ne 'true'){throw 'unconfirmed extension'}
   $params=@{registry=@{value="$acr.azurecr.io"}}; $expected="10122898247803546096"
+ }elseif($Step -ceq 'q1'){
+  if($before.extensions -ne 1 -or $before.configurations -or $before.extension -ne 'Succeeded' -or
+    $before.version -ne '1.26.7' -or ($before.actual -and $before.actual -ne '1.26.7') -or
+    $before.auto -ne $false -or $before.multi -ne 'true'){throw 'unconfirmed extension'}
+  $params=$q1Params; $expected="16968462794456001553"
+  if((Get-Q1Receipt opening).n -or (Get-Q1Receipt result).n){throw 'existing attempt'}
  }else{throw 'step'}
  $t=[IO.File]::ReadAllText("$here/$Step.json")|ConvertFrom-Json -AsHashtable
  $req=@{properties=@{mode='Incremental';template=$t;parameters=$params}}
@@ -94,7 +103,7 @@ if(([datetime]$last[0].properties.endTime).ToUniversalTime() -gt $cutoff -or ([d
 $resources=Invoke-LabArm GET "$root/resources" 2021-04-01
 if($resources.nextLink -or $resources.value.id -contains $wf -or @($resources.value|Where-Object {$_.type -match 'Microsoft.ContainerInstance|Microsoft.Compute|Microsoft.Web|Microsoft.App/'}).Count){throw "occupied"}
 $oldDeploy=Invoke-LabArm GET "$root/providers/Microsoft.Resources/deployments" 2022-09-01
-if($oldDeploy.nextLink -or @($oldDeploy.value|Where-Object {$_.name -in "trg31-q-extension","trg31-q-pins"}).Count){throw "existing substage"}
+if($oldDeploy.nextLink -or @($oldDeploy.value|Where-Object {$_.name -in "trg31-q-extension","trg31-q-pins","trg31-q-q1"}).Count){throw "existing substage"}
 $before=Get-TrgExtensionState
 if($before.extensions -or $before.configurations){throw "existing extensions"}
 $report=& "$here/../../terraform/powercheck/inventory.ps1"|ConvertFrom-Json
@@ -108,15 +117,17 @@ if($bytes -is [byte[]]){$bytes=[Text.Encoding]::UTF8.GetString($bytes)}
 $m=[regex]::Matches($bytes,'(?m)^BGCHECK_POWER (\{[^\n\r]+\})')
 if($m.Count -ne 1){throw 'terraform release'}
 $hashes=$m[0].Groups[1].Value|ConvertFrom-Json -AsHashtable
-$stopFile="$here/../../terraform/powercheck/resume-stop.json"
-foreach($file in 'extension.json','pins.json','resume-stop.json'){
- $src=if($file -eq 'resume-stop.json'){$stopFile}else{"$here/$file"}
+$stopFile="$here/../../first/recovery-watch.json"
+foreach($file in 'extension.json','pins.json','recovery-watch.json','q1.json','runq.ps1','recover.ps1'){
+ $src=if($file -eq 'recovery-watch.json'){$stopFile}else{"$here/$file"}
  if((Get-FileHash $src -Algorithm SHA256).Hash -ine $hashes[$file]){throw 'unverified release'}
 }
+$q1Params=Get-Q1Parameters
+if((Get-Q1Receipt opening).n -or (Get-Q1Receipt result).n){throw 'existing Q1'}
 $limit=[datetime]::UtcNow.AddMinutes(15).ToString('yyyy-MM-ddTHH:mm:ssZ')
 $def=[IO.File]::ReadAllText($stopFile)|ConvertFrom-Json -AsHashtable
 $w=Invoke-LabArm PUT $wf $logic @{location=$region;tags=@{owner="trg31-research";campaign=$campaign;qualification="power-recovery-01";expiry=$limit};identity=@{type='UserAssigned';userAssignedIdentities=@{$id=@{}}};properties=@{state='Enabled';definition=$def;parameters=@{target=@{value=$target};identity=@{value=$id};limit=@{value=$limit}}}}
-$watchVersion=$w.properties.version
+$watchVersion=(Invoke-LabArm GET $wf $logic).properties.version
 if(!$watchVersion){throw 'guard version'}
 $null=Invoke-LabArm POST "$wf/triggers/manual/run" $logic @{}
 Start-Sleep -Seconds 10
@@ -144,16 +155,15 @@ try{
       Publish-TrgSubstage extension
       $progress='extension'
    }elseif($st.extension -in 'Failed','Canceled' -or $st.config -in 'Failed','Canceled'){throw "GitOps failed"}
-   elseif($progress -eq 'extension' -and $st.extension -eq 'Succeeded'){
-      Publish-TrgSubstage pins
-      $progress='pins'
-   }elseif($progress -eq 'pins' -and $st.health -eq 'Compliant' -and $st.config -eq 'Succeeded'){
-     if(!$st.revision_match -or $st.scope -ne 'namespace' -or $st.namespace -ne 'trg-aks-system' -or (($st.kustomizations|Sort-Object) -join ',') -cne 'controller,green'){throw "configuration drift"}
-     $progress='compliant';break
+   elseif($progress -eq 'extension' -and $st.extension -eq 'Succeeded' -and (!$st.install -or $st.install -in 'Installed','Succeeded')){
+      Publish-TrgSubstage q1
+      $progress='acquiring'
+      Wait-Q1Trial
+      $progress='sealed';break
    }
  }while([datetime]::UtcNow -lt ([datetime]$limit).ToUniversalTime().AddMinutes(-1))
- [ordered]@{last=$progress;utc=[datetime]::UtcNow.ToString("o");scientific=$false}|ConvertTo-Json -Compress
- if($progress -ne 'compliant'){throw 'bounded window incomplete'}
+ [ordered]@{last=$progress;utc=[datetime]::UtcNow.ToString("o");in_matrix=$false}|ConvertTo-Json -Compress
+ if($progress -ne 'sealed'){throw 'bounded window incomplete'}
 }finally{
  & "$here/../../terraform/powercheck/control.ps1" -Action Stop
 }
