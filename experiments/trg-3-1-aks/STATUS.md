@@ -1,6 +1,6 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 30 décembre 2026 à 09 h 56 UTC. **Trois révocations signées hors matrice sur AKS. Q1 PASS, P2A02 et P2C01 FAIL, P2A01 interrompu avant décision.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 30 décembre 2026 à 10 h 02 UTC. **Trois révocations signées hors matrice sur AKS. Q1 PASS, P2A02 et P2C01 FAIL, P2A01 interrompu avant décision.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
@@ -10,7 +10,7 @@ Point de contrôle du 30 décembre 2026 à 09 h 56 UTC. **Trois révocations sig
 | GitOps | Comptes de service et banc appliqués | Quatre Pods observés prêts |
 | Admission | [Cosign et Kyverno](evidence/signatures.json) sur trois images de test, deux refus justifiés | Signatures des images réelles, politiques déployées, refus attribués |
 | Bascule de test | [440/440 premières tentatives](evidence/tls.json) et 49 battements longs dans ACR | Vérifier sur AKS avec ingress-nginx |
-| Cluster | Arrêt demandé à 09 h 56 min 02 s UTC, réponse 202 | Contrôle indépendant de fin en cours |
+| Cluster | [Arrêt du cluster et du pool confirmé](runs/p2c01-20261230/azure.json) à 09 h 57 min 50 s UTC | Garde terminée, aucune VM auxiliaire et aucun groupe ACI |
 | Expériences | [CRD installée et relue](runs/ata1-20261230/installation.json) | P2C01 avec statut persistant, échec des sessions existantes, 0/932 unités de campagne |
 | Audit final | En attente | Rejeu des mesures, comparaison des versions et arrêts vérifiés |
 
@@ -38,7 +38,7 @@ Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. T
 
 [CSV des huit flux](runs/p2c01-20261230/P2_TCP_20261230.csv) · [Collecteur](runs/p2c01-20261230/collector.json) · [Rejeu indépendant](runs/p2c01-20261230/independent.json) · [Fenêtres et réceptions](runs/p2c01-20261230/windows.json) · [Code et image](evidence/p2c01-armed.json). Pilote exploratoire distinct hors matrice, sans répétition de P2A02. Six signatures vérifiées, six écritures du statut relues. La génération 5 révoque, la 6 réautorise.
 
-Sur 3 040 échanges, les quatre flux témoins ont réussi 1 520/1 520. Entre décision et réautorisation, la cible répond 4/964 fois, toutes avant le PATCH. Entre les deux PATCH, elle ne répond à aucun des 964 échanges complets. Les deux flux entrants commencent une séquence de cinq expirations entre 454,176 et 500,147 ms de la décision. Au retour, 120/120 succès sur de nouvelles connexions, 0/118 sur les deux sessions existantes dans les 15 secondes strictes. Les deux lecteurs concordent sur huit flux. Cet échec de récupération reste terminal. Les observations mesurent la joignabilité sans attribution eBPF.
+Sur 3 040 échanges, les quatre flux témoins ont réussi 1 520/1 520. Entre décision et réautorisation, la cible répond 4/964 fois, toutes avant le PATCH. Entre les deux PATCH, elle ne répond à aucun des 964 échanges complets. Les deux flux entrants commencent une séquence de cinq expirations entre 454,176 et 500,147 ms de la décision. Au retour, 120/120 succès sur de nouvelles connexions, 0/118 sur les deux sessions existantes dans les 15 secondes strictes. Les deux lecteurs concordent sur huit flux. Le [contrôle de récupération](runs/p2c01-20261230/recovery.json) retrouve 118 écritures locales sur les anciennes sockets et aucune réception correspondante chez le pair. Cet échec de récupération reste terminal. Les observations mesurent la joignabilité sans attribution eBPF.
 
 ## Installation du 30 décembre à 09 h 49 UTC
 

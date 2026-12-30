@@ -1,5 +1,25 @@
 # Rejeu des vérifications et des mesures Azure
 
+## Statut persistant P2C01
+
+Depuis la racine de l'expérience Azure, les commandes suivantes contrôlent les pièces publiques, sans identifiant Azure.
+
+~~~bash
+set -euo pipefail
+sha256sum --quiet -c runs/p2c01-20261230/SHA256SUMS
+node ata1/export.mjs | cmp - runs/p2c01-20261230/P2_TCP_20261230.csv
+~~~
+
+Les temps UTC de statut sont des chaînes de chiffres pour préserver les nanosecondes entières. Le [rejeu](ata1/independent.py) a contrôlé les octets et les signatures en privé. Le [diagnostic de récupération](ata1/recovery.py) recoupe les numéros aux deux extrémités, y compris les expirations. Le rendu public seul ne réauthentifie pas les preuves privées. Les scripts lisent les travaux Azure déjà exécutés, sans réinstaller la CRD ni réarmer la session.
+
+~~~powershell
+./ata1/installation.ps1
+./ata1/receipt.ps1
+./ata1/review.ps1 -Action Read
+./ata1/windows.ps1 -Action Read
+./ata1/recovery.ps1 -Action Read
+~~~
+
 ## Mesures de service, sans remettre AKS en route
 
 Les données brutes restent privées. Le [rejeu TCP](p2first/retry/independent.py) vérifie séparément les signatures, les deux copies et les numéros de requête dans Azure Automation. Le [second lecteur](p2first/retry/windows.py) rapporte aussi l’instant de réception côté serveur des requêtes dont la sonde a expiré. Il utilise uniquement le préambule commun de lecture. Il n'intervient dans aucune décision d'admission. La validation des résultats nécessite les deux copies et le rapprochement avec le reçu signé de chaque évaluation. Les résumés publics ne permettent pas de refaire une vérification privée des signatures.

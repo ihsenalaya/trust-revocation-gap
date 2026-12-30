@@ -2,7 +2,7 @@
 
 ## Verdict du point de contrôle
 
-**Q1 et P2A02 ont exercé la révocation signée sur AKS hors des séries comparatives. P2A01 a été interrompu avant décision.** Le [registre](coverage.csv) sépare 898 positions du plan initial et 34 de la [comparaison Kyverno](KYVERNO_TRG_COMPARISON_FR.md). Les mesures 2.5 restent dans leur environnement d’acquisition. Ni le succès de huit builds, ni une régression logicielle réussie ne compte comme unité. Voir [état détaillé](STATUS.md), [plan](PROTOCOL_AKS.md) et [écarts avec kind](ECARTS_KIND_AKS.md).
+**Q1, P2A02 et P2C01 ont exercé la révocation signée sur AKS hors des séries comparatives. P2A01 a été interrompu avant décision.** Le [registre](coverage.csv) sépare 898 positions du plan initial et 34 de la [comparaison Kyverno](KYVERNO_TRG_COMPARISON_FR.md). Les mesures 2.5 restent dans leur environnement d’acquisition. Ni le succès de huit builds, ni une régression logicielle réussie ne compte comme unité. Voir [état détaillé](STATUS.md), [plan](PROTOCOL_AKS.md) et [écarts avec kind](ECARTS_KIND_AKS.md).
 
 | Question | Numérateur et dénominateur de terrain | Résultat et incertitude |
 |---|---|---|
@@ -25,6 +25,46 @@ Le tableau isole les questions. Les témoins supplémentaires et qualifications 
 6. La [qualification de signature](evidence/signatures.json) sur trois images de test approuve la clé prévue et rejette l’autre clé et l’absence de signature. Les trois tâches antérieures ayant rejeté le témoin positif sont conservées. Le profil de clé éphémère ne teste pas l’inclusion dans un journal de transparence.
 7. Le [générateur HTTPS](INGRESSNIGHTMARE_FR.md) a exécuté 340 s de fenêtres de contrôle dans une tâche Azure séparée. Les 440 requêtes principales pendant la bascule ont abouti dès la première tentative, avec quatre connexions réutilisées. Le témoin fautif volontaire a été détecté dans le contrôle distinct. Aucune mesure sur les instances réelles d'Ingress.
 8. Le [contrôle de campagne](evidence/gate-02.json) a refusé la voie qui utilise le backend Terraform partagé. Le rejeu a confirmé ce résultat sur les deux comptes. Un [exercice de puissance uniquement](terraform/powercheck/README.md) a ensuite été lancé sur un vrai AKS privé. Il est indépendant du backend Blob, sans Run Command ni autorisation de collecte. La [preuve d'ouverture](evidence/aks-create.json) contient les horodatages de création et les paramètres vérifiés.
+
+## P2C01 · retrait inscrit dans Kubernetes et vérification de bout en bout
+
+[Protocole](ata1/PROTOCOL.md) · [image et sources](evidence/p2c01-armed.json) · [reçu](runs/p2c01-20261230/collector.json) · [CSV](runs/p2c01-20261230/P2_TCP_20261230.csv) · [vérification indépendante](runs/p2c01-20261230/independent.json) · [bornes et réception](runs/p2c01-20261230/windows.json) · [reprise des sockets](runs/p2c01-20261230/recovery.json).
+
+**FAIL.** Le retrait a été suivi d'une perte stable de service pour les quatre flux ciblés et la réautorisation d'une reprise sur les deux flux de connexions neuves. Les deux sessions TCP préexistantes n'ont pas repris dans les 15 secondes requises. Une seule réalisation inter-nœuds, ce qui exclut une estimation de fréquence en population. P2A02 et P2C01 conservent leurs identités et leurs fenêtres propres.
+
+La [CRD a été établie](runs/ata1-20261230/installation.json). Le [pilote Go](ata1/driver.go) utilise le vérificateur de confiance de TRG et le chemin natif de mise à jour du statut sur une instance liée au StatefulSet. Les six signatures Ed25519 ont été vérifiées de nouveau sous OpenSSL. Six versions distinctes ont été persistées puis relues, avec un essai d’écriture par décision. Les quatre premières générations accordent la confiance, la cinquième demande la quarantaine et la sixième réautorise. La fenêtre UTC de mise à jour et de contrôle dure 18,686353 ms pour le retrait et 18,797979 ms pour le retour. Le statut opérationnel reste en attente. Un adaptateur séparé modifie la règle existante avec préconditions. Cette mesure n'exerce ni la boucle complète du contrôleur historique sur Deployment ni l'agent eBPF.
+
+### Comptage par fenêtre
+
+Les fractions sont les réussites divisées par les échanges complets dans la fenêtre. Chaque sens comporte un flux neuf et un flux persistant. Les quatre témoins ont ensemble réussi 1 520/1 520 échanges. Au total, 3 040 essais réseau sont tracés, dont 2 560 sur les 80 premières secondes et 480 de suivi. Les dénominateurs changent quand un échange chevauche une borne.
+
+| Cible | Avant retrait | Retrait à réautorisation | PATCH restrictif à réautorisation | Entre PATCH | Quinze secondes après restauration |
+|---|---:|---:|---:|---:|---:|
+| Entrant neuf | 40/40 | 1/241 | 0/240 | 0/241 | 60/60 |
+| Entrant persistant | 40/40 | 1/241 | 0/240 | 0/241 | 0/59 |
+| Sortant neuf | 40/40 | 1/241 | 0/240 | 0/241 | 60/60 |
+| Sortant persistant | 40/40 | 1/241 | 0/240 | 0/241 | 0/59 |
+
+Les quatre succès après retrait (329 à 332) sont antérieurs au PATCH selon les domaines temporels indiqués. La première séquence de cinq expirations commence au créneau 42, se termine au 46 et n'est suivie d'aucune réponse sous restriction. Onze lectures contrôlent le maintien de la politique. Les nouveaux échanges récupèrent aux créneaux 284 à 288. Les deux sens persistants échouent au délai de réponse. Le dernier échange qui traverse la limite de 15 s est exclu du calcul strict.
+
+### Délais entrants, bornes de mesure en millisecondes
+
+| Origine et événement | Neuf | Persistant |
+|---|---:|---:|
+| Décision → dernière réponse avant réautorisation | 206,115 à 251,980 | 204,456 à 250,321 |
+| Décision → première émission de la séquence stable | 454,176 à 500,041 | 454,282 à 500,147 |
+| PATCH restrictif → première émission de la séquence stable | 181,848 à 222,924 | 181,955 à 223,030 |
+| Décision → confirmation par la cinquième expiration | 1 634,538 à 1 680,404 | 1 634,475 à 1 680,341 |
+| Restauration → première réponse réussie | 215,093 à 251,828 | non observée |
+| Restauration → cinquième réponse réussie | 1 204,304 à 1 241,040 | non observée |
+
+L'intervalle de décision inclut écriture et relecture. Le PATCH de restriction intervient à 231,253–318,192 ms de cette décision. Les deux PATCH sont distants de 60,442 à 60,521 s. Les bornes sont arrondies vers l'extérieur. La période de sondage de 250 ms et le délai d'expiration de 180 ms s'ajoutent aux limites d'interprétation. Les intervalles datent les observations, sans identifier l'instant d’activation dans le noyau. Les 481 et 601 relevés par rôle donnent une amplitude maximale de 9 365 ns. Pour les flux sortants, le rapprochement UTC est descriptif faute de borne de synchronisation entre machines. Aucun verdict sur la cible eBPF d'une seconde.
+
+### Pourquoi le retour du service reste défavorable
+
+Le [troisième lecteur](ata1/recovery.py) recoupe les numéros, les identités des sessions et les réceptions aux deux extrémités, sur deux copies identiques. Dans P2C01, les sockets préexistantes ont accepté les 118 écritures applicatives de la fenêtre stricte. Les pairs n’ont consigné aucune réception de ces 118 messages jusqu'à la fin des journaux, sans nouvelle connexion ni réponse tardive. Les 120 connexions neuves ont toutes donné lieu à une réception puis à une réponse. Le même diagnostic sur P2A02 retrouve séparément 0/118 et 120/120. Les lecteurs n'observent ni les paquets retransmis par le noyau ni l'état interne de Cilium. Une écriture locale ne démontre pas l’émission sur le réseau. La cause exacte de l’absence de reprise des anciennes sockets demeure indéterminée.
+
+Le critère imposé par ce pilote porte sur les sessions d'origine. Le [contrat des bras A/B/C](../trg-3-1-ebpf-enforcement/lecture/plans/PROTOCOL.md) prévoit en plus une phase distincte de récupération avec de nouvelles sockets après les 80 s. Les résultats présents ne remplacent aucun de ces bras.
 
 ## P2A02 du 30 décembre 2026 · échec de récupération des sessions persistantes
 
@@ -73,7 +113,7 @@ Le [premier essai interrompu](runs/p2a01-20261230/invalid.json) et le [second es
 
 [Flux, contexte privé et inventaire](runs/p2a02-20261230/azure.json) indiquent quatre configurations actives limitées à leur namespace, aucun contexte local correspondant à l'API privée et Run Command désactivé. L'adaptateur signé s'arrête aux objets nommés du banc. La [portée configurée de Flux](https://learn.microsoft.com/en-us/azure/azure-arc/kubernetes/tutorial-use-gitops-flux2) ne permet pas de publier la [définition globale d'une ressource personnalisée](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/). Aucune ouverture de l'API ni extension générale des droits.
 
-L’étape externe immédiate consiste à faire installer sur la cible privée, par un opérateur déjà habilité, uniquement la [CRD ArtifactTrustAssessment épinglée](https://github.com/ihsenalaya/trust-revocation-gap/blob/19d3b7bb60a951c29bf20e89963715da3588b602/operator/config/crd/bases/trust.trustgap.io_artifacttrustassessments.yaml) dont la SHA-256 est `47fe2d0ec503eaa89a057fa280cb4b7ece9ca0dad7974590baf242c65a93b0fe`. L'attestation de cette installation permettra de vérifier sa découverte et les droits locaux spécifiques avant le premier bras avec objet persistant. Elle ne qualifie ni l'admission ni les capteurs de nœuds. Les exécutions P3 et P5 avec [ordonnanceur multi-artefacts](multitrust/fleet/plan.go) exigent aussi les espaces distincts prévus par leur propre contrat.
+L’installation demandée ici a abouti à 09 h 49 UTC. P2C01 a effectivement retrouvé le groupe, la version et la ressource et utilisé le statut. Les droits temporaires de définition sont retirés. Les droits d'admission et d'observation des nœuds restent séparés. Le bras A demande un Deployment géré par l'opérateur historique A-t0 et un périmètre permettant la création de sa propre règle. Les contrôles P3 et P5 exigent leurs espaces distincts et [l’ordonnanceur multi-artefacts](multitrust/fleet/plan.go).
 
 ## Q1 du 30 décembre 2026
 
