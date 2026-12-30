@@ -17,13 +17,14 @@ if($lab.tags.campaign -cne $campaign -or $lab.tags.qualification -cne 'power-onl
    $lab.properties.powerState.code -ne 'Stopped' -or $lab.properties.provisioningState -ne 'Succeeded'){throw 'target'}
 $op=Invoke-LabArm GET "$target/operations/latest" 2026-03-01
 if ($op.status -ne 'Succeeded' -or !$op.endTime){throw 'operation'}
-$nextStart=([datetime]$op.endTime).ToUniversalTime().AddMinutes(31)
+$nextStart=([datetime]$op.endTime).ToUniversalTime().AddMinutes(15)
 $inventory=Invoke-LabArm GET "$root/resources" 2021-04-01
 if($inventory.nextLink){throw 'partial'}
 if ($Apply -and $inventory.value.id -notcontains $wf){
  $start=[datetime]::UtcNow.AddSeconds(390)
  if($start -lt $nextStart){$start=$nextStart}
- $start=$start.AddTicks(-($start.Ticks % [timespan]::TicksPerSecond))
+ $remainder=$start.Ticks % [timespan]::TicksPerSecond
+ if($remainder){$start=$start.AddTicks([timespan]::TicksPerSecond-$remainder)}
  $limit=$start.AddMinutes(128)
 }else{
  $limit=([datetime](Invoke-LabArm GET $wf 2019-05-01).properties.parameters.limit.value).ToUniversalTime()
@@ -101,8 +102,8 @@ Confirm-Role $wf "q1-safety-reader" $observe
 Confirm-Role "$target/providers/Microsoft.KubernetesConfiguration/extensions/trg31-flux" "q1-reconcile-flux" @("Microsoft.KubernetesConfiguration/extensions/write")
 Confirm-Role $target "q1-flux-readiness" @("Microsoft.Insights/metrics/read")
 $read="/subscriptions/$subid/providers/Microsoft.Authorization/roleDefinitions/2a2b9908-6ea1-4ae2-8e65-a410df84e7d1"
-foreach($base in $twin){
- $scope="$root/providers/Microsoft.Storage/storageAccounts/$base/blobServices/default/containers/trg-qualification-01"
+foreach($storeName in $twin){
+ $scope="$root/providers/Microsoft.Storage/storageAccounts/$storeName/blobServices/default/containers/trg-qualification-01"
  $c=Invoke-LabArm GET $scope 2023-05-01
  if($c.properties.metadata.purpose -ne 'trgq1' -or $c.properties.publicAccess -ne 'None'){throw 'scope'}
  Confirm-Scope $scope $read

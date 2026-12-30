@@ -27,7 +27,7 @@ if($net.discrepancy -or $net.power -ne 'Stopped'){throw 'network drift'}
 $cl=Invoke-LabArm GET $target 2026-03-01
 if((Get-TrgHash $cl.properties.resourceUID) -cne "91326d32e194cefeb1b8729295da2d84ebe3f88e5634ca247a77fa6c6c4ce1a5"){throw "cluster"}
 $op=Invoke-LabArm GET "$target/operations/latest" 2026-03-01
-if($op.status -ne "Succeeded" -or !$op.endTime -or ([datetime]$op.endTime).ToUniversalTime().AddMinutes(30) -gt $start){throw 'restart time'}
+if($op.status -ne "Succeeded" -or !$op.endTime -or ([datetime]$op.endTime).ToUniversalTime().AddMinutes(15) -gt $start){throw 'restart time'}
 $q=Get-Q1Receipt result
 if($q.n -ne 2 -or $q.sha -cne 'af1ffcd6a522aeb8f2c753f7f1be8b2440821891288c75fa146238866d50999b' -or !$q.doc.completed -or !$q.doc.restore){throw 'prior trial'}
 $ex=Invoke-LabArm GET "$target/providers/Microsoft.KubernetesConfiguration/extensions/trg31-flux" 2025-03-01
