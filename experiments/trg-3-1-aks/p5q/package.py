@@ -142,6 +142,7 @@ def collector():
     if not affinity:
         del spec["affinity"]
     spec["activeDeadlineSeconds"] = 650
+    spec["terminationGracePeriodSeconds"] = 90
     spec["securityContext"]["fsGroupChangePolicy"] = "OnRootMismatch"
     c, = spec["containers"]
     need(c["name"] == "measure" and c["image"] == "$" + "{TRG_DECISION_IMAGE}", "collector image")
