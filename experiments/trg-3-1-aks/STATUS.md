@@ -34,6 +34,10 @@ Point de contrôle du 30 décembre 2026 à 10 h 45 UTC. **Trois révocations sig
 
 Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. Toute acquisition depuis la 2.5 reste hors de ces comptes. Les recettes ACI et builds ne remplissent aucune cellule scientifique. Voir [choix et filiation](plans/AVENANT.md).
 
+## Reprise AP202 du pilote A-P2
+
+[Avenant préenregistré](ap202/PROTOCOL.md) · [Versions, tâches Azure, tests et relecture](evidence/ap202-pin.json). L'analyse reproduit les deux marqueurs d'AP201 dans un groupe et rejette sept altérations. Les six régressions et les contrôles d'assemblage sont passés dans ACR. La tâche de reprise est enregistrée pour une seule tentative après 11 h 14 UTC. Aucun résultat de trafic ne découle de cet enregistrement.
+
 ## Pilote A-P2 · AP201 interrompu avant révocation
 
 [Reçu](runs/ap201-20261230/collector.json) · [Rejeu](runs/ap201-20261230/independent.json) · [Cause](runs/ap201-20261230/diagnostic.json) · [Table](runs/ap201-20261230/AP201_20261230.csv). Les 96 échanges de calibration incluent une seule anomalie volontaire au numéro 81. Les neuf segments sont identiques sur les deux comptes. Après une publication TRUSTED signée, l'opérateur a produit deux calculs TRUSTED sur les mêmes UID et la même version d'objet, espacés de 23,957163 ms en UTC. Une seule relecture TRUSTED, ni label ni règle. Le contrôle `len(trace)==1` a interrompu le banc. Cause de la répétition non établie, aucun conflit HTTP déduit des seules traces. Aucun retrait, aucune émission principale et aucun délai de révocation mesurable. L'essai technique reste INCONCLUSIVE. Couverture inchangée à 0/932.

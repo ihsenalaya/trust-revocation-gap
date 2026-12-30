@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "resources": [
+    {
+      "type": "Microsoft.KubernetesConfiguration/fluxConfigurations",
+      "apiVersion": "2025-04-01",
+      "name": "trg31-ap202-read",
+      "scope": "[resourceId('Microsoft.ContainerService/managedClusters', 'aks-trg31-19d3b7b')]",
+      "properties": {
+        "scope": "namespace",
+        "namespace": "trg-q1",
+        "sourceKind": "OCIRepository",
+        "kustomizations": {
+          "tcp": {
+            "path": "./experiments/trg-3-1-aks/ap202/trg-q1",
+            "force": false,
+            "prune": false,
+            "wait": false,
+            "timeoutInSeconds": 120,
+            "syncIntervalInSeconds": 3600,
+            "retryIntervalInSeconds": 30,
+            "postBuild": {
+              "substitute": {
+                "REVISION": "3802cff23f724d4f3b77b8640f7c8975f8eb5054",
+                "TRG_PRIMARY": "[parameters('primary')]",
+                "TRG_SECONDARY": "[parameters('secondary')]",
+                "TRG_PRIMARY_CLIENT_ID": "[parameters('clientA')]",
+                "TRG_SECONDARY_CLIENT_ID": "[parameters('clientB')]",
+                "AZURE_TENANT_ID": "[subscription().tenantId]",
+                "TRG_DECISION_IMAGE": "[concat(parameters('registry'), '/trg/decision@sha256:b2af77b2646dad2d942dbf68291e45a8c64c643d7ab4315fbb65f5ff177699d1')]"
+              }
+            }
+          }
+        },
+        "waitForReconciliation": false,
+        "ociRepository": {
+          "url": "[concat('oci://',parameters('registry'),'/trg/q1-source')]",
+          "repositoryRef": {
+            "digest": "sha256:d0537c39bc662d07c78d607ef6dcf5ce0e9448d9a76670c5eb63284813d8773f"
+          },
+          "syncIntervalInSeconds": 3600,
+          "timeoutInSeconds": 120,
+          "insecure": false,
+          "useWorkloadIdentity": true
+        }
+      }
+    }
+  ],
+  "parameters": {
+    "primary": {
+      "type": "string"
+    },
+    "secondary": {
+      "type": "string"
+    },
+    "clientA": {
+      "type": "string"
+    },
+    "clientB": {
+      "type": "string"
+    },
+    "registry": {
+      "type": "string",
+      "minLength": 15,
+      "maxLength": 64
+    }
+  }
+}

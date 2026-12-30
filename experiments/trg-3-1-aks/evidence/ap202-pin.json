@@ -1,0 +1,150 @@
+{
+  "run_id": "ap202",
+  "unit": "trg31-pilot-A-P2",
+  "retry_of": "ap201",
+  "previous": {
+    "at": "2026-12-30T10:41:26.5076431Z",
+    "run": "ap201",
+    "open": 2,
+    "sealed": 2,
+    "opening_sha": "69634372879af9589092cdf6d5f3dd6a431435e0a976453d5744980aa089685c",
+    "sha": "c77b09e6cfd955ba8f35790a53ce19a877703dbe34c1e97f59116b566634ec8a",
+    "phase": "controller",
+    "error": "initial_state",
+    "unit": "trg31-pilot-A-P2",
+    "attempted": false,
+    "completed": false,
+    "parts": 9,
+    "events": 294,
+    "marks": 6,
+    "baseline": 0
+  },
+  "guard_previous": {
+    "at": "2026-12-30T10:50:17.0246093Z",
+    "status": "Succeeded",
+    "start": "2026-12-30T10:23:41.8004901Z",
+    "end": "2026-12-30T10:50:16.6979997Z",
+    "deadline": "2026-12-30T10:49:30Z",
+    "Mark": {
+      "total": 26,
+      "latest": "2026-12-30T10:49:15.7468432Z",
+      "skipped": 25,
+      "ok": 1
+    },
+    "Check": {
+      "total": 26,
+      "latest": "2026-12-30T10:49:15.2217287Z",
+      "skipped": 0,
+      "ok": 26
+    },
+    "Stop": {
+      "total": 26,
+      "latest": "2026-12-30T10:49:15.8471841Z",
+      "skipped": 26,
+      "ok": 0
+    },
+    "Wait": {
+      "total": 26,
+      "latest": "2026-12-30T10:49:15.894624Z",
+      "skipped": 0,
+      "ok": 26
+    }
+  },
+  "driver_source": "6e40f910202501043ea6a3c5aa0056b5a2652e2e",
+  "observer_source": "3802cff23f724d4f3b77b8640f7c8975f8eb5054",
+  "guard_setup": {
+    "at": "2026-12-30T10:51:10.2164405Z",
+    "aks_scope": true,
+    "target": "Stopped",
+    "principals": "control-only",
+    "workflow_read": true,
+    "storage_read": 2,
+    "guard": "not-triggered"
+  },
+  "job_publication": {
+    "guard_sha256": "93AE12ED4B9C26A604AF64DD98C52A6A96A4FA50C07B7C6E9DA80C883B8111E6",
+    "code_sha256": "775ee6a1d8e74a99c624ecb1c5d71f5ec69362f36b3355dbe939dacfc4c84bb6",
+    "stage": "published",
+    "utc": "2026-12-30T10:51:53.3470650Z",
+    "git": "3802cff23f724d4f3b77b8640f7c8975f8eb5054"
+  },
+  "first_replay": {
+    "attempted": false,
+    "clocks": 10,
+    "complete": false,
+    "copies": 2,
+    "counts": {
+      "binding": 1,
+      "initial": 1,
+      "publication": 1,
+      "snapshot": 1,
+      "transition": 2
+    },
+    "delta_ns": [
+      23956832,
+      23957494
+    ],
+    "events": 294,
+    "fully_sealed": true,
+    "groups": 1,
+    "marks": 6,
+    "opening_sha": "69634372879af9589092cdf6d5f3dd6a431435e0a976453d5744980aa089685c",
+    "original": "INCONCLUSIVE",
+    "parts": 9,
+    "qualification": false,
+    "raw": 2,
+    "rejected": [
+      "assessmentRV",
+      "workloadUID",
+      "assessmentUID",
+      "state",
+      "generation",
+      "image",
+      "mono_after_ns"
+    ],
+    "revision": "b5d99334796d85eeaee0d12833d51c1b1bf95361",
+    "run_id": "ap201",
+    "sha": "c77b09e6cfd955ba8f35790a53ce19a877703dbe34c1e97f59116b566634ec8a",
+    "signature": "OpenSSL 3.0.2",
+    "unit": "trg31-pilot-A-P2"
+  },
+  "driver": {
+    "run": "dd1n",
+    "status": "Succeeded",
+    "start": "2026-12-30T11:46:04.36533+01:00",
+    "end": "2026-12-30T11:49:54.5073918+01:00",
+    "digest": [
+      "sha256:b2af77b2646dad2d942dbf68291e45a8c64c643d7ab4315fbb65f5ff177699d1"
+    ],
+    "repository": [
+      "trg/decision"
+    ],
+    "sha256": "000b7e4079e8593f444cce21a2b6ad0addd65dee4c1ebcc05efd9f51fdcf44f4",
+    "lines": [
+      "\u001b[0mf5661b9c937edfd9f28cacb13650b6c8e3ea026542211fad29b54c607fd568d7  /trg-a",
+      "\u001b[0m7c5933e0668738550173d05d8f5190cf48964dd21c8a8fb518ec0045bc4fac31  /trg-source"
+    ]
+  },
+  "observer": {
+    "run": "dd1p",
+    "status": "Succeeded",
+    "start": "2026-12-30T11:49:30.0955231+01:00",
+    "end": "2026-12-30T11:50:08.5675796+01:00",
+    "digest": [
+      "sha256:d0537c39bc662d07c78d607ef6dcf5ce0e9448d9a76670c5eb63284813d8773f"
+    ],
+    "repository": [
+      "trg/q1-source"
+    ],
+    "sha256": "33cf7dcb2d16486c776b2be698c5cdbd88bcd0a287ca90693d79da4436edef92",
+    "lines": [
+      "Q1_BUNDLE {\"objects\": 15, \"scope\": \"ap202\", \"sha\": {\"assess.py\": \"19aab2d36c3bfde0f3047dbe39faf72cc4fe50e37131e0c9c434dc677a48fc58\", \"decisions.py\": \"b52267f7b715ee6cea306a95ed007280342f27f218aa11bd6f743db6a21f6433\", \"dual.py\": \"b43dbad501218e96e8125e7fa13ce55aaf1a5c6c4682fc51f55ea45023a0eb6d\", \"run.py\": \"5578032f8861c02cec78643fc66b7c57f4bfa5585da66fe16afb45073e2ea8ac\", \"subject.py\": \"592f51f716f0e919ee9ba6142232fd2854fd645cb4d3260021161be82aa23b3f\", \"tcp.py\": \"3dccc6e19e695275c8d9c92d611d32864a21f64bc4e180dbb0411935b62de08b\"}, \"spec\": \"99b78fed1f71bdf5e38848ccde79dcf713d682079089e49c57c6e490bd3fe456\"}",
+      "AP202_INTERFACE_OK 15",
+      "Ran 6 tests in 0.015s"
+    ]
+  },
+  "activation_not_before": "2026-12-30T11:14:00Z",
+  "limit_without_work": "2026-12-30T11:35:00Z",
+  "absolute_stop": "2026-12-30T11:45:00Z",
+  "idle_seconds": 900
+}
