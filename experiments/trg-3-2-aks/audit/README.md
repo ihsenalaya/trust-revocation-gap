@@ -1,0 +1,7 @@
+# Vérification distincte
+
+`receipts.stream` reçoit le périmètre épinglé, le relevé d'identité du runtime, les lignes signées et le reçu de fin scellé par le lecteur. Chaque entrée garde les deux bornes UTC de réception et une double lecture du journal avec ancre concordante. L'âge maximal admis du rapport est de 2 s, avec une incertitude de 5 ms. L'échéance du droit local reste distincte. Un arrêt de journal est détectable si le lecteur indépendant en scelle le nombre d'événements et la tête attendue. La sécurité dépend de cette racine de confiance externe. Un seul journal remis par un émetteur ne prouve pas qu'aucune donnée ne manque.
+
+`join.evaluate` est une vérification complémentaire sur un segment à identité stable des huit flux TCP. Les trois jeux de données et leur empreinte indépendante sont requis. Une recréation impose un nouveau segment. L'identité et les deux compteurs noyau sont observés indépendamment. Les refus sur des connexions préexistantes et les SYN vus sont distingués. Le code rend un constat agrégé et n'attribue pas chaque paquet individuellement. Il ne valide pas les huit flux à partir d'une qualification réduite en mode feuille.
+
+Tests de logiciel avec `python3 -I -B audit/test_receipts.py`. Les données internes des tests ne sont pas des acquisitions. Les mesures de la variante B suivent le [lecteur P14](../p14/audit32.py) et ne contiennent pas de reçus d'application eBPF.
