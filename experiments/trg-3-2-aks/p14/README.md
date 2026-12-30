@@ -2,11 +2,15 @@
 
 ## Portée
 
-Cinq contre-épreuves, hors compteur et hors plan principal, reprennent les cas sélectionnés pour remplacement dans direct88. Le lien aux deux références de chaque cas est conservé dans le plan privé par les empreintes des archives initiale et P14fix. L'ordre est p1-long-01, p1-long-02, p1-long-04, p4-b01-default, p4-b05-sigterm. Tout nouvel essai invalide conserve son archive et fournit son identifiant à `--retry-of`. Ne pas rejouer un essai recevable.
+Cinq contre-épreuves initialement fixées, hors compteur et hors plan principal, reprennent les cas sélectionnés pour remplacement dans direct88. Le lien aux deux références de chaque cas est conservé dans le plan privé par les empreintes des archives initiale et P14fix. L'ordre est p1-long-01, p1-long-02, p1-long-04, p4-b01-default, p4-b05-sigterm. Tout nouvel essai invalide conserve son archive et fournit son identifiant à `--retry-of`. Ne pas rejouer un essai recevable.
 
 Le profil B réutilise la source signée sur loopback, le calcul de confiance 3.1, le retrait, la réduction à zéro, la barrière ReplicaSet de P14fix et le contrôle indépendant des cinq flux API, CRI et Linux. Les profils et seuils temporels sont ceux de P14. Les enveloppes de décision 3.2 utilisent des signatures Ed25519 distinctes des signatures de preuve. Le journal externe lie la génération au digest, au périmètre et aux deux UID de l'évaluation et du Deployment.
 
 Les processus sleep et trap historiques ne correspondent pas aux charges instrumentées que le webhook 3.1 accepte dans son namespace protégé. Cette contre-épreuve n'installe aucun webhook et ne qualifie ni l'admission de nouveaux Pods, ni une autorisation par cgroup, ni eBPF. La stratégie réseau préventive de P14 isole la cible. Une présence Linux ne mesure pas une capacité applicative. Ces cas sélectionnés sur les échecs initiaux ne permettent pas d'estimer une fréquence générale.
+
+## Extension avant la première acquisition 3.2
+
+Après les cinq contrôles prévus, reprendre dans cet ordre les suivis P1 longs 05, 06 et 07, soit huit contre-épreuves au total. Ces trois unités ont un remplacement Linux vérifié dans [le registre initial](https://github.com/ihsenalaya/trust-revocation-gap/blob/095bd04066c6e744f9628190c6c37ecf9c8d3b88/experiments/trg-3-1-aks/direct88/p14.csv). Pour chacune, le rendu vérifie le SHA-256 initial et le statut défavorable. Le champ prior reste nul car aucune observation P14Fix intermédiaire ne leur correspond. Les cinq autres conservent leurs deux liens. Aucun changement de binaire, de charge, de durée ni de critère. Toute autre observation de la campagne principale reste analysée dans sa série et hors de ce sous-ensemble spécifié.
 
 ## Contrôles hors ligne et construction
 

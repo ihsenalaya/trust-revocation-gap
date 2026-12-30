@@ -13,6 +13,13 @@ sys.path.insert(0,str(HERE))
 import context
 
 CASES=("p1-long-01","p1-long-02","p1-long-04","p4-b01-default","p4-b05-sigterm")
+# Additional cases only have a measured 3.1 baseline, never a P14Fix observation.
+NEW_CASES={
+    "p1-long-05":"fc4f887c356ab55ff7c9b2cf1c44b3fe8a44ca11b8d4c216b7ad47de77826c5d",
+    "p1-long-06":"5831ea379e4c23ec4c01cb226581bddab6e3bc68d4cd7a3d1549ec56f96cacc3",
+    "p1-long-07":"684dd3308ff7d539576c123ae604dd36e20de90523983a5e591a4d88edaedda3",
+}
+CASES+=tuple(NEW_CASES)
 STRATUM="p1432-rs-journal-b-v1"
 ATTEMPT=r"v32[a-z0-9-]{1,24}[a-z0-9]"
 UUID=r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
@@ -38,6 +45,9 @@ def parent(root):
 
 def prior(lib,unit):
     lib.need(unit in CASES,"not-a-p14-counterexample")
+    if unit in NEW_CASES:
+        lib.need(lib.baseline(unit)==NEW_CASES[unit],"extension-baseline")
+        return None
     with (lib.HERE/"resultats.csv").open(newline="",encoding="utf-8-sig") as f:
         row,=[r for r in csv.DictReader(f) if r["unit"]==unit]
     lib.need(row["baseline_raw_sha256"]==lib.baseline(unit) and row["stratum"]==lib.STRATUM,"baseline")

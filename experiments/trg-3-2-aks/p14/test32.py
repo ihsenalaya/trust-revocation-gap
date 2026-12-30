@@ -101,7 +101,20 @@ class Checks(unittest.TestCase):
         d["api"][-1]["items"]=[dict(uid="unexpected",rs="rs",cid=None,running=False)]
         self.assertEqual(check(sample,d)["replacement_test"],"FAIL")
 
-    def test_five_cases(self):
+    def test_additional_lineage(self):
+        lib,_=r.parent(ROOT)
+        self.assertEqual(len(set(r.CASES)),8)
+        for unit in r.NEW_CASES:
+            self.assertIsNone(r.prior(lib,unit))
+        original=lib.baseline
+        try:
+            lib.baseline=lambda unit:"0"*64
+            with self.assertRaises(ValueError):
+                r.prior(lib,"p1-long-05")
+        finally:
+            lib.baseline=original
+
+    def test_eight_cases(self):
         for unit in r.CASES:
             with self.subTest(unit=unit):
                 template=dict(metadata=dict(namespace="trg-q1"),status=dict(phase="Succeeded"),
