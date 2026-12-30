@@ -27,6 +27,20 @@ def cmd(action,params):
                       input=json.dumps(params).encode(),stderr=sp.PIPE))
 
 
+def disabled_autogen_schema(version):
+    # Kubernetes strict decoding rejects unknown fields omitted by Draft4's
+    # default additionalProperties=true. Only close this CRD subtree.
+    schema=copy.deepcopy(version['schema']['openAPIV3Schema']['properties']['spec']['properties']['autogen'])
+    pod=schema['properties']['podControllers']
+    for obj,field in ((schema,'podControllers'),(pod,'controllers')):
+        obj['additionalProperties']=False
+        obj['required']=[field]
+    # v1.20.0 ivpol/autogen: nil keeps AllConfigs. An explicitly empty list
+    # selects no controllers. Enforce that lab choice as well as schema validity.
+    pod['properties']['controllers']['maxItems']=0
+    return jsonschema.Draft4Validator(schema)
+
+
 class Distribution(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -90,12 +104,27 @@ class Distribution(unittest.TestCase):
         v,=(x for x in crd['spec']['versions'] if x['name']=='v1' and x['served'])
         spec=self.initial['spec']
         jsonschema.Draft4Validator(v['schema']['openAPIV3Schema']).validate(self.initial)
+        disabled_autogen_schema(v).validate(spec['autogen'])
+        self.assertEqual(spec['autogen'],{'podControllers':{'controllers':[]}})
         self.assertEqual(spec['credentials']['secrets'],['trg31-kyverno-read'])
         self.assertEqual(spec['failurePolicy'],'Fail')
         self.assertEqual(spec['matchConstraints']['namespaceSelector'],{'matchLabels':{NS:LAB}})
         self.assertEqual(spec['credentials']['providers'],['default'])
         self.assertTrue(spec['attestors'][0]['cosign']['ctlog']['insecureIgnoreTlog'])
         self.assertTrue(spec['validationConfigurations']['required'])
+
+    def test_reject_ambiguous_autogen(self):
+        crd,=(c for c in self.parts['crds'] if c['metadata']['name']=='imagevalidatingpolicies.policies.kyverno.io')
+        v,=(x for x in crd['spec']['versions'] if x['name']=='v1' and x['served'])
+        validator=disabled_autogen_schema(v)
+        for obj in ({}, {'podControllers':{}}, {'podControllers':{'enabled':False}},
+                    {'podControllers':{'controllers':[],'enabled':False}},
+                    {'podControllers':{'controllers':[],'typo':False}},
+                    {'podControllers':{'controllers':[]},'typo':False},
+                    {'podControllers':{'controllers':None}},
+                    {'podControllers':{'controllers':['Deployment']}}):
+            with self.subTest(autogen=obj), self.assertRaises(jsonschema.ValidationError):
+                validator.validate(obj)
 
     def test_decision(self):
         images=cmd('images',self.c)
@@ -106,6 +135,7 @@ class Distribution(unittest.TestCase):
         patch=cmd('revoke',d)
         self.assertEqual(patch[0],dict(op='test',path='/metadata/uid',value=uid))
         self.assertEqual(patch[1]['value'],'opaque.1')
+        self.assertEqual(patch[-1]['value']['autogen'],{'podControllers':{'controllers':[]}})
         self.assertEqual(patch[-1]['value']['validations'][1:],live['spec']['validations'])
         self.assertNotIn(images['green'],patch[-1]['value']['validations'][0]['expression'])
         for delta in [dict(nextGeneration=1),dict(uid='foreign'),dict(revoke=images['green']),

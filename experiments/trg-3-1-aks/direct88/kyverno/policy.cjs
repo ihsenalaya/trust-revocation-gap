@@ -47,7 +47,7 @@ function build(c,revoked=false){
     metadata:{name:"trg31-authorize",labels:{[RUN]:c.run,"trg31.io/trg-policy":"temporary"},
       annotations:{[GEN]:String(c.generation),"trg31.io/state":revoked?"REVOKED":"TRUSTED"}},
     spec:{failurePolicy:"Fail",validationActions:["Deny"],
-      autogen:{podControllers:{enabled:false}},
+      autogen:{podControllers:{controllers:[]}},
       evaluation:{admission:{enabled:true},background:{enabled:false}},
       matchConstraints:{namespaceSelector:{matchLabels:{"kubernetes.io/metadata.name":NS}},
        resourceRules:[{apiGroups:[""],apiVersions:["v1"],operations:["CREATE","UPDATE"],
