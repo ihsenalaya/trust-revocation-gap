@@ -1,7 +1,7 @@
 param([ValidatePattern('^[0-9a-f]{40}$')] [string]$Revision,
-[ValidateSet('bridge','flow','signature','private','disk','recovery')][string]$Profile)
+[ValidateSet('bridge','flow','signature','private','disk','recovery','audit')][string]$Profile)
 . "$PSScriptRoot/control.ps1"
-$df=@{bridge='terraform/powercheck/Dockerfile';flow='bgimage/flowcheck/Dockerfile';signature='kyverno/bench/Dockerfile';private='gitops/private/Dockerfile';disk='qualification/private/Dockerfile';recovery='gitops/extension/Dockerfile'}[$Profile]
+$df=@{bridge='terraform/powercheck/Dockerfile';flow='bgimage/flowcheck/Dockerfile';signature='kyverno/bench/Dockerfile';private='gitops/private/Dockerfile';disk='qualification/private/Dockerfile';recovery='gitops/extension/Dockerfile';audit='terraform/powercheck/replay.Dockerfile'}[$Profile]
 if (!$df -or !$Revision){throw 'explicit public test selection required'}
 $timeout=if($Profile -eq 'flow'){900}else{600}
 $context=if($Profile -eq "private"){"experiments/trg-3-1-aks/gitops/private"}else{"experiments/trg-3-1-aks"}
