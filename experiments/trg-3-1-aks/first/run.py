@@ -98,7 +98,7 @@ def producer():
         need(not broken.is_set() and log.empty() and not t.is_alive(),"queue")
 
 def supervisor():
-    import dual,policy,replay
+    import dual,policy,replay,verify_subject,subprocess,select
     folder=Path("/evidence/q1")
     folder.mkdir(mode=0o700)
     lock=threading.Lock()
@@ -203,7 +203,7 @@ def supervisor():
     f=None;block=None;restore=None
     uploader=threading.Thread(target=replica,daemon=True)
     identity=host()
-    result=dict(scope="aks-q1-direct-policy",in_matrix=False,causal="not_established",completed=False)
+    result=dict(scope="aks-q1-trg31-signed",in_matrix=False,causal="not_established",completed=False)
     try:
         free()
         stream("opening",dict(clock=stamp(),identity=identity,scope=result['scope'],revision=os.environ['REVISION']))
@@ -233,6 +233,30 @@ def supervisor():
             need(x["uid"]==digest(bind[r]["uid"].encode()),"uid")
             need((x["boot"]==identity["boot"])==(r=="client"),"placement")
             if r=="client":need(x["time_ns"]==identity["time_ns"],"time_namespace")
+        phase='binding'
+        image='mcr.microsoft.com/azurelinux/base/python@sha256:8c6133f05d3247d5a6ae893737dc5a442c56c8315d5e6bdc2a05882696ef7545'
+        def subject():
+            link=verify_subject.verify(bind['target']['uid'],image)
+            record('subject',link)
+            need(link.get('ok') is True,'image_or_uid')
+        subject()
+        phase='appraise'
+        dec=subprocess.Popen(['/trg-q1'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,bufsize=0)
+        history=[]
+        def issue(cmd):
+            before=stamp()
+            dec.stdin.write((cmd+'\n').encode());dec.stdin.flush()
+            need(select.select([dec.stdout],[],[],9)[0],'appraisal_timeout')
+            reply=json.loads(dec.stdout.readline(32768))
+            after=stamp()
+            d=reply['decision']
+            record('appraisal',dict(before=before,after=after,command=cmd,**reply))
+            need(d['Generation']==len(history)+1 and d['State']==cmd.upper(),'appraisal')
+            need(d['Action']==('quarantine' if cmd=='revoked' else ''),'action')
+            need(not history or (d['KeyPin']==history[-1]['KeyPin'] and d['Version']>history[-1]['Version']),'generation')
+            history.append(d)
+            result['decisions']=[x['State'] for x in history]
+        issue('trusted')
         phase='baseline'
         def measure():
             v=clock(601)
@@ -241,8 +265,18 @@ def supervisor():
         control['observe']=True
         wait(lambda:all(seen("listening",r) for r in ('target','witness')),8)
         control["start"]={r:bind[r] for r in ('target','witness')}
-        wait(lambda:seen("baseline_ready","client") or seen("baseline_failed","client"),36)
+        until=now()+36*S
+        renew=now()+4*S
+        while not seen("baseline_ready","client") and not seen("baseline_failed","client"):
+            need(now()<until and not abort.is_set(),'baseline_timeout')
+            if now()>=renew:
+                issue('trusted')
+                renew=now()+4*S
+            time.sleep(.025)
         need(seen("baseline_ready","client"),"baseline_failed")
+        phase="revoke"
+        subject()
+        issue('revoked')
         phase="apply"
         try:
             record('intent',dict(action="select_target"))
@@ -258,6 +292,10 @@ def supervisor():
                 need(not abort.is_set(),"partial_spool")
         finally:
             if block and block.get("restore_eligible"):
+                phase="reauthorization"
+                subject()
+                issue('trusted')
+                need(dec.wait(timeout=4)==0,'engine_exit')
                 phase="restore"
                 restore=f.restore();record("restore",restore)
                 need(restore['ok'] and restore["mode"]=="disabled","restore")
