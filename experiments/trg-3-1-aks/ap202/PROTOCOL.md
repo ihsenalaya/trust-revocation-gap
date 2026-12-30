@@ -1,6 +1,6 @@
 # AP202 · Avenant instrumental du pilote A-P2 sur AKS
 
-Le 30 décembre 2026. Reprise technique de `ap201` avec `retry_of=ap201`. Unité toujours unique `trg31-pilot-A-P2`. [Protocole parent](../ap201/PROTOCOL.md) · [Interruption](../runs/ap201-20261230/diagnostic.json). Les 96 échanges de calibration d'AP201 restent exclus. Aucune réécriture, aucune mesure principale à prolonger.
+Le 30 décembre 2026. Reprise technique de `ap201` avec `retry_of=ap201`. Unité toujours unique `trg31-pilot-A-P2`. [Protocole parent](../ap201/PROTOCOL.md) · Journal conservé dans les deux copies privées. Les 96 échanges de calibration d'AP201 restent exclus. Aucune réécriture, aucune mesure principale à prolonger.
 
 ## Condition initiale et chronologie
 

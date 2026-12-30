@@ -1,6 +1,6 @@
 # AP203 · Mesure des écarts d'horloge pendant le pilote A-P2
 
-Le 30 décembre 2026, reprise technique de [AP202](../runs/ap202-20261230/clock.json), `retry_of=ap202`. Une seule position `trg31-pilot-A-P2`, toujours hors des 144 unités comparatives. Conserver intégralement [AP201](../ap201/PROTOCOL.md) et [son avenant](../ap202/PROTOCOL.md). Aucun de ces deux essais n'a atteint le retrait. Une rupture d'observation, une signature non vérifiable ou une horloge insuffisamment bornée empêchent de conclure. Aucun échec scientifique valide ne donne droit à une reprise.
+Le 30 décembre 2026, reprise technique de AP202 (preuve conservée dans les deux archives privées), `retry_of=ap202`. Une seule position `trg31-pilot-A-P2`, toujours hors des 144 unités comparatives. Conserver intégralement [AP201](../ap201/PROTOCOL.md) et [son avenant](../ap202/PROTOCOL.md). Aucun de ces deux essais n'a atteint le retrait. Une rupture d'observation, une signature non vérifiable ou une horloge insuffisamment bornée empêchent de conclure. Aucun échec scientifique valide ne donne droit à une reprise.
 
 ## Modification de la sonde de temps
 

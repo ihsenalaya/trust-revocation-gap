@@ -1,15 +1,18 @@
-# Rejeu des vérifications et des mesures Azure
+# Rejeu des résultats AKS
 
-## Pilote AP202 · incident de préqualification
+## P5
 
-~~~bash
-sha256sum --quiet -c ap202/SHA256SUMS
-sha256sum --quiet -c evidence/prestart-ap202/SHA256SUMS
-sha256sum --quiet -c runs/ap202-20261230/SHA256SUMS
-python3 -I -B ap202/check_offsets.py
-~~~
+Depuis ce dossier, vérifier les sommes puis consulter les reçus privés sous l'identité autorisée. Ces commandes lisent les vérifications déjà effectuées.
 
-Le lecteur privé déjà exécuté, `ap202/review.ps1 -Action Read`, vérifie les deux copies. Le complément `ap202/diagnose.ps1 -Action Read` relit les résultats du contrôle des mesures. L'analyse publique utilise uniquement les intervalles exportés. Aucune de ces commandes ne démarre le cluster.
+```powershell
+sha256sum --quiet -c runs/h31-20261230/SHA256SUMS
+sha256sum --quiet -c runs/hc-20261230/SHA256SUMS
+./h31/review5.ps1 -Action Read
+./hc/review.ps1 -Action Read
+./hf/baseline.ps1 -Action Read
+```
+
+Le contrôle de cadence ajoute la jointure entre lectures et échéances. Vérifier le nombre de bras, les deux stratégies, l'identité de la paire, les signatures, les deux copies et les compteurs avant d'interpréter le CSV. Le rejeu complet nécessite les archives privées. Les fichiers de diagnostic retirés de la vue publique restent dans les sauvegardes. Les anciens tests dépendant d'une acquisition privée nécessitent sa restauration dans une copie de travail privée.
 
 ## Statut persistant P2C01
 
@@ -38,14 +41,14 @@ Les données brutes restent privées. Le [rejeu TCP](p2first/retry/independent.p
 Depuis le répertoire de cette expérience, sans création d’objet, un opérateur possédant le droit de lecture des tâches du laboratoire peut consulter les reçus existants.
 
 ~~~powershell
-./p2first/review.ps1 -Action Read
+
 ./p2first/retry/status.ps1
 ./p2first/retry/receipt.ps1
 ./p2first/retry/review.ps1 -Action Read
 ./p2first/retry/windows.ps1 -Action Read
 ~~~
 
-La première commande lit P2A01, les quatre suivantes P2A02. Aucun de ces appels ne déclenche de mesures. Les actions de programmation et d'exécution dans les scripts sont à usage unique et ne doivent pas être répétées. Pour Q1, consulter les [résultats HTTP](runs/q1-20261230/Q1_20261230.csv) et leurs [bornes](runs/q1-20261230/edges.json).
+Ces quatre lectures portent sur P2A02 et ne déclenchent aucune mesure.
 
 Le tableau P2A02 se régénère hors ligne depuis les résumés publics en utilisant Node.js et la commande suivante. Elle lit les trois fichiers JSON et les identifiants préenregistrés. Elle n'appelle aucun service et ne relance aucun essai.
 

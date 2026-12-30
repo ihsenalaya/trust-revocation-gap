@@ -1,24 +1,14 @@
-# Résultats TRG 3.1 dans Azure · Q1 et pilote TCP
+# TRG 3.1 sur AKS · Résultats vérifiés
 
-## Pilote TCP A · AP202 interrompu avant émission
+## Série principale P5
 
-Le [journal de lancement](evidence/prestart-ap202/README.md) distingue l'erreur de schéma survenue cluster arrêté et la tentative instrumentale sur AKS. [Les quatre séries](runs/ap202-20261230/clocks.csv) durent au moins 120 s. L'amplitude locale maximale est 5 578 ns. L'intersection de douze intervalles de différence UTC avec le collecteur vaut [−0,138270, +6,102296] ms pour le client, [+0,925641, +2,314892] ms pour la cible et [+0,918249, +3,147612] ms pour le témoin. Le premier intervalle contient zéro et dépasse la limite de +5 ms. Il ne prouve aucun décalage réel de 6,102296 ms. Le client et le collecteur sont prévus sur le même nœud. La borne gauche de chaque mesure incluait la résolution du nom et l'ouverture TCP. Les traces ne répartissent pas ce temps entre DNS, connexion, attente serveur et traitement.
+[Quatre paires et résultats par classe](runs/hc-20261230/RESULTATS_FR.md) · [CSV cumulatif](runs/hc-20261230/cumul-p5-20261230.csv) · [Couverture](coverage.csv).
 
-Le [rejeu brut](runs/ap202-20261230/clock.json) confirme le refus. Ni le succès du déploiement ni l'absence de trafic avant révocation ne renseignent sur la quarantaine. Le prochain ajustement instrumental doit préparer la connexion de contrôle avant l'horodatage de départ, conserver les douze échanges et le seuil inchangé. Conserver tous les essais du trafic scientifique tels quels.
+Les huit bras vérifiés concernent le budget de 120 GET/min. Les 96 changements sont détectés en au plus 10 s. Adaptive a consulté les artefacts High plus souvent que Low. Le délai moyen mesuré pour Low augmente dans la comparaison sur ces quatre paires. Aucun gain global à coût égal établi. Le contrôle distinct de l'échéance [HF](hf/PROTOCOL.md) est exclu des 420.
 
-## Verdict du point de contrôle
+## Autres questions
 
-**Q1, P2A02 et P2C01 ont exercé la révocation signée sur AKS hors des séries comparatives. P2A01 a été interrompu avant décision.** Le [registre](coverage.csv) sépare 898 positions du plan initial et 34 de la [comparaison Kyverno](KYVERNO_TRG_COMPARISON_FR.md). Les mesures 2.5 restent dans leur environnement d’acquisition. Ni le succès de huit builds, ni une régression logicielle réussie ne compte comme unité. Voir [état détaillé](STATUS.md), [plan](PROTOCOL_AKS.md) et [écarts avec kind](ECARTS_KIND_AKS.md).
-
-| Question | Numérateur et dénominateur de terrain | Résultat et incertitude |
-|---|---|---|
-| Révocation et dernière exécution | 0/10 suivis et 0/90 courts, 0/72 comparaisons d'éviction | Disparition Linux, dernière activité et refus de remplacement indéterminés |
-| Protection effective | 0/40 HTTP et 0/72 comparaisons TCP | T0–T4 et maintien des sessions non mesurés. Pas de preuve d'effet eBPF |
-| Charge et classes | 0/160 vagues et 0/120 bras | Débit, saturation, coût par classe et équité non mesurés |
-| Fiabilité et surcharge | 0/162 positions de panne et 0/9 de coût | Délai de reprise et surcoût CPU relatif inconnus |
-| Bascule | 0/20 bascules chaudes, 0/2 froides et 0/16 comparaisons nominales Kyverno | Aucune session ni transaction chronométrée. Aucune affirmation de continuité |
-
-Le tableau isole les questions. Les témoins supplémentaires et qualifications figurent dans le registre. Il n'existe aucun bloc apparié admissible, donc aucun effet ni intervalle statistique à publier.
+Les mesures de disparition Linux, de quarantaine HTTP, de concurrence, de surcharge et de bascule restent à acquérir dans leurs séries. Les trois contrôles signés Q1, P2A02 et P2C01 ci-dessous concernent des scénarios différents de la matrice. Les deux échecs de récupération restent dans les résultats.
 
 ## Essais techniques réellement effectués
 
@@ -78,7 +68,7 @@ Le critère imposé par ce pilote porte sur les sessions d'origine. Le [contrat 
 
 [CSV détaillé](runs/p2a02-20261230/P2_TCP_20261230.csv) · [Collecteur](runs/p2a02-20261230/collector.json) · [Calcul indépendant](runs/p2a02-20261230/independent.json) · [Réceptions applicatives](runs/p2a02-20261230/windows.json) · [Déploiement et arrêt](runs/p2a02-20261230/azure.json) · [Contrat avant acquisition](p2first/PROTOCOL.md).
 
-P2A02 reprend uniquement [l’interruption avant mesure de P2A01](runs/p2a01-20261230/invalid.json). Le [correctif](p2first/retry/AMENDMENT.md) aligne les chemins du répertoire d'écriture. La révision mesurée est `3d1b39af5c63b9e6dff7c533bde7ec1eb4ae83fb`. Le moteur Go vérifie des preuves de laboratoire Ed25519 pour le digest cible et évalue quatre états TRUSTED, un REVOKED avec action de quarantaine, puis un nouveau TRUSTED. L'action adaptée retire puis rétablit les deux autorisations TCP 8080 sur le même UID de NetworkPolicy. Onze relectures sous restriction. Durée entre mutations de 60,482 à 60,575 s. La preuve concerne l'évaluation locale et l'effet de service. Ni le temps de programmation du datapath ni une attribution eBPF ne sont mesurés.
+Le [correctif](p2first/retry/AMENDMENT.md) aligne les chemins du répertoire d'écriture. La révision mesurée est `3d1b39af5c63b9e6dff7c533bde7ec1eb4ae83fb`. Le moteur Go vérifie des preuves de laboratoire Ed25519 pour le digest cible et évalue quatre états TRUSTED, un REVOKED avec action de quarantaine, puis un nouveau TRUSTED. L'action adaptée retire puis rétablit les deux autorisations TCP 8080 sur le même UID de NetworkPolicy. Onze relectures sous restriction. Durée entre mutations de 60,482 à 60,575 s. La preuve concerne l'évaluation locale et l'effet de service. Ni le temps de programmation du datapath ni une attribution eBPF ne sont mesurés.
 
 ### Succès dans chaque fenêtre
 
@@ -115,7 +105,7 @@ Pour la lecture opérationnelle, le retour d'une NetworkPolicy à sa spécificat
 
 ## Accès au pilote avec opérateur
 
-Le [premier essai interrompu](runs/p2a01-20261230/invalid.json) et le [second essai](runs/p2a02-20261230/collector.json) ont observé la découverte Kubernetes en lecture seule. `GET /apis` retourne HTTP 200. Le groupe `trust.trustgap.io` n'y figure pas. Le client ne tente donc pas de lire son chemin de version. Ce constat est distinct d'une erreur 403 ou d'un échec du serveur. L'API Cilium annonce les ressources CNP, CCNP et CiliumEndpoint. L'accès aux verdicts de trafic reste à prouver séparément.
+Le [pilote vérifié](runs/p2a02-20261230/collector.json) a observé la découverte Kubernetes en lecture seule. `GET /apis` retourne HTTP 200. Le groupe `trust.trustgap.io` n'y figure pas. Le client ne tente donc pas de lire son chemin de version. Ce constat est distinct d'une erreur 403 ou d'un échec du serveur. L'API Cilium annonce les ressources CNP, CCNP et CiliumEndpoint. L'accès aux verdicts de trafic reste à prouver séparément.
 
 [Flux, contexte privé et inventaire](runs/p2a02-20261230/azure.json) indiquent quatre configurations actives limitées à leur namespace, aucun contexte local correspondant à l'API privée et Run Command désactivé. L'adaptateur signé s'arrête aux objets nommés du banc. La [portée configurée de Flux](https://learn.microsoft.com/en-us/azure/azure-arc/kubernetes/tutorial-use-gitops-flux2) ne permet pas de publier la [définition globale d'une ressource personnalisée](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/). Aucune ouverture de l'API ni extension générale des droits.
 
