@@ -63,6 +63,11 @@ def no_image(row):
 
 def task(row, registered, now, approved):
     if row["id"] in approved:
+        if row["state"]!="Succeeded":
+            # Bill a failed no-push verification at its real duration.
+            # It is never a successful verification or an image build.
+            need(row["outputs"] in ([], ["@"]), "no_push_mismatch")
+            return m.acr(row, registered, now)
         no_image(row)
         a, b = m.bounds(row, registered, now)
         return dict(name=row["id"].lower(), state=row["state"], cpu=m.D(2), gib=m.D(0),

@@ -53,6 +53,17 @@ class ReconcileTests(unittest.TestCase):
         self.assertTrue(result["verified_loss_fallback"])
         self.assertEqual(result["clock"]["elapsed_seconds"], 4860)
 
+    def test_failed_check_remains_billable(self):
+        row=dict(id="ddg", state="Failed", cpu=2, start="2026-12-30T00:01:00Z",
+                 end="2026-12-30T00:02:00Z", outputs=["@"])
+        self.b["acr"].append(row)
+        totals=self.calc(["ddg"])
+        self.assertEqual(totals["acr_tasks"]["cost_usd"],"0.072000")
+        self.assertEqual([x["state"] for x in totals["acr_tasks"]["rows"] if x["alias"]==r.m.digest(b"ddg")[:24]],["Failed"])
+        for bad in (dict(state="Running"),dict(outputs=["abc@sha256:"+"a"*64])):
+            self.b["acr"][-1]=dict(row,**bad)
+            with self.assertRaises(r.m.Refusal):self.calc(["ddg"])
+
     def test_added_aci_and_no_push(self):
         job = dict(self.a["aci"][0], name="aci-trg31-sample-02", start="2026-12-30T00:01:00Z",
                    end="2026-12-30T00:02:00Z", state="Failed", exit=1)

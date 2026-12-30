@@ -418,7 +418,8 @@ class Gate:
         response=self.r.get("skus.json")
         need(response["nextLink"] is None)
         candidates=[item for item in response["value"] if item["resourceType"] == "virtualMachines"
-                    and item["name"] == COMPUTE["vm_size"] and REGION in item["locations"]]
+                    and item["name"] == COMPUTE["vm_size"] and type(item["locations"]) is list
+                    and any(loc.isascii() and loc.lower() == REGION for loc in item["locations"])]
         need(len(candidates)==1 and candidates[0]["restrictions"] == [])
         sku=candidates[0]
         caps={item["name"]:item["value"] for item in sku["capabilities"]}

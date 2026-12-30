@@ -9,5 +9,5 @@ COPY metering/ metering/
 COPY power/ power/
 RUN python3 -I -B -S control/test_facts.py && python3 -I -B -S control/test_admit.py
 RUN python3 -I -B -S control/review/test_release.py && python3 -I -B -S control/new/test_assemble.py
-RUN python3 -I -B -S metering/test_reserve.py
+RUN python3 -I -B -S metering/test_reserve.py && python3 -I -B -S metering/test_reconcile.py
 RUN python3 -I -B -S power/test_watch.py

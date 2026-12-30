@@ -46,6 +46,16 @@ class Regional(unittest.TestCase):
         self.x["cli"]["patchVersions"].clear()
         with self.assertRaises(ValueError):self.verify()
 
+    def test_region_casing_but_not_substring(self):
+        row=dict(resourceType="virtualMachines",name=a.COMPUTE["vm_size"],locations=["FranceCentral"],
+                 family="StandardDasv7Family",restrictions=[],capabilities=[
+                     dict(name=k,value=v) for k,v in (("vCPUs","4"),("MemoryGB","16"),("HyperVGenerations","V2"))])
+        self.r["skus.json"]=dict(nextLink=None,value=[row])
+        self.assertEqual(a.Gate.sku_available(self),row["family"])
+        for bad in (["francecentral-test"],["francesouth"],"FranceCentral",[]):
+            row["locations"]=bad
+            with self.assertRaises(ValueError):a.Gate.sku_available(self)
+
     def test_no_implicit_minor(self):
         self.v["version"]="1.34"
         with self.assertRaises(ValueError):self.verify()
