@@ -14,7 +14,7 @@ rows=list(csv.DictReader(cover.open(encoding='utf-8-sig')))
 plan={r['id_source']:r for r in rows}
 assert len(rows)==len(plan)==88 and Counter(r['serie'] for r in rows)==dict(p1=10,p2=8,p3=32,p4=18,p5=20)
 keys=dict(p14='unit status strict gaps replacements unbound api_confirm_ns cri_confirm_ns linux_confirm_ns decision_ns raw_sha256 result_sha256')
-keys.update(p2='unit arm placement status reason scope attribution target_n target_ok witness_n witness_ok target_health_n target_health_ok witness_health_n witness_health_ok target_timeout target_refused last_ok_ns first_loss_ns stable_start_ns stable_confirm_ns returns_after_confirmation policy_ns after_policy_n after_policy_ok restored recovery_ns release_ns raw_sha256 result_sha256',
+keys.update(p2='unit arm placement status reason scope attribution target_n target_ok witness_n witness_ok target_health_n target_health_ok witness_health_n witness_health_ok target_timeout target_refused last_ok_ns first_loss_ns stable_start_ns stable_confirm_ns returns_after_confirmation policy_ns after_policy_n after_policy_ok restored recovery_ns release_ns after_end_other raw_sha256 result_sha256',
             p3='unit status size workers by_horizon trigger_spread_ns first_ns convergence_ns stable api_gaps_per_wave cpu_seconds peak_rss queue_median_ns queue_max_ns pre_snapshot_applied_unexpired_at_barrier final_channel_applied raw_sha256 result_sha256')
 def table(data):
     out=io.StringIO()
