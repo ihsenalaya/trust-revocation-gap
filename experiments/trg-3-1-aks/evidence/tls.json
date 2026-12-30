@@ -1,0 +1,185 @@
+{
+  "acr": "dds",
+  "source": "257c4bfd51ed1daacab05319832bf7ee689f6d0f",
+  "end_utc": "2026-12-30T00:47:06.815Z",
+  "status": "Succeeded",
+  "sha256_log_utf8": "635c94b988f12b2aedc4632aa71f26d2be042a68111e696edab7b821428599f5",
+  "parts": [
+    {
+      "checker_sha256": "c87ef402f908fd761257acb4a06dc4b829f7ee2d10122f5ea0b541b1e13e75e0",
+      "commit": "19d3b7bb60a951c29bf20e89963715da3588b602",
+      "continuity_sha256": "095ed601338545469e8572df21b7b3900730a228d723f75d9bdcdfda1433319e",
+      "event": "sources",
+      "manifest_sha256": "08ea993e34e8e4f3a3e93ec9815d356b1fd520cf503334d92e3ed3c961eec6e1",
+      "sources": {
+        "traffic/bench.py": "8b4a9a20533f6c5165d58333463a98b8d032bfb13f45abb72ae0079afc312e50",
+        "traffic/generator.py": "a329e98aca1fa9c6bb383abb4db510df9eb2fb212a6401ad6ecc915b07b960c2",
+        "traffic/serve.py": "56c12075ed7bd9cb2783558beadffe5637ceb5d8182505103721a183a4a7dbf2",
+        "traffic/spec.py": "9c17ecec854d94346e463fcc4ffd76ac7027fe1db260b6c7c1c15b4bf8287843",
+        "traffic/suite.py": "960c923d3f5bbc4deb0e53669b9883debb57a3e3a941165d3c47a1b1e4ad4d47",
+        "traffic/verify.py": "e9e3d2c38dc894db5255f7f894d41d8e99489e8a48f821a5b142711c818ef2c8"
+      },
+      "tests_sha256": "bbec485b6a11b2b6289866458e1f2ceb8b9c7f8a594964cb3edc5103a4b9f1b0"
+    },
+    {
+      "cause": "ok",
+      "count": 8,
+      "event": "tests",
+      "status": 0
+    },
+    {
+      "event": "start",
+      "in_matrix": false,
+      "order": [
+        "blue",
+        "green",
+        "fault",
+        "switch"
+      ],
+      "planned_s": 340,
+      "scope": "loopback-relays-no-kubernetes",
+      "storage": "temporary"
+    },
+    {
+      "cause": [
+        "ok"
+      ],
+      "clients": 225,
+      "continuity": "PASS",
+      "emitted": 440,
+      "event": "condition",
+      "expected_http_400": 0,
+      "first_attempts": {
+        "OK": 440
+      },
+      "gaps_gt_500ms": 0,
+      "keep_connections": 4,
+      "long_beats": 49,
+      "main_ok": 440,
+      "main_planned": 440,
+      "max_gap_ns": 262303074,
+      "mode": "blue",
+      "native": "passed",
+      "p99_request_ms": 8.244239,
+      "p99_scheduled_ms": 11.347204,
+      "pins_sha256": "4f5441612d719c19347ec49b21710799cc46e8a64bbef056b8c1f4629f5a7c67",
+      "planned_s": 110,
+      "route_counts": {
+        "blue": 440,
+        "green": 0
+      },
+      "summary_sha256": "0113b68ff1e9d3e0d172bb5c84670d531f2bc3490556a42db17a978c98a168d4",
+      "witness_ok": 110,
+      "witness_planned": 110
+    },
+    {
+      "cause": [
+        "ok"
+      ],
+      "clients": 225,
+      "continuity": "PASS",
+      "emitted": 440,
+      "event": "condition",
+      "expected_http_400": 0,
+      "first_attempts": {
+        "OK": 440
+      },
+      "gaps_gt_500ms": 0,
+      "keep_connections": 4,
+      "long_beats": 49,
+      "main_ok": 440,
+      "main_planned": 440,
+      "max_gap_ns": 261404417,
+      "mode": "green",
+      "native": "passed",
+      "p99_request_ms": 8.286704,
+      "p99_scheduled_ms": 12.292449,
+      "pins_sha256": "8aefa4f8ce918f24162eb53f07cd63492eff701a22044c9abc5a721744e83843",
+      "planned_s": 110,
+      "route_counts": {
+        "blue": 0,
+        "green": 440
+      },
+      "summary_sha256": "60c86ce344ce6e0edd8a122c5588805b355363ea494b7e7b60b4946520fa1b65",
+      "witness_ok": 110,
+      "witness_planned": 110
+    },
+    {
+      "cause": [
+        "expected_http_400"
+      ],
+      "clients": 24,
+      "continuity": "PASS",
+      "emitted": 40,
+      "event": "condition",
+      "expected_http_400": 1,
+      "first_attempts": {
+        "OK": 40
+      },
+      "gaps_gt_500ms": 0,
+      "keep_connections": 4,
+      "long_beats": 0,
+      "main_ok": 40,
+      "main_planned": 40,
+      "max_gap_ns": 253347022,
+      "mode": "fault",
+      "native": "detected",
+      "p99_request_ms": 6.7891,
+      "p99_scheduled_ms": 10.838986,
+      "pins_sha256": "f3c01dd71b88adcbcb8f0c6fc04c21b680d3f0c8e21df2b42e8806b01342906c",
+      "planned_s": 10,
+      "route_counts": {
+        "blue": 40,
+        "green": 0
+      },
+      "summary_sha256": "04dc3d4b5c2a0c49e04067fc5d3493e150f8393098f51b1cf53a10a58f73e8a0",
+      "witness_ok": 9,
+      "witness_planned": 10
+    },
+    {
+      "cause": [
+        "ok"
+      ],
+      "clients": 225,
+      "continuity": "PASS",
+      "emitted": 440,
+      "event": "condition",
+      "expected_http_400": 0,
+      "first_attempts": {
+        "OK": 440
+      },
+      "gaps_gt_500ms": 0,
+      "keep_connections": 4,
+      "long_beats": 49,
+      "main_ok": 440,
+      "main_planned": 440,
+      "max_gap_ns": 260824804,
+      "mode": "switch",
+      "native": "passed",
+      "p99_request_ms": 8.546244,
+      "p99_scheduled_ms": 12.024464,
+      "pins_sha256": "83a29f239d1a8aef62e56454045d24e22070e47e367ecf20e463a01188f5da33",
+      "planned_s": 110,
+      "route_counts": {
+        "blue": 133,
+        "green": 307
+      },
+      "summary_sha256": "0a26001e36f8c7db23230683e6ca01f5387659593a288ce76e63c5c8ee91ed85",
+      "witness_ok": 110,
+      "witness_planned": 110
+    },
+    {
+      "cause": [
+        "ok"
+      ],
+      "continuity": "PASS",
+      "continuity_sha256": "2c3ce2615e0e861a7be06a03261455f4ba5ace48736168e681f89645a831237f",
+      "continuity_status": 0,
+      "event": "summary",
+      "in_matrix": false,
+      "sequence_sha256": "19ad431bc91d21f0c1291d87d8658b5d8ee4fff984a887428d6d31c5414a9058",
+      "status": 0,
+      "verdict": "PASS"
+    }
+  ]
+}

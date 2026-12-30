@@ -1,0 +1,184 @@
+{
+  "release": "1b5d91abbda378a9b18e3b98f977259c26687a08",
+  "scope": "infrastructure only",
+  "acr": {
+    "id": "ddr",
+    "tests_gitops": 21,
+    "status": "Succeeded",
+    "sha256_log_utf8": "6ad551572e716041fd83a46df2e72018a06449f5c0ba4aa61e1970549e9ebf7c",
+    "source": "1b5d91abbda378a9b18e3b98f977259c26687a08",
+    "end": "2026-12-30T00:40:57.8536425Z",
+    "pins": {
+      "empty.json": "689843ba41a6501849bd314dd702ddec34293d4bfd7dfe47384be53e18b26fed",
+      "stop.json": "0a93f0a9017adb8623a3d98388e8a6f5a8096fa7e87a741cfb329fe5fd7ce51f"
+    }
+  },
+  "arm_validation": {
+    "state": "Succeeded",
+    "template_hash": "12843485715839357260",
+    "resource_count": 5
+  },
+  "preflight": {
+    "utc": "2026-12-30T00:36:59Z",
+    "node_rg_http": 404,
+    "regional_cores_free": 10,
+    "family_cores_free": 10,
+    "requested_cores": 8,
+    "historical_target_operations": 0,
+    "overlaps": 0,
+    "unrestricted_sku": true,
+    "ephemeral_os_supported": false,
+    "patch": "1.35.10"
+  },
+  "arm": {
+    "limit": "2026-12-30T00:58:46Z",
+    "guard": "Enabled"
+  },
+  "create": {
+    "run_command": false,
+    "limit": "2026-12-30T00:58:46Z",
+    "validated": 5,
+    "overlap": 0,
+    "http": 201,
+    "utc": "2026-12-30T00:42:30.4455724Z",
+    "quota_ok": true,
+    "guard": "Running",
+    "deployment": "power-only-v1"
+  },
+  "first": {
+    "cluster": {
+      "utc": "2026-12-30T00:42:54.1950918Z",
+      "power": "Running",
+      "provisioning": "Creating",
+      "version": "1.35.10",
+      "effective": "1.35.10",
+      "private": true,
+      "public_dns": false,
+      "no_local": true,
+      "no_run": true,
+      "azure_rbac": true,
+      "workload_identity": true,
+      "plugin": "azure",
+      "mode": "overlay",
+      "dataplane": "cilium",
+      "policy": "cilium",
+      "tier": "Free",
+      "nodes": 2,
+      "sku": "Standard_D4as_v7",
+      "os": "Ubuntu2404",
+      "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+      "node_public": false,
+      "pods": 110,
+      "profile": "System",
+      "uid_sha256": "91326d32e194cefeb1b8729295da2d84ebe3f88e5634ca247a77fa6c6c4ce1a5"
+    },
+    "guard": {
+      "start": "2026-12-30T00:41:49.6890409Z",
+      "state": "Running",
+      "end": null,
+      "deadline": "2026-12-30T00:58:46Z"
+    }
+  },
+  "inventory": {
+    "utc": "2026-12-30T00:47:38.1976618Z",
+    "power": "Running",
+    "provisioning": "Creating",
+    "cli": {
+      "nodes": 2,
+      "power": "Running",
+      "private": true,
+      "run": true,
+      "status": "Creating",
+      "version": "1.35.10"
+    },
+    "pool": "Creating",
+    "pool_power": "Running",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "observed_machines": {
+    "flux": "Registered",
+    "rows": [
+      {
+        "version": null,
+        "keys": [
+          "network",
+          "resourceId"
+        ],
+        "provision": null,
+        "power": null
+      },
+      {
+        "version": null,
+        "keys": [
+          "network",
+          "resourceId"
+        ],
+        "provision": null,
+        "power": null
+      }
+    ],
+    "utc": "2026-12-30T00:47:43.9015212Z",
+    "pool": "Creating",
+    "status": "Creating",
+    "count": 2
+  },
+  "watch": {
+    "at": "2026-12-30T00:47:02.7409235Z",
+    "status": "Running",
+    "start": "2026-12-30T00:41:49.6890409Z",
+    "end": null,
+    "deadline": "2026-12-30T00:58:46Z",
+    "Check": [
+      {
+        "time": "2026-12-30T00:41:50.3056849Z",
+        "state": "Failed",
+        "code": "NotFound"
+      },
+      {
+        "time": "2026-12-30T00:46:50.7156526Z",
+        "state": "Succeeded",
+        "code": "OK"
+      }
+    ],
+    "Stop": [
+      {
+        "time": "2026-12-30T00:41:50.4601771Z",
+        "state": "Skipped",
+        "code": "ActionSkipped"
+      },
+      {
+        "time": "2026-12-30T00:46:51.3011216Z",
+        "state": "Skipped",
+        "code": "ActionSkipped"
+      }
+    ],
+    "Wait": [
+      {
+        "time": "2026-12-30T00:41:50.5038948Z",
+        "state": "Succeeded",
+        "code": "OK"
+      },
+      {
+        "time": "2026-12-30T00:46:51.3425233Z",
+        "state": "Running",
+        "code": null
+      }
+    ]
+  },
+  "in_matrix": false
+}

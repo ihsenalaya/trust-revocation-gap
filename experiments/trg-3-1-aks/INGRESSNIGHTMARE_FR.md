@@ -33,4 +33,17 @@ Observer la validation au port réel de chaque Pod et via son Service, sur conne
 
 Le témoin R a une échéance indépendante des refus eBPF. Une interdiction Cilium en R empêche d'attribuer automatiquement un gain au filtre TRG. Les bornes décision vers protection, bascule puis isolement incluent l'attente de préparation éventuelle. Observer le retrait du Pod après les sondes d'isolement d'une instance vivante. Une session TCP déjà ouverte n’est pas assimilable à une nouvelle connexion.
 
+## Test de charge TLS en Azure hors AKS
+
+La tâche ACR dds a exécuté dans Azure les quatre contrôles de la [suite épinglée](https://github.com/ihsenalaya/trust-revocation-gap/tree/19d3b7bb60a951c29bf20e89963715da3588b602/experiments/trg-3-1-ingressnightmare-blue-green/traffic) sur 340 s de fenêtres prévues. Le répartiteur et les deux relais TLS communiquaient en boucle locale. Il n'y avait aucun contrôleur ingress-nginx, aucun avis de vulnérabilité et aucun agent de filtrage dans ces processus.
+
+| Condition | Principales réussies | Témoins réussis | Blue | Green | Battements longs | p99 depuis l’émission prévue (ms) | Écart max (ms) | Rejeu du parent |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| blue | 440/440 | 110/110 | 440 | 0 | 49 | 11.347204 | 262.303074 | passed |
+| green | 440/440 | 110/110 | 0 | 440 | 49 | 12.292449 | 261.404417 | passed |
+| fault | 40/40 | 9/10 | 40 | 0 | 0 | 10.838986 | 253.347022 | detected |
+| switch | 440/440 | 110/110 | 133 | 307 | 49 | 12.024464 | 260.824804 | passed |
+
+Pendant la bascule simulée, les 440 requêtes principales prévues ont toutes abouti à la première tentative. Quatre connexions réutilisées et les 49 battements du flux long ont été suivis. Le contrôle négatif a détecté le seul HTTP 400 volontaire. Les huit régressions du [second lecteur](bgimage/analysis/README.md) et les quatre vérifications de continuité ont réussi. Les [agrégats et empreintes](evidence/tls.json) comprennent le sceau de séquence et les verdicts. Les journaux du test logiciel ont été relus dans la tâche elle-même. Leurs empreintes ne permettent pas de refaire ce rejeu sans relancer le générateur. Aucune cellule AKS ni aucune preuve de confinement ne provient de ce test.
+
 **Aucune mesure de T_protection, T_bascule, T_isolation ou de disponibilité HTTPS sur AKS.** Les dénominateurs de requêtes et de sessions de terrain sont nuls. Aucun gain ni continuité client ne peuvent être déduits des recettes logicielles.

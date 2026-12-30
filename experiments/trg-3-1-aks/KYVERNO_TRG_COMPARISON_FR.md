@@ -12,6 +12,21 @@ Le job Azure isolé `aci-trg31-admission-01` a lu le paquet Helm 3.10.0 par son 
 
 La fixture de la CLI extrait uniquement la règle de liaison, retire son sélecteur de namespace et ne contacte ni registre ni serveur Kubernetes. [Le script](infra/checkadmission.py) montre cette réduction. Les deux rejets sont les résultats attendus de tests négatifs. Ils ne mesurent ni une signature, ni la persistance d'une décision, ni la disponibilité réseau.
 
+## Vérification séparée de la signature
+
+Le [journal expurgé](evidence/signatures.json) conserve les quatre exécutions. À chaque fois, le [banc](kyverno/bench/check.py) a créé trois manifestes OCI synthétiques distincts sur un registre TLS en boucle locale dans la tâche ACR. Cosign 3.1.7 a vérifié la signature avec la clé approuvée, puis refusé la signature étrangère et le manifeste sans signature. Codes respectifs 0, 12 et 10.
+
+| Tâche | Kyverno 1.20.0 sur image approuvée, autre clé, sans signature | Interprétation |
+|---|---|---|
+| ddk | 1, 1, 1 | Échec d’initialisation. Les deux refus négatifs initialement marqués MATCH sont inconclusifs. |
+| ddp | 1, 1, 1 | Les métadonnées TUF demeurent inaccessibles pour le client Kyverno après l'initialisation séparée de Cosign. |
+| ddq | 1, 1, 1 | Après accès à la racine publique, absence de signature correspondante pour la clé approuvée. |
+| ddt | 0, 1, 1 | Les trois décisions attendues sont obtenues sous le profil local à clé statique sans journal public. |
+
+Le [code de Kyverno](https://github.com/kyverno/kyverno/blob/v1.20.0/pkg/image/verifiers/ivpol/cosign/opts.go#L86-L159) et [Cosign embarqué](https://github.com/sigstore/cosign/blob/v3.1.3/pkg/cosign/verify.go#L845-L868) motivent le dernier contrôle. Le banc génère ses clés éphémères sans publication dans Rekor. Pour cette seule expérience logicielle, le [rendu](kyverno/bench/render.cjs) déclare ce choix dans `cosign.ctlog.insecureIgnoreTlog` et garde le contrôle de clé, de digest, de TLS et la politique Fail. Il retire le sélecteur de namespace et le fournisseur d'identité du registre Azure, absents de la CLI locale. Les clés changent entre tâches. La condition de transparence constitue donc une explication compatible avec le changement de verdict. Le test ne prouve pas une inclusion au journal, une signature amont de Blue, ni le comportement de la politique complète sur AKS. La [politique de déploiement](kyverno/policies.cjs) reste inchangée.
+
+Les [21 régressions du pont de déploiement](gitops/bridge/README.md) ont réussi dans la tâche ddr. Le pont contrôle K3 et K4 avant le passage de Green à une réplique. Il exige l'avis, la réponse d'écriture du bon acteur et les identités associées. La disponibilité des preuves d'audit complètes dans le laboratoire reste à vérifier.
+
 ## Plan ky.1
 
 Le [second registre](kyverno/plan.jsonl) ne réaffecte aucune position antérieure. Il contient quatre qualifications, quatre blocs nominaux complets de quatre bras et sept incidents appariés à sept témoins. Les séquences 1243, 2314, 3421, 4132 couvrent chaque position une fois par configuration et chaque succession orientée une fois. C'est l'effectif minimal pour cet équilibrage, sans prétention de puissance. Deux positions maximum par tranche, retour au même état avant chaque bras, aucune mise à niveau pendant le bloc. Même signal signé, horloges, contrôles, CNI, trafic, clients, Green chaude et horizon d'observation que le cas initial. L'absence de refus dans une référence est une observation à conserver à l'échéance.

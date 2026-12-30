@@ -1,6 +1,6 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 29 décembre 2026 à 23 h 57 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 30 décembre 2026 à 00 h 47 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
@@ -8,8 +8,9 @@ Point de contrôle du 29 décembre 2026 à 23 h 57 UTC. **Aucune mesure scientif
 | Sauvegarde | Deux conteneurs GPv2, restauration synthétique depuis B | Test CSI sur disque monté, capacité et redimensionnement |
 | Prototype | Huit images construites et relues, dont le contrôleur multi-artefacts, 32 tests | Admission, agent et observations sur deux nœuds |
 | GitOps | Sept tests et rendu de deux canaux Flux | Réconciliation réelle, gel pendant les mesures |
-| Admission | Trois décisions de la CLI Kyverno sur des fixtures | Signature Cosign, politiques déployées, refus attribués |
-| Cluster | Aucun créé | Tester l’arrêt réel et la reprise avant toute acquisition |
+| Admission | [Cosign et Kyverno](evidence/signatures.json) sur trois images de test, deux refus justifiés | Signatures des images réelles, politiques déployées, refus attribués |
+| Bascule de test | [440/440 premières tentatives](evidence/tls.json) et 49 battements longs dans ACR | Vérifier sur AKS avec ingress-nginx |
+| Cluster | [Déploiement accepté par ARM](evidence/aks-create.json), deux machines recensées | Confirmer la fin de création, l’arrêt autonome et la reprise |
 | Expériences | Plan relu dans Azure, armement interdit | Qualifications indépendantes par voie |
 | Audit final | En attente | Rejeu des mesures, comparaison des versions et arrêts vérifiés |
 
@@ -44,7 +45,11 @@ Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. T
 | Contrôle indépendant d'inactivité | 1/1 sur ACI | 0/1 exercice d'arrêt et reprise AKS |
 | Terrain AKS | 0/932 positions | Première qualification du cluster, disque, capteurs puis pilotes |
 
-Le [dernier relevé ARM](evidence/power-after-inventory.json) ne contient aucun groupe ACI, aucun cluster et aucun workflow actif. Les quinze tâches ACR ont toutes atteint un état terminal. Les échecs de préparation restent documentés. Les [deux inventaires](retire/review-inventory.ps1) ont été relus et contrôlés sur les deux comptes. Les 15 lectures ne constituent pas les 20 contrôles d’admission du calcul. Le refus de tâche lié au quota est levé. Le poste utilisateur n'héberge aucun résultat privé.
+Le [relevé antérieur au déploiement](evidence/power-after-inventory.json) ne contient aucun groupe ACI, aucun cluster et aucun workflow actif. Les quinze tâches ACR ont toutes atteint un état terminal. Les échecs de préparation restent documentés. Les [deux inventaires](retire/review-inventory.ps1) ont été relus et contrôlés sur les deux comptes. Les 15 lectures ne constituent pas les 20 contrôles d’admission du calcul. Le refus de tâche lié au quota est levé. Le poste utilisateur n'héberge aucun résultat privé.
+
+Le [rejeu d’admission](evidence/gate-replay.json) a retrouvé 35 pièces identiques sur les deux comptes et confirmé 13 contrôles sur 20. L’[avis défavorable](evidence/gate-02.json) reste applicable au module complet. Les accès hérités et l’isolation des écritures ne sont pas résolus. Les sept contrôles restants n’ont reçu aucune dérogation pour la collecte.
+
+L’[exercice indépendant](terraform/powercheck/README.md) porte exclusivement sur l’alimentation d’un cluster vide. Il utilise un plan de contrôle privé sans Run Command ni compte local. Il ne consulte pas l’état Terraform contesté. La vérification de la version des documents et des préconditions passe par Terraform dans Azure. La création utilise ARM en mode incrémental. Une garde indépendante surveille cet exercice sans renouvellement par le poste. Les [21 tests du pont vers Green](gitops/bridge/README.md) ont réussi dans la même tâche de validation des sources. Le pont n’a pas activé de Deployment réel.
 
 ## Ce qu'indique l'avancement
 

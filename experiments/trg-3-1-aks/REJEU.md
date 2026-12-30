@@ -29,3 +29,24 @@ La [recette](infra/verification.Dockerfile) reconstruit un contexte de test isol
 La [procédure d'admission](control/README.md) et les [lectures limitées](control/FACTS.md) distinguent les données régionales et l’inventaire du laboratoire. Le [module de qualification](qualification/README.md) est réservé au cluster dédié après décision. Une nouvelle recette privée exige un nom unique, une identité restreinte et sa garde activée avant démarrage. Le rôle de lecture Terraform ne suffit pas pour déployer le cluster. La décision privée doit venir d’un gestionnaire indépendant. La [procédure de stockage](STORAGE_AUDIT.md) explique les pièces qui restent à acquérir. Aucune commande automatique de destruction n'est fournie.
 
 La vérification scientifique K1 à K4 exige un export authentifié du banc conforme à [kinfer](kinfer/README.md). En l'absence de telles traces, le seul résultat valable est NOT_RUN. Le registre de planification et les tests de refus ne sont pas des traces de trafic.
+
+## Exercice de puissance et tests Azure indépendants
+
+La lecture est sans relance. La [procédure](terraform/powercheck/README.md) distingue les opérations ponctuelles de la consultation. Les appels ci-dessous sont réservés au contexte de gestion du laboratoire.
+
+~~~powershell
+./terraform/powercheck/control.ps1 -Action Observe
+./terraform/powercheck/inventory.ps1
+./terraform/powercheck/repetitions.ps1
+./infra/check-results.ps1 -Run ddr
+./infra/check-results.ps1 -Run dds
+./infra/check-results.ps1 -Run ddt
+~~~
+
+Recette des contrôles logiciels de cette révision, uniquement en cas de nouveau besoin de vérification. La première commande valide les deux documents déclaratifs par Terraform et le pont GitOps. La suivante vérifie les signatures de laboratoire. La dernière exécute la séquence réelle des quatre conditions de trafic en boucle locale dans la tâche. Aucune d'elles ne crée de cluster ou de ressource dans Kubernetes.
+
+~~~powershell
+./infra/test-public.ps1 -Profile bridge -Revision 1b5d91abbda378a9b18e3b98f977259c26687a08
+./infra/test-public.ps1 -Profile signature -Revision 257c4bfd51ed1daacab05319832bf7ee689f6d0f
+./infra/test-public.ps1 -Profile flow -Revision 257c4bfd51ed1daacab05319832bf7ee689f6d0f
+~~~

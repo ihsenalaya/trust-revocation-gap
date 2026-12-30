@@ -9,6 +9,6 @@ if ($t.properties.status -in @('Failed','Succeeded','Error','Canceled','Timeout'
  if(([uri]$logurl).Scheme -ne 'https' -or !([uri]$logurl).Host.EndsWith('.blob.core.windows.net')){throw 'log endpoint'}
  $bytes=(Invoke-WebRequest -Uri $logurl -MaximumRedirection 0).Content
  if($bytes -is [byte[]]){$bytes=[Text.Encoding]::UTF8.GetString($bytes)}
- $bytes -split "\n" | Where-Object {$_ -notmatch 'https?://|/subscriptions|[?&]sig=|azurecr.io/|token|key=|authorization'}|Where-Object {$_ -match '^(Ran [0-9]|OK|TF_|FAILED|Traceback|[A-Za-z]+Error|Run ID|FAIL:|ERROR:)'}|Select-Object -Last 42 |ForEach-Object {$_.Substring(0,[Math]::Min($_.Length,800))}
+ $bytes -split "\n" | Where-Object {$_ -notmatch 'https?://|/subscriptions|[?&]sig=|azurecr.io/|token|key=|authorization'}|Where-Object {$_ -match '^(BGTRAFFIC |BGCHECK|BGPOLICY|BGVERIFY|BGSTOP|BGDIGEST|TOOL |Ran [0-9]|OK|TF_|FAILED|Traceback|[A-Za-z]+Error|Run ID|FAIL:|ERROR:)'}|Select-Object -Last 42 |ForEach-Object {$_.Substring(0,[Math]::Min($_.Length,2400))}
  $t.properties.outputImages|Select-Object repository,tag,digest
 }
