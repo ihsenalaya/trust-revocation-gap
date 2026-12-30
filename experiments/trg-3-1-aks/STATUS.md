@@ -1,6 +1,6 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 30 décembre 2026 à 06 h 46 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 30 décembre 2026 à 07 h 01 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
@@ -51,6 +51,8 @@ Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. T
 [Sixième fenêtre](evidence/aks-restart-06.json) close à 05 h 53 min 02 s UTC. Flux a confirmé le digest OCI, les deux ConfigMaps sont conformes. La première lecture des métriques a échoué avant mesure. L'appel re.sub avait deux arguments au lieu de trois. [Correction du lecteur](evidence/aks-cloud-reader.json) et relecture obligatoire des six séries par Azure, cluster arrêté, puis exigence inchangée de six états prêts simultanés sur une nouvelle minute de fonctionnement.
 
 [Septième fenêtre](evidence/aks-restart-07.json) close à 06 h 46 min 18 s UTC. Les six composants étaient prêts à 06 h 36. La première soumission de Q1 a reçu HTTP 201 à 06 h 37 min 17 s. Le serveur Kubernetes a refusé la validation préalable des Pods client et collecteur avant la création de leurs comptes de service. Aucun reçu de début sur les deux comptes. La mise à jour [Flux en deux étapes](first/bundle/split.json) conserve les 15 objets, la preuve signée prévue et les seuils.
+
+[Reprise du déploiement](evidence/aks-cloud-split.json) soumise au minuteur indépendant, avec démarrage unique au plus tôt à 07 h 19 UTC. La [relecture des deux copies](evidence/aks-before-split.json) après l’arrêt précédent confirme l’absence de tentative. La télémétrie de disponibilité du service Flux ne permet pas de déduire une décision TRG.
 
 ## État actuel des prérequis
 
