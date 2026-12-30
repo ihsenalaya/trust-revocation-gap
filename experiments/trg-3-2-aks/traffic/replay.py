@@ -111,7 +111,8 @@ def authenticate(files, logs, ids, meta, elf, start):
     pre = one(rows, "precommit")
     require(pre["commands"] == commands and len(commands) == 3, "missing authority")
     acts = [r for r in rows if r["event"] == "apply"]
-    require(len(acts) == 3, "transition count")
+    require(len(acts) == 3 and pre["index"] < acts[0]["index"] < one(rows, "start")["index"] <
+            acts[1]["index"] < acts[2]["index"] < one(rows,"final")["index"], "transition count or order")
     prior = pre["accepted_ns"]
     for i, (state, offset) in enumerate((("TRUSTED", 0), ("REVOKED", 2500), ("TRUSTED", 5500))):
         values = ["trg32-leaf/v1", meta["run"], meta["ns"], meta["ns_uid"], meta["node_uid"], meta["boot"],
@@ -123,6 +124,7 @@ def authenticate(files, logs, ids, meta, elf, start):
         pub.verify(base64.b64decode(cmd["Signature"], validate=True), message.encode())
         planned = start + offset*1_000_000 if i else pre["accepted_ns"]
         require(act["state"] == state and act["generation"] == i+1 and act["scheduled_ns"] == planned and
+                type(act["deadline_boot_ns"]) is int and act["deadline_boot_ns"] > 0 and
                 prior <= planned <= act["evaluation_ns"] <= act["accepted_ns"] <= act["active_lo_ns"] <=
                 act["active_hi_ns"] <= act["lo_ns"] and act["evaluation_ns"] - planned <= MAX_JITTER,
                 "transition ordering or lateness")
@@ -261,11 +263,20 @@ def series(logs, ids, start, revoke, restore, delta):
 
 def replay(files):
     meta, leaf = parse(files["identity.json"]), parse(files["leaf.json"])
-    require(meta["exit"] == 0 and re.fullmatch(r"trg32-tcp-[au]-\d\d",meta["run"]) and
+    require(meta["exit"] == 0 and meta["scope_verified"] is True and re.fullmatch(r"trg32-tcp-[au]-\d\d",meta["run"]) and
             meta["ns"] in ("trg31-hc-a","trg31-hc-u") and re.fullmatch("sha256:"+SHA,meta["image"]) and
             all(re.fullmatch(UID,meta[k]) for k in ("cluster","boot","node_uid","ns_uid")), "identity or launch")
     qualified = leaf["receipt"]
     elf = qualified["object_sha256"]
+    prior = leaf["identity"]
+    require(leaf["qualified"] is True and prior["scope_verified"] is True and
+            prior["ns"] == "trg31-hc-a" and prior["ns_uid"] == meta["leaf_ns_uid"] and
+            re.fullmatch(UID, prior["ns_uid"]) and re.fullmatch(UID, prior["uid"]) and
+            all(prior[k] == meta[k] for k in ("cluster","node_uid","boot")) and
+            ((meta["ns"] == prior["ns"]) == (meta["ns_uid"] == prior["ns_uid"])) and
+            prior["restarts"] == 0 and prior["exit_code"] == 0 and
+            re.fullmatch("containerd://"+SHA,prior["runtime"]) and
+            re.fullmatch("trg32-leaf-[ab]-[0-9][0-9]",qualified["run"]), "unbound leaf or changed boot")
     require(elf == QUALIFIED_ELF and leaf["identity"]["image"].endswith(QUALIFIER) and
             qualified["self_cgroup"] > 1 and leaf["identity"]["worker"] == meta["node"] and
             leaf["identity"]["phase"] == "Succeeded" and leaf["identity"]["uid"] == qualified["pod"] and
@@ -276,14 +287,15 @@ def replay(files):
         p = parse(files[f"{role}.identity.json"])
         ids[role] = files[f"{role}.uid"].decode().strip()
         require(re.fullmatch(UID,ids[role]) and p["uid"] == ids[role] and p["role"] == role and
-                p["worker"] == meta["node"] and p["phase"] == "Succeeded" and p["restarts"] == 0 and
+                p["worker"] == meta["node"] and p["phase"] == "Succeeded" and p["restarts"] == 0 and p["exit_code"] == 0 and
                 p["image"].endswith(meta["image"]) and re.fullmatch("containerd://"+SHA,p["runtime"]), "unverified Pod")
         ip = ipaddress.IPv4Address(p["ip"])
         require(ip.is_private and not (ip.is_link_local or ip.is_loopback or ip.is_unspecified), "peer address")
         ips.add(ip)
         runtime.add(p["runtime"])
         logs[role] = rows_by_role(files[f"{role}.jsonl"], role, p, meta, elf)
-    require(len(set(ids.values())) == len(ips) == len(runtime) == 3, "duplicate identity")
+    require(len(set(ids.values())) == len(ips) == len(runtime) == 3 and
+            prior["uid"] not in ids.values() and prior["runtime"] not in runtime, "duplicate identity")
     start = one(logs["target"],"start")["start_ns"]
     require(start == one(logs["client"],"start")["start_ns"], "different schedules")
     revoke,restore,delta = authenticate(files,logs,ids,meta,elf,start)
