@@ -502,7 +502,7 @@ def archive(root,label,out):
 
 def one(root,rank,prior,rows,images,pins,nodes,registry):
     hc.permitted(440)
-    if rank>1:paired(rank,prior_attempt,prior,rows,False)
+    if rank>1:paired(rank-1,prior_attempt,prior,rows,False)
     else:need(not prior,"unexpected_link")
     if attempt>1:paired(rank,attempt-1,incident,rows,True)
     row=rows[rank-1]

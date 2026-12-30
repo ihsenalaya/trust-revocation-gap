@@ -38,7 +38,7 @@ function New-D88P3 {
         if ($keys[$k] -isnot [string] -or $keys[$k] -cnotmatch '\A[a-z0-9]{3,24}\z'){throw 'storage'}
     }
     if ($keys.TRG_PRIMARY -eq $keys.TRG_SECONDARY -or $keys.TRG_PRIMARY_CLIENT_ID -eq $keys.TRG_SECONDARY_CLIENT_ID){throw 'replicas'}
-    $wave='d88p3-{0:00}-{1:00}' -f $First,$Last
+    $wave='d88p3b-{0:00}-{1:00}' -f $First,$Last
     if($Attempt -gt 1){$wave += ('-a{0:00}' -f $Attempt)}
     $ns='trg31-hc-a'
     $sizes=40,80,10,20,10,10,80,40,40,10,20,40,80,20,80,20,80,10,20,80,20,10,20,10,20,80,40,40,80,40,40,10

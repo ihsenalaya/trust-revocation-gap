@@ -1,0 +1,4 @@
+ARG REGISTRY
+FROM ${REGISTRY}/trg/d88-p3@sha256:407cb75fd64a5ff3ba753ff102698608571486e39fc16e87ea4d0c00befeab17
+COPY direct88/p3/wave.py /p5/wave.py
+RUN python3 -I -B /p5/wave.py --check
