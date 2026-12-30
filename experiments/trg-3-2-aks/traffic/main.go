@@ -1,0 +1,666 @@
+// SPDX-License-Identifier: Apache-2.0
+// AKS isolated calibration. The only possible attachment target is this
+// process's private, non-root, single-process cgroup v2 leaf. No pinning.
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/ed25519"
+	"crypto/rand"
+	"crypto/sha256"
+	_ "embed"
+	"encoding/base64"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"os"
+	"regexp"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/cilium/ebpf"
+	"github.com/cilium/ebpf/link"
+	"golang.org/x/sys/unix"
+)
+
+//go:embed trg31.o
+var elf []byte
+var bad = errors.New("unverified traffic calibration")
+var uidRE = regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+var runRE = regexp.MustCompile("^trg32-tcp-[au]-[0-9]{2}$")
+var imgRE = regexp.MustCompile("^sha256:[0-9a-f]{64}$")
+var env = os.Getenv
+var run, role, pod, ns, boot, object string
+var stdout = json.NewEncoder(os.Stdout)
+var printMu sync.Mutex
+var event uint64
+
+type data = map[string]any
+
+const (
+	appPort  = "18181"
+	ctrlPort = "18182"
+	period   = int64(200 * time.Millisecond)
+	timeout  = int64(130 * time.Millisecond)
+	count    = 40
+)
+
+func nano(id int32) int64 {
+	var ts unix.Timespec
+	if unix.ClockGettime(id, &ts) != nil {
+		panic(bad)
+	}
+	return ts.Nano()
+}
+func mono() int64 { return nano(unix.CLOCK_MONOTONIC) }
+func wait(t int64) {
+	if n := t - mono(); n > 0 {
+		time.Sleep(time.Duration(n))
+	}
+}
+func log(kind string, v data) {
+	printMu.Lock()
+	defer printMu.Unlock()
+	event++
+	v["event"], v["index"], v["run"], v["role"], v["uid"] = kind, event, run, role, pod
+	v["lo_ns"] = mono()
+	v["utc_ns"] = time.Now().UnixNano()
+	v["hi_ns"] = mono()
+	if stdout.Encode(v) != nil {
+		os.Exit(3)
+	}
+}
+func digest(raw []byte) string { return fmt.Sprintf("%x", sha256.Sum256(raw)) }
+func localIP(key string) string {
+	ip := net.ParseIP(env(key))
+	if ip == nil || ip.To4() == nil || !ip.IsPrivate() || ip.String() != env(key) {
+		return ""
+	}
+	return ip.String()
+}
+func setup() error {
+	run, role, pod, ns, object = env("RUN"), env("ROLE"), env("POD_UID"), env("NS"), digest(elf)
+	raw, e := os.ReadFile("/proc/sys/kernel/random/boot_id")
+	boot = strings.TrimSpace(string(raw))
+	if e != nil || !uidRE.MatchString(boot) || boot != env("BOOT_ID") || !runRE.MatchString(run) || !uidRE.MatchString(pod) ||
+		!uidRE.MatchString(env("NODE_UID")) || !uidRE.MatchString(env("NS_UID")) || !imgRE.MatchString(env("IMAGE_DIGEST")) ||
+		(ns != "trg31-hc-a" && ns != "trg31-hc-u") || os.Getpid() != 1 || localIP("POD_IP") == "" {
+		return bad
+	}
+	if role != "witness" && (localIP("WITNESS_IP") == "" || localIP("WITNESS_IP") == localIP("POD_IP") || !uidRE.MatchString(env("WITNESS_UID"))) {
+		return bad
+	}
+	if role == "client" && (localIP("TARGET_IP") == "" || localIP("TARGET_IP") == localIP("POD_IP") || localIP("TARGET_IP") == localIP("WITNESS_IP") || !uidRE.MatchString(env("TARGET_UID"))) {
+		return bad
+	}
+	offsets, e := os.ReadFile("/proc/self/timens_offsets")
+	if e != nil {
+		return bad
+	}
+	seen := map[string]bool{}
+	for _, line := range strings.Split(strings.TrimSpace(string(offsets)), "\n") {
+		f := strings.Fields(line)
+		if len(f) != 3 || f[1] != "0" || f[2] != "0" || seen[f[0]] {
+			return bad
+		}
+		seen[f[0]] = true
+	}
+	if !seen["monotonic"] || !seen["boottime"] {
+		return bad
+	}
+	log("identity", data{"boot": boot, "ns": ns, "ns_uid": env("NS_UID"), "node_uid": env("NODE_UID"), "image": env("IMAGE_DIGEST"), "elf": object, "offsets_zero": true})
+	return nil
+}
+
+// Signed lab actions are precommitted, not a live controller measurement.
+type command struct {
+	Message   string
+	Signature string
+}
+
+var states = []string{"TRUSTED", "REVOKED", "TRUSTED"}
+var offsets = []int64{0, 2500, 5500}
+
+func message(i int, group uint64, nonce string) string {
+	return fmt.Sprintf("trg32-leaf/v1|%s|%s|%s|%s|%s|%s|%s|%s|%s|%d|%s|%d|%s|%d", run, ns, env("NS_UID"), env("NODE_UID"), boot, pod, env("WITNESS_UID"), env("IMAGE_DIGEST"), object, group, nonce, i+1, states[i], offsets[i])
+}
+func verify(pub ed25519.PublicKey, cmd command, i int, group uint64, nonce string) bool {
+	if i < 0 || i >= 3 || len(pub) != 32 || len(nonce) != 64 || cmd.Message != message(i, group, nonce) {
+		return false
+	}
+	sig, e := base64.StdEncoding.Strict().DecodeString(cmd.Signature)
+	return e == nil && len(sig) == 64 && base64.StdEncoding.EncodeToString(sig) == cmd.Signature && ed25519.Verify(pub, []byte(cmd.Message), sig)
+}
+
+type lease struct {
+	Version, Parent, Child, Generation, Deadline, Issued, Expires, ActiveLo, Grant, Requested, Received, Pending uint64
+	Scope, Runtime, Proof, Image                                                                                 [32]byte
+	Boot, Pod, Assessment, Workload, Decision, Anchor                                                            [40]byte
+}
+type counts struct{ Drops, Pass, Syn, Payload, Other uint64 }
+type guard struct {
+	root  *os.File
+	group uint64
+	obj   *ebpf.Collection
+	links []link.Link
+	last  uint64
+}
+
+func (g *guard) close() {
+	for _, l := range g.links {
+		l.Close()
+	}
+	if g.obj != nil {
+		g.obj.Close()
+	}
+	if g.root != nil {
+		g.root.Close()
+	}
+}
+func (g *guard) check() error {
+	self, e := os.ReadFile("/proc/self/cgroup")
+	if e != nil || strings.TrimSpace(string(self)) != "0::/" {
+		return bad
+	}
+	tasks, e := os.ReadFile("/sys/fs/cgroup/cgroup.procs")
+	if e != nil || strings.TrimSpace(string(tasks)) != "1" {
+		return bad
+	}
+	entries, e := os.ReadDir("/sys/fs/cgroup")
+	if e != nil {
+		return e
+	}
+	for _, f := range entries {
+		if f.IsDir() {
+			return bad
+		}
+	}
+	var st unix.Stat_t
+	var fs unix.Statfs_t
+	if unix.Fstat(int(g.root.Fd()), &st) != nil || unix.Fstatfs(int(g.root.Fd()), &fs) != nil ||
+		fs.Type != unix.CGROUP2_SUPER_MAGIC || st.Ino <= 1 || (g.group != 0 && st.Ino != g.group) {
+		return bad
+	}
+	g.group = st.Ino
+	return nil
+}
+func specForLeaf() (*ebpf.CollectionSpec, error) {
+	spec, e := ebpf.LoadCollectionSpecFromReader(bytes.NewReader(elf))
+	if e != nil {
+		return nil, e
+	}
+	d, c := spec.Maps["trg31_lease"], spec.Maps["trg31_counts"]
+	if len(spec.Maps) != 2 || len(spec.Programs) != 2 || d == nil || c == nil || d.Type != ebpf.Hash || d.KeySize != 4 || d.ValueSize != 464 || d.MaxEntries != 1 || d.Flags != 128 ||
+		c.Type != ebpf.Array || c.ValueSize != 40 || c.KeySize != 4 || c.MaxEntries != 2 || c.Flags != 8 || binary.Size(lease{}) != 464 {
+		return nil, bad
+	}
+	return spec, nil
+}
+func (g *guard) load() error {
+	if role != "target" || os.Getpid() != 1 || os.Geteuid() != 0 || object != env("QUALIFIED_ELF") {
+		return bad
+	}
+	var e error
+	g.root, e = os.Open("/sys/fs/cgroup")
+	if e != nil {
+		return e
+	}
+	if e = g.check(); e != nil {
+		return e
+	}
+	spec, e := specForLeaf()
+	if e != nil {
+		return e
+	}
+	g.obj, e = ebpf.NewCollection(spec)
+	if e != nil {
+		return e
+	}
+	for i, n := range []string{"trg31_ingress", "trg31_egress"} {
+		h := []ebpf.AttachType{ebpf.AttachCGroupInetIngress, ebpf.AttachCGroupInetEgress}[i]
+		p := g.obj.Programs[n]
+		if p == nil || p.Type() != ebpf.CGroupSKB || spec.Programs[n].AttachType != h {
+			return bad
+		}
+	}
+	return nil
+}
+func (g *guard) attach() error {
+	if g.check() != nil || len(g.links) != 0 {
+		return bad
+	}
+	for i, n := range []string{"trg31_ingress", "trg31_egress"} {
+		h := []ebpf.AttachType{ebpf.AttachCGroupInetIngress, ebpf.AttachCGroupInetEgress}[i]
+		l, e := link.AttachRawLink(link.RawLinkOptions{Target: int(g.root.Fd()), Program: g.obj.Programs[n], Attach: h})
+		if e != nil {
+			return e
+		}
+		g.links = append(g.links, l)
+	}
+	return g.attached()
+}
+func (g *guard) attached() error {
+	if len(g.links) != 2 || g.check() != nil {
+		return bad
+	}
+	for i, l := range g.links {
+		h := []ebpf.AttachType{ebpf.AttachCGroupInetIngress, ebpf.AttachCGroupInetEgress}[i]
+		info, e := l.Info()
+		if e != nil || info.Cgroup() == nil || info.Cgroup().CgroupId != g.group || ebpf.AttachType(info.Cgroup().AttachType) != h {
+			return bad
+		}
+	}
+	return nil
+}
+func (g *guard) snapshot() ([2]counts, error) {
+	var c [2]counts
+	for i := range c {
+		if g.obj.Maps["trg31_counts"].Lookup(uint32(i), &c[i]) != nil {
+			return c, bad
+		}
+	}
+	return c, nil
+}
+func (g *guard) apply(pub ed25519.PublicKey, cmd command, i int, nonce string, start int64) error {
+	if g.last != uint64(i) || g.check() != nil {
+		return bad
+	}
+	received := mono()
+	if !verify(pub, cmd, i, g.group, nonce) {
+		return bad
+	}
+	accepted := mono()
+	// In this unique calibration only, the socket owner and attachment are
+	// the same leaf. The 3.1 ELF is qualified for this ABI, 3.2 Pod pins are not.
+	now := uint64(time.Now().UnixNano())
+	l := lease{Version: 31, Parent: g.group, Child: g.group, Generation: uint64(i + 1), Issued: now, Expires: now + uint64(12*time.Second), Deadline: uint64(nano(unix.CLOCK_BOOTTIME)) + uint64(12*time.Second), Requested: uint64(received), Received: uint64(accepted)}
+	copy(l.Boot[:], boot)
+	copy(l.Pod[:], pod)
+	l.Proof = sha256.Sum256([]byte(cmd.Message))
+	l.Scope = sha256.Sum256([]byte(run))
+	b, e := hex.DecodeString(strings.TrimPrefix(env("IMAGE_DIGEST"), "sha256:"))
+	if e != nil || len(b) != 32 {
+		return bad
+	}
+	copy(l.Image[:], b)
+	if states[i] == "TRUSTED" {
+		l.Grant = 1
+	}
+	flag := ebpf.UpdateExist
+	if i == 0 {
+		flag = ebpf.UpdateNoExist
+	}
+	before, e := g.snapshot()
+	if e != nil {
+		return e
+	}
+	l.ActiveLo = uint64(mono())
+	m := g.obj.Maps["trg31_lease"]
+	if e = m.Update(uint32(0), &l, flag); e != nil {
+		return e
+	}
+	if i == 0 {
+		if e = g.attach(); e != nil {
+			return e
+		}
+	}
+	var got lease
+	if m.Lookup(uint32(0), &got) != nil || got != l || g.attached() != nil {
+		return bad
+	}
+	hi := mono()
+	after, e := g.snapshot()
+	if e != nil {
+		return e
+	}
+	g.last++
+	log("apply", data{"generation": g.last, "state": states[i], "command": cmd, "evaluation_ns": received, "accepted_ns": accepted,
+		"active_lo_ns": l.ActiveLo, "active_hi_ns": hi, "scheduled_ns": start + offsets[i]*int64(time.Millisecond), "deadline_boot_ns": l.Deadline, "before": before, "after": after})
+	return nil
+}
+
+// Fixed TCP request/echo exchanges, one line per attempt. No redial of a
+// persistent socket. Late replies to earlier writes remain separately visible.
+type echo struct {
+	listener net.Listener
+	done     chan struct{}
+	once     sync.Once
+	n        atomic.Uint64
+}
+
+func listen() (*echo, error) {
+	l, e := net.Listen("tcp4", net.JoinHostPort(localIP("POD_IP"), appPort))
+	if e != nil {
+		return nil, e
+	}
+	x := &echo{listener: l, done: make(chan struct{})}
+	go func() {
+		for {
+			c, e := l.Accept()
+			if e != nil {
+				return
+			}
+			if x.n.Add(1) > 160 {
+				c.Close()
+				continue
+			}
+			go x.handle(c, x.n.Load())
+		}
+	}()
+	return x, nil
+}
+func (x *echo) handle(c net.Conn, id uint64) {
+	defer c.Close()
+	c.SetDeadline(time.Now().Add(20 * time.Second))
+	scan := bufio.NewScanner(io.LimitReader(c, 16384))
+	scan.Buffer(make([]byte, 256), 256)
+	port := c.RemoteAddr().(*net.TCPAddr).Port
+	for scan.Scan() {
+		recv := mono()
+		line := scan.Text()
+		f := strings.Fields(line)
+		if len(f) == 2 && f[0] == run && f[1] == "done" && role == "witness" {
+			fmt.Fprintln(c, line)
+			x.once.Do(func() { close(x.done) })
+			return
+		}
+		if len(f) != 3 || f[0] != run {
+			return
+		}
+		seq, e := strconv.Atoi(f[2])
+		if e != nil || seq < 0 || seq >= count {
+			return
+		}
+		allowed := map[string]bool{"in_new": true, "in_keep": true}
+		if role == "witness" {
+			allowed = map[string]bool{"out_new": true, "out_keep": true, "control_new": true, "control_keep": true}
+		}
+		if !allowed[f[1]] {
+			return
+		}
+		_, e = fmt.Fprintln(c, line, pod)
+		log("rx", data{"flow": f[1], "seq": seq, "received_ns": recv, "reply_ns": mono(), "write_ok": e == nil, "conn": id, "port": port})
+		if e != nil {
+			return
+		}
+	}
+}
+func dial(ip string, port string, d time.Duration) (net.Conn, error) {
+	if ip == "" || d <= 0 {
+		return nil, bad
+	}
+	return net.DialTimeout("tcp4", net.JoinHostPort(ip, port), d)
+}
+
+type stream struct {
+	c      net.Conn
+	rd     *bufio.Reader
+	port   int
+	opened int64
+}
+
+func connect(ip string, d time.Duration) (*stream, error) {
+	c, e := dial(ip, appPort, d)
+	if e != nil {
+		return nil, e
+	}
+	return &stream{c, bufio.NewReaderSize(c, 512), c.LocalAddr().(*net.TCPAddr).Port, mono()}, nil
+}
+func status(e error) string {
+	var ne net.Error
+	if errors.As(e, &ne) && ne.Timeout() {
+		return "timeout"
+	}
+	if errors.Is(e, unix.EPERM) || errors.Is(e, unix.EACCES) {
+		return "denied"
+	}
+	if errors.Is(e, io.EOF) || errors.Is(e, unix.ECONNRESET) || errors.Is(e, unix.EPIPE) {
+		return "closed"
+	}
+	return "error"
+}
+func attempt(flow, ip, server string, seq int, scheduled int64, conn *stream) {
+	wait(scheduled)
+	start := mono()
+	limit := scheduled + timeout
+	v := data{"flow": flow, "seq": seq, "scheduled_ns": scheduled, "start_ns": start, "server": server, "write_ok": false, "status": "gap"}
+	defer func() { v["end_ns"] = mono(); log("probe", v) }()
+	if start >= limit {
+		return
+	}
+	if conn == nil {
+		var e error
+		conn, e = connect(ip, time.Duration(limit-start))
+		if e != nil {
+			v["status"] = status(e)
+			v["stage"] = "connect"
+			return
+		}
+		defer conn.c.Close()
+	}
+	v["port"], v["opened_ns"] = conn.port, conn.opened
+	if conn.c.SetDeadline(time.Now().Add(time.Duration(limit-mono()))) != nil {
+		v["status"] = "error"
+		return
+	}
+	msg := fmt.Sprintf("%s %s %d", run, flow, seq)
+	v["write_ns"] = mono()
+	if _, e := fmt.Fprintln(conn.c, msg); e != nil {
+		v["status"] = status(e)
+		v["stage"] = "write"
+		return
+	}
+	v["write_ok"] = true
+	for {
+		reply, e := conn.rd.ReadSlice('\n')
+		if e != nil {
+			v["status"] = status(e)
+			v["stage"] = "read"
+			if len(reply) != 0 {
+				v["status"] = "partial"
+			}
+			return
+		}
+		now := mono()
+		if string(reply) == msg+" "+server+"\n" {
+			v["status"] = "ok"
+			v["reply_ns"] = now
+			return
+		}
+		parts := strings.Fields(string(reply))
+		if len(parts) != 4 || parts[0] != run || parts[1] != flow || parts[3] != server {
+			v["status"] = "wrong"
+			return
+		}
+		old, e := strconv.Atoi(parts[2])
+		if e != nil || old < 0 || old >= seq || !strings.HasSuffix(flow, "_keep") {
+			v["status"] = "wrong"
+			return
+		}
+		log("late", data{"flow": flow, "seq": old, "reply_ns": now, "port": conn.port})
+	}
+}
+func generate(wg *sync.WaitGroup, base, ip, id string, t int64) error {
+	conn, e := connect(ip, 500*time.Millisecond)
+	if e != nil {
+		return e
+	}
+	for _, suffix := range []string{"new", "keep"} {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			var persistent *stream
+			if suffix == "keep" {
+				persistent = conn
+				defer conn.c.Close()
+			}
+			for i := 0; i < count; i++ {
+				attempt(base+"_"+suffix, ip, id, i, t+period*int64(i), persistent)
+			}
+		}()
+	}
+	return nil
+}
+func target() error {
+	var g guard
+	defer g.close()
+	if e := g.load(); e != nil {
+		return e
+	}
+	pub, e := base64.StdEncoding.Strict().DecodeString(env("PUBLIC_KEY"))
+	if e != nil || len(pub) != 32 {
+		return bad
+	}
+	nonceBuf := make([]byte, 32)
+	if _, e = rand.Read(nonceBuf); e != nil {
+		return e
+	}
+	nonce := hex.EncodeToString(nonceBuf)
+	x, e := listen()
+	if e != nil {
+		return e
+	}
+	defer x.listener.Close()
+	l, e := net.ListenTCP("tcp4", &net.TCPAddr{IP: net.ParseIP(localIP("POD_IP")), Port: 18182})
+	if e != nil {
+		return e
+	}
+	defer l.Close()
+	log("ready", data{"cgroup": g.group, "nonce": nonce, "public": env("PUBLIC_KEY")})
+	l.SetDeadline(time.Now().Add(65 * time.Second))
+	c, e := l.Accept()
+	if e != nil {
+		return e
+	}
+	defer c.Close()
+	c.SetDeadline(time.Now().Add(4 * time.Second))
+	var cmds []command
+	dec := json.NewDecoder(io.LimitReader(c, 8192))
+	dec.DisallowUnknownFields()
+	if dec.Decode(&cmds) != nil || len(cmds) != 3 {
+		return bad
+	}
+	for i, cmd := range cmds {
+		if !verify(pub, cmd, i, g.group, nonce) {
+			return bad
+		}
+	}
+	precommit := mono()
+	log("precommit", data{"accepted_ns": precommit, "commands": cmds})
+	if e = g.apply(pub, cmds[0], 0, nonce, precommit); e != nil {
+		return e
+	}
+	start := mono() + int64(1200*time.Millisecond)
+	log("start", data{"start_ns": start})
+	if _, e = fmt.Fprintln(c, run, start, pod); e != nil {
+		return e
+	}
+	c.Close()
+	l.Close()
+	var wg sync.WaitGroup
+	if e = generate(&wg, "out", localIP("WITNESS_IP"), env("WITNESS_UID"), start); e != nil {
+		return e
+	}
+	for _, i := range []int{1, 2} {
+		wait(start + offsets[i]*int64(time.Millisecond))
+		if e = g.apply(pub, cmds[i], i, nonce, start); e != nil {
+			return e
+		}
+	}
+	wg.Wait()
+	wait(start + int64(8350*time.Millisecond))
+	stats, e := g.snapshot()
+	if e != nil || g.attached() != nil {
+		return bad
+	}
+	log("final", data{"counters": stats, "cgroup": g.group})
+	return nil
+}
+func witness() error {
+	x, e := listen()
+	if e != nil {
+		return e
+	}
+	defer x.listener.Close()
+	log("ready", data{})
+	select {
+	case <-x.done:
+		time.Sleep(500 * time.Millisecond)
+		return nil
+	case <-time.After(100 * time.Second):
+		return bad
+	}
+}
+func client() error {
+	req := env("REQUESTS")
+	if len(req) > 8192 || !json.Valid([]byte(req)) {
+		return bad
+	}
+	c, e := dial(localIP("TARGET_IP"), ctrlPort, time.Second)
+	if e != nil {
+		return e
+	}
+	defer c.Close()
+	c.SetDeadline(time.Now().Add(4 * time.Second))
+	if _, e = fmt.Fprintln(c, req); e != nil {
+		return e
+	}
+	var id, uid string
+	var start int64
+	if _, e = fmt.Fscanln(bufio.NewReader(c), &id, &start, &uid); e != nil || id != run || uid != env("TARGET_UID") || start <= mono() || start > mono()+int64(2*time.Second) {
+		return bad
+	}
+	log("start", data{"start_ns": start})
+	var wg sync.WaitGroup
+	if e = generate(&wg, "in", localIP("TARGET_IP"), uid, start); e != nil {
+		return e
+	}
+	if e = generate(&wg, "control", localIP("WITNESS_IP"), env("WITNESS_UID"), start); e != nil {
+		return e
+	}
+	wg.Wait()
+	wait(start + int64(8500*time.Millisecond))
+	end, e := dial(localIP("WITNESS_IP"), appPort, time.Second)
+	if e != nil {
+		return e
+	}
+	defer end.Close()
+	end.SetDeadline(time.Now().Add(time.Second))
+	if _, e = fmt.Fprintln(end, run, "done"); e != nil {
+		return e
+	}
+	line, e := bufio.NewReader(end).ReadString('\n')
+	if e != nil || line != run+" done\n" {
+		return bad
+	}
+	return nil
+}
+func experiment() error {
+	if e := setup(); e != nil {
+		return e
+	}
+	switch role {
+	case "target":
+		return target()
+	case "client":
+		return client()
+	case "witness":
+		return witness()
+	}
+	return bad
+}
+func main() {
+	if e := experiment(); e != nil {
+		log("stop", data{"complete": false, "cause": e.Error()})
+		os.Exit(1)
+	}
+	log("stop", data{"complete": true})
+}
