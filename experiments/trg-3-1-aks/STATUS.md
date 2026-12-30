@@ -1,6 +1,6 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 30 décembre 2026 à 00 h 47 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 30 décembre 2026 à 00 h 51 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
@@ -10,7 +10,7 @@ Point de contrôle du 30 décembre 2026 à 00 h 47 UTC. **Aucune mesure scientif
 | GitOps | Sept tests et rendu de deux canaux Flux | Réconciliation réelle, gel pendant les mesures |
 | Admission | [Cosign et Kyverno](evidence/signatures.json) sur trois images de test, deux refus justifiés | Signatures des images réelles, politiques déployées, refus attribués |
 | Bascule de test | [440/440 premières tentatives](evidence/tls.json) et 49 battements longs dans ACR | Vérifier sur AKS avec ingress-nginx |
-| Cluster | [Déploiement accepté par ARM](evidence/aks-create.json), deux machines recensées | Confirmer la fin de création, l’arrêt autonome et la reprise |
+| Cluster | [AKS privé provisionné](evidence/aks-ready.json), deux machines recensées | Confirmer l’arrêt autonome et la reprise |
 | Expériences | Plan relu dans Azure, armement interdit | Qualifications indépendantes par voie |
 | Audit final | En attente | Rejeu des mesures, comparaison des versions et arrêts vérifiés |
 

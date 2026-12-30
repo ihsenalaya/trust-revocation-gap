@@ -1,0 +1,150 @@
+{
+  "state": "PROVISIONED",
+  "cluster": {
+    "utc": "2026-12-30T00:51:21.9106706Z",
+    "power": "Running",
+    "provisioning": "Succeeded",
+    "version": "1.35.10",
+    "effective": "1.35.10",
+    "private": true,
+    "public_dns": false,
+    "no_local": true,
+    "no_run": true,
+    "azure_rbac": true,
+    "workload_identity": true,
+    "plugin": "azure",
+    "mode": "overlay",
+    "dataplane": "cilium",
+    "policy": "cilium",
+    "tier": "Free",
+    "nodes": 2,
+    "sku": "Standard_D4as_v7",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "node_public": false,
+    "pods": 110,
+    "profile": "System",
+    "uid_sha256": "91326d32e194cefeb1b8729295da2d84ebe3f88e5634ca247a77fa6c6c4ce1a5"
+  },
+  "guard": {
+    "start": "2026-12-30T00:41:49.6890409Z",
+    "state": "Running",
+    "end": null,
+    "deadline": "2026-12-30T00:58:46Z"
+  },
+  "method": "ARM private control plane without user workloads",
+  "inventory": {
+    "utc": "2026-12-30T00:51:09.0628525Z",
+    "power": "Running",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Running",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Running",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "operation": {
+    "op": "Succeeded",
+    "code": null,
+    "power": "Running",
+    "start": "2026-12-30T00:42:40Z",
+    "steps": [
+      null
+    ],
+    "end": "2026-12-30T00:50:47Z",
+    "percent": null,
+    "utc": "2026-12-30T00:51:00.8037875Z",
+    "provisioning": "Succeeded"
+  },
+  "machines": {
+    "pool": "Succeeded",
+    "rows": [
+      {
+        "power": null,
+        "keys": [
+          "network",
+          "resourceId"
+        ],
+        "version": null,
+        "provision": null
+      },
+      {
+        "power": null,
+        "keys": [
+          "network",
+          "resourceId"
+        ],
+        "version": null,
+        "provision": null
+      }
+    ],
+    "status": "Succeeded",
+    "flux": "Registered",
+    "count": 2,
+    "utc": "2026-12-30T00:51:33.4606799Z"
+  },
+  "deployment": {
+    "state": "Succeeded",
+    "steps": [
+      {
+        "result": "Succeeded",
+        "type": "Microsoft.ContainerService/managedClusters",
+        "error": null
+      },
+      {
+        "result": "Succeeded",
+        "type": "Microsoft.Authorization/roleAssignments",
+        "error": null
+      },
+      {
+        "result": "Succeeded",
+        "type": "Microsoft.Network/virtualNetworks",
+        "error": null
+      },
+      {
+        "result": "Succeeded",
+        "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+        "error": null
+      },
+      {
+        "result": "Succeeded",
+        "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+        "error": null
+      },
+      {
+        "result": "Succeeded",
+        "type": "Microsoft.Network/networkSecurityGroups",
+        "error": null
+      },
+      {
+        "result": "Succeeded",
+        "type": null,
+        "error": null
+      }
+    ],
+    "code": null,
+    "at": "2026-12-30T00:51:27.1815232Z"
+  },
+  "in_matrix": false
+}
