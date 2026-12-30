@@ -1,4 +1,28 @@
-# Reproduction et contrôle Azure
+# Rejeu des vérifications et des mesures Azure
+
+## Mesures de service, sans remettre AKS en route
+
+Les données brutes restent privées. Le [rejeu TCP](p2first/retry/independent.py) vérifie séparément les signatures, les deux copies et les numéros de requête dans Azure Automation. Le [second lecteur](p2first/retry/windows.py) rapporte aussi l’instant de réception côté serveur des requêtes dont la sonde a expiré. Il utilise uniquement le préambule commun de lecture. Il n'intervient dans aucune décision d'admission. La validation des résultats nécessite les deux copies et le rapprochement avec le reçu signé de chaque évaluation. Les résumés publics ne permettent pas de refaire une vérification privée des signatures.
+
+Depuis le répertoire de cette expérience, sans création d’objet, un opérateur possédant le droit de lecture des tâches du laboratoire peut consulter les reçus existants.
+
+~~~powershell
+./p2first/review.ps1 -Action Read
+./p2first/retry/status.ps1
+./p2first/retry/receipt.ps1
+./p2first/retry/review.ps1 -Action Read
+./p2first/retry/windows.ps1 -Action Read
+~~~
+
+La première commande lit P2A01, les quatre suivantes P2A02. Aucun de ces appels ne déclenche de mesures. Les actions de programmation et d'exécution dans les scripts sont à usage unique et ne doivent pas être répétées. Pour Q1, consulter les [résultats HTTP](runs/q1-20261230/Q1_20261230.csv) et leurs [bornes](runs/q1-20261230/edges.json).
+
+### Fenêtres TCP
+
+Un succès exige la réponse vérifiée avant 180 ms. La colonne `decision_to_grant_ok` du rendu public compte ceux dont la sonde est entièrement comprise entre la fin de la décision de révocation et le début de la nouvelle évaluation de confiance. La fenêtre `patch_to_grant` débute après la réponse Kubernetes. Le critère de service du pilote utilise `patch_to_restore` qui se termine avant la requête de restauration. Ces trois fenêtres se chevauchent. Les requêtes à cheval restent dans les totaux. Une réponse relue tardivement n'annule jamais l’expiration de la requête.
+
+Les suffixes `_lo_ns` et `_hi_ns` indiquent les bornes temporelles en nanosecondes. Les bornes de la dernière réponse avant nouvelle confiance peuvent être négatives si celle-ci précédait la décision de retrait. Les flux `in` partent du même domaine monotone que la décision. Les flux `out` partent d'un autre nœud. Leur classement par UTC est descriptif. Le relevé du serveur se trouve à l'autre extrémité et sa base figure dans `receiver_clock`. Une valeur vide ne vaut pas zéro. Un refus stable est daté au départ de la première sonde de la séquence, distinct de la fin de la cinquième. Ces instants ne donnent pas la date d'application dans le noyau.
+
+## Rejeux de préparation antérieurs
 
 Depuis un environnement de gestion autorisé, utiliser exclusivement la branche `experiments/trg-3-1-aks`. Les scripts de contrôle PowerShell nécessitent PowerShell 7 et une session Azure CLI sur l'abonnement de laboratoire. Le calcul de validation est effectué dans Azure Linux. Les scripts ne fournissent aucune identité par défaut à un Pod.
 
