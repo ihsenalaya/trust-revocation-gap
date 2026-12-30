@@ -1,0 +1,334 @@
+{
+  "result": {
+    "at": "2026-12-30T12:21:23.0386192Z",
+    "run": "h31",
+    "open": 2,
+    "sealed": 2,
+    "opening_sha": "7ad72d0a67fd0cd14d7db18132ffb92923e543b3ee43652747ac623c78e09f0f",
+    "sha": "7a8b08dac5c7984dffa598dcbb3af992f84b97e670fc3d20051df46a5439811a",
+    "phase": "close",
+    "error": null,
+    "completed": true,
+    "clock_samples": 1153,
+    "span_ns": 2464,
+    "arms": [
+      {
+        "attempt": "h31a01",
+        "strategy": "Adaptive",
+        "phase": "acquired",
+        "acquisition_phase": "clock",
+        "error": null,
+        "attempted": true,
+        "completed": true,
+        "archive_verified": true,
+        "measurement_started": true,
+        "requests": 140,
+        "calls": 140,
+        "detections": 12,
+        "events": 12,
+        "clock_samples": 822,
+        "result_sha256": "5c59d0111d651e58882a0757ff1b37818830752f7a3089015c84e43377f3c101",
+        "plan_sha256": "c89d168649f9267387e2cdb3ea6cd22fb4dd2ee9b527022c55347520ceacaa28",
+        "compressed_sha256": "472b075953f16ce2f664a17f575319bbc2d67a3bbd9017d4560c30c25d68eea1",
+        "arm_sha256": "3cec03749c2a497372b29a3c2513955fbad7ac42b48978885d375b07e9306a18"
+      },
+      {
+        "attempt": "h31u01",
+        "strategy": "PeriodicUniform",
+        "phase": "acquired",
+        "acquisition_phase": "clock",
+        "error": null,
+        "attempted": true,
+        "completed": true,
+        "archive_verified": true,
+        "measurement_started": true,
+        "requests": 144,
+        "calls": 144,
+        "detections": 12,
+        "events": 12,
+        "clock_samples": 1150,
+        "result_sha256": "24d2292ffc8e337ab7df8c2115a92be10a53fe40978c304c4fe4c9eeccc9b4e0",
+        "plan_sha256": "4fb7b74ac00ba41d020c314c96f99cbde0afbc0387cc137b6be8423de975be28",
+        "compressed_sha256": "257593c855fcd4653aebfb8e3ff8857d0f188e74fd43eb0b4867901ed82b344e",
+        "arm_sha256": "5787372f4ab1ebea6cedeb602f961c7ca7ab4a45fe7cfec980c25d95a8c5fa69"
+      }
+    ]
+  },
+  "activation": {
+    "guard": "Running",
+    "not_before": "2026-12-30T12:06:47Z",
+    "status": "New",
+    "stage": "armed",
+    "utc": "2026-12-30T12:06:39.8369250Z",
+    "code_sha256": "30a90fb6e6a4c4c312115da9687499889cf7ea37abba6bceef647718c5d957dc",
+    "frequency": "OneTime",
+    "absolute_limit": "2026-12-30T12:32:47Z"
+  },
+  "launch": {
+    "stage": "published",
+    "code_sha256": "30a90fb6e6a4c4c312115da9687499889cf7ea37abba6bceef647718c5d957dc",
+    "git": "2804b082d4c4b62751364893ca5f8816602b9efb",
+    "utc": "2026-12-30T12:05:32.6236475Z",
+    "guard_sha256": "F193F80ECBB1F6C4C7E2AA4BB56C9FB094E63930A79BC66303059414030AB893"
+  },
+  "direct": true,
+  "job": [
+    {
+      "at": 1798632427,
+      "checks": 4,
+      "step": "p5q_absent"
+    },
+    {
+      "at": 1798632430,
+      "checks": 4,
+      "step": "p5q_absent"
+    },
+    {
+      "at": 1798632432,
+      "http": 202,
+      "step": "start"
+    },
+    {
+      "applied": [
+        null,
+        null
+      ],
+      "at": 1798632433,
+      "completed": 0,
+      "config": null,
+      "extension": "Succeeded",
+      "health": null,
+      "limit": 1798633967,
+      "objects": [
+        null,
+        null
+      ],
+      "opened": 0,
+      "operation": "Starting",
+      "power": "Running",
+      "step": "watch"
+    },
+    {
+      "applied": [
+        null,
+        null
+      ],
+      "at": 1798632834,
+      "completed": 0,
+      "config": null,
+      "extension": "Succeeded",
+      "health": null,
+      "limit": 1798633734,
+      "objects": [
+        null,
+        null
+      ],
+      "opened": 0,
+      "operation": "Succeeded",
+      "power": "Running",
+      "step": "watch"
+    },
+    {
+      "at": 1798632835,
+      "http": 201,
+      "step": "adaptive"
+    },
+    {
+      "at": 1798632835,
+      "http": 201,
+      "step": "uniform"
+    },
+    {
+      "applied": [
+        null,
+        null
+      ],
+      "at": 1798632847,
+      "completed": 0,
+      "config": null,
+      "extension": "Succeeded",
+      "health": null,
+      "limit": 1798633734,
+      "objects": [
+        "Creating",
+        "Creating"
+      ],
+      "opened": 0,
+      "operation": "Succeeded",
+      "power": "Running",
+      "step": "watch"
+    },
+    {
+      "applied": [
+        "Compliant",
+        "Compliant"
+      ],
+      "at": 1798632915,
+      "completed": 0,
+      "config": null,
+      "extension": "Succeeded",
+      "health": null,
+      "limit": 1798633734,
+      "objects": [
+        "Succeeded",
+        "Succeeded"
+      ],
+      "opened": 0,
+      "operation": "Succeeded",
+      "power": "Running",
+      "step": "watch"
+    },
+    {
+      "at": 1798632916,
+      "checks": 4,
+      "step": "p5q_absent"
+    },
+    {
+      "at": 1798632918,
+      "http": 201,
+      "step": "flux"
+    },
+    {
+      "applied": [
+        "Compliant",
+        "Compliant"
+      ],
+      "at": 1798632934,
+      "completed": 0,
+      "config": "Creating",
+      "extension": "Succeeded",
+      "health": null,
+      "limit": 1798633734,
+      "objects": [
+        "Succeeded",
+        "Succeeded"
+      ],
+      "opened": 0,
+      "operation": "Succeeded",
+      "power": "Running",
+      "step": "watch"
+    },
+    {
+      "applied": [
+        "Compliant",
+        "Compliant"
+      ],
+      "at": 1798632996,
+      "completed": 0,
+      "config": "Creating",
+      "extension": "Succeeded",
+      "health": null,
+      "limit": 1798633734,
+      "objects": [
+        "Succeeded",
+        "Succeeded"
+      ],
+      "opened": 2,
+      "operation": "Succeeded",
+      "power": "Running",
+      "step": "watch"
+    },
+    {
+      "applied": [
+        "Compliant",
+        "Compliant"
+      ],
+      "at": 1798633043,
+      "completed": 0,
+      "config": "Succeeded",
+      "extension": "Succeeded",
+      "health": "Compliant",
+      "limit": 1798633734,
+      "objects": [
+        "Succeeded",
+        "Succeeded"
+      ],
+      "opened": 2,
+      "operation": "Succeeded",
+      "power": "Running",
+      "step": "watch"
+    },
+    {
+      "arms": 2,
+      "at": 1798633277,
+      "complete": true,
+      "sha256": "7a8b08dac5c7984dffa598dcbb3af992f84b97e670fc3d20051df46a5439811a",
+      "step": "receipt"
+    },
+    {
+      "applied": [
+        "Compliant",
+        "Compliant"
+      ],
+      "at": 1798633277,
+      "completed": 2,
+      "config": "Succeeded",
+      "extension": "Succeeded",
+      "health": "Compliant",
+      "limit": 1798633734,
+      "objects": [
+        "Succeeded",
+        "Succeeded"
+      ],
+      "opened": 2,
+      "operation": "Succeeded",
+      "power": "Running",
+      "step": "watch"
+    },
+    {
+      "at": 1798633277,
+      "http": 202,
+      "step": "stop"
+    }
+  ],
+  "acquisitions": [
+    {
+      "item": "h31a01/result",
+      "n": 2,
+      "sha": "5c59d0111d651e58882a0757ff1b37818830752f7a3089015c84e43377f3c101",
+      "time": "Wed, 30 Dec 2026 12:19:53 GMT",
+      "events": 12,
+      "phase": "acquired",
+      "acquisition_phase": "clock",
+      "attempted": true,
+      "completed": true,
+      "archive_verified": true,
+      "measurement_started": true,
+      "detections": 12,
+      "requests": 140,
+      "calls": 140,
+      "clock_samples": 822,
+      "operator_exit": 0
+    },
+    {
+      "item": "h31u01/plan",
+      "n": 2,
+      "sha": "4fb7b74ac00ba41d020c314c96f99cbde0afbc0387cc137b6be8423de975be28",
+      "time": "Wed, 30 Dec 2026 12:19:53 GMT",
+      "duration_s": 72
+    },
+    {
+      "item": "h31u01/result",
+      "n": 2,
+      "sha": "24d2292ffc8e337ab7df8c2115a92be10a53fe40978c304c4fe4c9eeccc9b4e0",
+      "time": "Wed, 30 Dec 2026 12:21:15 GMT",
+      "events": 12,
+      "phase": "acquired",
+      "acquisition_phase": "clock",
+      "attempted": true,
+      "completed": true,
+      "archive_verified": true,
+      "measurement_started": true,
+      "detections": 12,
+      "requests": 144,
+      "calls": 144,
+      "clock_samples": 1150,
+      "operator_exit": 0
+    }
+  ],
+  "review": {
+    "status": "New",
+    "reader": "3600d8eb98b15767c7c2e2a4f6728c78dd47f9ac454d174655aaeec53b261975",
+    "utc": "2026-12-30T12:21:34.3194241Z"
+  }
+}

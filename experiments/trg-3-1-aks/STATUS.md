@@ -1,8 +1,8 @@
 # TRG 3.1 sur AKS · Priorité aux 420 unités
 
-Le 30 décembre à 12 h 19 min 53 s UTC, AKS a scellé le premier bras principal Adaptive dans les deux copies. Le collecteur rapporte 12 détections sur 12 changements signés et 140 lectures sur 72 secondes. Le journal de PeriodicUniform a été ouvert à la suite. La relecture indépendante de la paire reste attendue. Aucune conclusion de coût ou de supériorité sur ce seul bras. Les qualifications distinctes HQ01 ont été annulées avant départ à la demande du responsable.
+Le 30 décembre à 12 h 21 min 15 s UTC, les **deux bras de p5v3-120-07** ont été acquis et scellés dans les deux copies. Adaptive a détecté 12/12 changements en 140 GET et PeriodicUniform 12/12 en 144 GET. Chaque bras dure 72 s. Le premier rejeu a refusé la liaison des identités, au stade bindings. Vérification du tri des empreintes CRI en cours, sans relancer les mesures. Les 418 autres positions restent à acquérir. HQ01 a été annulé avant tout départ sur demande explicite.
 
-[Premier CSV](runs/h31-20261230/premier-bras.csv) · [Reçus expurgés](runs/h31-20261230/premier-recu.json) · [Avenant H31](h31/PROTOCOL.md)
+[Acquisition de la paire](runs/h31-20261230/acquisition.csv) · [Scellés](runs/h31-20261230/collecteur.json) · [Avenant H31](h31/PROTOCOL.md)
 
 ## Historique des points de contrôle
 
