@@ -1,6 +1,6 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 30 décembre 2026 à 02 h 03 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 30 décembre 2026 à 02 h 50 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
@@ -40,6 +40,8 @@ Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. T
 
 [Orchestration Azure](first/cloud/README.md) et [échéance indépendante](evidence/aks-cloud-arm.json) pour l’essai signé. Le [protocole](first/PROTOCOL.md) exige l’émission effective d’une preuve et sa vérification par le moteur TRG avant la quarantaine adaptée. Aucun crédit pour une attribution eBPF, l’opérateur complet ou un essai du plan P2.
 
+[Deuxième fenêtre](evidence/aks-restart-02.json) fermée automatiquement après un rapport incomplet de l’agent Flux. Aucun début d’essai, deux arrêts sur deux reprises. [Redemande ciblée](evidence/aks-cloud-recovery.json) programmée sous garde après la pause AKS, avec la même charge signée.
+
 ## État actuel des prérequis
 
 | Propriété vérifiée | Résultat | Ce qui reste à observer |
@@ -48,7 +50,7 @@ Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. T
 | Quota ACI régional | [0/10 cœurs utilisés](evidence/archive-summary.json) | Vérifier le quota VM séparément avant création |
 | Images construites et relues | 8/8 | Signatures et exécution sur les nœuds |
 | Inventaire de gestion Azure dans le groupe | [15/15 lectures vérifiées](evidence/arm-read-02.json) après un premier écart de chemin du rôle | Contrôles de création et de coût, droits effectifs et arrêt armé |
-| Contrôle indépendant d'inactivité | 1/1 sur ACI, 1 arrêt sur 1 exercice de perte simulée AKS | 1/1 reprise technique, 0 mesure Q1 |
+| Contrôle indépendant d'inactivité | 1/1 sur ACI, 1 arrêt sur 1 exercice de perte simulée AKS | 2 retours en service, 0 mesure Q1 |
 | Terrain AKS | 0/932 positions | Première qualification du cluster, disque, capteurs puis pilotes |
 
 Le [relevé antérieur au déploiement](evidence/power-after-inventory.json) ne contient aucun groupe ACI, aucun cluster et aucun workflow actif. Les premières tâches ACR ont atteint un état terminal. Les échecs de préparation restent documentés. Les [deux inventaires](retire/review-inventory.ps1) ont été relus et contrôlés sur les deux comptes. Les 15 lectures ne constituent pas les 20 contrôles d’admission du calcul. Le refus de tâche lié au quota est levé. Le poste utilisateur n'héberge aucun résultat privé.

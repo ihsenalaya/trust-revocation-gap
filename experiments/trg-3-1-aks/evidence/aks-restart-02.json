@@ -1,0 +1,190 @@
+{
+  "provisioning": "second window, Azure Automation",
+  "trigger": "a5c2bdbe57fd4ab01c845a73ff2115b3d511deb6",
+  "cluster": {
+    "utc": "2026-12-30T02:31:21.6674548Z",
+    "power": "Running",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Running",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Running",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "trial_count": 0,
+  "measurement": "NOT_RUN",
+  "stop": {
+    "start": "2026-12-30T02:39:15Z",
+    "health": null,
+    "percent": null,
+    "code": null,
+    "power": "Stopped",
+    "op": "Succeeded",
+    "end": "2026-12-30T02:41:12Z",
+    "nodes": 2,
+    "actual": null,
+    "utc": "2026-12-30T02:41:32.3872567Z",
+    "install": null,
+    "steps": [
+      null
+    ],
+    "extension": "Creating",
+    "reason": [],
+    "config": null,
+    "provisioning": "Succeeded",
+    "version": "1.26.7"
+  },
+  "automation": [
+    {
+      "at": 1798597292,
+      "extension": "Creating",
+      "seconds": 195,
+      "step": "standby"
+    },
+    {
+      "at": 1798597488,
+      "http": 202,
+      "step": "start"
+    },
+    {
+      "at": 1798597489,
+      "completed": 0,
+      "config": null,
+      "extension": "Creating",
+      "health": null,
+      "limit": 1798598385,
+      "opened": 0,
+      "operation": "Starting",
+      "power": "Running",
+      "step": "watch"
+    },
+    {
+      "at": 1798597865,
+      "completed": 0,
+      "config": null,
+      "extension": "Creating",
+      "health": null,
+      "limit": 1798598760,
+      "opened": 0,
+      "operation": "Succeeded",
+      "power": "Running",
+      "step": "watch"
+    },
+    {
+      "at": 1798598355,
+      "http": 202,
+      "step": "stop"
+    },
+    {
+      "at": 1798598479,
+      "step": "stopped"
+    },
+    {
+      "at": 1798598479,
+      "reason": "short_window",
+      "step": "halt"
+    }
+  ],
+  "status": "Failed",
+  "guard": "Succeeded",
+  "details": {
+    "at": "2026-12-30T02:38:35.5742186Z",
+    "message": "{\"code\":\"InstallationFailed\",\"displayStatus\":null,\"level\":null,\"message\":\"error: Unable to get the status from the local CRD with the error : {status not populated}\",\"time\":null}",
+    "status": "Creating"
+  },
+  "identity_model": {
+    "extManager": true,
+    "workload": true,
+    "pod_identity": false,
+    "flux": "Creating",
+    "managed_identity": "UserAssigned",
+    "at": "2026-12-30T02:36:50.6892936Z"
+  },
+  "observed": [
+    {
+      "observed": "2026-12-30T02:38:00Z",
+      "role": "notification-controller",
+      "latest": 1,
+      "scope": "flux-system",
+      "positive": 6
+    },
+    {
+      "observed": "2026-12-30T02:38:00Z",
+      "role": "helm-controller",
+      "latest": 1,
+      "scope": "flux-system",
+      "positive": 6
+    },
+    {
+      "observed": "2026-12-30T02:38:00Z",
+      "role": "kustomize-controller",
+      "latest": 1,
+      "scope": "flux-system",
+      "positive": 6
+    },
+    {
+      "observed": "2026-12-30T02:38:00Z",
+      "role": "fluxconfig-agent",
+      "latest": 1,
+      "scope": "flux-system",
+      "positive": 6
+    },
+    {
+      "observed": "2026-12-30T02:38:00Z",
+      "role": "fluxconfig-controller",
+      "latest": 1,
+      "scope": "flux-system",
+      "positive": 6
+    },
+    {
+      "observed": "2026-12-30T02:38:00Z",
+      "role": "source-controller",
+      "latest": 1,
+      "scope": "flux-system",
+      "positive": 6
+    }
+  ],
+  "canary_request": {
+    "utc": "2026-12-30T02:41:40.9734387Z",
+    "state": "Stopped",
+    "workloads": 0,
+    "template": "10122898247803546096",
+    "http": 201
+  },
+  "canary_control": {
+    "at": "2026-12-30T02:42:40.6946167Z",
+    "scope": "namespace",
+    "health": null,
+    "ks": [
+      "controller",
+      "green"
+    ],
+    "state": "Creating",
+    "name": "trg31-qualification",
+    "kind": "GitRepository",
+    "ref": "5ff2ccaba543f5bccb449c998c53150da004fab8",
+    "error": null,
+    "ns": "trg-aks-system"
+  }
+}

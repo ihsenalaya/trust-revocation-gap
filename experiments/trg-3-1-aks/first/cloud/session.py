@@ -10,8 +10,8 @@ AK='2026-03-01'
 LA='2019-05-01'
 FC='2025-04-01'
 EX='2025-03-01'
-START='2026-12-30T02:24:45Z'
-LIMIT='2026-12-30T02:39:45Z'
+START='2026-12-30T03:12:00Z'
+LIMIT='2026-12-30T03:27:00Z'
 REV='41e02950117a1a20d9262d3f2f96725760519d2d'
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*a,**kw):raise ValueError("redirect")
@@ -41,10 +41,10 @@ def token(resource):
 def arm(path,api=AK,method='GET',body=None):
     check(path in (T,W) or path.startswith((T+'/',W+'/')),'scope')
     check('..' not in path and '?' not in path,'path')
-    check(method=='GET' or (method=='POST' and path in (T+'/start',T+'/stop')) or (method=='PUT' and path==K+'/fluxConfigurations/trg31-q1'),'verb')
+    check(method=='GET' or (method=='POST' and path in (T+'/start',T+'/stop')) or (method=='PUT' and path in (K+'/fluxConfigurations/trg31-q1',K+'/extensions/trg31-flux')),'verb')
     url='https://management.azure.com'+path+'?api-version='+api
     headers={'Authorization':ARM,'Content-Type':'application/json'}
-    if method=='PUT':headers['If-None-Match']='*'
+    if method=='PUT' and path==K+'/fluxConfigurations/trg31-q1':headers['If-None-Match']='*'
     for i in range(3 if method=='GET' else 1):
         try:
             n,_,b=request(url,method,headers,json.dumps(body).encode() if body is not None else (b'' if method=='POST' else None))
@@ -91,12 +91,45 @@ def gitops():
     check(e['name']=='trg31-flux' and p['extensionType'].lower()=='microsoft.flux' and p['version']=='1.26.7' and not p['autoUpgradeMinorVersion'] and p['configurationSettings']['multiTenancy.enforce']=='true','extension')
     check(p.get('currentVersion') in ('1.26.7',None,''),'version')
     f=items(K+'/fluxConfigurations',FC)
+    pin,=[x for x in f if x['name']=='trg31-qualification']
+    z=pin['properties']
+    check(z['namespace']=='trg-aks-system' and z['scope'].lower()=='namespace' and z['gitRepository']['repositoryRef']['commit']=='5ff2ccaba543f5bccb449c998c53150da004fab8' and set(z['kustomizations'])=={'controller','green'},'foreign_pin')
+    f=[x for x in f if x['name']!='trg31-qualification']
     if f:
         q,=f
         x=q['properties']
         check(q['name']=='trg31-q1' and x['scope'].lower()=='namespace' and x['namespace']=='trg-q1' and x['gitRepository']['repositoryRef']['commit']==REV,'configuration')
         return p['provisioningState'],x['provisioningState'],x.get('complianceState')
+    if p['provisioningState']=='Failed':
+        check(p['scope']['cluster']['releaseNamespace']=='flux-system' and p['releaseTrain']=='Stable','extension_ownership')
+        check(e['id'].lower()==(K+'/extensions/trg31-flux').lower(),'extension_resource')
     return p['provisioningState'],None,None
+def capacity():
+    # Physical application is measured in the workload. Here we only require
+    # a running namespaced GitOps delivery path on the same live cluster.
+    from urllib.parse import urlencode
+    t=now()
+    iso=lambda when:time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(when))
+    args={'api-version':'2023-10-01','metricnames':'kube_pod_status_ready','interval':'PT1M','aggregation':'Average',
+          'top':100,'timespan':iso(t-540)+'/'+iso(t),'$filter':"namespace eq 'flux-system' and pod eq '*' and condition eq 'true'"}
+    u='https://management.azure.com'+T+'/providers/Microsoft.Insights/metrics?'+urlencode(args)
+    n,h,b=request(u,'GET',{'Authorization':ARM})
+    check(n==200,'metrics_'+str(n))
+    names={'notification-controller','helm-controller','kustomize-controller','fluxconfig-agent','source-controller','fluxconfig-controller'}
+    seen={}
+    for row in json.loads(b)['value'][0]['timeseries']:
+        md={x['name']['value']:x['value'] for x in row['metadatavalues']}
+        role=re.sub('-[a-z0-9]{7,12}-[a-z0-9]{5}$',md.get('pod',''))
+        if role not in names or md.get('namespace')!='flux-system' or md.get('condition')!='true':continue
+        for obs in row['data']:
+            when=stamp(obs['timeStamp'])
+            if obs.get('average')==1 and max(stamp(START),t-270)<=when<t:
+                seen.setdefault(when,set()).add(role)
+    common=[x for x in seen if seen[x]==names]
+    if common:
+        emit('delivery_ready',common_minute=max(common),components=len(names))
+        return True
+    return False
 def summary(key):
     check(key in ('opening','result'),'key')
     found=[]
@@ -131,7 +164,7 @@ def run():
         check(machine()==('Stopped','Succeeded'),'pre_state')
         check(not summary('opening') and not summary('result'),'pre_earlier')
         e,f,_=gitops()
-        check(e not in ('Failed','Deleting','Canceled') and not f,'pre_existing')
+        check(e in ('Failed','Succeeded','Creating','Updating') and not f,'pre_existing')
         check(guard()>=stamp(LIMIT),'pre_safety')
         emit('standby',seconds=int(early),extension=e)
         time.sleep(max(0,stamp(START)-now()+0.1))
@@ -139,10 +172,11 @@ def run():
     check(machine()==('Stopped','Succeeded'),'state')
     check(not summary('opening') and not summary('result'),'earlier')
     e,f,_=gitops()
-    check(e not in ('Failed','Deleting','Canceled') and not f,'existing')
+    check(e in ('Failed','Succeeded','Creating','Updating') and not f,'existing')
     check(guard()-now()>660,'startup_time')
     last=None
     sent=0
+    repair=None
     bound=stamp(LIMIT)
     try:
         emit('start',http=arm(T+'/start',method='POST'))
@@ -150,7 +184,16 @@ def run():
             bound=guard()
             p,m=machine()
             e,f,h=gitops()
-            check(m not in ('Failed','Canceled') and e not in ('Failed','Canceled'),'provisioning')
+            check(m not in ('Failed','Canceled') and e not in ('Deleting','Canceled'),'provisioning')
+            if e=='Failed' and (p,m)==('Running','Succeeded') and not sent:
+                if repair is None:
+                    check(bound-now()>420 and not f and not summary('opening'),'repair_window')
+                    repair=now()
+                    spec={'extensionType':'microsoft.flux','autoUpgradeMinorVersion':False,'releaseTrain':'Stable','version':'1.26.7',
+                          'scope':{'cluster':{'releaseNamespace':'flux-system'}},'configurationSettings':{'multiTenancy.enforce':'true'}}
+                    emit('reconcile',http=arm(K+'/extensions/trg31-flux',EX,'PUT',{'properties':spec}))
+                elif now()-repair>120:raise ValueError('reconcile_failed')
+            if e=='Failed' and sent:raise ValueError('lost_extension')
             opening=summary('opening') if sent else 0
             finished=summary('result') if sent else 0
             state=(p,m,e,f,h,opening,finished,bound)
