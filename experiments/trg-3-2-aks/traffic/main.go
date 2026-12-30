@@ -239,7 +239,7 @@ func (g *guard) attach() error {
 	}
 	for i, n := range []string{"trg31_ingress", "trg31_egress"} {
 		h := []ebpf.AttachType{ebpf.AttachCGroupInetIngress, ebpf.AttachCGroupInetEgress}[i]
-		l, e := link.AttachRawLink(link.RawLinkOptions{Target: int(g.root.Fd()), Program: g.obj.Programs[n], Attach: h})
+		l, e := attachTyped(link.RawLinkOptions{Target: int(g.root.Fd()), Program: g.obj.Programs[n], Attach: h})
 		if e != nil {
 			return e
 		}
@@ -663,4 +663,39 @@ func main() {
 		os.Exit(1)
 	}
 	log("stop", data{"complete": true})
+}
+
+// RawLink.Info only returns the generic fields in cilium/ebpf v0.22.0.
+// Read the type-specific metadata through the very same kernel link, without
+// a lookup by ID or a fallback to a different attachment mechanism.
+func attachTyped(options link.RawLinkOptions) (link.Link, error) {
+	raw, err := link.AttachRawLink(options)
+	if err != nil {
+		return nil, err
+	}
+	defer raw.Close()
+	original, err := raw.Info()
+	if err != nil {
+		return nil, err
+	}
+	fd, err := unix.FcntlInt(uintptr(raw.FD()), unix.F_DUPFD_CLOEXEC, 3)
+	if err != nil {
+		return nil, err
+	}
+	typed, err := link.NewFromFD(fd) // takes ownership of the duplicate
+	if err != nil {
+		return nil, err
+	}
+	info, err := typed.Info()
+	if err != nil {
+		typed.Close()
+		return nil, err
+	}
+	if info.ID == 0 || info.Program == 0 || info.Type != link.CgroupType ||
+		info.ID != original.ID || info.Program != original.Program ||
+		info.Cgroup() == nil || ebpf.AttachType(info.Cgroup().AttachType) != options.Attach {
+		typed.Close()
+		return nil, unix.EINVAL
+	}
+	return typed, nil
 }

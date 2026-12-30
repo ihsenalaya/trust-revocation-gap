@@ -11,7 +11,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 QUALIFIED_ELF = "e793455470ec6a8baab2a9a54322e0d431ffba1bd43eab77895c138e4596b2cd"
-QUALIFIER = "sha256:274387fad0b244d38f8e1c7efdc4a6bbcf5d83dfbc7f522fdc3dc5522824b02c"
+QUALIFIER = "sha256:dd3445b6771a91e9d94cbce010d8f68917890f505aeb2f959934ee0f730a38dc"
 STEP = 200_000_000
 TIMEOUT = 130_000_000
 MAX_JITTER = 50_000_000

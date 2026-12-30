@@ -7,7 +7,7 @@ node=${2:?worker}
 registry=${3:?registry}
 umask 077
 [[ $pod =~ ^trg32-leaf-[ab]-[0-9][0-9]$ && $registry =~ ^[a-z0-9]+\.azurecr\.io$ && $node =~ ^[a-zA-Z0-9.-]+$ ]]
-digest=sha256:274387fad0b244d38f8e1c7efdc4a6bbcf5d83dfbc7f522fdc3dc5522824b02c
+digest=sha256:dd3445b6771a91e9d94cbce010d8f68917890f505aeb2f959934ee0f730a38dc
 action=${4:-dry}
 elf=e793455470ec6a8baab2a9a54322e0d431ffba1bd43eab77895c138e4596b2cd
 for id in "$KUBE_SYSTEM_UID" "$NS_UID" "$NODE_UID" "$BOOT_ID";do

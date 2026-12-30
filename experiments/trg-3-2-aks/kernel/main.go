@@ -83,7 +83,7 @@ func main() {
 		if p == nil || spec.Programs[name].AttachType != typ || p.Type() != ebpf.CGroupSKB {
 			fail(fmt.Errorf("unexpected hook"))
 		}
-		l, err := link.AttachRawLink(link.RawLinkOptions{Target: int(root.Fd()), Program: p, Attach: typ})
+		l, err := attachTyped(link.RawLinkOptions{Target: int(root.Fd()), Program: p, Attach: typ})
 		fail(err)
 		defer l.Close()
 		info, err := l.Info()
@@ -96,4 +96,39 @@ func main() {
 	receipt["stage"] = "attached_self_only"
 	receipt["observed"] = true
 	json.NewEncoder(os.Stdout).Encode(receipt)
+}
+
+// RawLink.Info only returns the generic fields in cilium/ebpf v0.22.0.
+// Read the type-specific metadata through the very same kernel link, without
+// a lookup by ID or a fallback to a different attachment mechanism.
+func attachTyped(options link.RawLinkOptions) (link.Link, error) {
+	raw, err := link.AttachRawLink(options)
+	if err != nil {
+		return nil, err
+	}
+	defer raw.Close()
+	original, err := raw.Info()
+	if err != nil {
+		return nil, err
+	}
+	fd, err := unix.FcntlInt(uintptr(raw.FD()), unix.F_DUPFD_CLOEXEC, 3)
+	if err != nil {
+		return nil, err
+	}
+	typed, err := link.NewFromFD(fd) // takes ownership of the duplicate
+	if err != nil {
+		return nil, err
+	}
+	info, err := typed.Info()
+	if err != nil {
+		typed.Close()
+		return nil, err
+	}
+	if info.ID == 0 || info.Program == 0 || info.Type != link.CgroupType ||
+		info.ID != original.ID || info.Program != original.Program ||
+		info.Cgroup() == nil || ebpf.AttachType(info.Cgroup().AttachType) != options.Attach {
+		typed.Close()
+		return nil, unix.EINVAL
+	}
+	return typed, nil
 }

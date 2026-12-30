@@ -18,7 +18,7 @@ elf=$(jq -er --arg n "$node" --arg cl "$KUBE_SYSTEM_UID" --arg node_uid "$NODE_U
   .identity.ns_uid==$leaf_ns_uid and .identity.cluster==$cl and .identity.node_uid==$node_uid and .identity.boot==$boot and
   .identity.restarts==0 and .identity.exit_code==0 and (.identity.runtime|test("^containerd://[a-f0-9]{64}$")) and
   .identity.worker==$n and .identity.phase=="Succeeded" and .identity.uid==.receipt.pod and
-  (.identity.image|endswith("sha256:274387fad0b244d38f8e1c7efdc4a6bbcf5d83dfbc7f522fdc3dc5522824b02c")) and
+  (.identity.image|endswith("sha256:dd3445b6771a91e9d94cbce010d8f68917890f505aeb2f959934ee0f730a38dc")) and
   .receipt.stage=="attached_self_only" and .receipt.observed==true and
   .receipt.trg31_ingress==true and .receipt.trg31_egress==true and .receipt.self_cgroup>1)
   | .receipt.object_sha256' "$LEAF_RECEIPT")
