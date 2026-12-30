@@ -1,0 +1,404 @@
+{
+  "scope": "AKS startup 04, no Q1 submission",
+  "origin": "7dce5f63020d8bd30fdfce3942a7ffea3222df7e",
+  "job": {
+    "utc": "2026-12-30T04:19:54.1068741Z",
+    "power": "Stopped",
+    "operation": "Succeeded",
+    "guard": "Succeeded",
+    "schedule": null,
+    "flux": "Creating",
+    "config": null,
+    "health": null,
+    "jobs": [
+      {
+        "start": "2026-12-30T05:19:21.0142183+01:00",
+        "status": "Failed",
+        "end": "2026-12-30T05:19:21.0142183+01:00",
+        "lines": [
+          {
+            "at": 1798603118,
+            "extension": "Creating",
+            "seconds": 205,
+            "step": "standby"
+          },
+          {
+            "at": 1798603322,
+            "http": 202,
+            "step": "start"
+          },
+          {
+            "at": 1798603324,
+            "completed": 0,
+            "config": null,
+            "extension": "Creating",
+            "health": null,
+            "limit": 1798604220,
+            "opened": 0,
+            "operation": "Starting",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798603740,
+            "completed": 0,
+            "config": null,
+            "extension": "Creating",
+            "health": null,
+            "limit": 1798604220,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798603779,
+            "completed": 0,
+            "config": null,
+            "extension": "Creating",
+            "health": null,
+            "limit": 1798604664,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798604250,
+            "http": 202,
+            "step": "stop"
+          },
+          {
+            "at": 1798604358,
+            "step": "stopped"
+          },
+          {
+            "at": 1798604358,
+            "reason": "short_window",
+            "step": "halt"
+          }
+        ]
+      }
+    ]
+  },
+  "guard": {
+    "at": "2026-12-30T04:20:04.0075576Z",
+    "status": "Succeeded",
+    "start": "2026-12-30T03:31:24.2482012Z",
+    "end": "2026-12-30T04:18:35.1931592Z",
+    "deadline": "2026-12-30T04:17:00Z",
+    "Mark": {
+      "latest": "2026-12-30T04:17:34.3018447Z",
+      "skipped": 45,
+      "total": 46,
+      "ok": 1
+    },
+    "Check": {
+      "latest": "2026-12-30T04:17:33.8043674Z",
+      "skipped": 0,
+      "total": 46,
+      "ok": 46
+    },
+    "Stop": {
+      "latest": "2026-12-30T04:17:34.3999807Z",
+      "skipped": 46,
+      "total": 46,
+      "ok": 0
+    },
+    "Wait": {
+      "latest": "2026-12-30T04:17:34.4440396Z",
+      "skipped": 0,
+      "total": 46,
+      "ok": 46
+    }
+  },
+  "target": {
+    "utc": "2026-12-30T04:12:07.4226672Z",
+    "power": "Running",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Running",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Running",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "stop": {
+    "extension": "Failed",
+    "version": "1.26.7",
+    "install": null,
+    "config": "Succeeded",
+    "nodes": 2,
+    "power": "Stopped",
+    "end": "2026-12-30T04:19:17Z",
+    "start": "2026-12-30T04:17:30Z",
+    "op": "Succeeded",
+    "steps": [
+      null
+    ],
+    "utc": "2026-12-30T04:20:05.0461690Z",
+    "provisioning": "Succeeded",
+    "percent": null,
+    "actual": null,
+    "health": "Non-Compliant",
+    "code": null,
+    "reason": [
+      null,
+      null,
+      null
+    ]
+  },
+  "inventory": {
+    "utc": "2026-12-30T04:20:07.4831016Z",
+    "power": "Stopped",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Stopped",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Stopped",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "receipts": {
+    "utc": "2026-12-30T04:20:09.3253273Z",
+    "result": 0,
+    "open": 0
+  },
+  "flux": {
+    "status": [
+      {
+        "code": "InstallationFailed",
+        "state": null,
+        "at": null,
+        "cause": "status absent"
+      }
+    ],
+    "config": {
+      "multiTenancy.enforce": "true"
+    },
+    "state": "Creating",
+    "cur": null,
+    "time": "2026-12-30T04:16:44.7255411Z",
+    "ver": "1.26.7"
+  },
+  "change": {
+    "launch": false,
+    "status": 409,
+    "scope": "source-controller",
+    "code": "UpdateFailed",
+    "utc": "2026-12-30T04:09:33.7991446Z",
+    "previous": "2026-12-30T03:18:59.6397206Z"
+  },
+  "activity": [
+    {
+      "when": "2026-12-30T04:09:34.0416893Z",
+      "op": "Microsoft.KubernetesConfiguration/extensions/write",
+      "state": "Failed",
+      "cause": "Update failed for this resource, as there is a conflicting operation in progress. Please try after sometime."
+    },
+    {
+      "when": "2026-12-30T04:09:33.5104335Z",
+      "op": "Microsoft.KubernetesConfiguration/extensions/write",
+      "state": "Started",
+      "cause": null
+    },
+    {
+      "when": "2026-12-30T03:18:59.8555406Z",
+      "op": "Microsoft.KubernetesConfiguration/extensions/write",
+      "state": "Accepted",
+      "cause": null
+    },
+    {
+      "when": "2026-12-30T03:18:58.6523444Z",
+      "op": "Microsoft.KubernetesConfiguration/extensions/write",
+      "state": "Started",
+      "cause": null
+    }
+  ],
+  "monitor": {
+    "at": "2026-12-30T04:13:57Z",
+    "rows": [
+      {
+        "positive": 2,
+        "observed": "2026-12-30T04:12:00Z",
+        "scope": "flux-system",
+        "role": "helm-controller",
+        "latest": 1
+      },
+      {
+        "positive": 2,
+        "observed": "2026-12-30T04:12:00Z",
+        "scope": "flux-system",
+        "role": "fluxconfig-agent",
+        "latest": 1
+      },
+      {
+        "positive": 2,
+        "observed": "2026-12-30T04:12:00Z",
+        "scope": "flux-system",
+        "role": "notification-controller",
+        "latest": 1
+      },
+      {
+        "positive": 2,
+        "observed": "2026-12-30T04:12:00Z",
+        "scope": "flux-system",
+        "role": "fluxconfig-controller",
+        "latest": 1
+      },
+      {
+        "positive": 2,
+        "observed": "2026-12-30T04:12:00Z",
+        "scope": "flux-system",
+        "role": "kustomize-controller",
+        "latest": 1
+      },
+      {
+        "positive": 1,
+        "observed": "2026-12-30T04:12:00Z",
+        "scope": "flux-system",
+        "role": "source-controller",
+        "latest": 1
+      }
+    ],
+    "n": 24
+  },
+  "sourceSamples": {
+    "n": 138,
+    "rows": [
+      {
+        "scope": "flux-system",
+        "observed": "2026-12-30T04:15:00Z",
+        "latest": 0,
+        "scores": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "positive": 1,
+        "role": "source-controller"
+      },
+      {
+        "scope": "flux-system",
+        "observed": null,
+        "latest": null,
+        "scores": [
+          null
+        ],
+        "positive": 0,
+        "role": "source-controller"
+      },
+      {
+        "scope": "flux-system",
+        "observed": null,
+        "latest": null,
+        "scores": [
+          null
+        ],
+        "positive": 0,
+        "role": "source-controller"
+      },
+      {
+        "scope": "flux-system",
+        "observed": null,
+        "latest": null,
+        "scores": [
+          null
+        ],
+        "positive": 0,
+        "role": "source-controller"
+      }
+    ],
+    "at": "2026-12-30T04:16:44Z"
+  },
+  "resources": [
+    {
+      "kind": "GitRepository",
+      "compliance": "Pending",
+      "conditions": [
+        [
+          "Reconciling",
+          "True",
+          "Progressing"
+        ],
+        [
+          "Ready",
+          "Unknown",
+          "Progressing"
+        ]
+      ]
+    },
+    {
+      "kind": "Kustomization",
+      "compliance": "Non-Compliant",
+      "conditions": [
+        [
+          "Ready",
+          "False",
+          "ArtifactFailed"
+        ]
+      ]
+    },
+    {
+      "kind": "Kustomization",
+      "compliance": "Non-Compliant",
+      "conditions": [
+        [
+          "Ready",
+          "False",
+          "ArtifactFailed"
+        ]
+      ]
+    }
+  ],
+  "after": {
+    "code": "InstallationFailed",
+    "msg": "Unable to get a response from the Agent in time, please ensure the extension agents on the cluster are able to connect to Azure services. . For general troubleshooting visit: [filtered] ",
+    "at": "2026-12-30T04:21:02.3323220Z"
+  },
+  "oom_proven": false,
+  "resource_change_applied": false,
+  "observations": 0
+}

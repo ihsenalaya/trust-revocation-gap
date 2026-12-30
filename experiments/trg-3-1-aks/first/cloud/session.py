@@ -10,8 +10,8 @@ AK='2026-03-01'
 LA='2019-05-01'
 FC='2025-04-01'
 EX='2025-03-01'
-START='2026-12-30T04:02:00Z'
-LIMIT='2026-12-30T04:17:00Z'
+START='2026-12-30T04:53:00Z'
+LIMIT='2026-12-30T05:08:00Z'
 REV='41e02950117a1a20d9262d3f2f96725760519d2d'
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*a,**kw):raise ValueError("redirect")
@@ -168,7 +168,7 @@ def run():
         check(machine()==('Stopped','Succeeded'),'pre_state')
         check(not summary('opening') and not summary('result'),'pre_earlier')
         e,f,_=gitops()
-        check(e in ('Failed','Succeeded','Creating','Updating') and not f,'pre_existing')
+        check(e in ('Failed','Succeeded') and not f,'pre_existing')
         check(guard()>=stamp(LIMIT),'pre_safety')
         emit('standby',seconds=int(early),extension=e)
         time.sleep(max(0,stamp(START)-now()+0.1))
@@ -176,7 +176,7 @@ def run():
     check(machine()==('Stopped','Succeeded'),'state')
     check(not summary('opening') and not summary('result'),'earlier')
     e,f,_=gitops()
-    check(e in ('Failed','Succeeded','Creating','Updating') and not f,'existing')
+    check(e in ('Failed','Succeeded') and not f,'existing')
     check(guard()-now()>660,'startup_time')
     last=None
     sent=0

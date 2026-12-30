@@ -42,3 +42,15 @@ Azure a finalement déclaré l’extension en échec. La [redemande identique](r
 Le [troisième démarrage](../../evidence/aks-restart-03.json) a abouti. Dans le [lanceur précédent](https://github.com/ihsenalaya/trust-revocation-gap/blob/588e767f425dd0013830c1b6e46453319a9705e1/experiments/trg-3-1-aks/first/cloud/session.py), la fonction de lecture des six métriques était définie mais jamais appelée. La condition de soumission exigeait uniquement l'état Succeeded du fournisseur en plus des autres contrôles. L’état Creating n’a pas satisfait cette condition. La trace indépendante confirme l'indisponibilité du contrôleur de sources pendant les cinq minutes observées. Aucune soumission, aucune décision expérimentale.
 
 Le [lanceur v5](session.py) vérifie explicitement les six mesures à une même minute après la demande de mise à jour, en plus de la version épinglée, de la propriété et du statut non terminal d'échec. Les lectures anciennes de plus de 210 s sont refusées. Le rôle d'écriture de l'extension est limité à la même ressource. L'état ARM intermédiaire est conservé si la disponibilité des six contrôleurs est attestée. Un échec terminal ou un défaut d'identité ne permet aucune soumission. Le [paramétrage documenté par Microsoft](https://learn.microsoft.com/en-us/azure/azure-arc/kubernetes/tutorial-use-gitops-flux2?tabs=azure-cli) réserve 300 Mio et plafonne à 4 Gio le seul source-controller. L'arborescence Git au SHA cible compte 9 695 entrées et 1 528 208 160 octets logiques avec répétitions. Ni la consommation en mémoire ni une fin pour dépassement mémoire n’ont été observées. Le [déclenchement unique](../../evidence/aks-cloud-capacity.json) teste une correction de livraison. Il n'y a pas de nouveau dénominateur, aucun seuil du protocole n'est changé.
+
+## Sortie du conflit Azure
+
+La [quatrième fenêtre](../../evidence/aks-restart-04.json) n’a pas modifié le plafond du contrôleur. La [demande ciblée](recover-source.ps1) sur l’opération datant de plus de 45 minutes a reçu le code 409. Le journal Azure signale un conflit d’opérations. Le seul instant où les six mesures étaient favorables est suivi d'un retour à zéro du contrôleur de sources. Le lanceur n'a pas soumis la charge. L’arrêt du cluster a abouti avant le retour de l’extension à un état terminal en échec.
+
+La [session v6](../../evidence/aks-cloud-after-conflict.json) refuse de redémarrer si cette opération est encore en cours à l'enregistrement ou au départ. Le rôle, la charge et les critères de Q1 sont identiques. La lecture indépendante suivante utilise le même programme Azure, avec une sélection temporelle distincte.
+
+~~~powershell
+./first/cloud/status.ps1
+./first/review/audit.ps1 -Action Receipt -Second
+./first/review/audit.ps1 -Action Read -Second
+~~~
