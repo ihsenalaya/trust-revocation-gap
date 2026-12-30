@@ -1,6 +1,6 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 30 décembre 2026 à 08 h 31 UTC. **Première révocation signée exécutée sur AKS hors matrice.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 30 décembre 2026 à 09 h 08 UTC. **Première révocation signée exécutée sur AKS hors matrice.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
@@ -44,7 +44,9 @@ Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. T
 
 ### Reprise P2A02
 
-[Correctif](p2first/retry/AMENDMENT.md) · [Versions, tâches Azure et échéances](evidence/p2a02-armed.json). Un seul lancement différé avec huit flux, les mêmes seuils et un nouvel emplacement de preuve. Le binaire dd1a vérifie à la compilation les trois accès au répertoire. Départ AKS autorisé à partir de 08 h 56 UTC. Rejeu distinct par l’identité de lecture. Aucune admission au comparatif A/B/C sur la seule base de ce pilote.
+[Correctif](p2first/retry/AMENDMENT.md) · [Versions et garde](evidence/p2a02-armed.json) · [Reçu du collecteur](runs/p2a02-20261230/collector.json) · [CSV daté](runs/p2a02-20261230/P2_collecteur_20261230.csv).
+
+**P2A02 exécuté, verdict du collecteur FAIL.** Révision 3d1b39af5c63b9e6dff7c533bde7ec1eb4ae83fb, reprise technique de P2A01. Les 3 040 créneaux ont donné lieu à une tentative. Sous politique, 0 succès sur 241 requêtes complètes pour chacun des quatre flux cibles. Le témoin réussit 1 520/1 520 sur la fenêtre entière. Le début des cinq expirations entrantes est mesuré entre 464,395 et 500,115 ms après l'évaluation de retrait. Après nouvelle décision TRUSTED et restitution de la règle, les connexions neuves retrouvent cinq réponses dans les deux sens. Aucun des deux sockets conservés ne les retrouve sous 15 s. Le défaut de récupération est conservé. Aucune attribution à eBPF. Deux copies scellées, 19 segments chacune.
 
 ## Historique du déploiement
 
