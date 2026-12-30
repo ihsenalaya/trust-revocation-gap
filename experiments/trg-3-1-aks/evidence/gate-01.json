@@ -1,0 +1,90 @@
+{
+  "arm_reads": 15,
+  "assessment_sha256": "da5c37b4732dd484922d7141718d162f889e46e702d557ad390e7a6f7ce639e7",
+  "at": "2026-12-30T00:13:20Z",
+  "bundle_sha256": "12bd6485e0d8fc9d42c424c1e0f1bcb692a49ac8341be8c5e02c63530244731e",
+  "checks_passed": 11,
+  "commit": "a0c3a2085f9de33c7a7f438c8e527e4d6d210b88",
+  "compute_allowed": false,
+  "controls": {
+    "acr_rbac_no_admin": "VERIFIED",
+    "address_space_reserved": "VERIFIED",
+    "clock": "MISSING",
+    "cost_review": "MISSING",
+    "double_copy": "VERIFIED",
+    "fresh_identity": "VERIFIED",
+    "isolated_workloads": "VERIFIED",
+    "no_external_link": "VERIFIED",
+    "no_name_collision": "VERIFIED",
+    "private_access_or_bootstrap": "MISSING",
+    "private_tfstate": "REJECTED",
+    "quota_approved": "REJECTED",
+    "rbac_review": "REJECTED",
+    "rollback": "MISSING",
+    "sealed_plan": "VERIFIED",
+    "sku_available": "REJECTED",
+    "storage_and_restore": "VERIFIED",
+    "target_inventory": "VERIFIED",
+    "version_available": "VERIFIED",
+    "watchdog": "REJECTED"
+  },
+  "copies": 2,
+  "cost_http": 200,
+  "forecast": {
+    "unavailable": true
+  },
+  "index": "1d8338cc89caf8500bf11a134a8597282509d935a2443a3247a167ea32465e4c",
+  "logs": {
+    "forecast": [
+      "Refusal",
+      [
+        [
+          "reconcile.py",
+          184
+        ],
+        [
+          "reconcile.py",
+          66
+        ],
+        [
+          "reconcile.py",
+          60
+        ],
+        [
+          "estimate.py",
+          33
+        ]
+      ]
+    ],
+    "reason": "no_push_mismatch"
+  },
+  "missing": [
+    "access.json",
+    "clock.json",
+    "stop-rights.json",
+    "budget.json"
+  ],
+  "outcome": "REFUSE",
+  "partial": [
+    "tfstate-evidence.json",
+    "accounts.json"
+  ],
+  "schema": "trg.aks.diagnostic/1",
+  "source_checks": {
+    "acr": "READ",
+    "append-role": "READ",
+    "group": "READ",
+    "lab-resources": "READ",
+    "primary": "READ",
+    "primary-evidence": "READ",
+    "primary-retention": "READ",
+    "primary-source": "READ",
+    "primary-state": "READ",
+    "primary-tfstate": "READ",
+    "secondary": "READ",
+    "secondary-evidence": "READ",
+    "secondary-retention": "READ",
+    "target-presence": "READ",
+    "workflow": "READ"
+  }
+}

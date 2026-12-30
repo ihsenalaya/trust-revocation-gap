@@ -1,10 +1,10 @@
 """Audit Azure uniquement. Préfixer avec le transport restreint de retire/seal.py."""
 import base64, concurrent.futures, math, sys, tempfile, traceback
 from pathlib import Path
-COMMIT="a0c3a2085f9de33c7a7f438c8e527e4d6d210b88"
+COMMIT="6daae43145ce499e5d0fc86741c50adff66e0e86"
 FILES={
   "COST_AND_POWER.md": "2d0dd1ac3c85533f3fecb7503cc8228c2d6f8402",
-  "control/admit.py": "9420460eeba9f7871975aad02db1e24c1440ba41",
+  "control/admit.py": "249d1edf1d67b1d2f5237582fa0e5c56a2d94af0",
   "control/clock.py": "d8152f586c262fa3ce8a33c912d135d14f7d9bf1",
   "control/facts.py": "b5c219dc8180afd15d9c61f6cacec701a1c06fb3",
   "control/new/assemble.py": "783253ff466f2380632816f946cc32716d3e1f7e",
@@ -18,7 +18,7 @@ FILES={
   "evidence/stop-test.json": "7cf23890cb021740486d3d1e971ad92494562bdd",
   "evidence/verification.json": "61cee050cde2c4d252a528b604cfcc9724221ae0",
   "metering/estimate.py": "f71cfd0644c3125c795d31e89dbd30ca86bc0c58",
-  "metering/reconcile.py": "66052bc848d4e7788c8f1024262a4b13910d661a",
+  "metering/reconcile.py": "37207bd0b2c991d6f083fecf2bb512ecfeb06f44",
   "metering/reserve.py": "0b1c6bc89537a93b68f7d0d7de85aec759ee0fad",
   "qualification/aks.py": "96bd07a624258c8a1ec8e68c7ca66c316fad84fa",
   "qualification/inventory.py": "0054d0e581a7bf11f412f27841faa9a68048d665",

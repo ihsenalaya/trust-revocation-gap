@@ -34,9 +34,10 @@ try:
     def invoke(*args):
         return subprocess.run([str(tf),*args],capture_output=True,timeout=100)
     results={}
-    for m in ['cluster','foundation','safety']:
+    extra=["networkpath"] if (root/"networkpath/main.tf").is_file() else []
+    for m in ['cluster','foundation','safety']+extra:
         stage=m
-        os.chdir(root/"terraform"/m)
+        os.chdir(root/"networkpath" if m=="networkpath" else root/"terraform"/m)
         init=invoke("init","-backend=false","-no-color")
         if init.returncode:
             print("TF_INIT",m,safe(init.stderr.decode()))

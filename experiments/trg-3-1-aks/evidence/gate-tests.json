@@ -1,0 +1,62 @@
+{
+  "scope": "azure-software-only",
+  "notes": "Les suites sont réexécutées. Seule la dernière série compte dans son périmètre. L'échec initial ne produit aucune image.",
+  "runs": [
+    {
+      "acr": "ddg",
+      "status": "Failed",
+      "end": "2026-12-30T00:08:36.8718731Z",
+      "sha256_log_utf8": "b09b35d07005dc15ea94a6bac6d90a1d0798a279d9359856fa4d6fdb55dc3e9f",
+      "source_in_log": null,
+      "submitted_revision": "bde5320a74c84a2927895ce6e1faed92f2ded43d",
+      "tests": [
+        11,
+        9,
+        4,
+        11
+      ]
+    },
+    {
+      "acr": "ddh",
+      "status": "Succeeded",
+      "end": "2026-12-30T00:11:18.2979909Z",
+      "sha256_log_utf8": "3631f0d05960406eab6fcc1ba1d035868fcc83e7a85c82e2d629c369f8a3a70d",
+      "source_in_log": "a0c3a2085f9de33c7a7f438c8e527e4d6d210b88",
+      "submitted_revision": "a0c3a2085f9de33c7a7f438c8e527e4d6d210b88",
+      "tests": [
+        11,
+        9,
+        5,
+        11,
+        6,
+        27
+      ]
+    },
+    {
+      "acr": "ddj",
+      "status": "Succeeded",
+      "end": "2026-12-30T00:16:30.7030884Z",
+      "sha256_log_utf8": "97d34d30260f8b02be7db20247992b20f1aa20727b6f1e4ca3f17e1eee964a5b",
+      "source_in_log": "6daae43145ce499e5d0fc86741c50adff66e0e86",
+      "submitted_revision": "6daae43145ce499e5d0fc86741c50adff66e0e86",
+      "tests": [
+        11,
+        9,
+        6,
+        11,
+        6,
+        9,
+        27
+      ]
+    }
+  ],
+  "latest_order": [
+    "control/test_facts.py",
+    "control/test_admit.py",
+    "control/review/test_release.py",
+    "control/new/test_assemble.py",
+    "metering/test_reserve.py",
+    "metering/test_reconcile.py",
+    "power/test_watch.py"
+  ]
+}
