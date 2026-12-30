@@ -1,13 +1,13 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 30 décembre 2026 à 07 h 01 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 30 décembre 2026 à 07 h 34 UTC. **Première révocation signée exécutée sur AKS hors matrice.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
 | Infrastructure | 19 imports de fondation et 1 de garde Terraform sans mutation, deuxième plan sans changement | Arrêt indépendant et autorisation de tranche |
 | Sauvegarde | Deux conteneurs GPv2, restauration synthétique depuis B | Test CSI sur disque monté, capacité et redimensionnement |
 | Prototype | Huit images construites et relues, dont le contrôleur multi-artefacts, 32 tests | Admission, agent et observations sur deux nœuds |
-| GitOps | Paquet OCI prêt, validation des Pods refusée | Livrer les comptes de service en premier |
+| GitOps | Comptes de service et banc appliqués | Quatre Pods observés prêts |
 | Admission | [Cosign et Kyverno](evidence/signatures.json) sur trois images de test, deux refus justifiés | Signatures des images réelles, politiques déployées, refus attribués |
 | Bascule de test | [440/440 premières tentatives](evidence/tls.json) et 49 battements longs dans ACR | Vérifier sur AKS avec ingress-nginx |
 | Cluster | [AKS privé provisionné](evidence/aks-ready.json), [arrêt autonome confirmé](evidence/aks-stop.json) | [Première reprise effectuée](evidence/aks-restart-01.json), vérification de Flux en attente |
@@ -34,7 +34,11 @@ Point de contrôle du 30 décembre 2026 à 07 h 01 UTC. **Aucune mesure scientif
 
 Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. Toute acquisition depuis la 2.5 reste hors de ces comptes. Les recettes ACI et builds ne remplissent aucune cellule scientifique. Voir [choix et filiation](plans/AVENANT.md).
 
-## Essai synthétique TRG sur AKS, hors matrice
+## Première révocation sur AKS · q1 · 30 décembre 2026
+
+[CSV](runs/q1-20261230/Q1_20261230.csv) · [Reçu du collecteur](runs/q1-20261230/collector.json) · [Flux et stockage](runs/q1-20261230/azure.json) · [Protocole](first/PROTOCOL.md). Code 41e02950117a1a20d9262d3f2f96725760519d2d. Le moteur TRG a vérifié la preuve signée, prescrit la quarantaine puis accepté une nouvelle preuve de confiance. L’adaptateur a modifié la règle et l’a restaurée. Les quatre flux ont réussi chacun 122 requêtes de référence. Sur les échanges entièrement contenus dans les 60 s après relecture de la règle, la cible présente 239/239 expirations dans chaque mode et le témoin 240/240 succès dans chaque mode. Début de la première séquence de cinq expirations entre 411 et 464 ms depuis le PATCH, puis cinq succès par flux après restauration. Aucune tentative de la connexion initiale dans cette fenêtre. Son sort à la frontière exige le journal complet. Pas d’attribution eBPF. Les délais depuis la décision sont en attente du rejeu indépendant. Deux copies de 19 segments, 5 278 événements. Hors des 932 positions.
+
+## Historique du déploiement
 
 [Première fenêtre de déploiement](evidence/aks-restart-01.json) close avec le code 1 avant l’arrivée de la configuration de mesure. Le contrôleur de coût a constaté la disponibilité du cluster. Le script de gestion a terminé son attente plus tôt que prévu. L’arrêt est confirmé et les deux comptes ne contenaient aucun reçu de début.
 
@@ -62,7 +66,7 @@ Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. T
 | Quota ACI régional | [0/10 cœurs utilisés](evidence/archive-summary.json) | Vérifier le quota VM séparément avant création |
 | Images construites et relues | 8/8 | Signatures et exécution sur les nœuds |
 | Inventaire de gestion Azure dans le groupe | [15/15 lectures vérifiées](evidence/arm-read-02.json) après un premier écart de chemin du rôle | Contrôles de création et de coût, droits effectifs et arrêt armé |
-| Contrôle indépendant d'inactivité | 1/1 sur ACI, 1 arrêt sur 1 exercice de perte simulée AKS | 7 retours en service, 0 mesure Q1 |
+| Contrôle indépendant d'inactivité | 1/1 sur ACI, 1 arrêt sur 1 exercice de perte simulée AKS | 8 retours en service, 1 mesure Q1 |
 | Terrain AKS | 0/932 positions | Première qualification du cluster, disque, capteurs puis pilotes |
 
 Le [relevé antérieur au déploiement](evidence/power-after-inventory.json) ne contient aucun groupe ACI, aucun cluster et aucun workflow actif. Les premières tâches ACR ont atteint un état terminal. Les échecs de préparation restent documentés. Les [deux inventaires](retire/review-inventory.ps1) ont été relus et contrôlés sur les deux comptes. Les 15 lectures ne constituent pas les 20 contrôles d’admission du calcul. Le refus de tâche lié au quota est levé. Le poste utilisateur n'héberge aucun résultat privé.
@@ -85,4 +89,4 @@ Un [refus de création en France Central](evidence/not-started.json) a précéd�
 
 **Repli ACR Tasks vérifié.** [La tâche ddd](evidence/verification-acr.json) a exécuté 9 tests d’admission, 10 de lecture d’inventaire, 31 de vérification Kyverno et 9 de comptabilisation. Les trois modules Terraform sont valides et les listes de 16, 5 et 9 droits correspondent aux périmètres prévus. La revue d'admission non autorisante a renvoyé le refus attendu. Aucun kubeconfig ni droit de lancement n'a été transmis au build. Les deux premières tâches de ce repli, ddb et ddc, restent en échec. La première ne pouvait télécharger les archives et la deuxième attendait une identité managée absente en validation statique. La tâche ddd utilise des certificats racines dans une image épinglée, vérifie les empreintes des fournisseurs et réalise la validation sans identifiant cloud.
 
-[État de puissance et devis](COST_AND_POWER.md) · [Résultats et verrous restants](RESULTATS_AKS_FR.md) · [Relecture](REJEU.md). Aucune durée de terrain observée. Le contrôle par ACR ne remplace ni l’inventaire ARM privé, ni la vérification des permissions effectives, ni les pilotes.
+[État de puissance et devis](COST_AND_POWER.md) · [Résultats et verrous restants](RESULTATS_AKS_FR.md) · [Relecture](REJEU.md). Le premier essai Q1 est isolé du plan. Le contrôle par ACR ne remplace ni l’inventaire ARM privé, ni la vérification des permissions effectives, ni les pilotes.
