@@ -8,6 +8,7 @@ roles=['target','witness','client','collector']
 def resource(kind,name,version='v1',labels=None,**kw):
     meta=dict(namespace=ns,name=name)
     if labels:meta.update(labels=labels)
+    if name=='q1-fence':meta['annotations']={'kustomize.toolkit.fluxcd.io/ssa':'IfNotPresent'}
     return dict(apiVersion=version,kind=kind,metadata=meta,**kw)
 def sel(*roles):
     return dict(matchExpressions=[dict(key='trg-role',operator='In',values=list(roles))])
@@ -29,7 +30,7 @@ def bundle():
     all.append(resource('RoleBinding','q1-measure',rbac+'/v1',roleRef=dict(apiGroup=rbac,kind='Role',name='q1-measure'),
         subjects=[dict(kind='ServiceAccount',name=sa,namespace=ns)]))
     all.append(resource('PersistentVolumeClaim','q1-evidence',spec=dict(accessModes=['ReadWriteOnce'],
-        storageClassName='managed-csi',resources=dict(requests=dict(storage='64Gi')))))
+        storageClassName='managed-csi',resources=dict(requests=dict(storage='72Gi')))))
     all.append(resource('Service','q1-log',spec=dict(type='ClusterIP',selector={'trg-role':'collector'},ports=[dict(port=8079,targetPort=8079)])))
     dns=egress(port(53),port(53,'UDP'),to=[dict(namespaceSelector=dict(matchLabels={'kubernetes.io/metadata.name':'kube-system'}),podSelector=dict(matchLabels={'k8s-app':'kube-dns'}))])
     spool=egress(port(8079),to=[pod('collector')])

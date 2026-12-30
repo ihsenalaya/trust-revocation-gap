@@ -6,7 +6,7 @@
 ---
 {"apiVersion":"rbac.authorization.k8s.io/v1","kind":"RoleBinding","metadata":{"name":"q1-measure","namespace":"trg-q1"},"roleRef":{"apiGroup":"rbac.authorization.k8s.io","kind":"Role","name":"q1-measure"},"subjects":[{"kind":"ServiceAccount","name":"q1-collector","namespace":"trg-q1"}]}
 ---
-{"apiVersion":"v1","kind":"PersistentVolumeClaim","metadata":{"name":"q1-evidence","namespace":"trg-q1"},"spec":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"64Gi"}},"storageClassName":"managed-csi"}}
+{"apiVersion":"v1","kind":"PersistentVolumeClaim","metadata":{"name":"q1-evidence","namespace":"trg-q1"},"spec":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"72Gi"}},"storageClassName":"managed-csi"}}
 ---
 {"apiVersion":"v1","kind":"Service","metadata":{"name":"q1-log","namespace":"trg-q1"},"spec":{"ports":[{"port":8079,"targetPort":8079}],"selector":{"trg-role":"collector"},"type":"ClusterIP"}}
 ---
@@ -14,7 +14,7 @@
 ---
 {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"name":"q1-client","namespace":"trg-q1"},"spec":{"egress":[{"ports":[{"port":53,"protocol":"TCP"},{"port":53,"protocol":"UDP"}],"to":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"kube-system"}},"podSelector":{"matchLabels":{"k8s-app":"kube-dns"}}}]},{"ports":[{"port":8079,"protocol":"TCP"}],"to":[{"podSelector":{"matchExpressions":[{"key":"trg-role","operator":"In","values":["collector"]}]}}]},{"ports":[{"port":8080,"protocol":"TCP"}],"to":[{"podSelector":{"matchExpressions":[{"key":"trg-role","operator":"In","values":["target","witness"]}]}}]}],"ingress":[],"podSelector":{"matchExpressions":[{"key":"trg-role","operator":"In","values":["client"]}]},"policyTypes":["Ingress","Egress"]}}
 ---
-{"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"name":"q1-fence","namespace":"trg-q1"},"spec":{"ingress":[],"podSelector":{"matchLabels":{"trg-role":"disabled"}},"policyTypes":["Ingress"]}}
+{"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{"kustomize.toolkit.fluxcd.io/ssa":"IfNotPresent"},"name":"q1-fence","namespace":"trg-q1"},"spec":{"ingress":[],"podSelector":{"matchLabels":{"trg-role":"disabled"}},"policyTypes":["Ingress"]}}
 ---
 {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"name":"q1-sink","namespace":"trg-q1"},"spec":{"egress":[{"ports":[{"port":53,"protocol":"TCP"},{"port":53,"protocol":"UDP"}],"to":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"kube-system"}},"podSelector":{"matchLabels":{"k8s-app":"kube-dns"}}}]},{"ports":[{"port":443,"protocol":"TCP"},{"port":6443,"protocol":"TCP"}],"to":[{"ipBlock":{"cidr":"0.0.0.0/0","except":["169.254.0.0/16","10.184.0.0/16"]}}]}],"ingress":[{"from":[{"podSelector":{"matchExpressions":[{"key":"trg-role","operator":"In","values":["target","witness","client"]}]}}],"ports":[{"port":8079,"protocol":"TCP"}]}],"podSelector":{"matchExpressions":[{"key":"trg-role","operator":"In","values":["collector"]}]},"policyTypes":["Ingress","Egress"]}}
 ---
