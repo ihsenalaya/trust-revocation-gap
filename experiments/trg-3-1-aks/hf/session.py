@@ -403,7 +403,10 @@ def update(key,old,new,changes):
                 if values.get(k)!=substitutions(new[key])[k]}
         check(set(edited)=={'P5_IMAGE','REVISION','HC_UNTIL'},'new_operator')
         values.update(edited)
-        delta['kustomizations'][part]['postBuild']={'substitute':edited}
+        # The Managed Flux provider replaces this dictionary on PATCH.
+        # Editing a subset locally must still transmit all original bindings.
+        check(values==substitutions(new[key]),'incomplete_substitutions')
+        delta['kustomizations'][part]['postBuild']={'substitute':copy.deepcopy(values)}
     check(agrees(after,new[key]),'diff_scope')
     desired=spec_hash(after)
     before=FROZEN[name]

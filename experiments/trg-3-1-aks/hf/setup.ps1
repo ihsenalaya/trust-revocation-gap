@@ -25,7 +25,7 @@ if($old.tags.campaign -cne $campaign -or $old.tags.owner -cne $tags.owner -or $o
    $old.properties.definition.actions.Watch.actions.Wait.inputs.interval.count -ne 60){throw 'workflow identity'}
 $runs=Invoke-LabArm GET "$wf/runs" 2019-05-01
 $allowed=if($CheckOnly){@('Succeeded','Running','Cancelled','Canceled')}else{@('Succeeded','Cancelled','Canceled')}
-if($runs.nextLink -or $runs.value.Count -ne 2 -or @($runs.value|Where-Object {$_.properties.status -notin $allowed}).Count -or
+if($runs.nextLink -or $runs.value.Count -ne 3 -or @($runs.value|Where-Object {$_.properties.status -notin $allowed}).Count -or
    @($runs.value|Where-Object {$_.properties.status -eq 'Succeeded'}).Count -lt 1){throw 'previous guard active'}
 $review=& "$PSScriptRoot/../hc/review.ps1" -Action Read|ConvertFrom-Json
 $proof=$review.output[-1]
@@ -35,11 +35,11 @@ if($review.status -cne 'Completed' -or $proof.verdict -cne 'VERIFIED' -or $proof
 $g=$old.properties.parameters
 if($Apply -or $CheckOnly){
  $priorLimit=([datetime]$g.limit.value).ToUniversalTime().ToString($fmt)
- if($priorLimit -cne '2026-12-30T14:19:19Z' -or $g.seed.value -cne $seed -or $g.keys.value.Count){throw 'workflow predecessor'}
+ if($priorLimit -cne '2026-12-30T14:46:21Z' -or $g.seed.value -cne $seed -or $g.keys.value.Count){throw 'workflow predecessor'}
  $jobs=Invoke-LabArm GET "$acct/jobs" $ver
- if($jobs.nextLink -or $jobs.value.Count -ne 21 -or @($jobs.value|Where-Object {$_.properties.status -notin 'Failed','Completed'}).Count){throw 'other session'}
+ if($jobs.nextLink -or $jobs.value.Count -ne 22 -or @($jobs.value|Where-Object {$_.properties.status -notin 'Failed','Completed'}).Count){throw 'other session'}
  $previousHF=@($jobs.value|Where-Object {$_.properties.runbook.name -eq 'hf-once'})
- if($previousHF.Count -ne 2 -or @($previousHF|Where-Object {$_.properties.status -ne 'Failed'}).Count){throw 'unexpected prior jobs'}
+ if($previousHF.Count -ne 3 -or @($previousHF|Where-Object {$_.properties.status -ne 'Failed'}).Count){throw 'unexpected prior jobs'}
  $start=[datetime]::UtcNow
  if($start -lt $nextStart){$start=$nextStart}
  $remainder=$start.Ticks % [timespan]::TicksPerSecond

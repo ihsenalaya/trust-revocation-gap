@@ -48,7 +48,7 @@ function Assert-HFStaging {
         if ($actual.scope -ine 'namespace' -or $actual.namespace -cne $wanted.namespace -or
             $actual.sourceKind -cne 'OCIRepository' -or $actual.suspend -or
             (!$pending -and ($actual.provisioningState -cne 'Succeeded' -or $actual.complianceState -cne 'Compliant')) -or
-            ($pending -and $actual.provisioningState -cnotin 'Updating','Succeeded') -or
+            ($pending -and $actual.provisioningState -cnotin 'Updating','Succeeded','Failed','Canceled') -or
             ($null -ne $actual.repositoryPublicKey -and $actual.repositoryPublicKey -cne '') -or
             $src.insecure -or $src.useWorkloadIdentity -isnot [bool] -or !$src.useWorkloadIdentity -or
             $src.repositoryRef.tag -cne 'latest' -or $src.repositoryRef.semver -or
@@ -93,8 +93,8 @@ function Assert-HFStaging {
     if (!$staged -or !$before) { throw 'missing reference' }
     foreach ($key in $suffixes.Keys) {
         $name='trg31-hc-' + $suffixes[$key]
-        $desired=if ($key -eq 'adaptive') { $Installed } else { $Previous }
-        Confirm-HCResource $tail[$name] $desired[$key].properties ($key -eq 'adaptive')
+        $desired=$Installed
+        Confirm-HCResource $tail[$name] $desired[$key].properties ($key -eq 'request')
         $null=$tail.Remove($name)
     }
     if ($tail.Count) { throw 'unexpected resource' }

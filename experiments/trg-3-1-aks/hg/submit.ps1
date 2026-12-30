@@ -72,7 +72,11 @@ if($From -eq 5){
  $priorRecipe.PilotDigest=$hf.pilot.digest
  $priorRecipe.Revision=$hf.pilot.revision
  $previousLots=New-HCFluxObjects @priorRecipe -First 1 -Last 1 -Until ([datetime]$pre.hf.until).ToUniversalTime().ToString($fmt) -BundleDigest $hf.bundle.digest
- Assert-HCFluxInventory -Inventory $fl -Registry "$acr.azurecr.io" -Previous $previousLots
+ $previousLots.request.properties.ociRepository.repositoryRef.digest='sha256:9ae7ed8fc596b804d932796470006528bce310c53f4d52196fc3a1078d45508f'
+ . "$PSScriptRoot/../hf/staging.ps1"
+ Assert-HFStaging -Inventory $fl -Registry "$acr.azurecr.io" -Previous $previousLots -Installed $previousLots
+ $rp=($fl.value|Where-Object name -ceq "trg31-hc-read").properties
+ if($rp.provisioningState -ne 'Succeeded' -or $rp.sourceSyncedCommitId -cne 'sha256:9ae7ed8fc596b804d932796470006528bce310c53f4d52196fc3a1078d45508f'){throw 'previous reader'} 
 }else{
  $previousLots=New-HCFluxObjects @recipe -First ($From-3) -Last ($From-1) -Until ([datetime]$pre.priorLimit).ToUniversalTime().ToString($fmt) -BundleDigest $release.bundle.digest
  # Check the only new substitution against the previous signed receipt and
@@ -148,7 +152,7 @@ $jobs=Invoke-LabArm GET "$acct/jobSchedules" $ver
 $expected=@('resume-q1-20261230/q1-once-v2','resume-q1-20261230-b/q1-once-v4','resume-q1-20261230-c/q1-once-v5','resume-q1-20261230-d/q1-once-v6','resume-q1-20261230-e/q1-once-v7','resume-q1-20261230-f/q1-once-v8','resume-q1-20261230-g/q1-once-v9','p2a01-20261230/p2a01-once','p2a02-20261230/p2a02-once')
 if($jobs.nextLink -or $jobs.value.Count -ne 9 -or (Compare-Object $expected @($jobs.value|ForEach-Object {"$($_.properties.schedule.name)/$($_.properties.runbook.name)"}))){throw 'duplicate scheduler'}
 $previous=Invoke-LabArm GET "$acct/jobs" $ver
-if($previous.nextLink -or $previous.value.Count -ne (22+[int](($From-5)/15)) -or @($previous.value|Where-Object {$_.properties.status -notin 'Failed','Completed'}).Count -or @($previous.value|Where-Object {$_.properties.runbook.name -eq 'ap202-once-b' -and $_.properties.status -eq 'Completed'}).Count -ne 1){throw 'prior session'}
+if($previous.nextLink -or $previous.value.Count -ne (23+[int](($From-5)/15)) -or @($previous.value|Where-Object {$_.properties.status -notin 'Failed','Completed'}).Count -or @($previous.value|Where-Object {$_.properties.runbook.name -eq 'ap202-once-b' -and $_.properties.status -eq 'Completed'}).Count -ne 1){throw 'prior session'}
 if(@($previous.value|Where-Object {$_.properties.runbook.name -eq 'ap202-once' -and $_.properties.status -eq 'Failed'}).Count -ne 1){throw 'prior prestart'}
 if(@($previous.value|Where-Object {$_.properties.runbook.name -eq 'p5q-once' -and $_.properties.status -eq 'Failed'}).Count -ne 1){throw 'old job'}
 if(@($previous.value|Where-Object {$_.properties.runbook.name -eq 'hq01-once' -and $_.properties.status -in 'Failed','Stopped'}).Count -ne 1){throw 'HQ01 active'}

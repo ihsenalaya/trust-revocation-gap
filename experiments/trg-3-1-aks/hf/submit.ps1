@@ -31,7 +31,7 @@ if($q.n -ne 2 -or $q.sha -cne 'af1ffcd6a522aeb8f2c753f7f1be8b2440821891288c75fa1
 $ex=Invoke-LabArm GET "$target/providers/Microsoft.KubernetesConfiguration/extensions/trg31-flux" 2025-03-01
 if($ex.properties.currentVersion -ne '1.26.7' -or $ex.properties.provisioningState -ne 'Succeeded'){throw 'extension'}
 $fl=Invoke-LabArm GET "$target/providers/Microsoft.KubernetesConfiguration/fluxConfigurations" 2025-04-01
-if($fl.nextLink -or $fl.value.Count -ne 16 -or @($fl.value|Where-Object {$_.properties.scope -ne 'namespace' -or ($_.name -ne 'trg31-hc-a' -and $_.properties.complianceState -ne 'Compliant')}).Count){throw "configurations"}
+if($fl.nextLink -or $fl.value.Count -ne 16 -or @($fl.value|Where-Object {$_.properties.scope -ne 'namespace' -or ($_.name -ne 'trg31-hc-read' -and $_.properties.complianceState -ne 'Compliant')}).Count){throw "configurations"}
 $pin=($fl.value|Where-Object name -eq 'trg31-q1').properties
 if($pin.namespace -ne 'trg-q1' -or $pin.ociRepository.url -cne "oci://$acr.azurecr.io/trg/q1-source" -or $pin.ociRepository.repositoryRef.digest -cne 'sha256:b5b1d2ab8fe9c15b9ebec5e5f29949898155c4aa82822e2bfefe2672a09eb2dd'){throw 'source'}
 $images=[IO.File]::ReadAllText("$PSScriptRoot/../hc/images.json")|ConvertFrom-Json
@@ -49,7 +49,7 @@ foreach($build in $driver,$sourceRun){
 }
 if($driver.outputImages[0].repository -ne 'trg/hc-pilot' -or $sourceRun.outputImages[0].repository -ne 'trg/hc-bundle'){throw 'unexpected repository'}
 $guard=Invoke-LabArm GET $wf $logic
-$expectedGuardLimit=if($Action -eq 'Check'){([datetime]'2026-12-30T14:19:19Z').ToUniversalTime()}else{$limit}
+$expectedGuardLimit=if($Action -eq 'Check'){([datetime]'2026-12-30T14:46:21Z').ToUniversalTime()}else{$limit}
 if($guard.properties.parameters.target.value -ine $target -or $guard.properties.parameters.identity.value -ine "$root/providers/Microsoft.ManagedIdentity/userAssignedIdentities/uai-trg31-stop" -or
    ([datetime]$guard.properties.parameters.limit.value).ToUniversalTime() -ne $expectedGuardLimit){throw 'guard drift'}
 function Canonical-Q1($node){
@@ -81,10 +81,18 @@ $parent=New-H31FluxObjects -Registry "$acr.azurecr.io" -BundleDigest $oldImages.
 $recipe.PilotDigest=$release.pilot.digest
 $recipe.Revision=$release.pilot.revision
 $lots=@(New-HCFluxObjects @recipe -First 1 -Last 1 -Until $limit.ToString($fmt) -BundleDigest $release.bundle.digest)
-Assert-HFStaging -Inventory $fl -Registry "$acr.azurecr.io" -Previous $previousLots -Installed $lots[0]
-$cfg=[ordered]@{resumeAdaptive=$true;first=[int]$pre.first;last=[int]$pre.last;previous=$pre.previous;previousBatchPin=$pre.previousBatchPin;h31=[ordered]@{uniform=$parent.uniform;adaptive=$parent.adaptive;request=$parent.request};target=$target;guard=$wf;guardVersion=[string]$guard.properties.version;start=$start.ToString($fmt);limit=$limit.ToString($fmt);stores=$twin;prior=$prior;previousLots=$previousLots;lots=$lots;registry="oci://$acr.azurecr.io"}
+$partial=New-HCFluxObjects @recipe -First 1 -Last 1 -Until '2026-12-30T14:46:21Z' -BundleDigest $release.bundle.digest
+$values=$partial.request.properties.kustomizations.collector.postBuild.substitute
+foreach($k in @($values.Keys)){if($k -notin 'P5_IMAGE','REVISION','HC_UNTIL'){$values.Remove($k)}}
+Assert-HFStaging -Inventory $fl -Registry "$acr.azurecr.io" -Previous $previousLots -Installed $partial
+$repair=(Invoke-LabArm GET "$reg/runs/dd2a" 2019-06-01-preview).properties
+if($repair.status -ne 'Succeeded' -or $repair.outputImages.Count -ne 1 -or $repair.outputImages[0].repository -cne 'trg/hc-bundle' -or
+   $repair.outputImages[0].digest -cne 'sha256:9ae7ed8fc596b804d932796470006528bce310c53f4d52196fc3a1078d45508f'){throw 'reader artifact'}
+$lots[0].request.properties.ociRepository.repositoryRef.digest=$repair.outputImages[0].digest
+if ($lots[0].request.properties.kustomizations.collector.postBuild.substitute.Count -ne 9){throw 'incomplete bindings'}
+$cfg=[ordered]@{first=[int]$pre.first;last=[int]$pre.last;previous=$pre.previous;previousBatchPin=$pre.previousBatchPin;h31=[ordered]@{uniform=$parent.uniform;adaptive=$parent.adaptive;request=$parent.request};target=$target;guard=$wf;guardVersion=[string]$guard.properties.version;start=$start.ToString($fmt);limit=$limit.ToString($fmt);stores=$twin;prior=$prior;previousLots=$previousLots;lots=$lots;registry="oci://$acr.azurecr.io"}
 $enc=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($cfg|ConvertTo-Json -Compress -Depth 40)))
-$source=[IO.File]::ReadAllText("$PSScriptRoot/session.py").Replace('__ARM_BINDINGS__',$enc)
+$source=[IO.File]::ReadAllText("$PSScriptRoot/resume.py").Replace('__ARM_BINDINGS__',$enc)
 $uri="https://management.azure.com$rb/draft/content?api-version=$ver"
 if($Action -eq 'Check'){@{preflight='read-only';start=$start.ToString($fmt);limit=$limit.ToString($fmt);at=[datetime]::UtcNow.ToString("o");status='staged'}|ConvertTo-Json -Compress;return}
 if($Action -in "Publish","Now"){
@@ -94,7 +102,7 @@ if($Action -in "Publish","Now"){
    $before=Invoke-LabArm GET $rb $ver
    $content=Invoke-WebRequest -Method GET -Headers $hdr -Uri "https://management.azure.com$rb/content?api-version=$ver" -MaximumRedirection 0
    $body=if($content.Content -is [byte[]]){[Text.Encoding]::UTF8.GetString($content.Content)}else{[string]$content.Content}
-   if($Action -ne 'Now' -or $before.tags.campaign -cne $campaign -or $before.tags.qualification -cne 'hf' -or (Get-TrgHash ($body.Trim([char]0xfeff).Replace("`r",""))) -cne 'fdc566f99d5628d703ff8b8a92c5650427bc28a30b613be3eb22a71ffce08838'){throw 'runbook drift'}
+   if($Action -ne 'Now' -or $before.tags.campaign -cne $campaign -or $before.tags.qualification -cne 'hf' -or (Get-TrgHash ($body.Trim([char]0xfeff).Replace("`r",""))) -cne '252dd294a29bca8b6059bca1b30f738379cd6fdd69e38f456f336b9ba598c7bf'){throw 'runbook drift'}
  }else{
 $def=@{location=$region;tags=$labels;properties=@{runbookType='Python';runtimeEnvironment='Python-3.10';description='One isolated HF control pair and immediate stop';logVerbose=$false;logProgress=$false;draft=@{inEdit=$true}}}
 $created=Invoke-LabArm PUT $rb $ver $def
@@ -126,12 +134,12 @@ if($pub.properties.state -ne 'Published' -or $pub.tags.campaign -cne $campaign){
 $get=Invoke-WebRequest -Method GET -Headers $hdr -Uri "https://management.azure.com$rb/content?api-version=$ver" -MaximumRedirection 0 -SkipHttpErrorCheck
 $str=if($get.Content -is [byte[]]){[Text.Encoding]::UTF8.GetString($get.Content)}else{[string]$get.Content}
 if ($get.StatusCode -ne 200 -or $str.Trim([char]0xfeff).Replace("`r","").Trim() -cne $source.Trim()){throw 'published content mismatch'}
-$sch="hf-20261230-c"
+$sch="hf-20261230-d"
 $jobs=Invoke-LabArm GET "$acct/jobSchedules" $ver
 $expected=@('resume-q1-20261230/q1-once-v2','resume-q1-20261230-b/q1-once-v4','resume-q1-20261230-c/q1-once-v5','resume-q1-20261230-d/q1-once-v6','resume-q1-20261230-e/q1-once-v7','resume-q1-20261230-f/q1-once-v8','resume-q1-20261230-g/q1-once-v9','p2a01-20261230/p2a01-once','p2a02-20261230/p2a02-once')
 if($jobs.nextLink -or $jobs.value.Count -ne 9 -or (Compare-Object $expected @($jobs.value|ForEach-Object {"$($_.properties.schedule.name)/$($_.properties.runbook.name)"}))){throw 'duplicate scheduler'}
 $previous=Invoke-LabArm GET "$acct/jobs" $ver
-if($previous.nextLink -or $previous.value.Count -ne 21 -or @($previous.value|Where-Object {$_.properties.status -notin 'Failed','Completed'}).Count -or @($previous.value|Where-Object {$_.properties.runbook.name -eq 'ap202-once-b' -and $_.properties.status -eq 'Completed'}).Count -ne 1){throw 'prior session'}
+if($previous.nextLink -or $previous.value.Count -ne 22 -or @($previous.value|Where-Object {$_.properties.status -notin 'Failed','Completed'}).Count -or @($previous.value|Where-Object {$_.properties.runbook.name -eq 'ap202-once-b' -and $_.properties.status -eq 'Completed'}).Count -ne 1){throw 'prior session'}
 if(@($previous.value|Where-Object {$_.properties.runbook.name -eq 'ap202-once' -and $_.properties.status -eq 'Failed'}).Count -ne 1){throw 'prior prestart'}
 if(@($previous.value|Where-Object {$_.properties.runbook.name -eq 'p5q-once' -and $_.properties.status -eq 'Failed'}).Count -ne 1){throw 'old job'}
 if(@($previous.value|Where-Object {$_.properties.runbook.name -eq 'hq01-once' -and $_.properties.status -in 'Failed','Stopped'}).Count -ne 1){throw 'HQ01 active'}
@@ -139,12 +147,12 @@ if(@($previous.value|Where-Object {$_.properties.runbook.name -eq 'h31-once' -an
 if(@($previous.value|Where-Object {$_.properties.runbook.name -eq 'hc-once' -and $_.properties.status -eq 'Failed'}).Count -ne 1){throw 'unexpected initial HC state'}
 if(@($previous.value|Where-Object {$_.properties.runbook.name -eq $priorJob -and $_.properties.status -eq 'Completed'}).Count -ne 1){throw 'previous batch unfinished'}
 $old=Invoke-LabArm GET "$root/providers/Microsoft.Logic/workflows/trg31-$priorGuard-guard/runs" $logic
-if($old.value.Count -ne 2 -or @($old.value|Where-Object {$_.properties.status -notin 'Succeeded','Cancelled','Canceled'}).Count){throw 'other guard'}
+if($old.value.Count -ne 3 -or @($old.value|Where-Object {$_.properties.status -notin 'Succeeded','Cancelled','Canceled'}).Count){throw 'other guard'}
 if([datetime]::UtcNow -lt $start.AddSeconds(-620)){throw 'too early'}
 $null=Invoke-LabArm POST "$wf/triggers/manual/run" $logic @{}
 Start-Sleep -Seconds 10
 $all=(Invoke-LabArm GET "$wf/runs" $logic).value
-if($all.Count -ne 3 -or @($all |Where-Object {$_.properties.status -in 'Succeeded','Cancelled','Canceled'}).Count -ne 2){throw 'guard overlap'}
+if($all.Count -ne 4 -or @($all |Where-Object {$_.properties.status -in 'Succeeded','Cancelled','Canceled'}).Count -ne 3){throw 'guard overlap'}
 $run=@($all|Where-Object {$_.properties.status -eq 'Running'})
 if($run.Count -ne 1 -or $run[0].properties.status -ne 'Running' -or $run[0].properties.workflow.id -ine "$wf/versions/$($guard.properties.version)"){throw 'guard unready'}
 $actions=(Invoke-LabArm GET "$($run[0].id)/actions" $logic).value

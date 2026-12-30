@@ -38,6 +38,7 @@ HF_REV='94b72d04437eb3f6ae45b2cf85ef1aff9601a7ee'
 HF_DRIVER='sha256:e3c750a1748769ba5b29eff0e0cda8d447a9a96d6ea9ec6732401cac14c3f827'
 HF_BUNDLE='sha256:0a6df258dde081c95c9ddba30d0d33be4383a36b6057e2f889699cbfefda25db'
 HF_PATH='hf/r01'
+HF_READER='sha256:9ae7ed8fc596b804d932796470006528bce310c53f4d52196fc3a1078d45508f'
 HF=C['hf']
 H31_RESULT='7a8b08dac5c7984dffa598dcbb3af992f84b97e670fc3d20051df46a5439811a'
 SEED=C['previousBatchPin']
@@ -453,13 +454,13 @@ def update(key,old,new,changes):
     after['kustomizations'][part]['path']=path
     delta={'kustomizations':{part:{'path':path}}}
     if digest(old[key])!=digest(new[key]):
-        check(FIRST==5 and digest(old[key])==HF_BUNDLE and digest(new[key])==HD_BUNDLE,
+        check(FIRST==5 and digest(old[key])==(HF_READER if key=='request' else HF_BUNDLE) and digest(new[key])==HD_BUNDLE,
               'unexpected_upgrade')
         after['ociRepository']['repositoryRef']['digest']=digest(new[key])
         delta['ociRepository']={'repositoryRef':{'digest':digest(new[key])}}
     if key=='request':
         values=after['kustomizations']['collector']['postBuild']['substitute']
-        switch=digest(old[key])==HF_BUNDLE
+        switch=digest(old[key])==HF_READER
         keys=('HC_PREVIOUS_SHA256','HC_UNTIL','P5_IMAGE','REVISION') if switch else ('HC_PREVIOUS_SHA256','HC_UNTIL')
         edited={k:substitutions(new[key])[k] for k in keys
                 if values.get(k)!=substitutions(new[key])[k]}
@@ -468,7 +469,10 @@ def update(key,old,new,changes):
               and edited['REVISION']==REV and edited['P5_IMAGE']==C['registry'][6:]+'/trg/hc-pilot@'+DRIVER)),
               'reader_change')
         values.update(edited)
-        delta['kustomizations'][part]['postBuild']={'substitute':edited}
+        # The Managed Flux provider replaces this dictionary on PATCH.
+        # Editing a subset locally must still transmit all original bindings.
+        check(values==substitutions(new[key]),'incomplete_substitutions')
+        delta['kustomizations'][part]['postBuild']={'substitute':copy.deepcopy(values)}
     check(agrees(after,new[key]),'diff_scope')
     desired=spec_hash(after)
     before=FROZEN[name]
@@ -810,12 +814,12 @@ def bindings():
           and re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ',HF['until'])
           and stamp(HC_UNTIL)<stamp(HF['until'])<stamp(LIMIT),'hf_review')
     history=C['history']
-    check(type(history) is list and len(history)==3+(FIRST-5)//15
+    check(type(history) is list and len(history)==4+(FIRST-5)//15
           and all(set(x)=={'name','version','status'} and
                   all(type(x[k]) is str and re.fullmatch('[a-zA-Z0-9._-]{1,128}',x[k]) for k in ('name','version'))
                   and x['status'] in ('Succeeded','Cancelled','Canceled') for x in history)
           and len({x['name'] for x in history})==len(history)
-          and sum(x['status']=='Succeeded' for x in history)==len(history)-1,'prior_guard_inventory')
+          and sum(x['status']=='Succeeded' for x in history)==len(history)-2,'prior_guard_inventory')
     root,sep,cluster=T.lower().partition('/providers/microsoft.containerservice/managedclusters/')
     check(sep and cluster=='aks-trg31-19d3b7b' and re.fullmatch(
           r'/subscriptions/[0-9a-f-]{36}/resourcegroups/rg-trg31aks-19d3b7b-261229',root)
@@ -846,8 +850,9 @@ def bindings():
         for name,key in names.items():
             plan=group[key]['properties']
             ns='trg-q1' if key=='request' else name
-            check(plan['scope']=='namespace' and plan['namespace']==ns and pinned(plan,sha,src+'-bundle')
-                  and plan['ociRepository']['repositoryRef']=={'digest':sha},'namespace_binding')
+            expected_source=HF_READER if group is PREVLOTS and FIRST==5 and key=='request' else sha
+            check(plan['scope']=='namespace' and plan['namespace']==ns and pinned(plan,expected_source,src+'-bundle')
+                  and plan['ociRepository']['repositoryRef']=={'digest':expected_source},'namespace_binding')
             ks=plan['kustomizations']
             check(set(ks)==({'collector'} if key=='request' else {'bench','accounts'}),'resource_binding')
             for part,spec in ks.items():

@@ -37,9 +37,9 @@ $fmt="yyyy-MM-ddTHH:mm:ssZ"
 $guards=Invoke-LabArm GET "$old/runs" 2019-05-01
 $before=$guards.value
 $cycles=[int](($From-5)/15)
-if($guards.nextLink -or $before.Count -ne (3+$cycles) -or @($before|Where-Object {$_.properties.status -eq 'Succeeded'}).Count -ne (2+$cycles) -or @($before|Where-Object {$_.properties.status -in 'Cancelled','Canceled'}).Count -ne 1){throw 'prior guard'}
+if($guards.nextLink -or $before.Count -ne (4+$cycles) -or @($before|Where-Object {$_.properties.status -eq 'Succeeded'}).Count -ne (2+$cycles) -or @($before|Where-Object {$_.properties.status -in 'Cancelled','Canceled'}).Count -ne 2){throw 'prior guard'}
 $jobs=Invoke-LabArm GET "$acct/jobs" $ver
-if($jobs.nextLink -or $jobs.value.Count -ne (22+$cycles) -or @($jobs.value|Where-Object {$_.properties.status -notin 'Failed','Completed'}).Count){throw "other session"}
+if($jobs.nextLink -or $jobs.value.Count -ne (23+$cycles) -or @($jobs.value|Where-Object {$_.properties.status -notin 'Failed','Completed'}).Count){throw "other session"}
 $hf=& "$PSScriptRoot/../hf/review.ps1" -Action Read|ConvertFrom-Json
 if (!$hf.complete -or $hf.status -cne 'Completed' -or $hf.output.Count -ne 2 -or $hf.output[0].verdict -cne 'VERIFIED' -or $hf.output[1].credit_420 -ne 0 -or $hf.output[0].verified_arms -ne 2){throw 'control replay'}
 $hfProof=[ordered]@{opening=$hf.output[0].opening_sha;result=$hf.output[0].sha;until=([datetime]$hf.output[1].until).ToUniversalTime().ToString($fmt);credit_420=0;verified_arms=2;verdict='VERIFIED'}
