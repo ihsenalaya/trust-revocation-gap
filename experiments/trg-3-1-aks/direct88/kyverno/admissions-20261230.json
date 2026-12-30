@@ -1,0 +1,86 @@
+{
+  "deployment": [
+    {
+      "pods": 0
+    },
+    {
+      "policy": "trg31-authorize",
+      "generation": "2",
+      "state": "REVOKED",
+      "controllers": [],
+      "failurePolicy": "Fail",
+      "validation": "TRG-K-REVOKED-BLUE",
+      "flags": []
+    },
+    {
+      "version": "reg.kyverno.io/kyverno/kyverno@sha256:60c02e59bc914bee8eea21534720fff45fc8c81a3ceff09bdc84c3ab53fa4e90",
+      "restarts": 0
+    }
+  ],
+  "manifest_digests": {
+    "green": "sha256:5c2a1b6c03c4d18ecf14685d21a32bf6763a022f6f8cc07e9578f6cd5eca6180",
+    "blue": "sha256:14b086caae811a1cb3cae9b6c316042c157c6bbde046f1fc7a5297012a2c92bb",
+    "gate": "sha256:891895af4101503a7e0da62eb62e140abeacb08044c560dbf3beb5dc19c0eb7a",
+    "backend": "sha256:2783749d9f8a84c24438b3d3f6df694606dbb24a4119b8ecbc681efa311c061d"
+  },
+  "cosign": "v3.1.7",
+  "key_spki_sha256": "0c7cc9e86b1f8691f165e32c4bf1c4573dabc9d883bb773c1f3299b91898dabb",
+  "signed_verified_utc": "2026-12-30T19:37:54.5492683Z",
+  "verified_after_utc": "2026-12-30T19:48:54.4090326Z",
+  "results": [
+    {
+      "phase": "neg",
+      "role": "blue",
+      "verified": "PASS",
+      "cause": "signature",
+      "kubectl_rc": 1,
+      "captured_utc": "2026-12-30T19:46:34.5911099Z",
+      "response_sha256": "cb90d53c6e54173e4f97fc134a3f7434336e68cc6e2366b705a6ceed86d5f3ed"
+    },
+    {
+      "phase": "neg",
+      "role": "green",
+      "verified": "PASS",
+      "cause": "signature",
+      "kubectl_rc": 1,
+      "captured_utc": "2026-12-30T19:46:34.7791779Z",
+      "response_sha256": "d461a1c5c06ba2545dbbcd1e316248cbbcd185eb2284aed2a3d0d5a015082031"
+    },
+    {
+      "phase": "positive",
+      "role": "blue",
+      "verified": "PASS",
+      "cause": "server-accepted",
+      "kubectl_rc": 0,
+      "captured_utc": "2026-12-30T19:47:20.9441118Z",
+      "response_sha256": "82fae94d40287b44a46ffa62537e3a12270c103ca99191c696bfe22c1916cc35"
+    },
+    {
+      "phase": "positive",
+      "role": "green",
+      "verified": "PASS",
+      "cause": "server-accepted",
+      "kubectl_rc": 0,
+      "captured_utc": "2026-12-30T19:47:21.1608244Z",
+      "response_sha256": "6c750e63b6d67f5b3e4a0545ea672373e097554f70ca355b9ae484c6b4236388"
+    },
+    {
+      "phase": "revoke",
+      "role": "blue",
+      "verified": "PASS",
+      "cause": "revoked",
+      "kubectl_rc": 1,
+      "captured_utc": "2026-12-30T19:48:07.4281927Z",
+      "response_sha256": "17459f7eb70130ff809343eb48360e49915f3fa2c6d7a6c290deb5939fc860a1"
+    },
+    {
+      "phase": "revoke",
+      "role": "green",
+      "verified": "PASS",
+      "cause": "server-accepted",
+      "kubectl_rc": 0,
+      "captured_utc": "2026-12-30T19:48:07.6898618Z",
+      "response_sha256": "6382dd26489c6534c3482e10696659180dcef5f229588f3baa9b4d34eff4500b"
+    }
+  ]
+}
