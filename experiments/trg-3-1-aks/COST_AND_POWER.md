@@ -1,5 +1,11 @@
 # Coût et arrêt des ressources
 
+## Alimentation du 30 décembre, UTC
+
+La [demande ARM](evidence/aks-create.json) a été reçue à 00 h 42 min 30 s. La [création](evidence/aks-ready.json) a abouti à 00 h 50 min 47 s. La garde indépendante a envoyé la demande d'arrêt à 01 h 01 min 54,826 s avec une seule réponse Accepted. La relecture a distingué l'affichage précoce Stopped pendant la transition de la [fin de l'opération](evidence/aks-stop.json) à 01 h 03 min 35 s. Les deux états de puissance du pool et du cluster sont Stopped, avec provisionnement Succeeded. Le workflow s'est terminé à 01 h 03 min 57 s. L'intervalle entre demande de déploiement et demande d'arrêt vaut 1 164,381 s. Cette durée inclut la création. Il ne s'agit pas de la durée facturée, ni de la durée après disponibilité des nœuds. Les instants proviennent des lectures de gestion, sans synchronisation scientifique.
+
+Aucune VM de commande. Les ressources persistantes, notamment le registre, les disques managés, le stockage et le réseau géré, n'ont pas été effacées. Les montants des sections antérieures sont des relevés datés. Aucune nouvelle durée de conservation n’est imposée.
+
 Les plafonds de campagne sont **75 USD, 72 h de calcul cumulé et 7 jours**, avec conservation privée de 30 jours. L’ancienne valeur de 30 EUR sert de point de revue. Les deux budgets ne s'additionnent pas. N'ajouter aucune heure à la fenêtre au motif qu’une tâche a échoué. Les coûts de rétention subsistent au-delà de la dernière mesure. Une suppression requiert une décision séparée.
 
 ## Point de contrôle de consommation
