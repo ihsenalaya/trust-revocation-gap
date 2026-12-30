@@ -1,0 +1,30 @@
+Adaptive88B, vérification logicielle locale
+Linux amd64, Python 3.10.12, go1.27.5, CGO_ENABLED=0.
+L’empreinte du nouvel exécutable a été obtenue lors de la première construction de développement, avant épinglage. Le contrôle final sur une reconstruction distincte exige cette empreinte.
+Aucune ressource AKS ni ACR n’intervient dans ces contrôles locaux.
+
+Commande : python3 -I -B build_window.py
+Code : 0
+Extrait du test signé de frontière, durées du seul test logiciel
+=== RUN   TestAdaptive88WindowSigned
+    boundary_test.go:85: budget=120 old_floor=1s anchored=443.249294ms cache_GET=0 on_time_GET=1 period=8.75s
+    boundary_test.go:85: budget=180 old_floor=1s anchored=446.374297ms cache_GET=0 on_time_GET=1 period=5.75s
+--- PASS: TestAdaptive88WindowSigned (13.63s)
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/controller	13.796s
+Adaptive88B 7d2a44b8f78d0a1256932889790eda97a92d886401910f6ee9ee1870ade30808
+
+Commande : python3 -I -B test_aks.py -v
+Code : 0
+test_grid ok
+test_reject ok
+test_render ok
+
+Commande : python3 -I -B test_cache.py -v
+Code : 0
+test_branch_in_non_late_gap ok
+test_duration ok
+test_gate ok
+test_missing_dispatch ok
+test_wrong_version_or_unlinked ok
+
+Le test signé utilise un client Kubernetes en mémoire. Les délais de cet extrait varient selon le système de test. L'assertion compare l'échéance calculée à l’échéance reconstruite, avec une tolérance de 1 ms propre au test logiciel. Le contrôle de fraîcheur des essais reste strict.
