@@ -1,0 +1,59 @@
+{
+  "revision": "ae521513637a78c56ef45a47bd7898dcd7901c2e",
+  "bundle": {
+    "run": "dd1t",
+    "status": "Succeeded",
+    "start": "2026-12-30T12:01:38.2497651+01:00",
+    "end": "2026-12-30T12:02:17.8404744+01:00",
+    "digest": [
+      "sha256:5a24c4cb1dc83806542079f54a3e550f86f9a71eb71fdd2c3fe6e927a774c286"
+    ],
+    "repository": [
+      "trg/p5-bundle"
+    ],
+    "sha256": "c66569dcd95bf956e3ad9c9701e0ce25d1a3b8a758e31d83633a25c0afce123e",
+    "lines": [
+      "P5Q_BUNDLE {\"directories\": [\"trg31-p5q-u/accounts\", \"trg31-p5q-u/bench\", \"trg31-p5q-a/accounts\", \"trg31-p5q-a/bench\", \"trg-q1\"], \"objects\": 58, \"pair\": \"p5-120-08\", \"spec\": \"5537e14c9009c8c9e470d29b540ee21cf0d0b7877af99bad5898953bff43b0fb\"}"
+    ]
+  },
+  "pilot": {
+    "run": "dd1u",
+    "status": "Succeeded",
+    "start": "2026-12-30T12:01:38.1785033+01:00",
+    "end": "2026-12-30T12:02:18.0541818+01:00",
+    "digest": [
+      "sha256:caf88415b2032874faf39fea4bb1d6f18fc4f42b7812e761ddc90f855fab08df"
+    ],
+    "repository": [
+      "trg/p5-pilot"
+    ],
+    "sha256": "8d1f34d1fa06dfae457b5acd3adfd37e113e3190da77e4523ad5f30915e4a2e4",
+    "lines": [
+      "Step 7/8 : RUN python3 -I -B -c 'from pathlib import Path; import hashlib,json;print(\"P5Q_SOURCES\",json.dumps({k:hashlib.sha256((Path(\"/p5\")/k).read_bytes()).hexdigest() for k in (\"run.py\",\"images.py\",\"arm.py\",\"dual.py\")},sort_keys=True))'",
+      "P5Q_SOURCES {\"arm.py\": \"f30198e0605058226b22474e1eabfce5442f975377f4d28bf10e885144fa7a15\", \"dual.py\": \"d89cdf8ef30543e3b1444527229300bd00d7e12e74fe9f2cdae4d51b9c3677eb\", \"images.py\": \"aa65030a5092a4bda7575c309681ae825e51ec28d25478477d5e7220bd9667fb\", \"run.py\": \"eaecaff463959f3f0370cacd2393077e2d879be2a3c6edf9df1b980bf252ab5e\"}",
+      "Step 8/8 : RUN python3 -I -B /p5/preflight.py && python3 -I -B -c \"import runpy;runpy.run_path('/p5/run.py',run_name='preflight');print('P5_RUNTIME 2.1 imported')\"",
+      "P5_COLLECTOR_READY p5-120-08 30 12 NOT_RUN",
+      "P5_RUNTIME 2.1 imported"
+    ]
+  },
+  "precursor": {
+    "source": "7a5743b839accad5a1b72e8473cde45985565839",
+    "reason": "Initial rendering, superseded before deployment to allow a 90 second SIGTERM grace period",
+    "task": {
+      "run": "dd1s",
+      "status": "Succeeded",
+      "start": "2026-12-30T12:00:12.1540533+01:00",
+      "end": "2026-12-30T12:00:55.0091344+01:00",
+      "digest": [
+        "sha256:7e147746ea65a41f3c19b80b386b73e9ce3ff6ccb7aa64f4fb9bfdcf4d7c5b83"
+      ],
+      "repository": [
+        "trg/p5-bundle"
+      ],
+      "sha256": "135dc68bbecf84382b5c939dd5a2c957848064e0b4a6b787ee05d91f02522c2c",
+      "lines": [
+        "P5Q_BUNDLE {\"directories\": [\"trg31-p5q-u/accounts\", \"trg31-p5q-u/bench\", \"trg31-p5q-a/accounts\", \"trg31-p5q-a/bench\", \"trg-q1\"], \"objects\": 58, \"pair\": \"p5-120-08\", \"spec\": \"78cdc5cd2b418c0d096d75bc93ac0205ac01673045137ffcd7e5dec3a097827d\"}"
+      ]
+    }
+  }
+}
