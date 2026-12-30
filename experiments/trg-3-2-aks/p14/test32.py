@@ -103,18 +103,22 @@ class Checks(unittest.TestCase):
 
     def test_additional_lineage(self):
         lib,_=r.parent(ROOT)
-        self.assertEqual(len(set(r.CASES)),8)
+        self.assertEqual(r.CASES,("p1-long-01","p1-long-02","p1-long-04",
+             "p4-b01-default","p4-b05-sigterm","p1-long-05","p1-long-06","p1-long-07","p4-b11-grace0"))
+        self.assertEqual(lib.baseline("p4-b11-grace0"),
+                         "1384f54163018c99c81fe1c51b674e32b40aa63ffe451d38cf0de2074f11b673")
         for unit in r.NEW_CASES:
             self.assertIsNone(r.prior(lib,unit))
         original=lib.baseline
         try:
             lib.baseline=lambda unit:"0"*64
-            with self.assertRaises(ValueError):
-                r.prior(lib,"p1-long-05")
+            for unit in r.NEW_CASES:
+                with self.subTest(altered=unit), self.assertRaises(ValueError):
+                    r.prior(lib,unit)
         finally:
             lib.baseline=original
 
-    def test_eight_cases(self):
+    def test_nine_cases(self):
         for unit in r.CASES:
             with self.subTest(unit=unit):
                 template=dict(metadata=dict(namespace="trg-q1"),status=dict(phase="Succeeded"),
@@ -125,6 +129,17 @@ class Checks(unittest.TestCase):
                     a.raw(template))["items"]
                 self.assertEqual(len(b),16)
                 self.assertEqual(b[:3],r.journal("p14-v32demo"))
+                if unit=="p4-b11-grace0":
+                    cfg,=[o for o in b if o["kind"]=="ConfigMap" and o["metadata"]["namespace"]=="trg-q1"]
+                    plan=json.loads(cfg["data"]["input.json"])
+                    self.assertEqual(plan["unit"],unit)
+                    self.assertIsNone(plan["prior"])
+                    self.assertEqual(plan["baseline_raw_sha256"],r.NEW_CASES[unit])
+                    dep,=[o for o in b if o["kind"]=="Deployment"]
+                    spec=dep["spec"]["template"]["spec"]
+                    self.assertEqual(spec["terminationGracePeriodSeconds"],0)
+                    self.assertEqual(spec["nodeSelector"],{"kubernetes.io/hostname":"aks-one"})
+                    self.assertEqual(spec["containers"][0]["command"],["sleep","3600"])
                 self.assertNotIn("TRG32_SEED_FD",json.dumps([o for o in b if o["kind"]=="Pod"]))
 
 

@@ -18,6 +18,7 @@ NEW_CASES={
     "p1-long-05":"fc4f887c356ab55ff7c9b2cf1c44b3fe8a44ca11b8d4c216b7ad47de77826c5d",
     "p1-long-06":"5831ea379e4c23ec4c01cb226581bddab6e3bc68d4cd7a3d1549ec56f96cacc3",
     "p1-long-07":"684dd3308ff7d539576c123ae604dd36e20de90523983a5e591a4d88edaedda3",
+    "p4-b11-grace0":"1384f54163018c99c81fe1c51b674e32b40aa63ffe451d38cf0de2074f11b673",
 }
 CASES+=tuple(NEW_CASES)
 STRATUM="p1432-rs-journal-b-v1"

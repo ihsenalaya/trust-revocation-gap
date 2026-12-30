@@ -42,8 +42,18 @@ Le chemin `TRG_AKS31` désigne le répertoire de référence `experiments/trg-3-
 python3 -I -B http_plan.py | cmp - http_plan.json
 python3 -I -B test_neuvector.py
 python3 -I -B test_http.py
+python3 -I -B test_pair.py
 python3 -I -B http_review.py "$left" "$right" "$seal" "$dest" --aks-root "$TRG_AKS31"
 sha256sum "$dest/avant_apres.csv" "$dest/paires.csv"
 ```
 
-Le rejeu contrôle les deux copies et les 16 bras avant toute sortie. Il renvoie 3 si la comparaison ne peut pas être vérifiée. Le tableau `avant_apres.csv` conserve numérateurs et dénominateurs sur les trois périodes par flux, les temps de perte et de rétablissement, les retours indésirables, l’usage CPU et mémoire et les empreintes des fichiers. `paires.csv` calcule NeuVector moins TRG au sein d’une paire avec les bornes d’incertitude temporelle. Les mesures inapplicables ou absentes restent `NA`. Une perte stable exige cinq échecs HTTP consécutifs de type timeout ou refus. Une reprise avant la réautorisation, une perte du témoin ou une restauration absente restent défavorables. Les temps sans perte observée à l’échéance sont censurés. Une perte HTTP demeure une observation de connectivité. Elle n’est pas une attribution de chaque paquet à une règle ni une preuve d’arrêt du processus.
+### Publier une seule paire vérifiée
+
+Chaque copie privée conserve, par exemple pour la paire 4, un fichier `index-pair-04.json` au même niveau que les dossiers des bras. Reprendre les champs de l’index global avec `pair` égal à l’entier 4 et `arms` limité aux deux entrées `nv32h-04-1` et `nv32h-04-2` dans cet ordre. Conserver l’empreinte du **plan complet**. Calculer et sceller indépendamment le SHA-256 des octets de ce nouvel index. Utiliser un dossier de sortie neuf par paire.
+
+```sh
+python3 -I -B http_review.py "$left" "$right" "$pair_seal" "$dest" --aks-root "$TRG_AKS31" --pair 4
+sha256sum "$dest/avant_apres.csv" "$dest/paires.csv"
+```
+
+L’option `--pair` accepte les numéros 1 à 8. Elle contrôle les deux répliques, les identités, l’ordre, la séparation temporelle et toutes les preuves des deux bras avec le même lecteur que le mode global. Un témoin sans retrait ne doit fournir aucune commande de quarantaine. Le tableau par bras conserve l’empreinte du plan et celle de l’index de la paire. Cette publication n’atteste ni la couverture du plan ni l’absence de réutilisation entre paires. Conserver les index scellés et les comparer au registre final. Sans `--pair`, le rejeu exige toujours `index.json` et les 16 bras pour vérifier ces propriétés sur toute la série. Il renvoie 3 si la comparaison ne peut pas être vérifiée. Le tableau `avant_apres.csv` conserve numérateurs et dénominateurs sur les trois périodes par flux, les temps de perte et de rétablissement, les retours indésirables, l’usage CPU et mémoire et les empreintes des fichiers. `paires.csv` calcule NeuVector moins TRG au sein d’une paire avec les bornes d’incertitude temporelle. Les mesures inapplicables ou absentes restent `NA`. Une perte stable exige cinq échecs HTTP consécutifs de type timeout ou refus. Une reprise avant la réautorisation, une perte du témoin ou une restauration absente restent défavorables. Les temps sans perte observée à l’échéance sont censurés. Une perte HTTP demeure une observation de connectivité. Elle n’est pas une attribution de chaque paquet à une règle ni une preuve d’arrêt du processus.

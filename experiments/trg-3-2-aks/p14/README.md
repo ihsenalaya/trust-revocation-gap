@@ -12,6 +12,12 @@ Les processus sleep et trap historiques ne correspondent pas aux charges instrum
 
 Après les cinq contrôles prévus, reprendre dans cet ordre les suivis P1 longs 05, 06 et 07, soit huit contre-épreuves au total. Ces trois unités ont un remplacement Linux vérifié dans [le registre initial](https://github.com/ihsenalaya/trust-revocation-gap/blob/095bd04066c6e744f9628190c6c37ecf9c8d3b88/experiments/trg-3-1-aks/direct88/p14.csv). Pour chacune, le rendu vérifie le SHA-256 initial et le statut défavorable. Le champ prior reste nul car aucune observation P14Fix intermédiaire ne leur correspond. Les cinq autres conservent leurs deux liens. Aucun changement de binaire, de charge, de durée ni de critère. Toute autre observation de la campagne principale reste analysée dans sa série et hors de ce sous-ensemble spécifié.
 
+## Neuvième contrôle indépendant
+
+Après les huit positions ci-dessus, `p4-b11-grace0` reprend le bloc P4 11 avec `terminationGracePeriodSeconds=0`, la commande `sleep 3600` et le premier nœud de la liste. Cet ajout conserve l’ordre et les paramètres des huit contrôles initiaux. Consigner ce cas séparément, hors plan principal et hors du [contrôle de redémarrage](restart.md).
+
+La ligne unique de `direct88/p14.csv` pour ce cas indique un échec strict, un remplacement et aucune lacune dans la série 3.1. Le rendu et le rejeu exigent la correspondance avec son empreinte brute SHA-256 `1384f54163018c99c81fe1c51b674e32b40aa63ffe451d38cf0de2074f11b673`. Le champ `prior` reste nul en l’absence de mesure intermédiaire P14Fix. Cette filiation ne préjuge pas du résultat 3.2.
+
 ## Contrôles hors ligne et construction
 
 Dans ce répertoire, définir AKS31 sur la copie intacte de experiments/trg-3-1-aks et OPERATOR sur les sources originales épinglées du module. Le dossier 3.1 du contrôleur doit se trouver dans le même répertoire experiments que le présent dossier. Les comparaisons de fichiers sont strictes et exigent les octets d'origine.
@@ -25,7 +31,7 @@ az acr build --registry "$ACR" --build-arg "REGISTRY=$REGISTRY" --image "trg/p14
 
 Le contrôle Linux avec Go 1.27.5 compile le contrôleur 3.1 local avec le raccordement HC, la barrière et les changements 3.2. La construction ACR complète utilise en plus les sources historiques de télémétrie vérifiées par fetch.py. Les fixtures Go ont une génération initiale du Deployment déjà observée en l'absence de contrôleur de Deployment dans le faux client. Le test TestP14Fence vérifie séparément le rejet d'une génération en retard. Le contexte de construction n'inclut ni dossier de travail complet, ni clé privée. Son manifeste SHA-256 est `92a94fdf94c9b8524b32fdd2bd8b18eb95f6f5138f22feb06a93aa0c475d1f8a`. Consigner les deux empreintes du manifeste OCI produit et du binaire /trg-p5 relevé à la construction. Le modèle de charge et l'image des observateurs ne changent pas.
 
-Le contrôle hors ligne local a réussi les quatre groupes Python. Les cinq rendus ont été vérifiés en mémoire, ainsi que le rejet de sept altérations de preuve, le maintien d'un remplacement comme résultat défavorable et un rejeu synthétique complet. Ce contrôle n'effectue aucune mesure AKS.
+Les cinq tests de `test32.py` vérifient en mémoire les neuf rendus, la filiation et le profil du bloc 11, le rejet de sept altérations de preuve, le maintien d'un remplacement comme résultat défavorable et un rejeu synthétique complet. Les huit rendus antérieurs ont gardé les mêmes empreintes lors de l’ajout. Ces contrôles hors ligne n’effectuent aucune mesure AKS.
 
 ## Rendu privé par tentative
 

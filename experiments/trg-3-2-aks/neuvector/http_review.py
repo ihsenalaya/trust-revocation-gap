@@ -238,6 +238,7 @@ def arm(get,p,pos,root):
         if out["verdict"]=="PASS":out["verdict"]="INCONCLUSIVE"
     identities={m["uid"] for m in members.values()}|{first["Binding"]["WorkloadUID"],first["Binding"]["AssessmentUID"]}
     require(len(identities)==5,"identity_collision")
+    identities.update("container:"+m["container"] for m in members.values())
     return out,begin,end,identities
 
 
@@ -262,13 +263,20 @@ def difference(first,second):
     return row
 
 
-def replay(left,right,seal,aks):
+def replay(left,right,seal,aks,*,pair=None):
+    """The pair seal is independent of the global index and still pins the full plan."""
+    require(pair is None or type(pair) is int and 1<=pair<=8,"pair_number")
+    positions=[x for x in H.positions() if pair is None or x["pair"]==pair]
+    index="index.json" if pair is None else f"index-pair-{pair:02d}.json"
     p=reader(aks)
     dirs=[Path(x).resolve(strict=True) for x in (left,right)]
     require(dirs[0]!=dirs[1] and A.HEX.fullmatch(seal),"copies")
-    data=old.read_pair(dirs,"index.json")
+    data=old.read_pair(dirs,index)
     require(sha(data)==seal and (HERE/"http_plan.json").read_bytes()==pack(H.plan())+b"\n","seal")
     root=decode(data)
+    require(("pair" not in root if pair is None else type(root["pair"]) is int and root["pair"]==pair)
+            and type(root["arms"]) is list and len(root["arms"])==len(positions)==(16 if pair is None else 2),
+            "incomplete_or_foreign_pair")
     require(root["plan_sha256"]==sha(pack(H.plan())) and root["scope"]=="approved-lab-only" and
             root["campaign"] and len(set(root["nodes"]))==len(root["nodes"])==2 and
             set(root["engines"])=={"TRG32","NeuVector"} and len(set(root["engines"].values()))==2 and
@@ -278,13 +286,16 @@ def replay(left,right,seal,aks):
             and root["conditions"]["cni_sha256"]==root["cni_sha256"]
             and root["conditions"]["probe_sha256"]==root["probe_sha256"]
             and root["conditions"]["profile"]==H.PROFILE
-            and root["backend"]=="C" and len(root["arms"])==16,"admission")
+            and root["backend"]=="C","admission")
     known=set()
     rows=[]
     previous=0
-    for pos,pin in zip(H.positions(),root["arms"]):
+    for pos,pin in zip(positions,root["arms"]):
         ident=pos["id"]
-        require(pin["id"]==ident,"order")
+        required={"evidence.json","controller.jsonl","guards.jsonl","http.jsonl"}
+        if pos["arm"]=="NeuVector" and pos["stimulus"]=="quarantine":
+            required.add("adapter.jsonl")
+        require(pin["id"]==ident and set(pin["files"])==required,"order_or_files")
         seen=set()
         def get(name):
             body=old.read_pair(dirs,ident+"/"+name)
@@ -297,8 +308,10 @@ def replay(left,right,seal,aks):
         known.update(identities)
         row["evidence_sha256"]=pin["files"]["evidence.json"]
         row["http_sha256"]=pin["files"]["http.jsonl"]
+        if pair is not None:
+            row.update(pair_index_sha256=seal,plan_sha256=root["plan_sha256"])
         rows.append(row)
-    return rows,[difference(*rows[i:i+2]) for i in range(0,16,2)]
+    return rows,[difference(*rows[i:i+2]) for i in range(0,len(rows),2)]
 
 
 if __name__=="__main__":
@@ -306,15 +319,16 @@ if __name__=="__main__":
     for name in ("left","right","seal","dest"):
         parser.add_argument(name)
     parser.add_argument("--aks-root",default=HERE.parents[1]/"trg-3-1-aks")
+    parser.add_argument("--pair",type=int,choices=range(1,9))
     opt=parser.parse_args()
     try:
-        arms,pairs=replay(opt.left,opt.right,opt.seal,opt.aks_root)
+        arms,pairs=replay(opt.left,opt.right,opt.seal,opt.aks_root,pair=opt.pair)
         datasets=[("avant_apres.csv",old.csv_bytes(arms)),("paires.csv",old.csv_bytes(pairs))]
         dest=Path(opt.dest)
         dest.mkdir(mode=0o700,parents=False,exist_ok=False)
         for name,value in datasets:
             with (dest/name).open("xb") as file:file.write(value)
-        print("verified arms=16 pairs=8")
+        print(f"verified arms={len(arms)} pairs={len(pairs)}")
     except Exception:
         print("incomplete_or_unverified; no comparison authorized",file=sys.stderr)
         raise SystemExit(3)

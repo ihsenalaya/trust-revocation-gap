@@ -14,9 +14,9 @@ La branche publique [RuntimeGuard](https://github.com/ihsenalaya/runtimeguard/tr
 
 | Volet | Prévu | État |
 |---|---:|---|
-| Contre-épreuves P1/P4 B | 8 | NOT_RUN |
+| Contre-épreuves P1/P4 B | 8 + 1 | NOT_RUN |
 | Connexions TCP avec C | Hors matrice | NOT_RUN |
 | NeuVector et TRG | 16 bras | NOT_RUN |
 | IngressNightmare | 2 pilotes | NOT_RUN, isolation du banc historique non démontrée |
 
-Les huit cas P1/P4 ciblés sont les suivis longs 01, 02, 04, 05, 06 et 07, B01 default et B05 sigterm. Une nouvelle série de huit observations renseigne ces cas sélectionnés, sans estimer la fréquence générale des remplacements. B désigne le contrôleur sans filtre noyau TRG. L'absence API, l'état du dernier processus, la perte de joignabilité et l'attribution du filtrage se vérifient séparément.
+Les huit cas P1/P4 ciblés sont les suivis longs 01, 02, 04, 05, 06 et 07, B01 default et B05 sigterm. Le contre-exemple B11 grace0 sert de contrôle indépendant supplémentaire. Cette série renseigne ces cas sélectionnés, sans estimer la fréquence générale des remplacements. B désigne le contrôleur sans filtre noyau TRG. L'absence API, l'état du dernier processus, la perte de joignabilité et l'attribution du filtrage se vérifient séparément.
