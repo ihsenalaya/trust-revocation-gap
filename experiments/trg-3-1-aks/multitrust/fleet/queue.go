@@ -16,6 +16,8 @@ type Queue struct{
  jobs []task
  cursor int
  busy int
+ // Native P5 returns the check interval measured from reconciliation start.
+ startBased bool
  weighted bool
  maxAge time.Duration
  spacing time.Duration
@@ -39,7 +41,7 @@ func (p Plan) Gap()time.Duration{
  return (time.Minute+time.Duration(p.Budget)-1)/time.Duration(p.Budget)
 }
 func NewQueue(p Plan,now time.Time)*Queue{
- q:=&Queue{jobs:make([]task,len(p.Targets)),weighted:p.Mode==Controlled && p.Strategy=="Adaptive",maxAge:2*time.Duration(p.Tau)*time.Second,spacing:p.Gap(),next:now}
+ q:=&Queue{startBased:p.Mode==Native && p.Action=="audit",jobs:make([]task,len(p.Targets)),weighted:p.Mode==Controlled && p.Strategy=="Adaptive",maxAge:2*time.Duration(p.Tau)*time.Second,spacing:p.Gap(),next:now}
  for i:=range q.jobs{q.jobs[i]=task{due:now,period:p.Period(i)}}
  return q
 }
@@ -100,7 +102,14 @@ func (q *Queue) Finish(i int,now time.Time,failed bool,requeue time.Duration)Com
  var result Completion
  if !failed{
   s.failures=0
-  if requeue>0{s.due=now.Add(requeue)}
+  if requeue>0{
+   // A check interval is not a cooldown. Keep an overdue timestamp so
+   // Wait returns zero and dispatch reports the real lateness. A new
+   // dispatch takes its own anchor: no backfill of missed checks.
+   anchor:=now
+   if q.startBased{anchor=s.start}
+   s.due=anchor.Add(requeue)
+  }
  }else{
   s.failures++
   if s.failures<=3{
