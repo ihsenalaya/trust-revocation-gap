@@ -1,0 +1,47 @@
+--- a/internal/controller/multirun.go
++++ b/internal/controller/multirun.go
+@@ -59,4 +59,7 @@
+  jobs:=make([]workerMany,len(p.Targets))
+- budget:=paced(p.Gap())
++ gap,study:=sourceGap88(p)
++ if study && n!=1 && n!=4{return fleet.ErrPlan}
++ // One shared gate per operator, before any source transport, including retries.
++ budget:=paced(gap)
+  for i:=range jobs{
+   jobs[i]=makeWorker(p,i,backend,opt=="1",direct,mgr.GetScheme(),sourceClient,budget,time.Now)
+@@ -91,3 +94,7 @@
+  q:=fleet.NewQueue(p,time.Now())
++ workerContext:=ctx
++ // At normal stop complete only the already-dispatched audit jobs. Each keeps
++ // its own 10 s timeout, below the collector's 12 s termination grace.
++ if _,study:=sourceGap88(p);study{workerContext=context.WithoutCancel(ctx)}
+  done:=make(chan outcomeMany,n)
+  serial:=uint64(0)
+@@ -120,3 +127,3 @@
+-   go func(w workerMany,d dispatchMany){done<-w.execute(ctx,d)}(jobs[i],dispatchMany{task,now,id})
++   go func(w workerMany,d dispatchMany){done<-w.execute(workerContext,d)}(jobs[i],dispatchMany{task,now,id})
+   }
+   now:=time.Now()
+--- a/internal/controller/multibudget.go
++++ b/internal/controller/multibudget.go
+@@ -70,3 +70,5 @@
+ func emitMany(kind string,data map[string]any){
++ serialTrace88.Lock()
++ defer serialTrace88.Unlock()
+  data["event"]="trg31_multi_"+kind
+  data["clock"]=stampMany()
+@@ -93,3 +95,4 @@
+  gap time.Duration
+  next time.Time
++ epoch time.Time
+ }
+@@ -99,3 +102,4 @@
+- return &sourceBudget{serial:make(chan struct{},1),gap:gap,next:time.Now().Add(gap)}
++ start:=time.Now()
++ return &sourceBudget{serial:make(chan struct{},1),gap:gap,next:start.Add(gap),epoch:start}
+ }
+ func (b *sourceBudget) admit(ctx context.Context)(time.Time,error){
+@@ -144,2 +148,3 @@
+  emitMany("source",map[string]any{"slot":s.slot,"request_id":request,"collector_id":collectorID,"grant_ns":grant.UnixNano(),
++ "grant_elapsed_ns":grant.Sub(s.budget.epoch).Nanoseconds(),
+  "call":num,"increment":increment,"start":start,"end_headers":end,"code":code,"transport_ok":e==nil})

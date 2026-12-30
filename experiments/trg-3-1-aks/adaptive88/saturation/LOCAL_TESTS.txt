@@ -1,0 +1,29 @@
+Adaptive88B saturation. Contrôle du logiciel local sous Linux amd64.
+Python 3.10.12 et go1.27.5. Le premier assemblage de développement a déterminé la nouvelle empreinte. La construction de contrôle suivante s'est terminée au code 0 en exigeant cette empreinte.
+Aucun test ci-dessous ne constitue une acquisition AKS.
+
+python3 -I -B build.py
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/trgtrace	0.010s
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/fleet	0.050s
+=== RUN   TestAdaptive88Saturation
+--- PASS: TestAdaptive88Saturation (3.34s)
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/controller	3.512s
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/fleet	0.031s
+Adaptive88-S 2160795dc1788cee38cf21869fbd82cdcce884e897f92d72f1a9d976dcd1cf43
+
+Le test Go appelle le limiteur depuis quatre goroutines concurrentes à chaque budget. Les deux suites fleet se recouvrent et ne sont pas additionnées.
+
+python3 -I -B test_render.py -v
+test_reject ok
+test_render ok
+Code 0
+
+python3 -I -B test_parallel.py -v
+test_arrival_gate ok
+test_mutations ok
+test_orders ok
+test_replay ok
+test_runner ok
+Code 0
+
+Les premiers essais de développement du test parallèle ont détecté des champs de temps manquants dans la fixture et des numéros de ligne incorrects dans son chargement isolé du lecteur. Les fixtures ont été corrigées. Les vérifications sur les acquisitions gardent les contrôles d'horloge et l'empreinte complète du lecteur HC.
