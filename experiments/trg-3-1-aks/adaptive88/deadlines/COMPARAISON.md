@@ -28,7 +28,7 @@ La fraîcheur ne résume pas le délai de détection. À 180 GET/min, la médian
 | 180 | A88C-4 | Medium | 6 | 5,671716719 | 0/72 | 0 | 69 | 4/4 | 4 / 0 / 0 | [3,060 – 3,355] |
 | 180 | A88C-4 | Low | 6 | 5,672150559 | 0/65 | 0 | 62 | 4/4 | 4 / 0 / 0 | [3,302 – 3,600] |
 
-Le maximum concerne l’espacement des lectures, celui du délai de détection est absent des CSV. Les bornes médianes représentent l’incertitude de mesure parmi les détections. Les retraits non détectés restent censurés.
+Le maximum du tableau concerne l’espacement des lectures. Les [72 délais individuels et leurs maxima par groupe de quatre](maxima.csv) sont bornés séparément. Avec C-4, le maximum de détection est inférieur à celui de B-4 pour les trois classes à 120 GET/min et supérieur pour les trois classes à 180 GET/min, même en tenant compte des bornes temporelles. Ces écarts concernent uniquement ces exécutions. Recalcul privé par `python3 -I -B maxima.py B120.json C120.json B180.json C180.json` sur les sorties des lecteurs review.py. Les bornes médianes représentent l’incertitude de mesure parmi les détections. Les retraits non détectés restent censurés.
 
 | GET/min | Bras | GET source 72 s | Pic sur 60 s | Entre relevés / incréments | API GET / appels | 404 attendues / autres erreurs | CPU (s) | RSS début → fin (Mio) |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|

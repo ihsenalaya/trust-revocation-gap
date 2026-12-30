@@ -137,7 +137,7 @@ def report(home=HERE):
         f"La fraîcheur ne résume pas le délai de détection. À {b} GET/min, la médiane Low passe de {median(old)} s avec B-4 à {median(new)} s avec C-4. Le coût et le maximum des appels sur 60 s sont indiqués séparément.", "",
         "| GET/min | Bras | Priorité | τ (s) | Intervalle max (s) | > τ / fermés | Non clos | GET source | Détectés | ≤ 10 s / après / incertains | Médiane détectés (s) |",
         "|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---|", *detail, "",
-        "Le maximum concerne l’espacement des lectures, celui du délai de détection est absent des CSV. "
+        "Le maximum du tableau concerne l’espacement des lectures. Les [72 délais individuels et leurs maxima par groupe de quatre](maxima.csv) sont bornés séparément. Avec C-4, le maximum de détection est inférieur à celui de B-4 pour les trois classes à 120 GET/min et supérieur pour les trois classes à 180 GET/min, même en tenant compte des bornes temporelles. Ces écarts concernent uniquement ces exécutions. Recalcul privé par `python3 -I -B maxima.py B120.json C120.json B180.json C180.json` sur les sorties des lecteurs review.py. "
         "Les bornes médianes représentent l’incertitude de mesure parmi les détections. Les retraits non détectés restent censurés.", "",
         "| GET/min | Bras | GET source 72 s | Pic sur 60 s | Entre relevés / incréments | API GET / appels | 404 attendues / autres erreurs | CPU (s) | RSS début → fin (Mio) |",
         "|---:|---|---:|---:|---:|---:|---:|---:|---:|", *cost, "",
@@ -158,4 +158,3 @@ if __name__ == "__main__":
     except (OSError, ValueError, KeyError, TypeError, csv.Error, InvalidOperation) as exc:
         reason = Path(exc.filename).name if isinstance(exc, OSError) and exc.filename else str(exc)
         sys.exit(f"Comparaison refusée, fichier absent ou incohérent ({reason}).")
-
