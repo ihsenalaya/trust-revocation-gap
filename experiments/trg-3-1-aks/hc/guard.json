@@ -1,0 +1,290 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.1.0.0",
+  "parameters": {
+    "target": {
+      "type": "String"
+    },
+    "identity": {
+      "type": "String"
+    },
+    "limit": {
+      "type": "String"
+    },
+    "keys": {
+      "type": "Array"
+    },
+    "seed": {
+      "type": "String"
+    }
+  },
+  "triggers": {
+    "manual": {
+      "type": "Request",
+      "kind": "Http",
+      "inputs": {
+        "method": "POST",
+        "schema": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "actions": {
+    "InitialRead": {
+      "type": "Http",
+      "operationOptions": "DisableAsyncPattern",
+      "inputs": {
+        "method": "GET",
+        "uri": "@concat('https://management.azure.com',parameters('target'),'?api-version=2026-03-01')",
+        "authentication": {
+          "type": "ManagedServiceIdentity",
+          "audience": "https://management.azure.com/",
+          "identity": "@parameters('identity')"
+        },
+        "retryPolicy": {
+          "type": "fixed",
+          "interval": "PT10S",
+          "count": 2
+        }
+      }
+    },
+    "Ready": {
+      "type": "Compose",
+      "inputs": "@or(equals(outputs('InitialRead')?['statusCode'],404),equals(outputs('InitialRead')?['statusCode'],200))",
+      "runAfter": {
+        "InitialRead": [
+          "Failed",
+          "Succeeded",
+          "TimedOut"
+        ]
+      }
+    },
+    "Watch": {
+      "type": "Until",
+      "expression": "@and(greaterOrEquals(ticks(utcNow()),ticks(parameters('limit'))),and(and(equals(toLower(coalesce(body('Check')?['id'],'')),toLower(parameters('target'))),equals(body('Check')?['tags']?['owner'],'trg31-research'),equals(body('Check')?['tags']?['campaign'],'trg31aks-19d3b7b-261229'),equals(body('Check')?['tags']?['qualification'],'power-only-v1')),equals(body('Check')?['properties']?['powerState']?['code'],'Stopped')))",
+      "limit": {
+        "count": 120,
+        "timeout": "PT2H"
+      },
+      "operationOptions": "FailWhenLimitsReached",
+      "runAfter": {
+        "StartCursor": [
+          "Succeeded"
+        ]
+      },
+      "actions": {
+        "Check": {
+          "type": "Http",
+          "operationOptions": "DisableAsyncPattern",
+          "inputs": {
+            "method": "GET",
+            "uri": "@concat('https://management.azure.com',parameters('target'),'?api-version=2026-03-01')",
+            "authentication": {
+              "type": "ManagedServiceIdentity",
+              "audience": "https://management.azure.com/",
+              "identity": "@parameters('identity')"
+            },
+            "retryPolicy": {
+              "type": "fixed",
+              "interval": "PT10S",
+              "count": 2
+            }
+          }
+        },
+        "NewReady": {
+          "type": "If",
+          "expression": "@and(equals(toLower(coalesce(body('Check')?['id'],'')),toLower(parameters('target'))),equals(body('Check')?['tags']?['owner'],'trg31-research'),equals(body('Check')?['properties']?['powerState']?['code'],'Running'),equals(body('Check')?['properties']?['provisioningState'],'Succeeded'),equals(body('Check')?['tags']?['qualification'],'power-only-v1'),equals(body('Check')?['tags']?['campaign'],'trg31aks-19d3b7b-261229'),equals(variables('readyAt'),''),less(ticks(utcNow()),ticks(addMinutes(parameters('limit'),-4))))",
+          "runAfter": {
+            "Check": [
+              "Succeeded",
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "actions": {
+            "Mark": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "readyAt",
+                "value": "@utcNow()"
+              }
+            }
+          }
+        },
+        "Protect": {
+          "type": "If",
+          "expression": "@and(and(equals(toLower(coalesce(body('Check')?['id'],'')),toLower(parameters('target'))),equals(body('Check')?['tags']?['owner'],'trg31-research'),equals(body('Check')?['tags']?['campaign'],'trg31aks-19d3b7b-261229'),equals(body('Check')?['tags']?['qualification'],'power-only-v1')),not(equals(body('Check')?['properties']?['powerState']?['code'],'Stopped')),or(greaterOrEquals(ticks(utcNow()),ticks(parameters('limit'))),and(not(empty(variables('readyAt'))),or(greaterOrEquals(ticks(utcNow()),ticks(addMinutes(if(empty(variables('readyAt')),'2000-01-01T00:00:00Z',variables('readyAt')),32))),greaterOrEquals(ticks(utcNow()),ticks(addMinutes(if(empty(variables('checkpoint')),if(empty(variables('readyAt')),'2000-01-01T00:00:00Z',variables('readyAt')),variables('checkpoint')),15)))))))",
+          "runAfter": {
+            "ProbeProgress": [
+              "Succeeded",
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          },
+          "actions": {
+            "Stop": {
+              "type": "Http",
+              "operationOptions": "DisableAsyncPattern",
+              "inputs": {
+                "method": "POST",
+                "uri": "@concat('https://management.azure.com',parameters('target'),'/stop?api-version=2026-03-01')",
+                "authentication": {
+                  "type": "ManagedServiceIdentity",
+                  "audience": "https://management.azure.com/",
+                  "identity": "@parameters('identity')"
+                },
+                "retryPolicy": {
+                  "type": "fixed",
+                  "interval": "PT10S",
+                  "count": 2
+                }
+              }
+            }
+          }
+        },
+        "Wait": {
+          "type": "Wait",
+          "runAfter": {
+            "Protect": [
+              "Succeeded",
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          },
+          "inputs": {
+            "interval": {
+              "unit": "Second",
+              "count": 60
+            }
+          }
+        },
+        "ProbeProgress": {
+          "type": "If",
+          "runAfter": {
+            "NewReady": [
+              "Succeeded",
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          },
+          "expression": "@and(not(empty(variables('readyAt'))),less(variables('cursor'),length(parameters('keys'))))",
+          "actions": {
+            "Summary": {
+              "type": "Http",
+              "operationOptions": "DisableAsyncPattern",
+              "inputs": {
+                "method": "GET",
+                "uri": "@parameters('keys')[variables('cursor')]",
+                "headers": {
+                  "x-ms-version": "2023-11-03",
+                  "x-ms-date": "@formatDateTime(utcNow(),'R')"
+                },
+                "authentication": {
+                  "type": "ManagedServiceIdentity",
+                  "audience": "https://storage.azure.com/",
+                  "identity": "@parameters('identity')"
+                },
+                "retryPolicy": {
+                  "type": "none"
+                }
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "IsNew": {
+              "type": "If",
+              "expression": "@and(equals(json(base64ToString(body('Summary')['$content']))?['schema'],'trg.aks.hc.result/1'),equals(json(base64ToString(body('Summary')['$content']))?['campaign'],'trg31-hc'),equals(json(base64ToString(body('Summary')['$content']))?['completed'],true),equals(json(base64ToString(body('Summary')['$content']))?['batch']?['previous_sha256'],parameters('seed')),equals(length(json(base64ToString(body('Summary')['$content']))?['attempts']),2),greaterOrEquals(ticks(outputs('Summary')['headers']['Last-Modified']),ticks(variables('readyAt'))))",
+              "runAfter": {
+                "Summary": [
+                  "Succeeded"
+                ]
+              },
+              "actions": {
+                "UpdateProgress": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "checkpoint",
+                    "value": "@formatDateTime(outputs('Summary')['headers']['Last-Modified'],'o')"
+                  }
+                },
+                "Advance": {
+                  "type": "IncrementVariable",
+                  "inputs": {
+                    "name": "cursor",
+                    "value": 1
+                  },
+                  "runAfter": {
+                    "UpdateProgress": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Initiate": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "readyAt",
+            "type": "string",
+            "value": ""
+          }
+        ]
+      },
+      "runAfter": {
+        "Ready": [
+          "Succeeded"
+        ]
+      }
+    },
+    "StartCheckpoint": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "checkpoint",
+            "type": "string",
+            "value": ""
+          }
+        ]
+      },
+      "runAfter": {
+        "Initiate": [
+          "Succeeded"
+        ]
+      }
+    },
+    "StartCursor": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "cursor",
+            "type": "integer",
+            "value": 0
+          }
+        ]
+      },
+      "runAfter": {
+        "StartCheckpoint": [
+          "Succeeded"
+        ]
+      }
+    }
+  }
+}

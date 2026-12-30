@@ -478,7 +478,7 @@ def main_log(files,plan,state,refs,identity):
     need(pre['assessment_names']=={k:ATA_PREFIX+k for k in SLOTS})
     cfg=single('config-create')
     need(cfg==single('config-confirm')==pre['config'] and cfg['uid'] and cfg['rv']
-         and cfg['key_sha256']==state['key_sha256'] and pre['image_ids']==plan['image_ids'])
+         and cfg['key_sha256']==state['key_sha256'] and pre['image_ids']=={ref:sorted(set(pins)) for ref,pins in plan['image_ids'].items()} and all(len(pins)==len(set(pins))==2 for pins in plan['image_ids'].values()))
     pins={}
     def bind(kind,slot,uid):
         need(uid and pins.setdefault((kind,slot),uid)==uid)
@@ -516,7 +516,7 @@ def main_log(files,plan,state,refs,identity):
         need(after['skipped'] is not None and before['skipped']<=after['skipped'])
     STAGE='workloads'
     order=['deployments','rank-inventory','assessments-before','config-create','config-confirm','prepared','operator']
-    need(all(bounds(by[k][0])[1]<=bounds(by[j][0])[0] for k,j in zip(order,order[1:])))
+    p0,p1=bounds(by['prepared'][0]); need(p0<=bounds(by['deployments'][0])[0] and all(bounds(by[k][0])[1]<=bounds(by[j][0])[0] for k,j in zip(order[:4],order[1:5])) and bounds(by['config-confirm'][0])[1]<=p1<=bounds(by['operator'][0])[0] and all(by[k][0]['seq']<by[j][0]['seq'] for k,j in zip(order,order[1:])))
     ready=None;first_ready=None
     for obs in by['pods']:
         seen={}
@@ -689,6 +689,10 @@ def join_puts(files,ctx,ops,reads):
     with_read={o['reconcile_id']:o for o in ops if o['request_id'] in get_ids and not o['failed']}
     conflicts=0;unlinked=0;linked=0
     prefix='/apis/trust.trustgap.io/v1alpha1/namespaces/'+ctx['meta']['namespace']+'/artifacttrustassessments/'
+    for x in transport:
+        if x['method'] in ('PUT','PATCH') and x['path'].endswith('/status'):
+            st=steps.get(x.get('reconcile_id'),{}).get('request')
+            need(st and x['path']==prefix+st['name']+'/status' and st['uid']==ctx['uids'][names[st['name']]])
     for rid,d in steps.items():
         a=d.get('request');b=d.get('response')
         if not (a and b):
@@ -715,7 +719,9 @@ def join_puts(files,ctx,ops,reads):
              op['end_mono_ns']<=decision['mono_ns']<=a['mono_ns'])
         hit[slot].append((p,b['resource_version']))
     return hit,dict(linked=linked,unlinked=unlinked,conflicts=conflicts,events=len(status),
-                    transport=len(transport),http_errors=sum(x['failed'] or x['code']>=400 for x in transport))
+                    transport=len(transport),
+                    absent_fault_selector=sum(x['code']==404 and x['method']=='GET' and x['path'].endswith('/configmaps/trustgap-fault-injection') for x in transport),
+                    http_failures=dict(collections.Counter(x['method']+'_'+str(x['code'])+'_'+next((k for k in ('replicasets','deployments','pods','configmaps','artifacttrustassessments','namespaces','secrets','events') if k in x['path'].split('/')),'other') for x in transport if x['failed'] or x['code']>=400)),http_errors=sum(x['failed'] or x['code']>=400 for x in transport))
 
 def replay(files,state,plan,ctx,refs,reads,posts,account,hits):
     """Derive the entire historical arm row, then check it against the native receipt."""
@@ -1279,5 +1285,5 @@ try:
     print("HC_SUMMARY",pack(out).decode('ascii'))
 except Exception as exc:
     import traceback
-    print("Q1ERROR",RANK,STAGE,type(exc).__name__,traceback.extract_tb(exc.__traceback__)[-1].lineno)
+    print("Q1ERROR",RANK,STAGE,type(exc).__name__,traceback.extract_tb(exc.__traceback__)[-2 if type(exc)==ValueError and len(traceback.extract_tb(exc.__traceback__))>1 else -1].lineno)
     raise RuntimeError(STAGE) from None

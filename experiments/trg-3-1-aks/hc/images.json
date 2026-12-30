@@ -1,0 +1,110 @@
+{
+  "operator": {
+    "run": "dd22",
+    "repository": "trg/hc-operator",
+    "digest": "sha256:0ddb7c1e71bb99825b0fdf38bc23e5cb110d26ec11493713621c193ddf6c1149",
+    "revision": "d648916234ed37ac8bd332c1f79e9fa0be209172",
+    "log_sha256": "23378511d3308080221ff65cf208b5d0ffdb6cc68ab76d3e7320f40d97ad4f98"
+  },
+  "bundle": {
+    "run": "dd24",
+    "repository": "trg/hc-bundle",
+    "digest": "sha256:3c9b04c9d20f06bdbab8bb184f92197a1c2ffc2bbcedd98ddc3ff8076feecdd0",
+    "revision": "f83d35977e26197181588467abc2880632b45f7d",
+    "log_sha256": "b5ab66c4c4203b19bf5fdea1dc7adbaaf94c3e68abb7c03d65f020ea29b49af7"
+  },
+  "pilot": {
+    "run": "dd23",
+    "repository": "trg/hc-pilot",
+    "digest": "sha256:5650c38a9c430087c26d1368da3ead40f3f3f639a9808ae5293b25b20e88c408",
+    "revision": "f83d35977e26197181588467abc2880632b45f7d",
+    "log_sha256": "d17a197a8af6c560a13a03423fd5a3eecd8286960897811f5ced9754fde41b6b"
+  },
+  "pins": {
+    "dual_sha256": "6e65d10b093ea7707bf91f57edc617524e813485bdb763b7a30af06b97e0bff4",
+    "lineage_sha256": "8197bdea2f7aa38ca70995829203d70a5bddf313c8ef20df555b29498779bdae",
+    "modules": {
+      "arm.py": "f29c17071d114ffa40736475fd9d14cdcf2fe2ce5265be82d9744ae8019fb656",
+      "build.py": "fa823d189fc83b97f66262ed51063f5cd7b66b6c1fef197192d6ec30f07101e1",
+      "images.py": "aa65030a5092a4bda7575c309681ae825e51ec28d25478477d5e7220bd9667fb",
+      "multi.py": "90f1fc2efbb85389134efb91900f78b029ecd95964ce20e3fc1acbaba813a411",
+      "plan.py": "6bd2ca0dc539e1a8e84c462456a595a2e5189499fa57f157cf624515def49236",
+      "primary.jsonl": "40dd935611fa2681ed580c73b4cc63f888edd3c7f2c0ef5afe3dc652e774ce52",
+      "src/p5.py": "4f137ec634156563f6aca675d302735709318cbbedca0b3023159246b0abca2e",
+      "src/p5_accounting.py": "de82f7cf4caaf32fa43a361f2bcba9055c247fc35c111623962e6686e0542789",
+      "src/p5_live.py": "b6d4113a2a79213dd526162065713bf8b0bc91ec08603c784976a52c1d66a862",
+      "src/p5_source.py": "474432c6d29b958d8bb11c595c9bf76568f5d766be97d11574238b770e0a5ef9",
+      "work/scripts/phase10/evidence_source.py": "b9afc7df4540c9e06fd6031045ae924a9547689885bdbfb77aa20b0b50374bd0"
+    },
+    "operator_sha256": "b621001d71ef5f8763471735b34376b952d5692209dd841d9dbf73b01d9edae7",
+    "runner_sha256": "d45c04e285676abda4b96df70e61d54584b790d9a620f428c1e29343c2496246"
+  },
+  "render": {
+    "batch": "r02-r04",
+    "directories": [
+      "trg31-hc-u/accounts",
+      "trg31-hc-u/bench/r02-r04",
+      "trg31-hc-a/accounts",
+      "trg31-hc-a/bench/r02-r04",
+      "trg-q1/r02-r04"
+    ],
+    "first": 2,
+    "last": 4,
+    "objects": 106,
+    "pairs": [
+      {
+        "attempts": [
+          "hcu02",
+          "hca02"
+        ],
+        "duration_s": 72,
+        "pair": "p5v3-120-23",
+        "pair_sha256": "762e48f7617502027dc8dd9cfe1642ae6414943ca877ce2b481919f5d61bc60f",
+        "rank": 2,
+        "strategy_order": [
+          "PeriodicUniform",
+          "Adaptive"
+        ],
+        "warmup_ms": 3635
+      },
+      {
+        "attempts": [
+          "hcu03",
+          "hca03"
+        ],
+        "duration_s": 72,
+        "pair": "p5v3-120-25",
+        "pair_sha256": "2148a504ed1f56cca487360b5f071bac3d6d65e63508934d318c97dde7af1cbc",
+        "rank": 3,
+        "strategy_order": [
+          "PeriodicUniform",
+          "Adaptive"
+        ],
+        "warmup_ms": 1751
+      },
+      {
+        "attempts": [
+          "hca04",
+          "hcu04"
+        ],
+        "duration_s": 72,
+        "pair": "p5v3-120-26",
+        "pair_sha256": "f6bbdd96694726b75a637e8f992e58086dd1e2324604e8b9d1563275505e4446",
+        "rank": 4,
+        "strategy_order": [
+          "Adaptive",
+          "PeriodicUniform"
+        ],
+        "warmup_ms": 2161
+      }
+    ],
+    "previous_sha256": "7a8b08dac5c7984dffa598dcbb3af992f84b97e670fc3d20051df46a5439811a",
+    "spec": "b6fc81d9ff4cbf1026d8d54d38e68d161cdabfcccb7843651024f744531e19f6"
+  },
+  "status": "main",
+  "family": "historique_31",
+  "source": "76c01618f5ec49505b9accba4ce3d8e60745bc19",
+  "first": 2,
+  "last": 4,
+  "previous": "7a8b08dac5c7984dffa598dcbb3af992f84b97e670fc3d20051df46a5439811a"
+}
