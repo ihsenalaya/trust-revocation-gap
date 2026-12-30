@@ -46,7 +46,8 @@ def tool(step,command,strict=True):
           "policy is invalid","must provide","invalid reference","tlog","failed to fetch","error loading"]
     safe.extend(["trusted_root.json","sigstore","root.json","tuf","metadata.azure","tuf-repo-cdn",
                  "failed to initialize signature","unable to access","registry client","azurecr.io",
-                 "expired","transparency log","error fetching","local cache","failed to download","unable to initialize"])
+                 "expired","failure retrieving","not found","public key","no bundles","failed to verify","unsupported media type",
+                 "signature verification","signed entry","trusted root","signedentity","authentication","transparency log","error fetching","local cache","failed to download","unable to initialize"])
     markers=[s for s in safe if s in log.decode(errors="ignore").lower()]
     print("BGCHECK",step,result.returncode,digest(log),json.dumps(markers),flush=True)
     if strict:want(result.returncode==0,step)
@@ -110,6 +111,14 @@ def check(tmp):
         policy=json.loads(spec)
         want(policy["kind"]=="ImageValidatingPolicy" and policy["spec"]["failurePolicy"]=="Fail","signature_policy")
         Path("policy.yaml").write_bytes(spec)
+        # Each Kyverno process creates its own TUF client. Only the public
+        # signed metadata host may be contacted outside this test registry.
+        # No private signing input is passed to the verifier.
+        trust=tmp/"public-and-registry.pem"
+        trust.write_bytes(Path("/etc/ssl/certs/ca-certificates.crt").read_bytes()+b"\n"+Path("cert.pem").read_bytes())
+        ENV.pop("COSIGN_PASSWORD",None)
+        ENV["SSL_CERT_FILE"]=str(trust)
+        ENV["NO_PROXY"]="127.0.0.1,localhost,tuf-repo-cdn.sigstore.dev"
         verified_positive=False
         for role,ref in images.items():
             obj=dict(apiVersion="v1",kind="Pod",metadata=dict(namespace="trg31-bg",name="probe-"+role),
