@@ -44,6 +44,9 @@ def tool(step,command,strict=True):
           "certificate signed by unknown authority","dial tcp","connection refused","invalid policy",
           "verification failed","unsupported","no matching policies","unable to load","failed to initialize",
           "policy is invalid","must provide","invalid reference","tlog","failed to fetch","error loading"]
+    safe.extend(["trusted_root.json","sigstore","root.json","tuf","metadata.azure","tuf-repo-cdn",
+                 "failed to initialize signature","unable to access","registry client","azurecr.io",
+                 "expired","transparency log","error fetching","local cache","failed to download","unable to initialize"])
     markers=[s for s in safe if s in log.decode(errors="ignore").lower()]
     print("BGCHECK",step,result.returncode,digest(log),json.dumps(markers),flush=True)
     if strict:want(result.returncode==0,step)
@@ -66,6 +69,16 @@ def check(tmp):
     conf=dict(version=0.1,log=dict(level="error"),storage={"inmemory":{}},
               http=dict(addr=HOST,secret=secrets.token_hex(32),tls=dict(certificate="cert.pem",key="key.pem")))
     Path("registry.json").write_bytes(pack(conf))
+    # Acquire only public trust roots before generating either issuer.
+    # No test digest or credential exists yet. The checks then run behind the
+    # closed loopback-only proxy with the cache and experimental TLS root.
+    staging=dict(ENV)
+    try:
+        for key in ("HTTP_PROXY","HTTPS_PROXY","COSIGN_PASSWORD","SSL_CERT_FILE"):
+            ENV.pop(key,None)
+        tool("public-trust-root",["cosign","initialize"])
+    finally:
+        ENV=staging
     server=subprocess.Popen(["/opt/registry","serve","registry.json"],env=env,
                             stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
@@ -97,6 +110,7 @@ def check(tmp):
         policy=json.loads(spec)
         want(policy["kind"]=="ImageValidatingPolicy" and policy["spec"]["failurePolicy"]=="Fail","signature_policy")
         Path("policy.yaml").write_bytes(spec)
+        verified_positive=False
         for role,ref in images.items():
             obj=dict(apiVersion="v1",kind="Pod",metadata=dict(namespace="trg31-bg",name="probe-"+role),
                      spec=dict(containers=[dict(image=ref,name="app")]))
@@ -105,7 +119,11 @@ def check(tmp):
             pos=role=="approved"
             result=[int(x) for x in re.findall(rb"(?:pass|fail|warn|error|skip):\s*(\d+)",log)]
             matched=rc==(0 if pos else 1) and re.search(rb"pass:\s*1\b" if pos else rb"fail:\s*1\b",log) is not None
-            matched=matched and sum(result)==1 and (pos or b"TRG-K-SIGNATURE" in log)
+            transport_error=any(s in log.lower() for s in (b"failed to initialize",b"dial tcp",
+                                  b"connection refused",b"unknown authority",b"timeout",b"failed to fetch"))
+            matched=matched and sum(result)==1 and not transport_error and (pos or
+                    (b"TRG-K-SIGNATURE" in log and verified_positive))
+            if pos:verified_positive=matched
             print("BGPOLICY",role,result,"MATCH" if matched else "INCONCLUSIVE",flush=True)
             ok &= matched
         want(ok,"incomplete")
