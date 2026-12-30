@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "resources": [
+    {
+      "type": "Microsoft.KubernetesConfiguration/extensions",
+      "apiVersion": "2025-03-01",
+      "name": "trg31-flux",
+      "scope": "[resourceId('Microsoft.ContainerService/managedClusters', 'aks-trg31-19d3b7b')]",
+      "properties": {
+        "extensionType": "microsoft.flux",
+        "autoUpgradeMinorVersion": false,
+        "releaseTrain": "Stable",
+        "version": "1.26.7",
+        "scope": {
+          "cluster": {
+            "releaseNamespace": "flux-system"
+          }
+        },
+        "configurationSettings": {
+          "multiTenancy.enforce": "true"
+        }
+      }
+    }
+  ]
+}
