@@ -1,6 +1,6 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 30 décembre 2026 à 07 h 52 UTC. **Première révocation signée exécutée sur AKS hors matrice.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 30 décembre 2026 à 08 h 31 UTC. **Première révocation signée exécutée sur AKS hors matrice.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
@@ -40,7 +40,11 @@ Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. T
 
 ## Pilote de service TCP P2A01
 
-[Protocole propre](p2first/PROTOCOL.md) · [Lanceur, images et garde](evidence/p2a01-armed.json) · [Contrôle indépendant](p2first/independent.py). Tâche programmée une fois sur la cible Q1. Aucun résultat de trafic P2A01 à ce point de contrôle. Première construction du pilote dd17 en échec avant compilation, dd18 construite après correction du remplacement du marqueur de phase. Le lot dd19 contient les sondes, les 13 objets du périmètre et le contrôle de restauration. Le canal GitOps et les deux copies restent indépendants des journaux Q1.
+[Protocole propre](p2first/PROTOCOL.md) · [Lanceur, images et garde](evidence/p2a01-armed.json) · [Contrôle indépendant](p2first/independent.py). **P2A01 interrompu avant décision**. Le [rejeu des deux copies](runs/p2a01-20261230/invalid.json) retrouve huit segments scellés, quatre horloges, zéro état de confiance, zéro événement TCP et aucune modification de politique. Le message est `appraise / internal`. La construction dd18 avait laissé le chemin temporaire et la synchronisation du répertoire sous `/evidence/q1`, hors du montage P2. Le code confirme la divergence, sans message système plus précis dans le reçu. Cette tentative invalide reste hors dénominateur. AKS et son pool sont arrêtés, opération achevée à 08 h 24 min 01 s UTC.
+
+### Reprise P2A02
+
+[Correctif](p2first/retry/AMENDMENT.md) · [Versions, tâches Azure et échéances](evidence/p2a02-armed.json). Un seul lancement différé avec huit flux, les mêmes seuils et un nouvel emplacement de preuve. Le binaire dd1a vérifie à la compilation les trois accès au répertoire. Départ AKS autorisé à partir de 08 h 56 UTC. Rejeu distinct par l’identité de lecture. Aucune admission au comparatif A/B/C sur la seule base de ce pilote.
 
 ## Historique du déploiement
 

@@ -1,0 +1,351 @@
+{
+  "run_id": "p2a01",
+  "revision": "960498ca41c0bec7502b17f69a4d46ef19ecd37f",
+  "eligible": false,
+  "classification": "invalid_before_decision",
+  "collector": {
+    "at": "2026-12-30T08:22:47.3587544Z",
+    "run": "p2a01",
+    "open": 2,
+    "sealed": 2,
+    "opening_sha": "9b17a64b0d0e0d1219df74473b54eed7753e6e4fe6c119a7598baface6a2f28e",
+    "sha": "f2f12939f6a0c5a86b53a1d695d8f79cd09490848901934f70b9c4e050f4f4fa",
+    "complete": false,
+    "block": false,
+    "restore": false,
+    "parts": 8,
+    "events": 0,
+    "marks": 3,
+    "anchors": [],
+    "phase": "appraise",
+    "error": "internal",
+    "discovery": {
+      "apis_status": 200,
+      "trg_group": false,
+      "trg_status": null,
+      "artifacttrustassessments": false,
+      "cilium_group": true,
+      "cilium_status": 200,
+      "ciliumnetworkpolicies": true,
+      "ciliumendpoints": true,
+      "ciliumclusterwidenetworkpolicies": true,
+      "ok": true
+    }
+  },
+  "replay": {
+    "status": "Completed",
+    "end": "2026-12-30T09:29:29.4712774+01:00",
+    "output": [
+      {
+        "applied": false,
+        "clocks": 4,
+        "complete": false,
+        "copies": 2,
+        "discovery": {
+          "apis_status": 200,
+          "artifacttrustassessments": false,
+          "cilium_group": true,
+          "cilium_status": 200,
+          "ciliumclusterwidenetworkpolicies": true,
+          "ciliumendpoints": true,
+          "ciliumnetworkpolicies": true,
+          "ok": true,
+          "trg_group": false,
+          "trg_status": null
+        },
+        "events": 0,
+        "fully_sealed": true,
+        "incident": "internal",
+        "marks": 3,
+        "opening_sha": "9b17a64b0d0e0d1219df74473b54eed7753e6e4fe6c119a7598baface6a2f28e",
+        "parts": 8,
+        "restored": false,
+        "sha": "f2f12939f6a0c5a86b53a1d695d8f79cd09490848901934f70b9c4e050f4f4fa",
+        "stage": "appraise",
+        "states": [],
+        "verdict": "INCONCLUSIVE"
+      }
+    ]
+  },
+  "delivery": [
+    {
+      "name": "trg31-p2a01",
+      "namespace": "trg-q1",
+      "kind": "OCIRepository",
+      "complianceState": "Compliant",
+      "appliedBy": null,
+      "statusConditions": [
+        {
+          "lastTransitionTime": "2026-12-30T09:20:01+01:00",
+          "message": "stored artifact for digest 'sha256:6e61f288fd78bbe1ef2932d16659a73180fc6239e212b81797defdfc6eabb5c0'",
+          "reason": "Succeeded",
+          "status": "True",
+          "type": "Ready"
+        },
+        {
+          "lastTransitionTime": "2026-12-30T09:20:01+01:00",
+          "message": "stored artifact for digest 'sha256:6e61f288fd78bbe1ef2932d16659a73180fc6239e212b81797defdfc6eabb5c0'",
+          "reason": "Succeeded",
+          "status": "True",
+          "type": "ArtifactInStorage"
+        }
+      ],
+      "helmReleaseProperties": null
+    },
+    {
+      "name": "trg31-p2a01-tcp",
+      "namespace": "trg-q1",
+      "kind": "Kustomization",
+      "complianceState": "Compliant",
+      "appliedBy": null,
+      "statusConditions": [
+        {
+          "lastTransitionTime": "2026-12-30T09:20:01+01:00",
+          "message": "Applied revision: sha256:6e61f288fd78bbe1ef2932d16659a73180fc6239e212b81797defdfc6eabb5c0",
+          "reason": "ReconciliationSucceeded",
+          "status": "True",
+          "type": "Ready"
+        }
+      ],
+      "helmReleaseProperties": null
+    }
+  ],
+  "readiness": {
+    "rows": [
+      {
+        "role": "p2-witness",
+        "scope": "trg-q1",
+        "observed": "2026-12-30T08:21:00Z",
+        "latest": 1,
+        "positive": 1
+      },
+      {
+        "role": "p2-client",
+        "scope": "trg-q1",
+        "observed": "2026-12-30T08:21:00Z",
+        "latest": 1,
+        "positive": 1
+      },
+      {
+        "role": "p2-target",
+        "scope": "trg-q1",
+        "observed": "2026-12-30T08:21:00Z",
+        "latest": 1,
+        "positive": 1
+      },
+      {
+        "role": "p2-collector",
+        "scope": "trg-q1",
+        "observed": "2026-12-30T08:21:00Z",
+        "latest": 0,
+        "positive": 0
+      }
+    ],
+    "n": 8,
+    "at": "2026-12-30T08:22:44Z"
+  },
+  "job": {
+    "start": "2026-12-30T09:09:32.4399006+01:00",
+    "status": "Completed",
+    "end": "2026-12-30T09:24:09.1936852+01:00",
+    "lines": [
+      {
+        "at": 1798618176,
+        "extension": "Succeeded",
+        "seconds": 205,
+        "step": "standby"
+      },
+      {
+        "at": 1798618382,
+        "http": 202,
+        "step": "start"
+      },
+      {
+        "at": 1798618385,
+        "digest": "sha256:b5b1d2ab8fe9c15b9ebec5e5f29949898155c4aa82822e2bfefe2672a09eb2dd",
+        "step": "prior_source_ready"
+      },
+      {
+        "at": 1798618385,
+        "completed": 0,
+        "config": null,
+        "extension": "Succeeded",
+        "health": null,
+        "limit": 1798619280,
+        "opened": 0,
+        "operation": "Starting",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "at": 1798618780,
+        "completed": 0,
+        "config": null,
+        "extension": "Succeeded",
+        "health": null,
+        "limit": 1798619280,
+        "opened": 0,
+        "operation": "Succeeded",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "at": 1798618782,
+        "http": 201,
+        "step": "flux"
+      },
+      {
+        "at": 1798618801,
+        "completed": 0,
+        "config": "Creating",
+        "extension": "Succeeded",
+        "health": null,
+        "limit": 1798619280,
+        "opened": 0,
+        "operation": "Succeeded",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "at": 1798618821,
+        "completed": 0,
+        "config": "Creating",
+        "extension": "Succeeded",
+        "health": null,
+        "limit": 1798619280,
+        "opened": 2,
+        "operation": "Succeeded",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "at": 1798618841,
+        "completed": 0,
+        "config": "Creating",
+        "extension": "Succeeded",
+        "health": null,
+        "limit": 1798619724,
+        "opened": 2,
+        "operation": "Succeeded",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "at": 1798618861,
+        "completed": 0,
+        "config": "Succeeded",
+        "extension": "Succeeded",
+        "health": "Compliant",
+        "limit": 1798619724,
+        "opened": 2,
+        "operation": "Succeeded",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "at": 1798618939,
+        "complete": false,
+        "events": 0,
+        "parts": 8,
+        "sha256": "f2f12939f6a0c5a86b53a1d695d8f79cd09490848901934f70b9c4e050f4f4fa",
+        "step": "receipt"
+      },
+      {
+        "at": 1798618939,
+        "completed": 2,
+        "config": "Succeeded",
+        "extension": "Succeeded",
+        "health": "Compliant",
+        "limit": 1798619724,
+        "opened": 2,
+        "operation": "Succeeded",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "at": 1798618940,
+        "http": 202,
+        "step": "stop"
+      },
+      {
+        "at": 1798619048,
+        "step": "stopped"
+      }
+    ]
+  },
+  "shutdown": {
+    "steps": [
+      null
+    ],
+    "power": "Stopped",
+    "code": null,
+    "utc": "2026-12-30T08:24:26.7062658Z",
+    "end": "2026-12-30T08:24:01Z",
+    "percent": null,
+    "op": "Succeeded",
+    "start": "2026-12-30T08:22:20Z",
+    "provisioning": "Succeeded"
+  },
+  "power": {
+    "utc": "2026-12-30T08:24:30.1943034Z",
+    "power": "Stopped",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Stopped",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Stopped",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "guard": {
+    "at": "2026-12-30T08:29:02.6070690Z",
+    "status": "Succeeded",
+    "start": "2026-12-30T07:49:41.8925766Z",
+    "end": "2026-12-30T08:28:35.2391101Z",
+    "deadline": "2026-12-30T08:28:00Z",
+    "Mark": {
+      "total": 38,
+      "skipped": 37,
+      "latest": "2026-12-30T08:27:34.0482907Z",
+      "ok": 1
+    },
+    "Check": {
+      "total": 38,
+      "skipped": 0,
+      "latest": "2026-12-30T08:27:33.3838001Z",
+      "ok": 38
+    },
+    "Stop": {
+      "total": 38,
+      "skipped": 38,
+      "latest": "2026-12-30T08:27:34.1430911Z",
+      "ok": 0
+    },
+    "Wait": {
+      "total": 38,
+      "skipped": 0,
+      "latest": "2026-12-30T08:27:34.191313Z",
+      "ok": 38
+    }
+  }
+}
