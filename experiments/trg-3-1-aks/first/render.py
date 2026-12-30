@@ -69,26 +69,7 @@ def bundle():
         spec=dict(automountServiceAccountToken=coll,serviceAccountName=sa if coll else 'q1-producer',enableServiceLinks=False,
             activeDeadlineSeconds=840,restartPolicy='Never',terminationGracePeriodSeconds=10,
             securityContext=dict(runAsNonRoot=True,runAsUser=10001,runAsGroup=10001,fsGroup=10001,seccompProfile=dict(type='RuntimeDefault')),
-            containers=[dict(name='measure',image=(',imagePullPolicy='IfNotPresent',command=['python3','-I','-B','-S','-c',bootstrap],
-                 resources=dict(requests=dict(cpu='150m',memory='128Mi'),limits=dict(cpu='1',memory='512Mi')),
-                 env=env,volumeMounts=mounts,securityContext=dict(allowPrivilegeEscalation=False,readOnlyRootFilesystem=True,capabilities=dict(drop=['ALL'])))],
-             volumes=vols)
-        if affinity:spec['affinity']=affinity
-        all.append(resource('Pod','q1-'+role,labels={'trg-role':role},spec=spec))
-    config=dict(apiVersion='kustomize.config.k8s.io/v1beta1',kind='Kustomization',namespace=ns,resources=['objects.yaml'],
-        configMapGenerator=[dict(name='q1-code',files=sources)],generatorOptions=dict(disableNameSuffixHash=True,immutable=True))
-    return {'objects.yaml':'\n---\n'.join(json.dumps(r,separators=(',',':'),sort_keys=True) for r in all)+'\n',
-            'kustomization.yaml':json.dumps(config,sort_keys=True,indent=2)+'\n'}
-if __name__=='__main__':
-    for name,data in bundle().items():
-        if sys.argv[1:]==['--check']:
-            if (src/name).read_bytes()!=data.encode():raise SystemExit(1)
-        else:
-            print("Q1RENDER",name,hashlib.sha256(data.encode()).hexdigest(),flush=True)
-            import base64
-            b=base64.b64encode(data.encode()).decode()
-            for i in range(0,len(b),1600):print("Q1PAYLOAD",name,i,b[i:i+1600],flush=True)
-+'{TRG_DECISION_IMAGE}' if coll else image),imagePullPolicy='IfNotPresent',command=['python3','-I','-B','-S','-c',bootstrap],
+            containers=[dict(name='measure',image=(chr(36)+'{TRG_DECISION_IMAGE}' if coll else image),imagePullPolicy='IfNotPresent',command=['python3','-I','-B','-S','-c',bootstrap],
                  resources=dict(requests=dict(cpu='150m',memory='128Mi'),limits=dict(cpu='1',memory='512Mi')),
                  env=env,volumeMounts=mounts,securityContext=dict(allowPrivilegeEscalation=False,readOnlyRootFilesystem=True,capabilities=dict(drop=['ALL'])))],
              volumes=vols)
