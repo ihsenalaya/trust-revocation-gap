@@ -1,0 +1,30 @@
+TRG_P5_INPUTS 19d3b7bb60a951c29bf20e89963715da3588b602 protocol=2.1-kind patch=6dc9ed9a539adfd45bc350f27a0b482d534b4aaa00d9f90063db9a296828a4b5 manifest=911b7c4437237e96969b44231c79155f9e9f02fb03754aa115d790640cf733cc operator_files=30
+HC_OVERLAY 7
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/trgtrace	0.010s
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/fleet	0.026s
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/controller	0.124s
+HG 2746a57d4ed8881964cf5de03b09ce85d081656784e11b9aa6bac183a9d763a7
+TRG_P5_INPUTS 19d3b7bb60a951c29bf20e89963715da3588b602 protocol=2.1-kind patch=6dc9ed9a539adfd45bc350f27a0b482d534b4aaa00d9f90063db9a296828a4b5 manifest=911b7c4437237e96969b44231c79155f9e9f02fb03754aa115d790640cf733cc operator_files=30
+HC_OVERLAY 7
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/trgtrace	0.009s
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/fleet	0.041s
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/controller	0.174s
+=== RUN   TestAdaptive88PeriodsAndRate
+    adaptive88_test.go:69: budget=120 H=4.5s M=6.116504855s L=8.75s nominal=119.999999995952
+    adaptive88_test.go:69: budget=180 H=3s M=4.119402986s L=5.75s nominal=179.999999986912
+--- PASS: TestAdaptive88PeriodsAndRate (0.00s)
+=== RUN   TestAdaptive88Queue
+    adaptive88_test.go:160: variant=false budget=120 work=80ms low_late=316/316 low_max=9.003s dispatches=[161 160 160 160 120 120 120 120 80 80 80 80]
+    adaptive88_test.go:160: variant=true budget=120 work=80ms low_late=0/328 low_max=8.960533985s dispatches=[161 160 160 160 118 118 118 118 83 83 83 83]
+    adaptive88_test.go:160: variant=false budget=120 work=1s low_late=188/188 low_max=16s dispatches=[69 68 68 68 64 64 64 63 48 48 48 48]
+    adaptive88_test.go:160: variant=true budget=120 work=1s low_late=236/236 low_max=12s dispatches=[60 60 60 60 60 60 60 60 60 60 60 60]
+    adaptive88_test.go:160: variant=false budget=180 work=80ms low_late=476/476 low_max=6.003s dispatches=[241 240 240 240 180 180 180 180 120 120 120 120]
+    adaptive88_test.go:160: variant=true budget=180 work=80ms low_late=0/497 low_max=5.933s dispatches=[240 240 240 240 175 175 175 175 126 125 125 125]
+    adaptive88_test.go:160: variant=false budget=180 work=1s low_late=215/215 low_max=15s dispatches=[64 64 64 64 62 61 61 61 55 55 55 54]
+    adaptive88_test.go:160: variant=true budget=180 work=1s low_late=236/236 low_max=12s dispatches=[60 60 60 60 60 60 60 60 60 60 60 60]
+--- PASS: TestAdaptive88Queue (0.02s)
+=== RUN   TestAdaptive88Retry
+--- PASS: TestAdaptive88Retry (0.00s)
+PASS
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/fleet	0.034s
+Adaptive88 9d7301d28c171b7e59e7a93b31eac335ea7c9a5110995f68a89fea1876760715

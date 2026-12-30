@@ -1,0 +1,95 @@
+--- a/internal/controller/artifacttrustassessment_controller.go
++++ b/internal/controller/artifacttrustassessment_controller.go
+@@ -64,4 +64,5 @@
+ type ArtifactTrustAssessmentReconciler struct {
+-	client.Client
++	client.Client
++	adaptive88Interval time.Duration // optional, only for the P5 audit variant
+-	Scheme   *runtime.Scheme
++	Scheme   *runtime.Scheme
+-	Recorder record.EventRecorder
++	Recorder record.EventRecorder
+@@ -197,5 +198,9 @@
+-		}
++		}
+-		dueInterval := scheduling.NextDue(strategy, tau, ata.Spec.Criticality, 0, spec.DegradedCeiling.Duration)
++		dueInterval := scheduling.NextDue(strategy, tau, ata.Spec.Criticality, 0, spec.DegradedCeiling.Duration)
++		// Eligibility, LastCheckedAt and RequeueAfter must use the same interval.
++		if r.adaptive88Interval > 0 && strategy == scheduling.Adaptive && spec.Type == trustv1alpha1.SourceTypeControlledEvidence {
++			dueInterval = r.adaptive88Interval
++		}
+-
++
+-		isDue := !hasPrev
++		isDue := !hasPrev
+-		switch {
++		switch {
+--- a/internal/controller/multiaudit.go
++++ b/internal/controller/multiaudit.go
+@@ -90,4 +90,5 @@
+  s:=&auditScope{Client:api,inventory:p,i:i}
+  r:=&ArtifactTrustAssessmentReconciler{Client:s,Scheme:scheme,HTTPClient:h,Recorder:auditRecorder{i},Enforcer:auditOnly{}}
++ r.adaptive88Interval=p.Adaptive88Interval(i)
+  req:=ctrl.Request{NamespacedName:types.NamespacedName{Namespace:p.Targets[i].Namespace,Name:p.Targets[i].Assessment}}
+  return func(ctx context.Context)(time.Duration,error){
+--- a/internal/fleet/plan.go
++++ b/internal/fleet/plan.go
+@@ -125,5 +125,28 @@
++// Adaptive88Interval reserves one sampling tick for Low. The validation in
++// Parse guarantees exactly four targets of each class for a ranked HC audit.
++// High is unchanged. Set 1/M' + 1/L' <= 1/M + 1/L, rounding M' up to ns.
++// Return zero outside this experiment, including Controlled and non-audit jobs.
++func (p Plan) Adaptive88Interval(i int) time.Duration {
++ if p.Mode!=Native || p.Action!="audit" || p.Strategy!="Adaptive" || len(p.Targets)!=12 ||
++  (p.Budget!=120 && p.Budget!=180) || p.Tau!=1080/p.Budget ||
++  p.Targets[i].Namespace!="trg31-hc-a" || p.Targets[i].HCRank()=="" {
++  return 0
++ }
++ const tick=250*time.Millisecond
++ n:=time.Duration(4*p.Tau)
++ switch p.Targets[i].Class {
++ case v.CriticalityLow:
++  return (n-1)*tick
++ case v.CriticalityMedium:
++  d:=3*n-5
++  return (2*n*(n-1)*tick + d-1)/d
++ }
++ return 0
++}
++
+ func (p Plan) Period(i int)time.Duration{
++ if fixed:=p.Adaptive88Interval(i); fixed!=0 {return fixed}
+  t:=p.Targets[i]
+  return scheduling.NextDue(scheduling.Strategy(p.Strategy),time.Duration(p.Tau)*time.Second,
+   t.Class,0,time.Duration(t.Degraded)*time.Second)
+ }
+--- a/internal/fleet/queue.go
++++ b/internal/fleet/queue.go
+@@ -19,4 +19,5 @@
+  startBased bool
+  weighted bool
++ protectOverdue bool
+  maxAge time.Duration
+  spacing time.Duration
+@@ -43,3 +44,6 @@
+- for i:=range q.jobs{q.jobs[i]=task{due:now,period:p.Period(i)}}
++ for i:=range q.jobs{
++  q.jobs[i]=task{due:now,period:p.Period(i)}
++  if p.Adaptive88Interval(i)>0 {q.protectOverdue=true}
++ }
+  return q
+ }
+@@ -55,4 +59,13 @@
+ func (q *Queue) prefer(a,b task,now time.Time)bool{
++ // A saturated single worker cannot satisfy every deadline. All eligible
++ // targets already at tau are ordered by last attempt, before younger jobs.
++ // Neither retries nor busy jobs become eligible early.
++ if q.protectOverdue {
++  overdueA:=a.start.IsZero() || now.Sub(a.start)>=q.maxAge/2
++  overdueB:=b.start.IsZero() || now.Sub(b.start)>=q.maxAge/2
++  if overdueA!=overdueB {return overdueA}
++  if overdueA && a.start!=b.start {return a.start.Before(b.start)}
++ }
+  aged:=now.Sub(a.due)>=q.maxAge || now.Sub(b.due)>=q.maxAge
+  if !q.weighted || aged{return a.due.Before(b.due)}
+  left:=float64(now.Sub(a.due))/float64(a.period)
