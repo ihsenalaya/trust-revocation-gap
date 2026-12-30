@@ -29,11 +29,17 @@ class Regional(unittest.TestCase):
 
     def test_fail_closed(self):
         for row in (self.v,self.x["rest_alt"],self.x["cli"],self.v["patchVersions"]["1.35.10"]):
-            for bad in (True,None,0):
+            for bad in ((True,0) if row is self.x["cli"] else (True,None,0)):
                 row["isPreview"]=bad
                 with self.assertRaises(ValueError):self.verify()
             del row["isPreview"]
         self.now+=900
+        with self.assertRaises(ValueError):self.verify()
+
+    def test_cli_null_only_with_full_corroboration(self):
+        self.x["cli"]["isPreview"]=None
+        self.verify()
+        self.x["rest_alt"]["isPreview"]=True
         with self.assertRaises(ValueError):self.verify()
 
     def test_no_invented_release(self):

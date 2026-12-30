@@ -320,6 +320,10 @@ def target(files, sources):
         modules[key] = a.sha(content)
         texts[key] = content.decode("utf-8-sig").replace("\r\n","\n")
     locals_text = texts["admission.tf"].split("\n}", 1)[0]
+    # Only the tags map may duplicate campaign in this exact pinned locals block.
+    tags = re.findall(r"(?ms)^  tags += \{\n(.*?)^  \}$", locals_text)
+    need(len(tags)==1 and assignment(tags[0],"campaign")=="local.campaign")
+    locals_text=locals_text.replace(tags[0],"",1)
     cluster = texts["cluster.tf"]
     need(locals_text.strip().startswith("locals {"))
     campaign = literal(locals_text,"campaign")

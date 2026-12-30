@@ -406,7 +406,10 @@ class Gate:
         need(type(patch) is dict and patch.get("isPreview",False) is False)
         for channel in ("cli","rest_alt"):
             data=cross[channel]
-            need(data.get("isPreview",False) is False and data["version"]=="1.35" and
+            # Azure CLI serializes an omitted REST property as null. It only
+            # corroborates the exact patch set and cannot override REST.
+            flag=data.get("isPreview",False)
+            need((flag is False or (channel=="cli" and flag is None)) and data["version"]=="1.35" and
                  "KubernetesOfficial" in data["capabilities"]["supportPlan"] and
                  data["patchVersions"]==v["patchVersions"])
         need(cross["rest_alt_version"]=="2026-03-01")
