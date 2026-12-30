@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+# ARM EncodedTaskRunRequest, Linux/amd64, timeout >= 1200, immutable Git context
+# experiments/trg-3-1-aks. Use exactly one non-secret value mode:
+# check (no writes), publish (only verified digests), verify (no writes).
+# Use the source registry's default RBAC login. No identity or secret argument.
+version: v1.1.0
+steps:
+  - id: prepare
+    build: -t $Registry/trg/p5-ephemeral:$ID -f p5q/transport.Dockerfile --build-arg REGISTRY=$Registry .
+    timeout: 600
+  - id: transport
+    when: ["prepare"]
+    cmd: $Registry/trg/p5-ephemeral:$ID
+    pull: false
+    env:
+      - "P5_REGISTRY=$Registry"
+      - "P5_RUN=$ID"
+      - "P5_MODE={{.Values.mode}}"
+    timeout: 600
