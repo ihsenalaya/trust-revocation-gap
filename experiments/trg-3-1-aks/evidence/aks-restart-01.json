@@ -1,0 +1,272 @@
+{
+  "purpose": "AKS startup and GitOps deployment, no trial launched",
+  "release": "25363cbb0c9f579f26a731517aa8ca393ea15dca",
+  "bundle": "41e02950117a1a20d9262d3f2f96725760519d2d",
+  "builds": {
+    "decision": "dd11",
+    "digest": "sha256:3d52f841d2f0a1f8a3a0c16d163f965bf5f7337858961f7d574c392769346fda",
+    "render_failure": "dd12",
+    "render": "dd13",
+    "control": "dd14"
+  },
+  "events": [
+    {
+      "stage": "armed",
+      "deadline": "2026-12-30T01:52:56Z",
+      "previous_stop_utc": "2026-12-30T01:03:35Z",
+      "utc": "2026-12-30T01:38:08.6084818Z"
+    },
+    {
+      "utc": "2026-12-30T01:45:53.5536160Z",
+      "extensions": 0,
+      "configurations": 0,
+      "extension": null,
+      "install": null,
+      "version": null,
+      "actual": null,
+      "train": null,
+      "multi": null,
+      "auto": null,
+      "config": null,
+      "health": null,
+      "namespace": null,
+      "scope": null,
+      "revision_match": false,
+      "kustomizations": [],
+      "objects": []
+    },
+    {
+      "utc": "2026-12-30T01:46:02.7839743Z",
+      "power": "Running",
+      "provisioning": "Succeeded",
+      "cli": {
+        "nodes": 2,
+        "power": "Running",
+        "private": true,
+        "run": true,
+        "status": "Succeeded",
+        "version": "1.35.10"
+      },
+      "pool": "Succeeded",
+      "pool_power": "Running",
+      "size": 2,
+      "vm": "Standard_D4as_v7",
+      "version": "1.35.10",
+      "os": "Ubuntu2404",
+      "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+      "peering_count": 0,
+      "linked_subnets": 1,
+      "inbound_denies": 1,
+      "custom_rules": 1,
+      "no_node_public": true,
+      "private": true,
+      "command_closed": true,
+      "private_fqdn_present": true,
+      "no_local": true,
+      "outbound": "loadBalancer",
+      "discrepancy": false
+    },
+    {
+      "step": "extension",
+      "utc": "2026-12-30T01:46:06.6435410Z",
+      "response": 201
+    },
+    {
+      "utc": "2026-12-30T01:47:24.7931031Z",
+      "extensions": 1,
+      "configurations": 0,
+      "extension": "Creating",
+      "install": null,
+      "version": "1.26.7",
+      "actual": null,
+      "train": "Stable",
+      "multi": "true",
+      "auto": false,
+      "config": null,
+      "health": null,
+      "namespace": null,
+      "scope": null,
+      "revision_match": false,
+      "kustomizations": [],
+      "objects": []
+    },
+    {
+      "last": "extension",
+      "utc": "2026-12-30T01:52:21.4195451Z",
+      "in_matrix": false
+    },
+    {
+      "utc": "2026-12-30T01:54:19.4538328Z",
+      "power": "Stopped",
+      "provisioning": "Succeeded",
+      "version": "1.35.10",
+      "effective": "1.35.10",
+      "private": true,
+      "public_dns": false,
+      "no_local": true,
+      "no_run": true,
+      "azure_rbac": true,
+      "workload_identity": true,
+      "plugin": "azure",
+      "mode": "overlay",
+      "dataplane": "cilium",
+      "policy": "cilium",
+      "tier": "Free",
+      "nodes": 2,
+      "sku": "Standard_D4as_v7",
+      "os": "Ubuntu2404",
+      "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+      "node_public": false,
+      "pods": 110,
+      "profile": "System",
+      "uid_sha256": "91326d32e194cefeb1b8729295da2d84ebe3f88e5634ca247a77fa6c6c4ce1a5"
+    }
+  ],
+  "op_start": {
+    "code": null,
+    "provisioning": "Succeeded",
+    "version": null,
+    "health": null,
+    "start": "2026-12-30T01:38:11Z",
+    "steps": [
+      null
+    ],
+    "percent": null,
+    "power": "Running",
+    "install": null,
+    "extension": null,
+    "nodes": 2,
+    "actual": null,
+    "op": "Succeeded",
+    "utc": "2026-12-30T01:45:47.3424714Z",
+    "reason": [],
+    "config": null,
+    "end": "2026-12-30T01:45:27Z"
+  },
+  "op_stop": {
+    "end": "2026-12-30T01:54:15Z",
+    "actual": null,
+    "nodes": 2,
+    "extension": "Creating",
+    "start": "2026-12-30T01:52:29Z",
+    "code": null,
+    "steps": [
+      null
+    ],
+    "utc": "2026-12-30T01:54:29.8177585Z",
+    "provisioning": "Succeeded",
+    "reason": [],
+    "config": null,
+    "health": null,
+    "install": null,
+    "version": "1.26.7",
+    "op": "Succeeded",
+    "power": "Stopped",
+    "percent": null
+  },
+  "watch": {
+    "at": "2026-12-30T01:55:53.1294094Z",
+    "status": "Succeeded",
+    "start": "2026-12-30T01:37:57.652092Z",
+    "end": "2026-12-30T01:54:04.4995975Z",
+    "deadline": "2026-12-30T01:52:56Z",
+    "Mark": [
+      {
+        "time": "2026-12-30T01:37:59.0483245Z",
+        "state": "Skipped",
+        "code": "ActionSkipped"
+      },
+      {
+        "time": "2026-12-30T01:43:00.2171505Z",
+        "state": "Skipped",
+        "code": "ActionSkipped"
+      },
+      {
+        "time": "2026-12-30T01:48:01.7125465Z",
+        "state": "Succeeded",
+        "code": "NotSpecified"
+      },
+      {
+        "time": "2026-12-30T01:53:03.3398663Z",
+        "state": "Skipped",
+        "code": "ActionSkipped"
+      }
+    ],
+    "Check": [
+      {
+        "time": "2026-12-30T01:37:58.5473631Z",
+        "state": "Succeeded",
+        "code": "OK"
+      },
+      {
+        "time": "2026-12-30T01:42:59.6262376Z",
+        "state": "Succeeded",
+        "code": "OK"
+      },
+      {
+        "time": "2026-12-30T01:48:00.9516332Z",
+        "state": "Succeeded",
+        "code": "OK"
+      },
+      {
+        "time": "2026-12-30T01:53:02.6376423Z",
+        "state": "Succeeded",
+        "code": "OK"
+      }
+    ],
+    "Stop": [
+      {
+        "time": "2026-12-30T01:37:59.134405Z",
+        "state": "Skipped",
+        "code": "ActionSkipped"
+      },
+      {
+        "time": "2026-12-30T01:43:00.2918541Z",
+        "state": "Skipped",
+        "code": "ActionSkipped"
+      },
+      {
+        "time": "2026-12-30T01:48:01.7948029Z",
+        "state": "Skipped",
+        "code": "ActionSkipped"
+      },
+      {
+        "time": "2026-12-30T01:53:03.4217026Z",
+        "state": "Skipped",
+        "code": "ActionSkipped"
+      }
+    ],
+    "Wait": [
+      {
+        "time": "2026-12-30T01:37:59.1879541Z",
+        "state": "Succeeded",
+        "code": "OK"
+      },
+      {
+        "time": "2026-12-30T01:43:00.3345192Z",
+        "state": "Succeeded",
+        "code": "OK"
+      },
+      {
+        "time": "2026-12-30T01:48:01.8377818Z",
+        "state": "Succeeded",
+        "code": "OK"
+      },
+      {
+        "time": "2026-12-30T01:53:03.4680375Z",
+        "state": "Succeeded",
+        "code": "OK"
+      }
+    ]
+  },
+  "exit": 1,
+  "reason": "bounded window incomplete",
+  "inspection": {
+    "utc": "2026-12-30T01:54:43.3426886Z",
+    "opened": 0,
+    "finished": 0
+  },
+  "attempts": 0,
+  "measurement": "NOT_RUN",
+  "correction": "One Azure job uses the same observed readiness and deadline as the independent stop workflow."
+}

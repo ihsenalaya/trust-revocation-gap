@@ -1,6 +1,6 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 30 décembre 2026 à 01 h 06 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 30 décembre 2026 à 02 h 03 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
@@ -10,7 +10,7 @@ Point de contrôle du 30 décembre 2026 à 01 h 06 UTC. **Aucune mesure scientif
 | GitOps | Sept tests et rendu de deux canaux Flux | Réconciliation réelle, gel pendant les mesures |
 | Admission | [Cosign et Kyverno](evidence/signatures.json) sur trois images de test, deux refus justifiés | Signatures des images réelles, politiques déployées, refus attribués |
 | Bascule de test | [440/440 premières tentatives](evidence/tls.json) et 49 battements longs dans ACR | Vérifier sur AKS avec ingress-nginx |
-| Cluster | [AKS privé provisionné](evidence/aks-ready.json), [arrêt autonome confirmé](evidence/aks-stop.json) | Reprise contrôlée après 30 minutes d'arrêt et synchronisation GitOps |
+| Cluster | [AKS privé provisionné](evidence/aks-ready.json), [arrêt autonome confirmé](evidence/aks-stop.json) | [Première reprise effectuée](evidence/aks-restart-01.json), vérification de Flux en attente |
 | Expériences | Plan relu dans Azure, armement interdit | Qualifications indépendantes par voie |
 | Audit final | En attente | Rejeu des mesures, comparaison des versions et arrêts vérifiés |
 
@@ -34,6 +34,12 @@ Point de contrôle du 30 décembre 2026 à 01 h 06 UTC. **Aucune mesure scientif
 
 Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. Toute acquisition depuis la 2.5 reste hors de ces comptes. Les recettes ACI et builds ne remplissent aucune cellule scientifique. Voir [choix et filiation](plans/AVENANT.md).
 
+## Essai synthétique TRG sur AKS, hors matrice
+
+[Première fenêtre de déploiement](evidence/aks-restart-01.json) close avec le code 1 avant l’arrivée de la configuration de mesure. Le contrôleur de coût a constaté la disponibilité du cluster. Le script de gestion a terminé son attente plus tôt que prévu. L’arrêt est confirmé et les deux comptes ne contenaient aucun reçu de début.
+
+[Orchestration Azure](first/cloud/README.md) et [échéance indépendante](evidence/aks-cloud-arm.json) pour l’essai signé. Le [protocole](first/PROTOCOL.md) exige l’émission effective d’une preuve et sa vérification par le moteur TRG avant la quarantaine adaptée. Aucun crédit pour une attribution eBPF, l’opérateur complet ou un essai du plan P2.
+
 ## État actuel des prérequis
 
 | Propriété vérifiée | Résultat | Ce qui reste à observer |
@@ -42,16 +48,16 @@ Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. T
 | Quota ACI régional | [0/10 cœurs utilisés](evidence/archive-summary.json) | Vérifier le quota VM séparément avant création |
 | Images construites et relues | 8/8 | Signatures et exécution sur les nœuds |
 | Inventaire de gestion Azure dans le groupe | [15/15 lectures vérifiées](evidence/arm-read-02.json) après un premier écart de chemin du rôle | Contrôles de création et de coût, droits effectifs et arrêt armé |
-| Contrôle indépendant d'inactivité | 1/1 sur ACI, 1 arrêt sur 1 exercice de perte simulée AKS | 0/1 reprise AKS |
+| Contrôle indépendant d'inactivité | 1/1 sur ACI, 1 arrêt sur 1 exercice de perte simulée AKS | 1/1 reprise technique, 0 mesure Q1 |
 | Terrain AKS | 0/932 positions | Première qualification du cluster, disque, capteurs puis pilotes |
 
-Le [relevé antérieur au déploiement](evidence/power-after-inventory.json) ne contient aucun groupe ACI, aucun cluster et aucun workflow actif. Les quinze tâches ACR ont toutes atteint un état terminal. Les échecs de préparation restent documentés. Les [deux inventaires](retire/review-inventory.ps1) ont été relus et contrôlés sur les deux comptes. Les 15 lectures ne constituent pas les 20 contrôles d’admission du calcul. Le refus de tâche lié au quota est levé. Le poste utilisateur n'héberge aucun résultat privé.
+Le [relevé antérieur au déploiement](evidence/power-after-inventory.json) ne contient aucun groupe ACI, aucun cluster et aucun workflow actif. Les premières tâches ACR ont atteint un état terminal. Les échecs de préparation restent documentés. Les [deux inventaires](retire/review-inventory.ps1) ont été relus et contrôlés sur les deux comptes. Les 15 lectures ne constituent pas les 20 contrôles d’admission du calcul. Le refus de tâche lié au quota est levé. Le poste utilisateur n'héberge aucun résultat privé.
 
 Le [rejeu d’admission](evidence/gate-replay.json) a retrouvé 35 pièces identiques sur les deux comptes et confirmé 13 contrôles sur 20. L’[avis défavorable](evidence/gate-02.json) reste applicable au module complet. Les accès hérités et l’isolation des écritures ne sont pas résolus. Les sept contrôles restants n’ont reçu aucune dérogation pour la collecte.
 
 L’[exercice indépendant](terraform/powercheck/README.md) porte exclusivement sur l’alimentation d’un cluster vide. Il utilise un plan de contrôle privé sans Run Command ni compte local. Il ne consulte pas l’état Terraform contesté. La vérification de la version des documents et des préconditions passe par Terraform dans Azure. La création utilise ARM en mode incrémental. Une garde indépendante surveille cet exercice sans renouvellement par le poste. Les [21 tests du pont vers Green](gitops/bridge/README.md) ont réussi dans la même tâche de validation des sources. Le pont n’a pas activé de Deployment réel.
 
-Le [rejeu autonome dans ACR](evidence/aks-stop-review.json) a recalculé 487 s au niveau de l'opération ARM de création, environ 1 164 s entre la demande de déploiement et l'ordre d'arrêt, puis environ 100 s avant la confirmation ARM. Les dix contrôles de relecture ont réussi. L’instant de début de création et l’instant de début de l’état Succeeded restent distincts. Aucune reprise n’est incluse dans cette preuve. La [qualification privée sur données synthétiques](evidence/private-tests.json) inclut 15 contrôles de l'inventaire et 15 du superviseur de disque, sans exécution Kubernetes.
+Le [rejeu autonome dans ACR](evidence/aks-stop-review.json) a recalculé 487 s au niveau de l'opération ARM de création, environ 1 164 s entre la demande de déploiement et l'ordre d'arrêt, puis environ 100 s avant la confirmation ARM. Les dix contrôles de relecture ont réussi. L’instant de début de création et l’instant de début de l’état Succeeded restent distincts. Le premier redémarrage a son reçu distinct. La [qualification privée sur données synthétiques](evidence/private-tests.json) inclut 15 contrôles de l'inventaire et 15 du superviseur de disque, sans exécution Kubernetes.
 
 ## Ce qu'indique l'avancement
 

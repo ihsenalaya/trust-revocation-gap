@@ -61,3 +61,7 @@ Pour le rejeu de l'arrêt, la tâche ddx s'appuie uniquement sur les trois expor
 ~~~
 
 Le dernier profil vérifie le plan Terraform limité aux trois documents. Pour consulter la reprise réelle sans redémarrage, utiliser `./gitops/extension/recover.ps1 -Action Status`. Les préconditions et la règle d'exécution unique figurent dans [le contrat de reprise](gitops/extension/README.md).
+
+## Reprise autonome de l’essai signé
+
+Voir [la procédure de consultation](first/cloud/README.md) et le [premier arrêt sur fenêtre insuffisante](evidence/aks-restart-01.json). La commande de gestion en lecture seule est `./first/cloud/status.ps1`. Le profil précédent ne doit pas être relancé.

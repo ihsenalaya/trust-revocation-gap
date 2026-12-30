@@ -1,4 +1,14 @@
-# Qualification de reprise et synchronisation privée
+# Reprise privée et essai signé Q1
+
+Le profil `dd14` utilise le [contrat Q1 signé](../../first/PROTOCOL.md) et le [déploiement au SHA](q1.json). Les paragraphes historiques plus bas décrivent le profil `ddw` de synchronisation des seules configurations. Ils ne décrivent pas la commande du pilote.
+
+## Périmètre du nouveau profil
+
+La commande de consultation est `./gitops/extension/recover.ps1 -Action Status`. La commande de lancement unique est `./gitops/extension/recover.ps1 -Release dd14 -Action TestRecovery`. Ne pas la rejouer sur une cible déjà engagée. Vérifier les reçus de puissance, un seul workflow en cours, les déploiements, la version GitOps et les deux copies de Q1 avant toute reprise. Le refus en cas de présence antérieure est volontaire. L’activation d’une nouvelle série exige une nouvelle identité et une garde indépendante. Le script ne modifie ni les droits hérités ni les anciennes preuves.
+
+Le cluster s’arrête sur fin ou échec de la commande. La garde Azure indépendante dispose en outre d’un délai initial de 15 minutes. Un passage constaté à l’état opérationnel peut faire partir une seule fenêtre de 15 minutes, avec plafond de 25 minutes depuis l’armement et vérification périodique. L’autorisation ne se renouvelle pas sur l’activité du poste. La [politique de rapprochement Flux](https://fluxcd.io/flux/components/kustomize/kustomizations/#server-side-apply) `IfNotPresent` laisse les deux champs dynamiques de la source et le sélecteur au banc après création initiale.
+
+## Profil antérieur sans pilote
 
 Cette étape reprend le seul AKS du laboratoire après l'exercice indépendant. L'objectif est de mesurer la reprise du plan de contrôle et de vérifier une synchronisation GitOps bornée. Aucun essai TRG n'est autorisé par cette étape. Il n'y a aucune image d'application à démarrer, aucun droit d'écriture sur les preuves attribué au cluster et aucune modification du contrôle d'admission. Aucun autre AKS, nœud ou groupe managé n'est ciblé.
 

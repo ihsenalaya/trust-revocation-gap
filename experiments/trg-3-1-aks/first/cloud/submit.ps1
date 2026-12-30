@@ -1,0 +1,111 @@
+param([ValidateSet("Publish","Arm")][string]$Action)
+. "$PSScriptRoot/../../infra/control.ps1"
+. "$PSScriptRoot/../../control/review/region.ps1"
+$here=(Resolve-Path "$PSScriptRoot/../../gitops/extension").Path
+. "$here/runq.ps1"
+$acct="$root/providers/Microsoft.Automation/automationAccounts/aa-trg31-q1-19d3b7b"
+$ver='2024-10-23';$logic='2019-05-01'
+$Batch='q1-once-v2'
+$rb="$acct/runbooks/$Batch"
+$wf="$root/providers/Microsoft.Logic/workflows/trg31-q1-guard"
+$target="$root/providers/Microsoft.ContainerService/managedClusters/$aks"
+$reg="$root/providers/Microsoft.ContainerRegistry/registries/$acr"
+$labels=@{owner=$tags.owner;campaign=$campaign;qualification='q1-only';expiry=$tags.expiry}
+if(!$Action -or [datetime]::UtcNow -gt ([datetime]'2026-12-30T02:16:00Z').ToUniversalTime()){throw "outside registration window"}
+$job=Invoke-LabArm GET "$reg/runs/dd14" 2019-06-01-preview
+if($job.properties.status -ne 'Succeeded'){throw 'release'}
+$link=(Invoke-LabArm POST "$reg/runs/dd14/listLogSasUrl" 2019-06-01-preview).logLink
+if(([uri]$link).Scheme -ne 'https' -or !([uri]$link).Host.EndsWith('.blob.core.windows.net')){throw 'log endpoint'}
+try{$bytes=(Invoke-WebRequest -Uri $link -MaximumRedirection 0).Content}catch{throw 'log read'}
+if($bytes -is [byte[]]){$bytes=[Text.Encoding]::UTF8.GetString($bytes)}
+$m=[regex]::Matches($bytes,'(?m)^BGCHECK_POWER (\{[^\n\r]+\})')
+if($m.Count -ne 1){throw 'terraform release'}
+$hashes=$m[0].Groups[1].Value|ConvertFrom-Json -AsHashtable
+foreach($file in 'extension.json','q1.json','runq.ps1'){
+ if((Get-FileHash "$here/$file" -Algorithm SHA256).Hash -ine $hashes[$file]){throw 'drift'}
+}
+$pre=& "$PSScriptRoot/setup.ps1"|ConvertFrom-Json
+if($pre.target -ne 'Stopped' -or $pre.storage_read -ne 2){throw 'staging'}
+$net=& "$PSScriptRoot/../../terraform/powercheck/inventory.ps1"|ConvertFrom-Json
+if($net.discrepancy -or $net.power -ne 'Stopped'){throw 'network drift'}
+$cl=Invoke-LabArm GET $target 2026-03-01
+if((Get-TrgHash $cl.properties.resourceUID) -cne "91326d32e194cefeb1b8729295da2d84ebe3f88e5634ca247a77fa6c6c4ce1a5"){throw "cluster"}
+$op=Invoke-LabArm GET "$target/operations/latest" 2026-03-01
+if($op.status -ne "Succeeded" -or !$op.endTime -or ([datetime]$op.endTime).ToUniversalTime().AddMinutes(30) -gt ([datetime]'2026-12-30T02:24:45Z').ToUniversalTime()){throw 'restart time'}
+$ex=Invoke-LabArm GET "$target/providers/Microsoft.KubernetesConfiguration/extensions" 2025-03-01
+$fl=Invoke-LabArm GET "$target/providers/Microsoft.KubernetesConfiguration/fluxConfigurations" 2025-04-01
+if($ex.value.Count -ne 1 -or $ex.nextLink -or $fl.nextLink -or $fl.value.Count -or $ex.value[0].name -ne 'trg31-flux' -or $ex.value[0].properties.version -ne '1.26.7'){throw 'deployment drift'}
+if((Get-Q1Receipt opening).n -or (Get-Q1Receipt result).n){throw 'existing attempt'}
+$guard=Invoke-LabArm GET $wf $logic
+if($guard.properties.parameters.target.value -ine $target -or $guard.properties.parameters.identity.value -ine "$root/providers/Microsoft.ManagedIdentity/userAssignedIdentities/uai-trg31-stop" -or
+   ([datetime]$guard.properties.parameters.limit.value).ToUniversalTime() -ne ([datetime]'2026-12-30T02:39:45Z').ToUniversalTime()){throw 'guard drift'}
+function Canonical-Q1($node){
+ if($node -is [System.Collections.IDictionary]){
+   $r=[ordered]@{};foreach($k in ($node.Keys|Sort-Object)){$r[$k]=Canonical-Q1 $node[$k]};return $r
+ }
+ if($node -is [array]){return ,@($node|ForEach-Object {Canonical-Q1 $_})}
+ $node
+}
+$actual=($guard.properties.definition|ConvertTo-Json -Compress -Depth 80)|ConvertFrom-Json -AsHashtable
+$draft=[IO.File]::ReadAllText("$PSScriptRoot/guard.json")|ConvertFrom-Json -AsHashtable
+if((Canonical-Q1 $actual|ConvertTo-Json -Compress -Depth 80) -cne (Canonical-Q1 $draft|ConvertTo-Json -Compress -Depth 80)){throw 'guard code'}
+$params=Get-Q1Parameters
+$t=[IO.File]::ReadAllText("$here/q1.json")|ConvertFrom-Json -AsHashtable
+$props=$t.resources[0].properties
+$sub=$props.kustomizations.bench.postBuild.substitute
+$sub.TRG_PRIMARY=$params.primary.value;$sub.TRG_SECONDARY=$params.secondary.value
+$sub.TRG_PRIMARY_CLIENT_ID=$params.clientA.value;$sub.TRG_SECONDARY_CLIENT_ID=$params.clientB.value
+$sub.AZURE_TENANT_ID=$azsub.tenantId
+$sub.TRG_DECISION_IMAGE="$acr.azurecr.io/trg/decision@sha256:3d52f841d2f0a1f8a3a0c16d163f965bf5f7337858961f7d574c392769346fda"
+if($sub.REVISION -cne "41e02950117a1a20d9262d3f2f96725760519d2d" -or $sub.Count -ne 7){throw 'pin'}
+$cfg=[ordered]@{target=$target;guard=$wf;guardVersion=[string]$guard.properties.version;stores=$twin;request=@{properties=$props}}
+$enc=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($cfg|ConvertTo-Json -Compress -Depth 40)))
+$source=[IO.File]::ReadAllText("$PSScriptRoot/session.py").Replace('__ARM_BINDINGS__',$enc)
+$uri="https://management.azure.com$rb/draft/content?api-version=$ver"
+if($Action -eq 'Publish'){
+ $check=Invoke-LabArm GET "$acct/runbooks" $ver
+ if($check.nextLink -or $check.value.name -contains $Batch){throw 'already published'}
+$def=@{location=$region;tags=$labels;properties=@{runbookType='Python';runtimeEnvironment='Python-3.10';description='One bounded AKS signed Q1 session and immediate stop';logVerbose=$false;logProgress=$false;draft=@{inEdit=$true}}}
+$created=Invoke-LabArm PUT $rb $ver $def
+if($created.tags.campaign -cne $campaign){throw 'code ownership'}
+$uri="https://management.azure.com$rb/draft/content?api-version=$ver"
+$bytes=[Text.Encoding]::UTF8.GetBytes($source)
+$w=Invoke-WebRequest -Method PUT -Headers $hdr -Uri $uri -Body $bytes -ContentType 'text/plain; charset=utf-8' -MaximumRedirection 0 -SkipHttpErrorCheck
+if ($w.StatusCode -notin @(200,201,202)){throw "draft $($w.StatusCode)"}
+for($i=0;$i -lt 12;$i++){
+ $get=Invoke-WebRequest -Method GET -Headers $hdr -Uri $uri -MaximumRedirection 0 -SkipHttpErrorCheck
+ $str=if($get.Content -is [byte[]]){[Text.Encoding]::UTF8.GetString($get.Content)}else{[string]$get.Content}
+ if ($get.StatusCode -eq 200 -and $str.Trim([char]0xfeff).Replace("`r","").Trim() -ceq $source.Trim()){break}
+ Start-Sleep -Seconds 2
+}
+if ($i -eq 12){throw "draft mismatch $($get.StatusCode) $($str.Length) $($source.Length)"}
+$null=Invoke-LabArm POST "$rb/publish" $ver
+for($i=0;$i -lt 18;$i++){
+ $pub=Invoke-LabArm GET $rb $ver
+ if ($pub.properties.state -eq 'Published'){break}
+ Start-Sleep -Seconds 2
+}
+if ($i -eq 18){throw 'publish timeout'}
+
+ @{stage='published';utc=[datetime]::UtcNow.ToString('o');code_sha256=(Get-TrgHash $source);guard_sha256=(Get-FileHash "$PSScriptRoot/guard.json").Hash;git=$sub.REVISION}|ConvertTo-Json -Compress
+ return
+}
+$pub=Invoke-LabArm GET $rb $ver
+if($pub.properties.state -ne 'Published' -or $pub.tags.campaign -cne $campaign){throw 'unknown code'}
+$get=Invoke-WebRequest -Method GET -Headers $hdr -Uri "https://management.azure.com$rb/content?api-version=$ver" -MaximumRedirection 0 -SkipHttpErrorCheck
+$str=if($get.Content -is [byte[]]){[Text.Encoding]::UTF8.GetString($get.Content)}else{[string]$get.Content}
+if ($get.StatusCode -ne 200 -or $str.Trim([char]0xfeff).Replace("`r","").Trim() -cne $source.Trim()){throw 'published content mismatch'}
+$sch="resume-q1-20261230"
+$jobs=Invoke-LabArm GET "$acct/jobSchedules" $ver
+if($jobs.nextLink -or $jobs.value.Count){throw 'duplicate scheduler'}
+$null=Invoke-LabArm POST "$wf/triggers/manual/run" $logic @{}
+Start-Sleep -Seconds 10
+$run=(Invoke-LabArm GET "$wf/runs" $logic).value
+if($run.Count -ne 1 -or $run[0].properties.status -ne 'Running' -or $run[0].properties.workflow.id -ine "$wf/versions/$($guard.properties.version)"){throw 'guard unready'}
+$actions=(Invoke-LabArm GET "$($run[0].id)/actions" $logic).value
+if(($actions|Where-Object name -eq 'InitialRead').properties.status -ne 'Succeeded' -or ($actions|Where-Object name -eq 'Watch').properties.status -ne 'Running'){throw 'observer'}
+$def=Invoke-LabArm PUT "$acct/schedules/$sch" $ver @{properties=@{name=$sch;description='Single restart after safe time for TRG';startTime='2026-12-30T02:21:00Z';frequency='OneTime';timeZone='UTC'}}
+if($def.properties.frequency -ne 'OneTime' -or !$def.properties.isEnabled){throw 'schedule'}
+$link=Invoke-LabArm PUT "$acct/jobSchedules/$(New-TrgGuid "$campaign/$sch")" $ver @{properties=@{schedule=@{name=$sch};runbook=@{name=$Batch};parameters=@{}}}
+if($link.properties.schedule.name -cne $sch -or $link.properties.runbook.name -cne $Batch){throw 'job not linked'}
+@{stage='armed';utc=[datetime]::UtcNow.ToString('o');code_sha256=(Get-TrgHash $source);schedule=$def.properties.startTime;frequency=$def.properties.frequency;not_before='2026-12-30T02:24:45Z';guard='Running';absolute_limit='2026-12-30T02:49:45Z'}|ConvertTo-Json -Compress
