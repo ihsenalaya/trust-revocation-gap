@@ -34,6 +34,10 @@ Point de contrôle du 30 décembre 2026 à 10 h 02 UTC. **Trois révocations sig
 
 Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. Toute acquisition depuis la 2.5 reste hors de ces comptes. Les recettes ACI et builds ne remplissent aucune cellule scientifique. Voir [choix et filiation](plans/AVENANT.md).
 
+## Pilote officiel P2 du bras A · enregistré avant acquisition
+
+[Unité trg31-pilot-A-P2](ap201/PROTOCOL.md) · [Paramètres et digests Azure](evidence/ap201-pin.json). AP201 emploie le contrôleur historique A-t0 sur un Deployment isolé et une phase de récupération sur de nouvelles sockets. Les essais précédents restent hors matrice. La construction du contrôleur dd1f et la vérification des 15 objets dd1h ont réussi. L'erreur de test sur dd1g est conservée. Seule la relecture des mesures permettra d'inscrire cette unité au bilan. Aucun bras B ou C annoncé.
+
 ## Pilote inter-nœuds P2C01 · FAIL · 30 décembre 2026
 
 [CSV des huit flux](runs/p2c01-20261230/P2_TCP_20261230.csv) · [Collecteur](runs/p2c01-20261230/collector.json) · [Rejeu indépendant](runs/p2c01-20261230/independent.json) · [Fenêtres et réceptions](runs/p2c01-20261230/windows.json) · [Code et image](evidence/p2c01-armed.json). Pilote exploratoire distinct hors matrice, sans répétition de P2A02. Six signatures vérifiées, six écritures du statut relues. La génération 5 révoque, la 6 réautorise.

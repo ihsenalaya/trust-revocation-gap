@@ -1,0 +1,95 @@
+{
+  "run_id": "ap201",
+  "revision": "b5d99334796d85eeaee0d12833d51c1b1bf95361",
+  "driver_revision": "df2876e9538508bebd59efbcee692bc847733215",
+  "unit": "trg31-pilot-A-P2",
+  "retry_of": null,
+  "version": "AKS-3.1-A",
+  "planned_trials": 1,
+  "parent": "19d3b7bb60a951c29bf20e89963715da3588b602",
+  "driver": {
+    "repo": "trg/decision",
+    "status": "Succeeded",
+    "id": "dd1f",
+    "cpu": null,
+    "start": "2026-12-30T11:06:15.1117933+01:00",
+    "end": "2026-12-30T11:10:17.0051754+01:00",
+    "digest": "sha256:7ea0dd62d6ac9dee0d02cb03467651076a7b0c122e1055d57ab2bad3d4143eec",
+    "tag": "ap-v1"
+  },
+  "driver_log_checksums": [
+    "c87f7a7b344cf8012fc26d3be1df9198587292927dec963af6be02edbeb16f56  ../experiments/trg-3-1-ebpf-enforcement/lecture/controller/observation.patch",
+    "024495deefada6c4c936fbb35b08735e46eb4bc0322468fad4cd1850346b7bc4  internal/controller/trace31.go",
+    "04a98bfc477ac04aaf2e3a68df25b6571f9cd7c5d01e67b2d9bff3600de74bcb  cmd/main.go",
+    "c11b2f477602480e8ae6cf48dfd24c49f10b9959fe1732209bb88eebbeb14414  internal/controller/artifacttrustassessment_controller.go",
+    "5802ed1fc6053a06c9d55254924fe2bf6555ed01a589d9132330e6e9d6018456  cmd/ap201/main.go"
+  ],
+  "bundle": {
+    "id": "dd1h",
+    "start": "2026-12-30T11:13:44.2026568+01:00",
+    "status": "Succeeded",
+    "end": "2026-12-30T11:14:24.4458605+01:00",
+    "cpu": null,
+    "digest": "sha256:7d8dca912109df7cf68b3b3c8ca9df694ef4b37f9e33784da9c8da12265203c5",
+    "tag": "dd1h",
+    "repo": "trg/q1-source"
+  },
+  "artifacts": {
+    "objects": 15,
+    "scope": "ap201",
+    "sha": {
+      "assess.py": "f6cb531342a00164970df21d3f83b199fa94a4b629d9b23fd74e9c59a1125df2",
+      "dual.py": "94951cc4a468d24abeabd1370f0ed7820e5e903dbc381b38ceb6af7e678b08d1",
+      "run.py": "2d3fda8c7b651b84fe63919f9c178aaae925e37261e5532dd125e2453f43cba0",
+      "subject.py": "554b60502326a65857aef40a1b60d6bad18a36c58732057af4d0f70459f216b9",
+      "tcp.py": "262cc41224c02774b53ebbd3cef8af0942110d21055afd1ad4b0facebe20eca0"
+    },
+    "spec": "cb6838c425f6ca8351a8457df40c4a1184a12010aa9bd6ea00bd425088b24b23"
+  },
+  "interface": "AP201_INTERFACE_OK 15",
+  "prior_unsuccessful_build": {
+    "end": "2026-12-30T11:13:08.7664469+01:00",
+    "tag": null,
+    "repo": null,
+    "status": "Failed",
+    "digest": null,
+    "cpu": null,
+    "start": "2026-12-30T11:12:34.2861997+01:00",
+    "id": "dd1g",
+    "stage": "contracts.py",
+    "reason": "TypeError: check() missing 1 required positional argument: n",
+    "acquired": 0
+  },
+  "registration": {
+    "stage": "published",
+    "utc": "2026-12-30T10:15:28.4677265Z",
+    "git": "b5d99334796d85eeaee0d12833d51c1b1bf95361",
+    "code_sha256": "120fbdb94a08613b381944e81455d4bdc0f1033645a56f1269b32c5cae2c71d2",
+    "guard_sha256": "93AE12ED4B9C26A604AF64DD98C52A6A96A4FA50C07B7C6E9DA80C883B8111E6"
+  },
+  "previous_stop": {
+    "percent": null,
+    "op": "Succeeded",
+    "steps": [
+      null
+    ],
+    "power": "Stopped",
+    "end": "2026-12-30T09:57:50Z",
+    "code": null,
+    "provisioning": "Succeeded",
+    "utc": "2026-12-30T10:01:53.1978771Z",
+    "start": "2026-12-30T09:56:02Z"
+  },
+  "control": {
+    "workflow_read": true,
+    "principals": "control-only",
+    "aks_scope": true,
+    "target": "Stopped",
+    "guard": "not-triggered",
+    "at": "2026-12-30T10:12:55.9016848Z",
+    "storage_read": 2
+  },
+  "not_before": "2026-12-30T10:28:30Z",
+  "limit": "2026-12-30T10:49:30Z",
+  "previous_automation": "Succeeded"
+}
