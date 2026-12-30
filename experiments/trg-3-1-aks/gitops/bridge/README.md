@@ -1,0 +1,42 @@
+# Précondition TRG et Kyverno pour la préparation de Green
+
+La projection existe déjà dans le contrôleur Blue-Green. Il persiste l'ancre, puis publie `trg31-decision-blue` et `trg31-decision-green` dans `trg31-bg`, avec les étapes `pending` et `applied`. Les politiques générées par `kyverno/policies.cjs` lisent ces ConfigMaps par `resource.Get`. Écrire une autre copie ajouterait un second délai, une identité d'écriture et un risque de divergence.
+
+Cette extension contrôle le point de passage avant le seul changement de répliques Green de `gitops/window.py`. Elle ne crée aucune règle, ne modifie aucun canal, ne retire aucun refus et ne bascule aucun Service. Les contrôles concernent K3 avec TRG et backend R, puis K4 avec TRG et backend E. Les avis des bras K1 et K2 relèvent du compte distinct `advisory`. Ils ne constituent pas une décision du contrôleur TRG et sont rejetés par cette interface.
+
+## Recette Linux ACR
+
+Contexte de construction restreint à `experiments/trg-3-1-aks` et Dockerfile `gitops/bridge/Dockerfile`. Les deux images de base sont épinglées comme dans la recette Kyverno. Aucun module Python ou npm à télécharger, aucune identité Azure, aucune connexion à Kubernetes et aucune signature de production. Une fois les deux socles disponibles, le contrôle se réduit à la commande suivante avec Node 22 et Python 3 standard.
+
+```sh
+python3 -I -B -S gitops/bridge/test_bridge.py -v
+```
+
+Les doubles de Flux proviennent de `gitops/test_render.py`. Les avis de test sont signés avec une clé Ed25519 éphémère créée dans `fixture.cjs`. La clé privée ne sort pas de ce processus. La clé de signature d'image du gabarit Kyverno est uniquement une donnée de rendu. Ces tests ne démontrent ni la vérification effective de Cosign ni une admission dans un cluster.
+
+## Rejeu hors ligne
+
+Le gestionnaire prépare un JSON privé contenant `lock`, `cfg`, `checkpoint`, `rows` et `observed`. Les fonctions de l'objet `Memory` dans les tests montrent le format synthétique. Le format canonique des empreintes est celui de `gitops/render.py`. L'empreinte de configuration et celle du point de reprise doivent venir d'un canal de contrôle distinct, authentifié et protégé contre un retour en arrière.
+
+```sh
+python3 -I -B -S gitops/bridge/guard.py "$CFG_SHA256" "$CHECKPOINT_SHA256" < "$BUNDLE"
+```
+
+La commande ne peut pas appeler le déploiement. Elle rend un nouveau point de reprise, les générations et les phases opérationnelles, avec `deployed=false`. Un état pending peut donc être archivé sans autoriser un démarrage.
+
+- `lock` et le permis de déploiement gardent les formats Flux existants. `cfg.schema` vaut `trg.aks.green-link/1`. `cfg.lockSHA256` lie l'empreinte du verrou. `cfg.kyverno` contient le paramétrage complet du générateur de politiques et les UID des deux canaux. Le registre, le run, les images de plateforme et l'UID de Deployment Green doivent concorder.
+- `signer` est la clé publique Ed25519 de l'émetteur des avis, en base64 standard sur 32 octets. `attestationSHA256`, `drainAllowed`, `ruleUID`, `controllerUID`, `policyUIDs` et les objets `anchors.blue`, `anchors.green` sont épinglés par l'autorité. Chaque ancre a `uid`, `serviceUID` et `specHash` tels que produits par le contrôleur. Vérifier ces valeurs indépendamment de la source à contrôler. La clé publique des avis et celle des signatures Cosign ont des rôles différents.
+- Chaque élément de `rows` contient `side`, l'ancre ConfigMap correspondante et `audit`, la trace de réponse Kubernetes de l'écriture de la ConfigMap de décision. Le niveau RequestResponse et le stade ResponseComplete sont indispensables avec les deux temps, l'identifiant d'audit, le verbe, l'URI, l'auteur, l'UID du compte de service, la référence et l'objet retourné. Le vérificateur limite l'URI aux écritures directes, sans paramètre ni sous-ressource. L'auteur doit être `system:serviceaccount:trg31-bg-system:controller`, sans usurpation. Les labels ou `managedFields` seuls sont insuffisants. Une création de canal est admise uniquement comme amorçage avant la mise en place des règles qui interdisent son remplacement.
+- `observed` contient les deux canaux dans `channels`, les deux `anchors`, les deux évaluations dans `assessments`, la ConfigMap `rule` et la liste `policies` des objets Kyverno réellement lus. Les révisions Kubernetes restent opaques. Les politiques sont régénérées avec le module existant et comparées à la spécification installée. Les UID et la condition Ready à génération courante sont exigés. Une valeur par défaut ajoutée par un serveur, un état non lisible ou une version de schéma non qualifiée provoquent une suspension.
+- À la seule création du registre, le point de départ est `{"count":0,"head":r.sha({"config":cfg})}` en notation Python. Conserver les lignes ordonnées depuis cette origine, y compris les refus et écritures partielles. Les redélivraisons d'un même événement à l'identique ne changent pas la tête. Une divergence sous le même identifiant ou une régression fait échouer le contrôle. Après redémarrage, utiliser le dernier point effectivement engagé sur les deux archives indépendantes. Le contrôle de préfixe et les coordonnées de la dernière lecture API bloquent une troncature. Ne jamais régénérer le point initial pour reprendre un essai. Le rejeu est borné à 1 024 écritures et 8 Mio pour la vérification des avis.
+
+Ces pièces sont des entrées privées à authentifier. Le code valide les signatures des avis et la cohérence des preuves. Il ne garantit pas la provenance ou l'exhaustivité d'une archive d'audit fabriquée ou tronquée avant son scellement. Si les journaux fournis dans la région ne permettent pas cette attribution, la chaîne reste non vérifiée.
+
+## Précondition de déploiement dans l'orchestrateur autorisé
+
+1. Rejouer le registre et engager le nouveau point par écriture conditionnelle sous verrou externe, avec relecture des deux copies. Préparer `approved` avec `cfgSHA256`, `checkpointSHA256` et `permitSHA256`, fournis séparément par l'autorité. Garder les mêmes fichiers de nonces privés et persistants que le rapprochement Flux.
+2. Appeler `guard.deploy(api, lock, ticket, receipt, cfg, rows, snapshot, checkpoint, clock, private_dir, approved)`. Le client `api` est celui du workflow existant et doit être authentifié pour les lectures nécessaires et le seul patch autorisé. `clock()` doit rendre les deux bornes UTC en nanosecondes de l'instant courant, incertitude de synchronisation comprise. Aucun droit n'est attribué par ce dossier.
+3. Le permis et le reçu doivent correspondre sur le bloc, le canal, les quatre UID et le verrou. La phase `between` peut préparer une Green chaude. La phase `event-green` exige aussi un retrait Blue établi. La signature, l'identité, la génération Unix en microsecondes, la durée de 12 s, les douze champs du canal, l'ancre et la condition `TRG31Applied` sont contrôlés. L'expiration doit dépasser strictement la borne supérieure de l'instant courant augmentée de 5 ms. La remise en service d'une autorisation expirée exige une génération fraîche et appliquée. Blue révoquée reste interdite pour la campagne. Seule la progression drain vers full est admise avec la même date initiale et la même limite de drainage.
+4. Le nonce est marqué avant toute action, avec écriture durable. Le contrôleur relit les objets au moment de la demande et refuse toute dérive. Le seul patch emprunte `Workflow.deploy`, teste UID, version, image et répliques puis porte Green de zéro à un. Une reprise avec le même nonce, même après un accusé perdu, ne rejoue jamais le patch. Inspecter le résultat réel sous verrou avant toute décision suivante. L'orchestrateur doit restreindre le chemin d'activation à cette interface pour ces bras. L'ancien utilitaire reste inchangé.
+
+Les lectures et le patch ne forment pas une transaction interobjets. Les renouvellements rapides peuvent invalider une photographie avant son emploi. Un changement après l'ultime lecture reste couvert par les contrôles d'admission effectivement déployés et à mesurer. La validation préalable n'établit aucun effet observé sur les Pods. Les fenêtres de l'API du canal, l'acquittement de l'ancre et le résultat du Deployment ont des origines distinctes. Les champs `kyverno_admission`, `trg_admission`, `confinement` et `traffic` restent nuls. Les preuves correspondantes sont à vérifier séparément, notamment avec `kinfer/`. Aucun simple 403 n'est attribué ici à un composant.

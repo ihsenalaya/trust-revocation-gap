@@ -1,0 +1,187 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "variables": {
+    "tags": {
+      "owner": "trg31-research",
+      "campaign": "trg31aks-19d3b7b-261229",
+      "purpose": "isolated-lab",
+      "expiry": "2027-01-05T22:00:00Z",
+      "qualification": "power-only-v1"
+    }
+  },
+  "resources": [
+    {
+      "name": "nsg-trg31aks-19d3b7b-261229",
+      "location": "francecentral",
+      "tags": "[variables('tags')]",
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2024-05-01",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "deny-internet-inbound",
+            "properties": {
+              "priority": 300,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "Internet",
+              "destinationAddressPrefix": "*"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "vnet-trg31aks-19d3b7b-261229",
+      "location": "francecentral",
+      "tags": "[variables('tags')]",
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2024-05-01",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkSecurityGroups','nsg-trg31aks-19d3b7b-261229')]"
+      ],
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.182.0.0/20"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "aks-nodes",
+            "properties": {
+              "addressPrefix": "10.182.0.0/24",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups','nsg-trg31aks-19d3b7b-261229')]"
+              },
+              "defaultOutboundAccess": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "trg31-aks-control",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2023-01-31",
+      "location": "francecentral",
+      "tags": "[variables('tags')]"
+    },
+    {
+      "name": "[guid(resourceId('Microsoft.Network/virtualNetworks','vnet-trg31aks-19d3b7b-261229'),resourceId('Microsoft.ManagedIdentity/userAssignedIdentities','trg31-aks-control'),'network-contributor')]",
+      "apiVersion": "2022-04-01",
+      "scope": "[resourceId('Microsoft.Network/virtualNetworks','vnet-trg31aks-19d3b7b-261229')]",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks','vnet-trg31aks-19d3b7b-261229')]",
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities','trg31-aks-control')]"
+      ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions','4d97b98b-1d4f-4787-a291-c67834d212e7')]",
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities','trg31-aks-control'),'2023-01-31').principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "name": "aks-trg31-19d3b7b",
+      "type": "Microsoft.ContainerService/managedClusters",
+      "location": "francecentral",
+      "tags": "[variables('tags')]",
+      "apiVersion": "2026-03-01",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.Network/virtualNetworks','vnet-trg31aks-19d3b7b-261229'),'Microsoft.Authorization/roleAssignments',guid(resourceId('Microsoft.Network/virtualNetworks','vnet-trg31aks-19d3b7b-261229'),resourceId('Microsoft.ManagedIdentity/userAssignedIdentities','trg31-aks-control'),'network-contributor'))]",
+        "[resourceId('Microsoft.Network/virtualNetworks','vnet-trg31aks-19d3b7b-261229')]",
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities','trg31-aks-control')]"
+      ],
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": {
+          "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities','trg31-aks-control')]": {}
+        }
+      },
+      "sku": {
+        "name": "Base",
+        "tier": "Free"
+      },
+      "properties": {
+        "dnsPrefix": "aks-trg31-19d3b7b",
+        "nodeResourceGroup": "rg-trg31aks-19d3b7b-261229-nodes",
+        "kubernetesVersion": "1.35.10",
+        "enableRBAC": true,
+        "disableLocalAccounts": true,
+        "aadProfile": {
+          "managed": true,
+          "enableAzureRBAC": true,
+          "tenantID": "[subscription().tenantId]"
+        },
+        "apiServerAccessProfile": {
+          "enablePrivateCluster": true,
+          "enablePrivateClusterPublicFQDN": false,
+          "privateDNSZone": "system",
+          "disableRunCommand": true
+        },
+        "oidcIssuerProfile": {
+          "enabled": true
+        },
+        "securityProfile": {
+          "workloadIdentity": {
+            "enabled": true
+          }
+        },
+        "autoUpgradeProfile": {
+          "upgradeChannel": "none",
+          "nodeOSUpgradeChannel": "None"
+        },
+        "agentPoolProfiles": [
+          {
+            "name": "system",
+            "type": "VirtualMachineScaleSets",
+            "orchestratorVersion": "1.35.10",
+            "count": 2,
+            "maxPods": 110,
+            "osType": "Linux",
+            "osSKU": "Ubuntu2404",
+            "mode": "System",
+            "vmSize": "Standard_D4as_v7",
+            "osDiskSizeGB": 64,
+            "osDiskType": "Managed",
+            "enableAutoScaling": false,
+            "enableNodePublicIP": false,
+            "vnetSubnetID": "[resourceId('Microsoft.Network/virtualNetworks/subnets','vnet-trg31aks-19d3b7b-261229','aks-nodes')]"
+          }
+        ],
+        "networkProfile": {
+          "networkPlugin": "azure",
+          "networkPluginMode": "overlay",
+          "networkDataplane": "cilium",
+          "networkPolicy": "cilium",
+          "podCidr": "10.184.0.0/16",
+          "serviceCidr": "10.186.0.0/22",
+          "dnsServiceIP": "10.186.0.10",
+          "loadBalancerSku": "standard",
+          "outboundType": "loadBalancer",
+          "loadBalancerProfile": {
+            "managedOutboundIPs": {
+              "count": 1
+            }
+          }
+        },
+        "storageProfile": {
+          "diskCSIDriver": {
+            "enabled": true
+          },
+          "fileCSIDriver": {
+            "enabled": false
+          },
+          "blobCSIDriver": {
+            "enabled": false
+          }
+        }
+      }
+    }
+  ]
+}
