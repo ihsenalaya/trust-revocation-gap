@@ -1,0 +1,365 @@
+{
+  "scope": "AKS startup 03, no Q1 submission",
+  "origin": "588e767f425dd0013830c1b6e46453319a9705e1",
+  "job": {
+    "utc": "2026-12-30T03:29:40.3599424Z",
+    "power": "Stopped",
+    "operation": "Succeeded",
+    "guard": "Succeeded",
+    "schedule": null,
+    "flux": "Creating",
+    "config": null,
+    "health": null,
+    "jobs": [
+      {
+        "start": "2026-12-30T04:29:37.4603796+01:00",
+        "status": "Failed",
+        "end": "2026-12-30T04:29:37.4603797+01:00",
+        "lines": [
+          {
+            "at": 1798600120,
+            "extension": "Failed",
+            "seconds": 202,
+            "step": "standby"
+          },
+          {
+            "at": 1798600322,
+            "http": 202,
+            "step": "start"
+          },
+          {
+            "at": 1798600324,
+            "completed": 0,
+            "config": null,
+            "extension": "Failed",
+            "health": null,
+            "limit": 1798601220,
+            "opened": 0,
+            "operation": "Starting",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798600739,
+            "http": 200,
+            "step": "reconcile"
+          },
+          {
+            "at": 1798600739,
+            "completed": 0,
+            "config": null,
+            "extension": "Failed",
+            "health": null,
+            "limit": 1798601220,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798600759,
+            "completed": 0,
+            "config": null,
+            "extension": "Updating",
+            "health": null,
+            "limit": 1798601220,
+            "opened": 0,
+            "operation": "Updating",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798600779,
+            "completed": 0,
+            "config": null,
+            "extension": "Updating",
+            "health": null,
+            "limit": 1798601220,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798600798,
+            "completed": 0,
+            "config": null,
+            "extension": "Updating",
+            "health": null,
+            "limit": 1798601686,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798600818,
+            "completed": 0,
+            "config": null,
+            "extension": "Creating",
+            "health": null,
+            "limit": 1798601686,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798601267,
+            "http": 202,
+            "step": "stop"
+          },
+          {
+            "at": 1798601375,
+            "step": "stopped"
+          },
+          {
+            "at": 1798601375,
+            "reason": "short_window",
+            "step": "halt"
+          }
+        ]
+      }
+    ]
+  },
+  "guard": {
+    "at": "2026-12-30T03:29:17.4330358Z",
+    "status": "Succeeded",
+    "start": "2026-12-30T02:47:01.5884539Z",
+    "end": "2026-12-30T03:28:57.7738402Z",
+    "deadline": "2026-12-30T03:27:00Z",
+    "Mark": {
+      "skipped": 40,
+      "ok": 1,
+      "total": 41,
+      "latest": "2026-12-30T03:27:56.7296335Z"
+    },
+    "Check": {
+      "skipped": 0,
+      "ok": 41,
+      "total": 41,
+      "latest": "2026-12-30T03:27:56.2635488Z"
+    },
+    "Stop": {
+      "skipped": 41,
+      "ok": 0,
+      "total": 41,
+      "latest": "2026-12-30T03:27:56.7989467Z"
+    },
+    "Wait": {
+      "skipped": 0,
+      "ok": 41,
+      "total": 41,
+      "latest": "2026-12-30T03:27:56.8681518Z"
+    }
+  },
+  "stop": {
+    "power": "Stopped",
+    "start": "2026-12-30T03:27:47Z",
+    "nodes": 2,
+    "end": "2026-12-30T03:29:32Z",
+    "steps": [
+      null
+    ],
+    "code": null,
+    "version": "1.26.7",
+    "reason": [
+      null,
+      null,
+      null
+    ],
+    "percent": null,
+    "op": "Succeeded",
+    "config": "Succeeded",
+    "install": null,
+    "actual": null,
+    "health": "Non-Compliant",
+    "utc": "2026-12-30T03:29:37.8611997Z",
+    "extension": "Creating",
+    "provisioning": "Succeeded"
+  },
+  "inventory": {
+    "utc": "2026-12-30T03:29:40.5413071Z",
+    "power": "Stopped",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Stopped",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Stopped",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "receipts": {
+    "open": 0,
+    "result": 0,
+    "utc": "2026-12-30T03:28:31.2848555Z"
+  },
+  "flux": {
+    "codes": [
+      "InstallationFailed"
+    ],
+    "ver": "1.26.7",
+    "cur": null,
+    "state": "Creating",
+    "config": {
+      "multiTenancy.enforce": "true"
+    },
+    "time": "2026-12-30T03:26:13.8159010Z"
+  },
+  "monitor": {
+    "rows": [
+      {
+        "scope": "flux-system",
+        "positive": 4,
+        "observed": "2026-12-30T03:25:00Z",
+        "role": "helm-controller",
+        "latest": 1
+      },
+      {
+        "scope": "flux-system",
+        "positive": 4,
+        "observed": "2026-12-30T03:25:00Z",
+        "role": "kustomize-controller",
+        "latest": 1
+      },
+      {
+        "scope": "flux-system",
+        "positive": 4,
+        "observed": "2026-12-30T03:25:00Z",
+        "role": "fluxconfig-agent",
+        "latest": 1
+      },
+      {
+        "scope": "flux-system",
+        "positive": 4,
+        "observed": "2026-12-30T03:25:00Z",
+        "role": "fluxconfig-controller",
+        "latest": 1
+      },
+      {
+        "scope": "flux-system",
+        "positive": 4,
+        "observed": "2026-12-30T03:25:00Z",
+        "role": "notification-controller",
+        "latest": 1
+      },
+      {
+        "scope": "flux-system",
+        "positive": 0,
+        "observed": "2026-12-30T03:25:00Z",
+        "role": "source-controller",
+        "latest": 0
+      }
+    ],
+    "n": 108,
+    "at": "2026-12-30T03:26:44Z"
+  },
+  "sourceSamples": {
+    "n": 108,
+    "at": "2026-12-30T03:27:52Z",
+    "rows": [
+      {
+        "scores": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "positive": 0,
+        "latest": 0,
+        "scope": "flux-system",
+        "role": "source-controller",
+        "observed": "2026-12-30T03:26:00Z"
+      },
+      {
+        "scores": [
+          null
+        ],
+        "positive": 0,
+        "latest": null,
+        "scope": "flux-system",
+        "role": "source-controller",
+        "observed": null
+      },
+      {
+        "scores": [
+          null
+        ],
+        "positive": 0,
+        "latest": null,
+        "scope": "flux-system",
+        "role": "source-controller",
+        "observed": null
+      }
+    ]
+  },
+  "resources": [
+    {
+      "kind": "GitRepository",
+      "compliance": "Pending",
+      "conditions": [
+        [
+          "Reconciling",
+          "True",
+          "Progressing"
+        ],
+        [
+          "Ready",
+          "Unknown",
+          "Progressing"
+        ]
+      ]
+    },
+    {
+      "kind": "Kustomization",
+      "compliance": "Non-Compliant",
+      "conditions": [
+        [
+          "Ready",
+          "False",
+          "ArtifactFailed"
+        ]
+      ]
+    },
+    {
+      "kind": "Kustomization",
+      "compliance": "Non-Compliant",
+      "conditions": [
+        [
+          "Ready",
+          "False",
+          "ArtifactFailed"
+        ]
+      ]
+    }
+  ],
+  "git": {
+    "pin": "41e02950117a1a20d9262d3f2f96725760519d2d",
+    "entries": 9695,
+    "totalBytesWithDuplicates": 1528208160,
+    "largest": 77956005
+  },
+  "oom_proven": false,
+  "observations": 0
+}

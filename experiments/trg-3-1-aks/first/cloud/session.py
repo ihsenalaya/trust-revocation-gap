@@ -10,8 +10,8 @@ AK='2026-03-01'
 LA='2019-05-01'
 FC='2025-04-01'
 EX='2025-03-01'
-START='2026-12-30T03:12:00Z'
-LIMIT='2026-12-30T03:27:00Z'
+START='2026-12-30T04:02:00Z'
+LIMIT='2026-12-30T04:17:00Z'
 REV='41e02950117a1a20d9262d3f2f96725760519d2d'
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*a,**kw):raise ValueError("redirect")
@@ -85,7 +85,9 @@ def guard():
     m=[stamp(x['properties']['startTime']) for x in marks if x['properties']['status']=='Succeeded']
     check(len(m)<=1,'repeat')
     return min(stamp(LIMIT)+600,m[0]+900) if m else stamp(LIMIT)
+SETTINGS={'multiTenancy.enforce':'true','source-controller.resources.limits.memory':'4Gi','source-controller.resources.requests.memory':'300Mi'}
 def gitops():
+    global sized
     e,=items(K+'/extensions',EX)
     p=e['properties']
     check(e['name']=='trg31-flux' and p['extensionType'].lower()=='microsoft.flux' and p['version']=='1.26.7' and not p['autoUpgradeMinorVersion'] and p['configurationSettings']['multiTenancy.enforce']=='true','extension')
@@ -100,11 +102,13 @@ def gitops():
         x=q['properties']
         check(q['name']=='trg31-q1' and x['scope'].lower()=='namespace' and x['namespace']=='trg-q1' and x['gitRepository']['repositoryRef']['commit']==REV,'configuration')
         return p['provisioningState'],x['provisioningState'],x.get('complianceState')
-    if p['provisioningState']=='Failed':
+    sized=p['configurationSettings']==SETTINGS
+    check(sized or p['configurationSettings']=={'multiTenancy.enforce':'true'},'resource_settings')
+    if not sized or p['provisioningState']=='Failed':
         check(p['scope']['cluster']['releaseNamespace']=='flux-system' and p['releaseTrain']=='Stable','extension_ownership')
         check(e['id'].lower()==(K+'/extensions/trg31-flux').lower(),'extension_resource')
     return p['provisioningState'],None,None
-def capacity():
+def capacity(applied):
     # Physical application is measured in the workload. Here we only require
     # a running namespaced GitOps delivery path on the same live cluster.
     from urllib.parse import urlencode
@@ -123,7 +127,7 @@ def capacity():
         if role not in names or md.get('namespace')!='flux-system' or md.get('condition')!='true':continue
         for obs in row['data']:
             when=stamp(obs['timeStamp'])
-            if obs.get('average')==1 and max(stamp(START),t-270)<=when<t:
+            if obs.get('average')==1 and max(stamp(START),t-210,applied)<=when<t:
                 seen.setdefault(when,set()).add(role)
     common=[x for x in seen if seen[x]==names]
     if common:
@@ -185,14 +189,14 @@ def run():
             p,m=machine()
             e,f,h=gitops()
             check(m not in ('Failed','Canceled') and e not in ('Deleting','Canceled'),'provisioning')
-            if e=='Failed' and (p,m)==('Running','Succeeded') and not sent:
-                if repair is None:
+            if (e=='Failed' or not sized) and (p,m)==('Running','Succeeded') and not sent:
+                if repair is None and e in ('Failed','Succeeded'):
                     check(bound-now()>420 and not f and not summary('opening'),'repair_window')
                     repair=now()
                     spec={'extensionType':'microsoft.flux','autoUpgradeMinorVersion':False,'releaseTrain':'Stable','version':'1.26.7',
-                          'scope':{'cluster':{'releaseNamespace':'flux-system'}},'configurationSettings':{'multiTenancy.enforce':'true'}}
+                          'scope':{'cluster':{'releaseNamespace':'flux-system'}},'configurationSettings':SETTINGS}
                     emit('reconcile',http=arm(K+'/extensions/trg31-flux',EX,'PUT',{'properties':spec}))
-                elif now()-repair>120:raise ValueError('reconcile_failed')
+                elif repair and now()-repair>120:raise ValueError('reconcile_failed')
             if e=='Failed' and sent:raise ValueError('lost_extension')
             opening=summary('opening') if sent else 0
             finished=summary('result') if sent else 0
@@ -204,7 +208,7 @@ def run():
             if f in ('Failed','Canceled') and not opening:raise ValueError('flux_deployment')
             if not sent:
                 check(not f,'concurrent')
-                if (p,m,e)==('Running','Succeeded','Succeeded') and bound-now()>420:
+                if (p,m)==('Running','Succeeded') and sized and e in ('Succeeded','Creating','Updating') and bound-now()>420 and capacity(repair or stamp(START)):
                     check(not summary('opening') and not summary('result'),'occupied')
                     sent=now()
                     emit('flux',http=arm(K+'/fluxConfigurations/trg31-q1',FC,'PUT',C['request']))

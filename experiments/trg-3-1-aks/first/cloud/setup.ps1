@@ -2,9 +2,9 @@ param([switch]$Apply)
 . "$PSScriptRoot/../../infra/control.ps1"
 $acct="$root/providers/Microsoft.Automation/automationAccounts/aa-trg31-q1-19d3b7b"
 $ver='2024-10-23'
-$wf="$root/providers/Microsoft.Logic/workflows/trg31-q1-guard-02"
+$wf="$root/providers/Microsoft.Logic/workflows/trg31-q1-guard-03"
 $target="$root/providers/Microsoft.ContainerService/managedClusters/$aks"
-$old="$root/providers/Microsoft.Logic/workflows/trg31-q1-guard"
+$old="$root/providers/Microsoft.Logic/workflows/trg31-q1-guard-02"
 $lab=Invoke-LabArm GET $target 2026-03-01
 if($lab.tags.campaign -cne $campaign -or $lab.tags.qualification -cne 'power-only-v1' -or
    $lab.properties.powerState.code -ne 'Stopped' -or $lab.properties.provisioningState -ne 'Succeeded'){throw 'target'}
@@ -21,7 +21,7 @@ if($Apply){
     $null=Invoke-LabArm PUT $acct $ver @{location=$region;tags=$labels;identity=@{type='SystemAssigned'};properties=@{sku=@{name='Basic'};disableLocalAuth=$true;publicNetworkAccess=$false}}
  }
  if($inventory.value.id -notcontains $wf){
-  $null=Invoke-LabArm PUT $wf 2019-05-01 @{location=$region;tags=$labels;identity=@{type='UserAssigned';userAssignedIdentities=@{$guardId=@{}}};properties=@{state='Enabled';definition=$body;parameters=@{target=@{value=$target};identity=@{value=$guardId};limit=@{value='2026-12-30T03:27:00Z'}}}}
+  $null=Invoke-LabArm PUT $wf 2019-05-01 @{location=$region;tags=$labels;identity=@{type='UserAssigned';userAssignedIdentities=@{$guardId=@{}}};properties=@{state='Enabled';definition=$body;parameters=@{target=@{value=$target};identity=@{value=$guardId};limit=@{value='2026-12-30T04:17:00Z'}}}}
  }
 }
 $a=Invoke-LabArm GET $acct $ver
@@ -59,6 +59,7 @@ function Confirm-Role($scope,$name,$permissions){
 }
 Confirm-Role $target "q1-power-and-flux" $actions
 Confirm-Role $wf "q1-safety-reader" $observe
+Confirm-Role "$target/providers/Microsoft.KubernetesConfiguration/extensions/trg31-flux" "q1-reconcile-flux" @("Microsoft.KubernetesConfiguration/extensions/write")
 Confirm-Role $target "q1-flux-readiness" @("Microsoft.Insights/metrics/read")
 $read="/subscriptions/$subid/providers/Microsoft.Authorization/roleDefinitions/2a2b9908-6ea1-4ae2-8e65-a410df84e7d1"
 foreach($base in $twin){

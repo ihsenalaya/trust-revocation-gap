@@ -5,13 +5,13 @@ $here=(Resolve-Path "$PSScriptRoot/../../gitops/extension").Path
 . "$here/runq.ps1"
 $acct="$root/providers/Microsoft.Automation/automationAccounts/aa-trg31-q1-19d3b7b"
 $ver='2024-10-23';$logic='2019-05-01'
-$Batch='q1-once-v4'
+$Batch='q1-once-v5'
 $rb="$acct/runbooks/$Batch"
-$wf="$root/providers/Microsoft.Logic/workflows/trg31-q1-guard-02"
+$wf="$root/providers/Microsoft.Logic/workflows/trg31-q1-guard-03"
 $target="$root/providers/Microsoft.ContainerService/managedClusters/$aks"
 $reg="$root/providers/Microsoft.ContainerRegistry/registries/$acr"
 $labels=@{owner=$tags.owner;campaign=$campaign;qualification='q1-only';expiry=$tags.expiry}
-if(!$Action -or [datetime]::UtcNow -gt ([datetime]'2026-12-30T03:04:00Z').ToUniversalTime()){throw "outside registration window"}
+if(!$Action -or [datetime]::UtcNow -gt ([datetime]'2026-12-30T03:38:00Z').ToUniversalTime()){throw "outside registration window"}
 $job=Invoke-LabArm GET "$reg/runs/dd14" 2019-06-01-preview
 if($job.properties.status -ne 'Succeeded'){throw 'release'}
 $link=(Invoke-LabArm POST "$reg/runs/dd14/listLogSasUrl" 2019-06-01-preview).logLink
@@ -31,14 +31,14 @@ if($net.discrepancy -or $net.power -ne 'Stopped'){throw 'network drift'}
 $cl=Invoke-LabArm GET $target 2026-03-01
 if((Get-TrgHash $cl.properties.resourceUID) -cne "91326d32e194cefeb1b8729295da2d84ebe3f88e5634ca247a77fa6c6c4ce1a5"){throw "cluster"}
 $op=Invoke-LabArm GET "$target/operations/latest" 2026-03-01
-if($op.status -ne "Succeeded" -or !$op.endTime -or ([datetime]$op.endTime).ToUniversalTime().AddMinutes(30) -gt ([datetime]'2026-12-30T03:12:00Z').ToUniversalTime()){throw 'restart time'}
+if($op.status -ne "Succeeded" -or !$op.endTime -or ([datetime]$op.endTime).ToUniversalTime().AddMinutes(30) -gt ([datetime]'2026-12-30T04:02:00Z').ToUniversalTime()){throw 'restart time'}
 $ex=Invoke-LabArm GET "$target/providers/Microsoft.KubernetesConfiguration/extensions" 2025-03-01
 $fl=Invoke-LabArm GET "$target/providers/Microsoft.KubernetesConfiguration/fluxConfigurations" 2025-04-01
 if($ex.value.Count -ne 1 -or $ex.nextLink -or $fl.nextLink -or $fl.value.Count -ne 1 -or $fl.value[0].name -ne "trg31-qualification" -or $fl.value[0].properties.gitRepository.repositoryRef.commit -cne "5ff2ccaba543f5bccb449c998c53150da004fab8" -or $ex.value[0].name -ne 'trg31-flux' -or $ex.value[0].properties.version -ne '1.26.7'){throw 'deployment drift'}
 if((Get-Q1Receipt opening).n -or (Get-Q1Receipt result).n){throw 'existing attempt'}
 $guard=Invoke-LabArm GET $wf $logic
 if($guard.properties.parameters.target.value -ine $target -or $guard.properties.parameters.identity.value -ine "$root/providers/Microsoft.ManagedIdentity/userAssignedIdentities/uai-trg31-stop" -or
-   ([datetime]$guard.properties.parameters.limit.value).ToUniversalTime() -ne ([datetime]'2026-12-30T03:27:00Z').ToUniversalTime()){throw 'guard drift'}
+   ([datetime]$guard.properties.parameters.limit.value).ToUniversalTime() -ne ([datetime]'2026-12-30T04:17:00Z').ToUniversalTime()){throw 'guard drift'}
 function Canonical-Q1($node){
  if($node -is [System.Collections.IDictionary]){
    $r=[ordered]@{};foreach($k in ($node.Keys|Sort-Object)){$r[$k]=Canonical-Q1 $node[$k]};return $r
@@ -95,19 +95,20 @@ if($pub.properties.state -ne 'Published' -or $pub.tags.campaign -cne $campaign){
 $get=Invoke-WebRequest -Method GET -Headers $hdr -Uri "https://management.azure.com$rb/content?api-version=$ver" -MaximumRedirection 0 -SkipHttpErrorCheck
 $str=if($get.Content -is [byte[]]){[Text.Encoding]::UTF8.GetString($get.Content)}else{[string]$get.Content}
 if ($get.StatusCode -ne 200 -or $str.Trim([char]0xfeff).Replace("`r","").Trim() -cne $source.Trim()){throw 'published content mismatch'}
-$sch="resume-q1-20261230-b"
+$sch="resume-q1-20261230-c"
 $jobs=Invoke-LabArm GET "$acct/jobSchedules" $ver
-if($jobs.nextLink -or @($jobs.value|Where-Object {$_.properties.schedule.name -ne 'resume-q1-20261230' -or $_.properties.runbook.name -ne 'q1-once-v2'}).Count){throw 'duplicate scheduler'}
+$expected=@('resume-q1-20261230/q1-once-v2','resume-q1-20261230-b/q1-once-v4')
+if($jobs.nextLink -or $jobs.value.Count -ne 2 -or (Compare-Object $expected @($jobs.value|ForEach-Object {"$($_.properties.schedule.name)/$($_.properties.runbook.name)"}))){throw 'duplicate scheduler'}
 $previous=Invoke-LabArm GET "$acct/jobs" $ver
-if($previous.nextLink -or $previous.value.Count -ne 1 -or $previous.value[0].properties.status -ne 'Failed' -or $previous.value[0].properties.runbook.name -ne 'q1-once-v2'){throw 'prior session'}
+if($previous.nextLink -or $previous.value.Count -ne 2 -or @($previous.value|Where-Object {$_.properties.status -ne 'Failed'}).Count -or (Compare-Object @('q1-once-v2','q1-once-v4') @($previous.value.properties.runbook.name))){throw 'prior session'}
 $null=Invoke-LabArm POST "$wf/triggers/manual/run" $logic @{}
 Start-Sleep -Seconds 10
 $run=(Invoke-LabArm GET "$wf/runs" $logic).value
 if($run.Count -ne 1 -or $run[0].properties.status -ne 'Running' -or $run[0].properties.workflow.id -ine "$wf/versions/$($guard.properties.version)"){throw 'guard unready'}
 $actions=(Invoke-LabArm GET "$($run[0].id)/actions" $logic).value
 if(($actions|Where-Object name -eq 'InitialRead').properties.status -ne 'Succeeded' -or ($actions|Where-Object name -eq 'Watch').properties.status -ne 'Running'){throw 'observer'}
-$def=Invoke-LabArm PUT "$acct/schedules/$sch" $ver @{properties=@{name=$sch;description='Single restart after safe time for TRG';startTime='2026-12-30T03:08:00Z';frequency='OneTime';timeZone='UTC'}}
+$def=Invoke-LabArm PUT "$acct/schedules/$sch" $ver @{properties=@{name=$sch;description='Single restart after safe time for TRG';startTime='2026-12-30T03:58:00Z';frequency='OneTime';timeZone='UTC'}}
 if($def.properties.frequency -ne 'OneTime' -or !$def.properties.isEnabled){throw 'schedule'}
 $link=Invoke-LabArm PUT "$acct/jobSchedules/$(New-TrgGuid "$campaign/$sch")" $ver @{properties=@{schedule=@{name=$sch};runbook=@{name=$Batch};parameters=@{}}}
 if($link.properties.schedule.name -cne $sch -or $link.properties.runbook.name -cne $Batch){throw 'job not linked'}
-@{stage='armed';utc=[datetime]::UtcNow.ToString('o');code_sha256=(Get-TrgHash $source);schedule=$def.properties.startTime;frequency=$def.properties.frequency;not_before='2026-12-30T03:12:00Z';guard='Running';absolute_limit='2026-12-30T03:37:00Z'}|ConvertTo-Json -Compress
+@{stage='armed';utc=[datetime]::UtcNow.ToString('o');code_sha256=(Get-TrgHash $source);schedule=$def.properties.startTime;frequency=$def.properties.frequency;not_before='2026-12-30T04:02:00Z';guard='Running';absolute_limit='2026-12-30T04:27:00Z'}|ConvertTo-Json -Compress
