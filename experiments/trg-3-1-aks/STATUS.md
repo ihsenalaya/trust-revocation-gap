@@ -1,4 +1,10 @@
-# TRG 3.1 sur AKS · Feuille de route
+# TRG 3.1 sur AKS · Priorité aux 420 unités
+
+Le 30 décembre à 12 h 19 min 53 s UTC, AKS a scellé le premier bras principal Adaptive dans les deux copies. Le collecteur rapporte 12 détections sur 12 changements signés et 140 lectures sur 72 secondes. Le journal de PeriodicUniform a été ouvert à la suite. La relecture indépendante de la paire reste attendue. Aucune conclusion de coût ou de supériorité sur ce seul bras. Les qualifications distinctes HQ01 ont été annulées avant départ à la demande du responsable.
+
+[Premier CSV](runs/h31-20261230/premier-bras.csv) · [Reçus expurgés](runs/h31-20261230/premier-recu.json) · [Avenant H31](h31/PROTOCOL.md)
+
+## Historique des points de contrôle
 
 Point de contrôle du 30 décembre 2026 à 11 h 29 UTC. **Trois révocations signées hors matrice sur AKS. Q1 PASS, P2A02 et P2C01 FAIL, P2A01 interrompu avant décision.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
