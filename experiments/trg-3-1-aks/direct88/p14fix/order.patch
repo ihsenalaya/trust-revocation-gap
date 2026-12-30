@@ -1,0 +1,16 @@
+--- a/internal/controller/trg31_effects.go
++++ b/internal/controller/trg31_effects.go
+@@ -119,6 +119,13 @@
+ 	}
+ 	if observed.UID != d.UID || observed.Spec.Replicas == nil || *observed.Spec.Replicas != 0 || observed.DeletionTimestamp != nil || !reflect.DeepEqual(observed.Spec.Selector, d.Spec.Selector) || !reflect.DeepEqual(observed.Spec.Template, d.Spec.Template) {
+ 		return errors.New("scale not confirmed")
++	}
++	if c.backend == "B" {
++		current, err := c.afterScale31(ctx, f, &observed)
++		if err != nil {
++			return err
++		}
++		pods = current
+ 	}
+ 	var errs []error
+ 	for i := range pods {
