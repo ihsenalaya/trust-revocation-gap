@@ -11,13 +11,13 @@ if($p.status -ne 'Succeeded' -or $p.outputImages.Count -ne 1 -or $p.outputImages
 if($Mode -eq 'publish'){
  if(!$Prior){throw 'read check required'}
  $c=(Invoke-LabArm GET "$reg/runs/$Prior" $api).properties
- if($c.status -ne 'Succeeded' -or $c.outputImages.Count -gt 0){throw 'unsuccessful check'}
+ if($c.status -ne 'Succeeded' -or $c.outputImages.Count -ne 1 -or $c.outputImages[0].repository -cne "trg/p5-ephemeral" -or $c.outputImages[0].digest){throw 'unsuccessful check'}
  $uri=(Invoke-LabArm POST "$reg/runs/$Prior/listLogSasUrl" $api @{}).logLink
  if(([uri]$uri).Scheme -cne "https" -or ([uri]$uri).Host -notlike '*.blob.core.windows.net'){throw 'log source'}
  $resp=Invoke-WebRequest -Method GET -Uri $uri -MaximumRedirection 0 -SkipHttpErrorCheck -TimeoutSec 14
  if($resp.StatusCode -ne 200){throw 'bad receipt'}
  $b=if($resp.Content -is [string]){$resp.Content}else{[Text.Encoding]::UTF8.GetString($resp.Content)}
- if ($b -notmatch 'P5_TRANSPORT_OK [^\r\n]+"mode":"check"' -or $b -notmatch $Revision){throw 'prior check mismatch'}
+ if (!$b.Contains('P5_TRANSPORT_OK {"destination_verified":false,"mode":"check","verified_private_source":true,"writes":0}') -or !$b.Contains($Revision)){throw 'prior check mismatch'}
 }
 $body=[IO.File]::ReadAllBytes("$PSScriptRoot/transport.yaml")
 $task=@{type='EncodedTaskRunRequest';encodedTaskContent=[Convert]::ToBase64String($body)
