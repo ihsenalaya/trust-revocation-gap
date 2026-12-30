@@ -1,0 +1,78 @@
+{
+  "failed": {
+    "utc": "2026-12-30T12:46:38.4194301Z",
+    "power": "Stopped",
+    "operation": "Succeeded",
+    "guard": "Running",
+    "schedule": null,
+    "flux": "Succeeded",
+    "config": null,
+    "health": null,
+    "jobs": [
+      {
+        "start": "2026-12-30T13:46:15.8250607+01:00",
+        "status": "Failed",
+        "end": "2026-12-30T13:46:15.8250608+01:00",
+        "lines": [
+          {
+            "at": 1798634773,
+            "checks": 4,
+            "step": "p5q_absent"
+          },
+          {
+            "at": 1798634774,
+            "line": 67,
+            "reason": "pair_encoding",
+            "step": "halt"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "stage": "armed",
+    "guard": "Running",
+    "status": "New",
+    "utc": "2026-12-30T12:48:44.4240585Z",
+    "code_sha256": "32b52a5ac1fbe1df04265107b58bfed169d12e47da457e58c6d06901c42d41b9",
+    "not_before": "2026-12-30T12:54:11Z",
+    "absolute_limit": "2026-12-30T13:38:11Z",
+    "frequency": "OneTime"
+  },
+  "readback": {
+    "utc": "2026-12-30T12:49:47.4900504Z",
+    "power": "Stopped",
+    "operation": "Succeeded",
+    "guard": "Running",
+    "schedule": null,
+    "flux": "Succeeded",
+    "config": null,
+    "health": null,
+    "jobs": [
+      {
+        "start": "2026-12-30T13:49:12.1631104+01:00",
+        "status": "Running",
+        "end": null,
+        "lines": [
+          {
+            "at": 1798634952,
+            "checks": 4,
+            "step": "p5q_absent"
+          },
+          {
+            "at": 1798634954,
+            "rank": 1,
+            "same_order": true,
+            "step": "wire_order"
+          },
+          {
+            "at": 1798634957,
+            "seconds": 295,
+            "step": "standby"
+          }
+        ]
+      }
+    ]
+  },
+  "measurement_count": 0
+}
