@@ -23,3 +23,9 @@ Les [trois paires supplémentaires déjà lancées](direct88/hors-perimetre/p5-r
 [P3](direct88/p3.csv) · 32 essais vérifiés, dont 32 favorables, 0 défavorables et 0 censurés.
 
 [Interprétation et écarts de mesure](direct88/LECTURE.md) · [Test logiciel Adaptive](adaptive88/README.md).
+
+## Clôture du registre réduit
+
+Le [bilan par profil et par série](direct88/BILAN_AKS.md) est recalculé par `python3 -I -B direct88/bilan_aks.py`. Les neuf remplacements P1/P4 sont conservés avec leur [chronologie](direct88/p14/chronologie.json). Pour les 28 essais, une disparition Linux a ensuite été constatée dans la fenêtre observée. Le suivi ne démontre ni l'absence de travail utile pendant la révocation ni l'absence de retour hors fenêtre.
+
+Le succès du critère API sur P3 ne vaut pas confirmation du canal d'application. Voir le [détail des 23 canaux en échec](direct88/p3v2/ETATS.md). La [validation 3.2](https://github.com/ihsenalaya/trust-revocation-gap/tree/experiments/trg-3-2-aks/experiments/trg-3-2-aks) garde ses propres identifiants, mesures et dénominateurs. Aucune mesure de cette branche ne remplace un essai du registre réduit.
