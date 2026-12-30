@@ -1,0 +1,20 @@
+--- a/internal/controller/artifacttrustassessment_controller.go
++++ b/internal/controller/artifacttrustassessment_controller.go
+@@ -355,5 +355,10 @@
+ 	// max(..., time.Second) avoids busy-looping if a due time has already passed.
+ 	requeueAfter := max(soonest.Sub(now), time.Second)
++	if r.adaptive88Interval > 0 && strategy == scheduling.Adaptive && len(ata.Spec.Sources) == 1 &&
++		ata.Spec.Sources[0].Type == trustv1alpha1.SourceTypeControlledEvidence {
++		start, _ := ctx.Value(window88Start{}).(time.Time)
++		requeueAfter = window88Delay(start, now, soonest, requeueAfter)
++	}
+ 	return ctrl.Result{RequeueAfter: requeueAfter}, nil
+ }
+ 
+--- a/internal/controller/multirun.go
++++ b/internal/controller/multirun.go
+@@ -76,3 +76,4 @@
+  defer cancel()
++ step=context.WithValue(step,window88Start{},d.begin)
+  next,e:=w.run(step)
+  return outcomeMany{d,next,time.Now(),e,w.totals.calls.Load()-before,w.totals.bad.Load()-bad}

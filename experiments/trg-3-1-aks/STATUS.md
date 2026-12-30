@@ -12,7 +12,7 @@
 
 P5 comprend quatre paires H31/HC et six paires HG. Dans HG, l’échéance repart du début du contrôle. Les [huit bras initiaux](runs/hc-20261230/cumul-p5-20261230.csv), les [douze bras HG](runs/p5-direct/p5.csv) et leurs [mesures par priorité](runs/p5-direct/priorites.csv) restent distincts. Les 240 révocations ont été détectées à 10 s. Détection et fraîcheur ne sont pas interchangeables. Ces données ne suffisent pas à établir une supériorité à coût égal.
 
-Les [trois paires supplémentaires déjà lancées](direct88/hors-perimetre/p5-r11-r13.csv) et leur [rejeu](direct88/hors-perimetre/rejeu.json) restent hors du total de 88. La coupure suit la date du changement de périmètre, indépendamment du résultat. Le [tableau initial](coverage.csv) reste le relevé antérieur à la réduction. Les tests de correction d’Adaptive sont séparés des acquisitions AKS.
+Les [trois paires supplémentaires déjà lancées](direct88/hors-perimetre/p5-r11-r13.csv) et leur [rejeu](direct88/hors-perimetre/rejeu.json) restent hors du total de 88. La coupure suit la date du changement de périmètre, indépendamment du résultat. Le [tableau initial](coverage.csv) reste le relevé antérieur à la réduction. Les [triplets Adaptive88 sur AKS](adaptive88/aks/RESULTATS.md) sont des contrôles complémentaires exclus des 88.
 
 ## Mesures supplémentaires vérifiées
 
