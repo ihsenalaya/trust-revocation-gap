@@ -1,13 +1,13 @@
 # TRG 3.1 sur AKS · 88 essais
 
-**24/88 essais vérifiés (27,27 %).** Le dénominateur réduit est propre à AKS. La [référence kind de 420 unités](https://github.com/ihsenalaya/trust-revocation-gap/blob/76c01618f5ec49505b9accba4ce3d8e60745bc19/experiments/trg-kind-watch-25-20261229/lecture/bilan/coverage.csv) reste inchangée. Le fichier [couverture.csv](direct88/couverture.csv) fixe les identifiants avant les mesures P1 à P4.
+**25/88 essais vérifiés (28,41 %).** Le dénominateur réduit est propre à AKS. La [référence kind de 420 unités](https://github.com/ihsenalaya/trust-revocation-gap/blob/76c01618f5ec49505b9accba4ce3d8e60745bc19/experiments/trg-kind-watch-25-20261229/lecture/bilan/coverage.csv) reste inchangée. Le fichier [couverture.csv](direct88/couverture.csv) fixe les identifiants avant les mesures P1 à P4.
 
 | Série | Vérifiés | Prévus | Restants | Choix |
 |---|---:|---:|---:|---|
 | P1 | 0 | 10 | 10 | Dix suivis longs |
 | P2 | 1 | 8 | 7 | Deux premiers blocs, trois quarantaines et un témoin par placement |
 | P3 | 1 | 32 | 31 | Deux premiers blocs complets, 16 combinaisons par bloc |
-| P4 | 2 | 18 | 16 | Première occurrence de chaque ordre, blocs 01, 02, 05, 08, 11 et 13 |
+| P4 | 3 | 18 | 15 | Première occurrence de chaque ordre, blocs 01, 02, 05, 08, 11 et 13 |
 | P5 | 20 | 20 | 0 | Dix paires déjà vérifiées au changement de périmètre |
 
 P5 comprend quatre paires H31/HC et six paires HG. Dans HG, l’échéance repart du début du contrôle. Les [huit bras initiaux](runs/hc-20261230/cumul-p5-20261230.csv), les [douze bras HG](runs/p5-direct/p5.csv) et leurs [mesures par priorité](runs/p5-direct/priorites.csv) restent distincts. Les 240 révocations ont été détectées à 10 s. Détection et fraîcheur ne sont pas interchangeables. Ces données ne suffisent pas à établir une supériorité à coût égal.
@@ -16,7 +16,7 @@ Les [trois paires supplémentaires déjà lancées](direct88/hors-perimetre/p5-r
 
 ## Mesures supplémentaires vérifiées
 
-[P1 et P4](direct88/p14.csv) · 2 essais vérifiés, dont 1 favorables, 1 défavorables et 0 censurés.
+[P1 et P4](direct88/p14.csv) · 3 essais vérifiés, dont 2 favorables, 1 défavorables et 0 censurés.
 
 [P2](direct88/p2.csv) · 1 essais vérifiés, dont 1 favorables, 0 défavorables et 0 censurés.
 
