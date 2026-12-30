@@ -1,19 +1,24 @@
-# TRG 3.1 sur AKS · Priorité aux 420 unités
+# TRG 3.1 sur AKS · historique_31
 
-Le 30 décembre 2026 à 13 h 26 UTC, **8 essais recevables sur 420** (1,90 %). Les quatre paires P5 120-07, 120-23, 120-25 et 120-26 ont été exécutées sur AKS puis vérifiées indépendamment sur les deux copies. Les 96 changements ont été détectés au plus tard à 10 s. Ce critère favorable de détection ne tranche pas l'effet moyen de la stratégie ni l'égalité des coûts. En priorité basse, 11/16 détections à 5 s sous Adaptive, contre 14/16 sous PeriodicUniform.
+**14/420 essais vérifiés (3.33 %).** Il reste 406 essais. Chaque paire P5 comprend deux bras, avec le même train de retraits signés. Les quatre premières paires conservent leurs binaires et leurs résultats. Les mesures suivantes utilisent la file corrigée, avec l’échéance calculée depuis le début du contrôle. La comparaison entre versions reste descriptive.
 
-| Série | Tentés | Recevables | Prévus | Restants |
-|---|---:|---:|---:|---:|
-| P1 | 0 | 0 | 10 | 10 |
-| P2 | 0 | 0 | 40 | 40 |
-| P3 | 0 | 0 | 160 | 160 |
-| P4 | 0 | 0 | 90 | 90 |
-| P5 | 8 | 8 | 120 | 112 |
-| Total | 8 | 8 | 420 | 412 |
+| Série | Recevables | Prévus | Restants |
+|---|---:|---:|---:|
+| P1 | 0 | 10 | 10 |
+| P2 | 0 | 40 | 40 |
+| P3 | 0 | 160 | 160 |
+| P4 | 0 | 90 | 90 |
+| P5 | 14 | 120 | 106 |
 
-Aucune censure et aucun bras rejoué dans ces quatre paires. L'arrêt du cluster a été confirmé à 13 h 22 min 43 s UTC. Prochaine acquisition principale au rang 5 après le contrôle distinct du correctif. Le délai entre lectures dépasse τ sur 36/36 intervalles Adaptive Low et 156/156 intervalles Uniform de la première paire. La file ajoutait la durée de traitement à la période. Le contrôle utilise une image différente, hors matrice.
+[Huit bras initiaux](runs/hc-20261230/cumul-p5-20261230.csv) · [Détail par version](coverage.csv) · [Nouveaux bras P5](runs/p5-direct/p5.csv) · [Mesures par priorité](runs/p5-direct/priorites.csv)
 
-[CSV cumulatif](runs/hc-20261230/cumul-p5-20261230.csv) · [Détail](runs/hc-20261230/RESULTATS_FR.md) · [Rejeu HC](runs/hc-20261230/rejeu.json) · [Rejeu H31](runs/h31-20261230/rejeu.json) · [Arrêt](runs/hc-20261230/puissance.json) · [Contrôle hors matrice](hf/PROTOCOL.md) · [Détail par version](coverage.csv)
+| Lot AKS | Bras | Détections | Certaines à 10 s | Intervalles au-delà de τ | Vérification |
+|---|---:|---:|---:|---:|---|
+| [r05-r07](runs/p5-direct/r05-r07/p5.csv) | 6 | 72/72 | 72/72 | 425/1221 | [Rejeu](runs/p5-direct/r05-r07/rejeu.json) |
+
+Les deux archives privées sont relues à l’octet près, les signatures et la liaison au rang précédent sont contrôlées. Les mesures publiques distinguent les GET vers la source sur 72 s, les incréments du compteur et les appels à l’API Kubernetes. Le critère favorable de couverture P5 porte sur les détections. Un dépassement de τ reste visible même quand toutes les révocations sont détectées. Les délais encadrent la lecture du statut depuis la publication. La mesure en mode audit ne prouve aucune coupure de trafic. Une supériorité à coût égal ne peut pas être déduite des seules paires présentées.
+
+Les lots directs utilisent kubectl sur le cluster de test avec le même collecteur et les mêmes stimuli. Le reçu de lancement est lié au lot par son empreinte. Le contrôle distinct HF n’a pas conditionné le démarrage de cette série directe et ne figure pas dans le dénominateur. Les pilotes TCP sont également exclus.
 
 ## Portée
 
