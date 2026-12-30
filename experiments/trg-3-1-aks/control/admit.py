@@ -385,9 +385,31 @@ class Gate:
 
     def version_available(self):
         versions=self.r.get("versions.json")
-        need(versions["location"] == REGION and
-             any(COMPUTE["kubernetes"] in v["patchVersions"] and v["isPreview"] is False
-                 for v in versions["values"]))
+        need(versions["location"] == REGION and len(versions["values"]) == 1)
+        v=versions["values"][0]
+        key=COMPUTE["kubernetes"]
+        need(isinstance(v["patchVersions"],dict) and key in v["patchVersions"]
+             and v.get("version","1.35")=="1.35")
+        if "isPreview" in v:
+            need(v["isPreview"] is False)
+            return
+        # The provider omits this property entirely for some stable minors.
+        # Require the release calendar AND two separate regional reads.
+        cross = self.r.get("release.json")
+        need(key=="1.35.10" and v["version"]=="1.35" and
+             cross["minor"]=="1.35" and cross["patch"]==key and cross["region"]==REGION and
+             cross["official"]=="https://learn.microsoft.com/en-us/azure/aks/supported-kubernetes-versions"
+             and cross["ga"]=="2026-03" and cross["eol"]=="2027-03" and
+             ts("2026-04-01T00:00:00Z")<=self.now<ts("2027-03-01T00:00:00Z") and
+             0<=self.now-ts(cross["as_of"])<900 and "KubernetesOfficial" in v["capabilities"]["supportPlan"])
+        patch=v["patchVersions"][key]
+        need(type(patch) is dict and patch.get("isPreview",False) is False)
+        for channel in ("cli","rest_alt"):
+            data=cross[channel]
+            need(data.get("isPreview",False) is False and data["version"]=="1.35" and
+                 "KubernetesOfficial" in data["capabilities"]["supportPlan"] and
+                 data["patchVersions"]==v["patchVersions"])
+        need(cross["rest_alt_version"]=="2026-03-01")
 
     def sku_available(self):
         response=self.r.get("skus.json")
