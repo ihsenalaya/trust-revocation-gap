@@ -118,7 +118,9 @@ def gitops():
     return p['provisioningState'],None,None
 def pod_role(pod):
     check(isinstance(pod,str),'pod')
-    return re.sub(r'-[a-z0-9]{7,12}-[a-z0-9]{5}$','',pod)
+    # Match the complete Deployment + ReplicaSet + Pod form.
+    match=re.fullmatch(r'(source-controller|notification-controller|helm-controller|kustomize-controller|fluxconfig-agent|fluxconfig-controller)-[a-z0-9]{7,12}-[a-z0-9]{5}',pod)
+    return match[1] if match else pod
 def capacity(applied,review=False):
     # Physical application is measured in the workload. Here we only require
     # a running namespaced GitOps delivery path on the same live cluster.

@@ -10,8 +10,8 @@ $sch=Invoke-LabArm GET "$acct/schedules" $ver
 $j=Invoke-LabArm GET "$acct/jobs" $ver
 if($watch.nextLink -or $j.nextLink -or $sch.nextLink){throw 'partial'}
 $events=@(foreach($row in $j.value){
- if($row.properties.runbook.name -notin 'q1-once-v2','q1-once-v4','q1-once-v5','q1-once-v6','q1-once-v7','q1-once-v8' -or !$row.id.StartsWith("$acct/jobs/",[StringComparison]::OrdinalIgnoreCase)){throw 'unrelated'}
- if($row.properties.runbook.name -ne 'q1-once-v8'){continue}
+ if($row.properties.runbook.name -notin 'q1-once-v2','q1-once-v4','q1-once-v5','q1-once-v6','q1-once-v7','q1-once-v8','q1-once-v8b' -or !$row.id.StartsWith("$acct/jobs/",[StringComparison]::OrdinalIgnoreCase)){throw 'unrelated'}
+ if($row.properties.runbook.name -ne 'q1-once-v8b'){continue}
  $job=$row.id
  $r=Invoke-WebRequest -Headers $hdr -Uri "https://management.azure.com$job/output?api-version=$ver" -MaximumRedirection 0 -SkipHttpErrorCheck
  $raw=if ($r.Content -is [byte[]]){[Text.Encoding]::UTF8.GetString($r.Content)}else{[string]$r.Content}
