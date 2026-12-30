@@ -1,0 +1,183 @@
+{
+  "run_id": "ap203",
+  "unit": "trg31-pilot-A-P2",
+  "retry_of": "ap202",
+  "previous": {
+    "at": "2026-12-30T11:26:52.4522305Z",
+    "run": "ap202",
+    "retry_of": "ap201",
+    "open": 2,
+    "sealed": 2,
+    "opening_sha": "ed9be1d547b36ae1085c2d1784f0552b2aaf555503be01567b4cf6d2e64e1d68",
+    "sha": "f24daff5389a00141359452044ba506025aa3e912f3a9a82b2d0662c6caf7e0b",
+    "phase": "prequalification",
+    "error": "clock_offset",
+    "unit": "trg31-pilot-A-P2",
+    "attempted": false,
+    "completed": false,
+    "parts": 8,
+    "events": 0,
+    "marks": 2,
+    "baseline": 0
+  },
+  "previous_guard": {
+    "at": "2026-12-30T11:35:54.1265177Z",
+    "status": "Succeeded",
+    "start": "2026-12-30T11:09:12.9634833Z",
+    "end": "2026-12-30T11:35:46.8590878Z",
+    "deadline": "2026-12-30T11:35:00Z",
+    "Mark": {
+      "ok": 1,
+      "total": 26,
+      "latest": "2026-12-30T11:34:45.5611457Z",
+      "skipped": 25
+    },
+    "Check": {
+      "ok": 26,
+      "total": 26,
+      "latest": "2026-12-30T11:34:44.8868756Z",
+      "skipped": 0
+    },
+    "Stop": {
+      "ok": 0,
+      "total": 26,
+      "latest": "2026-12-30T11:34:45.6819442Z",
+      "skipped": 26
+    },
+    "Wait": {
+      "ok": 26,
+      "total": 26,
+      "latest": "2026-12-30T11:34:45.7437971Z",
+      "skipped": 0
+    }
+  },
+  "reader_previous": {
+    "status": "New",
+    "utc": "2026-12-30T11:27:53.8023847Z",
+    "reader": "a536dba5cfafdf0bffa12241a6ea29c0cba9d65ba9636c1644ad660a9af80069"
+  },
+  "source": "75a05d815926af4a507e102b4836ce86e1dcb4fb",
+  "controller": {
+    "run": "dd1w",
+    "status": "Succeeded",
+    "start": "2026-12-30T12:33:00.2428524+01:00",
+    "end": "2026-12-30T12:36:53.505131+01:00",
+    "digest": [
+      "sha256:a27adf5201a6c76e4752666b1876958f8bccc38c688149482d80430ee1192bc9"
+    ],
+    "repository": [
+      "trg/decision"
+    ],
+    "sha256": "5c9187cf74f866efd430a9c2969329faaf2fb4299026df6f20d16c0fe1f98162",
+    "lines": [
+      "f5661b9c937edfd9f28cacb13650b6c8e3ea026542211fad29b54c607fd568d7  /trg-a",
+      "468e13f75dc372fd5383ad45c442cb50ed20b6b44080f67ffd1a163c01917e93  /trg-source",
+      "efd8d25b033320fba67deb2426f83053879427d5659942ce94e7577e99ec09eb  cmd/ap203/main.go"
+    ]
+  },
+  "observer": {
+    "run": "dd1v",
+    "status": "Succeeded",
+    "start": "2026-12-30T12:33:00.1524699+01:00",
+    "end": "2026-12-30T12:33:47.575301+01:00",
+    "digest": [
+      "sha256:9c43748b341f780ea7bbcab0064d3c165242591b5a4942c96ba103097f4836c6"
+    ],
+    "repository": [
+      "trg/q1-source"
+    ],
+    "sha256": "e3660c8f9a416057252bdc661f15b9ff598beeaa53e90f97a18541f4fe961cb9",
+    "lines": [
+      "client -138270 6102296 False",
+      "target 925641 2314892 True",
+      "witness 918249 3147612 True",
+      "Ran 7 tests in 0.041s",
+      "OK",
+      "Q1_BUNDLE {\"objects\": 15, \"scope\": \"ap203\", \"sha\": {\"assess.py\": \"7f7b5f70d39037d93be86124ac6f5b7d0652efda0fae6030a08565a1efeadae2\", \"decisions.py\": \"b84ae2db6b4c65c9620dc8a52b54c774aa3dbeb7fd57d59f8ec0d3c964cc24a9\", \"dual.py\": \"6c2cb2e2e2867361dd151516d10f53c165ef3f6eab01d32ec94ee3f4565e3e66\", \"run.py\": \"4b3e5e3574d264162fe0638cab81e25800aeafe21f463cc91854c1e683c3487e\", \"subject.py\": \"cfadaba9dfc04836b1375cce60c628d53a2f04e9b4c6de2736b0813106e5443e\", \"tcp.py\": \"59bec72b1cbaec43efe7adcf042290359a512b4bc90a3e50319d46da71670003\"}, \"spec\": \"8a7c317430f4d4bbd4484cc793be9359e46c000bc796d6a0352505c894d0c188\"}",
+      "AP203_INTERFACE_OK 15",
+      "Ran 6 tests in 0.016s",
+      "OK"
+    ]
+  },
+  "guard_setup": {
+    "target": "Stopped",
+    "limit": "2026-12-30T12:21:44Z",
+    "principals": "control-only",
+    "aks_scope": true,
+    "start": "2026-12-30T11:59:44Z",
+    "workflow_read": true,
+    "at": "2026-12-30T11:36:11.0127560Z",
+    "guard": "not-triggered",
+    "storage_read": 2
+  },
+  "job_publication": {
+    "utc": "2026-12-30T11:39:09.4457632Z",
+    "git": "ae521513637a78c56ef45a47bd7898dcd7901c2e",
+    "ap203": "75a05d815926af4a507e102b4836ce86e1dcb4fb",
+    "guard_sha256": "93AE12ED4B9C26A604AF64DD98C52A6A96A4FA50C07B7C6E9DA80C883B8111E6",
+    "code_sha256": "ab7f9d36dc39d89c72c0be857e7ceccf2f0d1dba762cdae449051d696b27119f",
+    "stage": "published"
+  },
+  "standby_until": "2026-12-30T11:59:44Z",
+  "limit_without_work": "2026-12-30T12:21:44Z",
+  "absolute_stop": "2026-12-30T12:31:44Z",
+  "idle_seconds": 900,
+  "after_pilot_min_seconds": 410,
+  "prior_flux": [
+    {
+      "source": "trg31-ap202-read",
+      "default_tag": "latest",
+      "actual_revision": "sha256:d0537c39bc662d07c78d607ef6dcf5ce0e9448d9a76670c5eb63284813d8773f"
+    },
+    {
+      "source": "trg31-ap202",
+      "default_tag": "latest",
+      "actual_revision": "sha256:d0537c39bc662d07c78d607ef6dcf5ce0e9448d9a76670c5eb63284813d8773f"
+    },
+    {
+      "source": "trg31-ap201-read",
+      "default_tag": "latest",
+      "actual_revision": "sha256:7d8dca912109df7cf68b3b3c8ca9df694ef4b37f9e33784da9c8da12265203c5"
+    },
+    {
+      "source": "trg31-ap201",
+      "default_tag": "latest",
+      "actual_revision": "sha256:7d8dca912109df7cf68b3b3c8ca9df694ef4b37f9e33784da9c8da12265203c5"
+    },
+    {
+      "source": "trg31-p2c01",
+      "default_tag": "latest",
+      "actual_revision": "sha256:bb7b9739e2905ed6ffe91dcbacfc1c2979b473fae997e658e7c43f929329b8b5"
+    },
+    {
+      "source": "trg31-ata1",
+      "default_tag": "latest",
+      "actual_revision": "sha256:1797547125ba6f8c6173d354dd9ad5f55916ac5a9294cbe348013273823e4567"
+    },
+    {
+      "source": "trg31-p2a02",
+      "default_tag": "latest",
+      "actual_revision": "sha256:4ab166556e5ec25b460b244c8a02992815b19e7a2ed5d87559b3cec730660e63"
+    },
+    {
+      "source": "trg31-p2a01",
+      "default_tag": "latest",
+      "actual_revision": "sha256:6e61f288fd78bbe1ef2932d16659a73180fc6239e212b81797defdfc6eabb5c0"
+    },
+    {
+      "source": "trg31-q1",
+      "default_tag": "latest",
+      "actual_revision": "sha256:b5b1d2ab8fe9c15b9ebec5e5f29949898155c4aa82822e2bfefe2672a09eb2dd"
+    },
+    {
+      "source": "trg31-qualification",
+      "default_tag": "latest",
+      "actual_revision": "sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099"
+    }
+  ],
+  "followup_if_time": [
+    "qual-p5-periodicuniform",
+    "qual-p5-adaptive"
+  ],
+  "p5_pin": "6882aacf67f54b4d149087368872f9d85aaa43b2"
+}

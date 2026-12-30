@@ -34,6 +34,10 @@ Point de contrôle du 30 décembre 2026 à 11 h 29 UTC. **Trois révocations sig
 
 Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. Toute acquisition depuis la 2.5 reste hors de ces comptes. Les recettes ACI et builds ne remplissent aucune cellule scientifique. Voir [choix et filiation](plans/AVENANT.md).
 
+## AP203 puis P5 · session préparée en Azure
+
+[Contrat](ap203/PROTOCOL.md) · [Code et empreintes](ap203/SHA256SUMS) · [Versions, tâches, horaires](evidence/ap203-pin.json). ACR a reproduit le refus du client sur les vraies bornes AP202, exécuté sept tests de la sonde d'horloge et six tests des décisions. La connexion de contrôle précède maintenant le GET chronométré. Aucun changement de seuil. Le lancement unique est soumis à la garde externe, après le délai de reprise AKS. La commande de soumission commune est désormais ap203/submit.ps1, en remplacement des soumissions séparées. Les deux positions P5 démarrent seulement après relecture des scellés AP203 et si plus de 410 secondes restent disponibles. Aucun crédit expérimental pour la préparation.
+
 ## AP202 · refus avant acquisition le 30 décembre
 
 [Reçu](runs/ap202-20261230/collector.json) · [Double relecture](runs/ap202-20261230/independent.json) · [Horloges](runs/ap202-20261230/clock.json) · [Bilan](runs/ap202-20261230/AP202_20261230.csv). Les 4 × 481 relevés sur 120 s respectent 5 ms de variation locale. Parmi les trois liaisons au collecteur, les deux liaisons cible et témoin sont recevables. Pour le client, la borne haute dépasse 5 ms. Aucune publication, aucune décision, aucun trafic mesuré. Les huit segments concordent entre comptes. AP201 et AP202 sont deux interruptions instrumentales de la même position avant le départ scientifique. Toujours zéro unité recevable sur 932. Les deux [qualifications P5](p5q/PROTOCOL.md) sont indépendantes.
