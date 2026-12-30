@@ -1,0 +1,126 @@
+{
+  "input": "430e4ec49ec890a5f1b16d03484318295988fc6e",
+  "build": {
+    "error": null,
+    "digest": "sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099",
+    "status": "Succeeded",
+    "tree": {
+      "bytes": 76265,
+      "files": 12,
+      "index": "c5cff99c6a5440421e43a16ddff6b2f3819f50259dd724d99189cf8a92adb7ed"
+    },
+    "end": "2026-12-30T06:04:48.5450683+01:00",
+    "tag": "dd15",
+    "start": "2026-12-30T06:04:10.5220076+01:00",
+    "repo": "trg/q1-source",
+    "id": "dd15",
+    "cpu": null
+  },
+  "arm": {
+    "role": "AcrPull",
+    "validation": [
+      {
+        "sent": false,
+        "items": 1,
+        "http": 200,
+        "state": "Succeeded",
+        "codes": [],
+        "template": "7809249890379294668",
+        "name": "pins"
+      },
+      {
+        "sent": false,
+        "items": 1,
+        "http": 200,
+        "state": "Succeeded",
+        "codes": [],
+        "template": "15542529730235302882",
+        "name": "q1"
+      }
+    ],
+    "at": "2026-12-30T05:06:07.7544689Z",
+    "digest": "sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099"
+  },
+  "preview": {
+    "utc": "2026-12-30T05:10:45.4739394Z",
+    "workload": 0,
+    "type": "Modify",
+    "paths": [
+      "properties.gitRepository.repositoryRef",
+      "properties.gitRepository.timeoutInSeconds",
+      "properties.gitRepository.url",
+      "properties.kustomizations.controller.syncIntervalInSeconds",
+      "properties.kustomizations.green.syncIntervalInSeconds",
+      "properties.sourceKind",
+      "properties.ociRepository"
+    ],
+    "status": null
+  },
+  "change": {
+    "type": "Modify",
+    "paths": [
+      "properties.gitRepository.repositoryRef",
+      "properties.gitRepository.timeoutInSeconds",
+      "properties.gitRepository.url",
+      "properties.kustomizations.controller.syncIntervalInSeconds",
+      "properties.kustomizations.green.syncIntervalInSeconds",
+      "properties.sourceKind",
+      "properties.ociRepository"
+    ],
+    "status": 201,
+    "utc": "2026-12-30T05:11:03.7701880Z",
+    "workload": 0
+  },
+  "source_observed": {
+    "config": "Creating",
+    "digest": "sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099",
+    "code": null,
+    "reason": "",
+    "deployment": "Running",
+    "kind": "OCIRepository",
+    "health": null,
+    "wi": true,
+    "namespace": "trg-aks-system",
+    "at": "2026-12-30T05:14:32.7014886Z"
+  },
+  "published": {
+    "guard_sha256": "93AE12ED4B9C26A604AF64DD98C52A6A96A4FA50C07B7C6E9DA80C883B8111E6",
+    "git": "41e02950117a1a20d9262d3f2f96725760519d2d",
+    "stage": "published",
+    "utc": "2026-12-30T05:13:26.4975249Z",
+    "code_sha256": "8e9b92fd98a37b800c08066ba68478d2f398bdc41e5ab66ff00d99845b5eafd1"
+  },
+  "launch": {
+    "utc": "2026-12-30T05:14:24.8589371Z",
+    "stage": "armed",
+    "guard": "Running",
+    "frequency": "OneTime",
+    "code_sha256": "8e9b92fd98a37b800c08066ba68478d2f398bdc41e5ab66ff00d99845b5eafd1",
+    "schedule": "2026-12-30T06:40:00+01:00",
+    "absolute_limit": "2026-12-30T06:09:00Z",
+    "not_before": "2026-12-30T05:44:00Z"
+  },
+  "review": {
+    "enabled": true,
+    "code_sha256": "d7caa00b8679e256364fdef26888be0c8705c1e4850a908f55f2c00e7fdd72d0",
+    "frequency": "OneTime",
+    "published_checked": true,
+    "utc": "2026-12-30T05:14:44.0281074Z",
+    "schedule": "2026-12-30T07:10:00+01:00",
+    "scope": "q1-only",
+    "action": "read-only"
+  },
+  "prior_review": {
+    "output": [
+      {
+        "copies_checked": 2,
+        "opening": 0,
+        "result": 0,
+        "verdict": "NO_RECEIPTS"
+      }
+    ],
+    "status": "Completed",
+    "end": "2026-12-30T05:28:44.8928766+01:00"
+  },
+  "measurement": false
+}

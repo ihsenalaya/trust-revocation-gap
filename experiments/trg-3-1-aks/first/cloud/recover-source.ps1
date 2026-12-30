@@ -27,11 +27,13 @@ if ($when.ToString('yyyyMMddTHHmmss') -cne '20261230T031859' -or $x.properties.p
     $x.properties.statuses[0].code -ne 'InstallationFailed' -or @($x.properties.configurationSettings.psobject.properties).Count -ne 1 -or
     $x.properties.configurationSettings.'multiTenancy.enforce' -ne 'true'){throw 'prior operation changed'}
 $limit=($state.jobs[0].lines|Where-Object step -eq watch|Select-Object -Last 1).limit
-if([datetime]::UtcNow -lt $when.AddMinutes(45) -or [datetime]::UtcNow -gt ([datetime]'2026-12-30T04:13:00Z').ToUniversalTime() -or
+if([datetime]::UtcNow -lt $when.AddMinutes(45) -or [datetime]::UtcNow -gt ([datetime]'2026-12-30T05:05:00Z').ToUniversalTime() -or
     [datetimeoffset]::UtcNow.ToUnixTimeSeconds()+420 -ge $limit){throw 'time'}
 $payload=@{properties=@{extensionType='microsoft.flux';autoUpgradeMinorVersion=$false;releaseTrain='Stable';version='1.26.7';scope=@{cluster=@{releaseNamespace='flux-system'}}
  configurationSettings=@{'multiTenancy.enforce'='true';'source-controller.resources.limits.memory'='4Gi';'source-controller.resources.requests.memory'='300Mi'}}}
 if($Apply){
+ if ($state.jobs[0].lines[0].extension -ne 'Failed' -or
+    @($state.jobs[0].lines|Where-Object {$_.step -eq 'start' -and $_.http -eq 202 -and $_.at -ge 1798606380}).Count -ne 1){throw 'session changed'}
  $r=Invoke-WebRequest -Method PUT -Headers $hdr -Uri "https://management.azure.com$($path)?api-version=2025-03-01" -MaximumRedirection 0 -SkipHttpErrorCheck -TimeoutSec 60 -ContentType 'application/json' -Body ($payload|ConvertTo-Json -Compress -Depth 10)
  if($r.StatusCode -notin 200,201,202){$errorCode=($r.Content|ConvertFrom-Json).error.code}
 }
