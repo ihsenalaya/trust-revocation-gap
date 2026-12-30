@@ -1,0 +1,98 @@
+{
+  "scope": "aks-q1-trg31-signed",
+  "sequence": 8,
+  "predecessor": "aks-restart-07.json",
+  "release": "9f0f28fe798771db6d5aafa302948b609d3832c3",
+  "delivery": {
+    "repo": "trg/q1-source",
+    "id": "dd16",
+    "cpu": null,
+    "status": "Succeeded",
+    "end": "2026-12-30T07:40:22.4302751+01:00",
+    "start": "2026-12-30T07:39:47.4813461+01:00",
+    "error": null,
+    "digest": "sha256:b5b1d2ab8fe9c15b9ebec5e5f29949898155c4aa82822e2bfefe2672a09eb2dd",
+    "tag": "dd16",
+    "tree": {
+      "bytes": 76265,
+      "files": 12,
+      "identities": 2,
+      "index": "c5cff99c6a5440421e43a16ddff6b2f3819f50259dd724d99189cf8a92adb7ed",
+      "rejoined_sha256": "e5333086be9cd9c85f3dfdd6cd43c23b279e103ee5fdc0115d540d0ff7f48664",
+      "remaining": 13
+    }
+  },
+  "validation": {
+    "role": "AcrPull",
+    "at": "2026-12-30T06:43:41.9645525Z",
+    "validation": [
+      {
+        "items": 1,
+        "template": "10140337289298431655",
+        "name": "split",
+        "http": 200,
+        "codes": [],
+        "sent": false,
+        "state": "Succeeded"
+      }
+    ],
+    "digest": "sha256:b5b1d2ab8fe9c15b9ebec5e5f29949898155c4aa82822e2bfefe2672a09eb2dd"
+  },
+  "control": {
+    "guard_sha256": "93AE12ED4B9C26A604AF64DD98C52A6A96A4FA50C07B7C6E9DA80C883B8111E6",
+    "stage": "published",
+    "code_sha256": "9a7c1c804c98a6feac7c3c723c7ffbd13f346058b9e0a4b5b90baa9478c8c505",
+    "git": "41e02950117a1a20d9262d3f2f96725760519d2d",
+    "utc": "2026-12-30T06:48:38.0738530Z"
+  },
+  "armed": {
+    "utc": "2026-12-30T06:49:35.5295290Z",
+    "code_sha256": "9a7c1c804c98a6feac7c3c723c7ffbd13f346058b9e0a4b5b90baa9478c8c505",
+    "absolute_limit": "2026-12-30T07:44:00Z",
+    "not_before": "2026-12-30T07:19:00Z",
+    "stage": "armed",
+    "frequency": "OneTime",
+    "schedule": "2026-12-30T08:15:00+01:00",
+    "guard": "Running"
+  },
+  "review": {
+    "scope": "q1-only",
+    "frequency": "OneTime",
+    "action": "read-only",
+    "utc": "2026-12-30T06:49:54.2663154Z",
+    "schedule": "2026-12-30T08:45:00+01:00",
+    "code_sha256": "d7caa00b8679e256364fdef26888be0c8705c1e4850a908f55f2c00e7fdd72d0",
+    "published_checked": true,
+    "enabled": true
+  },
+  "prior_identity": {
+    "k": "bench",
+    "saMissing": 1,
+    "id": "2026-12-30T06:37:16.9948482Z",
+    "source": "sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099",
+    "keys": [
+      "id",
+      "name",
+      "type",
+      "properties",
+      "systemData"
+    ],
+    "at": "2026-12-30T06:45:42.7215803Z",
+    "bench": [
+      "name",
+      "path",
+      "dependsOn",
+      "timeoutInSeconds",
+      "syncIntervalInSeconds",
+      "retryIntervalInSeconds",
+      "prune",
+      "force",
+      "wait",
+      "postBuild"
+    ],
+    "updated": "2026-12-30T07:37:16.9948482+01:00",
+    "status": "Succeeded",
+    "ns": "trg-q1"
+  },
+  "collection": false
+}

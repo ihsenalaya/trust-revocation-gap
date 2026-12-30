@@ -66,3 +66,15 @@ Les versions v7 et v8 ne changent aucune ressource d'extension. La [source OCI](
 ~~~
 
 Les versions précédentes, leurs causes d’arrêt et horaires restent identifiables dans Git. Ne pas réarmer une tâche passée.
+
+## Livraison v9 en deux étapes
+
+Le refus de validation des Pods est conservé dans le [relevé 07](../../evidence/aks-restart-07.json). Le paquet dd16 sépare les deux ServiceAccounts et les treize autres objets. Leur concaténation est vérifiée par empreinte avant publication dans ACR. Le PVC reste dans le même lot que le collecteur. Le [schéma Microsoft](https://learn.microsoft.com/en-us/azure/templates/microsoft.kubernetesconfiguration/2025-04-01/fluxconfigurations) décrit la dépendance de bench envers accounts. Les substitutions de bench et les règles de mesure restent inchangées.
+
+La tâche est liée à la ressource Flux préexistante, par son identifiant, sa date de création, son périmètre et le digest de sa source. Le GET individuel permet de lire la condition de refus, absente de la réponse agrégée. La tâche vérifie séparément le canal témoin dd15 et la mise à jour dd16. Elle refuse un journal déjà ouvert et ne soumet qu’une mise à jour en place. Le lecteur Azure indépendant reste inchangé.
+
+~~~powershell
+./first/cloud/status.ps1
+./first/review/audit.ps1 -Action Receipt -Split
+./first/review/audit.ps1 -Action Read -Split
+~~~

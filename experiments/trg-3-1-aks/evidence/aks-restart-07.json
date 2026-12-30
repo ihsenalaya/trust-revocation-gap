@@ -1,0 +1,401 @@
+{
+  "scope": "aks-q1-trg31-signed",
+  "sequence": 7,
+  "result": "NOT_RUN",
+  "attempts": 0,
+  "version8": {
+    "utc": "2026-12-30T06:24:50.4658004Z",
+    "power": "Stopped",
+    "operation": "Succeeded",
+    "guard": "Running",
+    "schedule": null,
+    "flux": "Creating",
+    "config": null,
+    "health": null,
+    "jobs": [
+      {
+        "start": "2026-12-30T07:24:36.9773641+01:00",
+        "status": "Failed",
+        "end": "2026-12-30T07:24:36.9773641+01:00",
+        "lines": [
+          {
+            "at": 1798611876,
+            "line": 23,
+            "reason": "suffix",
+            "step": "halt"
+          }
+        ]
+      }
+    ]
+  },
+  "corrected_runbook": {
+    "at": "2026-12-30T06:25:34.4512727Z",
+    "code_sha256": "214943722921c45c084dcfc6b2912981eca42eea97de7bd94557963bf1da6544",
+    "job": "New",
+    "scope": "same window"
+  },
+  "session": {
+    "utc": "2026-12-30T06:46:21.0214626Z",
+    "power": "Stopped",
+    "operation": "Succeeded",
+    "guard": "Succeeded",
+    "schedule": null,
+    "flux": "Creating",
+    "config": "Succeeded",
+    "health": "Non-Compliant",
+    "jobs": [
+      {
+        "start": "2026-12-30T07:46:19.5217692+01:00",
+        "status": "Failed",
+        "end": "2026-12-30T07:46:19.5217692+01:00",
+        "lines": [
+          {
+            "at": 1798611971,
+            "live": false,
+            "parsed": 6,
+            "rows": 36,
+            "step": "metrics_reader"
+          },
+          {
+            "at": 1798611973,
+            "extension": "Creating",
+            "seconds": 108,
+            "step": "standby"
+          },
+          {
+            "at": 1798612083,
+            "http": 202,
+            "step": "start"
+          },
+          {
+            "at": 1798612084,
+            "digest": "sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099",
+            "step": "digest_source_ready"
+          },
+          {
+            "at": 1798612084,
+            "completed": 0,
+            "config": null,
+            "extension": "Creating",
+            "health": null,
+            "limit": 1798612980,
+            "opened": 0,
+            "operation": "Starting",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798612517,
+            "completed": 0,
+            "config": null,
+            "extension": "Creating",
+            "health": null,
+            "limit": 1798612980,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798612537,
+            "completed": 0,
+            "config": null,
+            "extension": "Creating",
+            "health": null,
+            "limit": 1798613421,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798612636,
+            "common_minute": 1798612560,
+            "components": 6,
+            "step": "delivery_ready"
+          },
+          {
+            "at": 1798612637,
+            "http": 201,
+            "step": "flux"
+          },
+          {
+            "at": 1798612656,
+            "completed": 0,
+            "config": "Creating",
+            "extension": "Creating",
+            "health": null,
+            "limit": 1798613421,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798612715,
+            "completed": 0,
+            "config": "Succeeded",
+            "extension": "Creating",
+            "health": "Non-Compliant",
+            "limit": 1798613421,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798613071,
+            "http": 202,
+            "step": "stop"
+          },
+          {
+            "at": 1798613179,
+            "step": "stopped"
+          },
+          {
+            "at": 1798613179,
+            "line": 236,
+            "reason": "no_opening",
+            "step": "halt"
+          }
+        ]
+      }
+    ]
+  },
+  "live": {
+    "utc": "2026-12-30T06:35:22.7878187Z",
+    "power": "Running",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Running",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Running",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "metrics": {
+    "rows": [],
+    "at": "2026-12-30T06:43:59Z",
+    "n": 0
+  },
+  "flux": [
+    {
+      "observed": "2026-12-30T06:42:12.0596083Z",
+      "status": [
+        {
+          "name": "trg31-q1",
+          "namespace": "trg-q1",
+          "kind": "OCIRepository",
+          "complianceState": "Compliant",
+          "appliedBy": null,
+          "statusConditions": [
+            {
+              "lastTransitionTime": "2026-12-30T07:37:24+01:00",
+              "message": "stored artifact for digest 'sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099'",
+              "reason": "Succeeded",
+              "status": "True",
+              "type": "Ready"
+            },
+            {
+              "lastTransitionTime": "2026-12-30T07:37:24+01:00",
+              "message": "stored artifact for digest 'sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099'",
+              "reason": "Succeeded",
+              "status": "True",
+              "type": "ArtifactInStorage"
+            }
+          ],
+          "helmReleaseProperties": null
+        },
+        {
+          "name": "trg31-q1-bench",
+          "namespace": "trg-q1",
+          "kind": "Kustomization",
+          "complianceState": "Non-Compliant",
+          "appliedBy": null,
+          "statusConditions": [
+            {
+              "lastTransitionTime": "2026-12-30T07:40:24+01:00",
+              "message": "Detecting drift for revision sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099 with a timeout of 2m0s",
+              "reason": "ProgressingWithRetry",
+              "status": "True",
+              "type": "Reconciling"
+            },
+            {
+              "lastTransitionTime": "2026-12-30T07:40:24+01:00",
+              "message": "Pod/trg-q1/q1-collector dry-run failed (Forbidden): pods \"q1-collector\" is forbidden: error looking up service account trg-q1/q1-collector: serviceaccount \"q1-collector\" not found\n",
+              "reason": "ReconciliationFailed",
+              "status": "False",
+              "type": "Ready"
+            }
+          ],
+          "helmReleaseProperties": null
+        }
+      ]
+    },
+    {
+      "observed": "2026-12-30T06:46:29.9999559Z",
+      "status": [
+        {
+          "name": "trg31-q1",
+          "namespace": "trg-q1",
+          "kind": "OCIRepository",
+          "complianceState": "Compliant",
+          "appliedBy": null,
+          "statusConditions": [
+            {
+              "lastTransitionTime": "2026-12-30T07:37:24+01:00",
+              "message": "stored artifact for digest 'sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099'",
+              "reason": "Succeeded",
+              "status": "True",
+              "type": "Ready"
+            },
+            {
+              "lastTransitionTime": "2026-12-30T07:37:24+01:00",
+              "message": "stored artifact for digest 'sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099'",
+              "reason": "Succeeded",
+              "status": "True",
+              "type": "ArtifactInStorage"
+            }
+          ],
+          "helmReleaseProperties": null
+        },
+        {
+          "name": "trg31-q1-bench",
+          "namespace": "trg-q1",
+          "kind": "Kustomization",
+          "complianceState": "Non-Compliant",
+          "appliedBy": null,
+          "statusConditions": [
+            {
+              "lastTransitionTime": "2026-12-30T07:43:25+01:00",
+              "message": "Detecting drift for revision sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099 with a timeout of 2m0s",
+              "reason": "ProgressingWithRetry",
+              "status": "True",
+              "type": "Reconciling"
+            },
+            {
+              "lastTransitionTime": "2026-12-30T07:43:25+01:00",
+              "message": "Pod/trg-q1/q1-client dry-run failed (Forbidden): pods \"q1-client\" is forbidden: error looking up service account trg-q1/q1-producer: serviceaccount \"q1-producer\" not found\n",
+              "reason": "ReconciliationFailed",
+              "status": "False",
+              "type": "Ready"
+            }
+          ],
+          "helmReleaseProperties": null
+        }
+      ]
+    }
+  ],
+  "two_copy_read": {
+    "result": 0,
+    "utc": "2026-12-30T06:46:06.9112226Z",
+    "open": 0
+  },
+  "guard": {
+    "at": "2026-12-30T06:45:42.9320602Z",
+    "status": "Succeeded",
+    "start": "2026-12-30T06:01:36.0583832Z",
+    "end": "2026-12-30T06:45:34.5104245Z",
+    "deadline": "2026-12-30T06:43:00Z",
+    "Mark": {
+      "latest": "2026-12-30T06:44:32.9212012Z",
+      "ok": 1,
+      "total": 43,
+      "skipped": 42
+    },
+    "Check": {
+      "latest": "2026-12-30T06:44:32.4040666Z",
+      "ok": 43,
+      "total": 43,
+      "skipped": 0
+    },
+    "Stop": {
+      "latest": "2026-12-30T06:44:33.0075391Z",
+      "ok": 0,
+      "total": 43,
+      "skipped": 43
+    },
+    "Wait": {
+      "latest": "2026-12-30T06:44:33.1137351Z",
+      "ok": 43,
+      "total": 43,
+      "skipped": 0
+    }
+  },
+  "last_operation": {
+    "op": "Succeeded",
+    "end": "2026-12-30T06:46:18Z",
+    "provisioning": "Succeeded",
+    "version": "1.26.7",
+    "actual": null,
+    "install": null,
+    "utc": "2026-12-30T06:46:30.8098944Z",
+    "nodes": 2,
+    "code": null,
+    "start": "2026-12-30T06:44:31Z",
+    "percent": null,
+    "reason": [
+      null,
+      null
+    ],
+    "health": "Non-Compliant",
+    "extension": "Creating",
+    "power": "Stopped",
+    "config": "Succeeded",
+    "steps": [
+      null
+    ]
+  },
+  "stopped": {
+    "utc": "2026-12-30T06:46:33.7514594Z",
+    "power": "Stopped",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Stopped",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Stopped",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "notes": "La validation préalable des Pods par Kubernetes échoue car leurs comptes de service ne sont pas encore créés. Le code HTTP 201 atteste uniquement l’acceptation de la configuration Azure. Aucune preuve de décision TRG."
+}

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "resources": [
+    {
+      "type": "Microsoft.KubernetesConfiguration/fluxConfigurations",
+      "apiVersion": "2025-04-01",
+      "name": "trg31-q1",
+      "scope": "[resourceId('Microsoft.ContainerService/managedClusters', 'aks-trg31-19d3b7b')]",
+      "properties": {
+        "scope": "namespace",
+        "namespace": "trg-q1",
+        "sourceKind": "OCIRepository",
+        "kustomizations": {
+          "accounts": {
+            "path": "./experiments/trg-3-1-aks/accounts",
+            "force": false,
+            "prune": false,
+            "wait": true,
+            "timeoutInSeconds": 90,
+            "syncIntervalInSeconds": 3600,
+            "retryIntervalInSeconds": 30
+          },
+          "bench": {
+            "path": "./experiments/trg-3-1-aks/first",
+            "force": false,
+            "prune": false,
+            "wait": false,
+            "timeoutInSeconds": 120,
+            "syncIntervalInSeconds": 3600,
+            "retryIntervalInSeconds": 180,
+            "postBuild": {
+              "substitute": {
+                "REVISION": "41e02950117a1a20d9262d3f2f96725760519d2d",
+                "TRG_PRIMARY": "[parameters('primary')]",
+                "TRG_SECONDARY": "[parameters('secondary')]",
+                "TRG_PRIMARY_CLIENT_ID": "[parameters('clientA')]",
+                "TRG_SECONDARY_CLIENT_ID": "[parameters('clientB')]",
+                "AZURE_TENANT_ID": "[subscription().tenantId]",
+                "TRG_DECISION_IMAGE": "[concat(parameters('registry'), '/trg/decision@sha256:3d52f841d2f0a1f8a3a0c16d163f965bf5f7337858961f7d574c392769346fda')]"
+              }
+            },
+            "dependsOn": [
+              "accounts"
+            ]
+          }
+        },
+        "waitForReconciliation": false,
+        "ociRepository": {
+          "url": "[concat('oci://',parameters('registry'),'/trg/q1-source')]",
+          "repositoryRef": {
+            "digest": "sha256:b5b1d2ab8fe9c15b9ebec5e5f29949898155c4aa82822e2bfefe2672a09eb2dd"
+          },
+          "syncIntervalInSeconds": 3600,
+          "timeoutInSeconds": 120,
+          "insecure": false,
+          "useWorkloadIdentity": true
+        }
+      }
+    }
+  ],
+  "parameters": {
+    "primary": {
+      "type": "string"
+    },
+    "secondary": {
+      "type": "string"
+    },
+    "clientA": {
+      "type": "string"
+    },
+    "clientB": {
+      "type": "string"
+    },
+    "registry": {
+      "type": "string",
+      "minLength": 15,
+      "maxLength": 64
+    }
+  }
+}

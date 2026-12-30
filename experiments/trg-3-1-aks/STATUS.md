@@ -1,13 +1,13 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 30 décembre 2026 à 06 h 02 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 30 décembre 2026 à 06 h 46 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
 | Infrastructure | 19 imports de fondation et 1 de garde Terraform sans mutation, deuxième plan sans changement | Arrêt indépendant et autorisation de tranche |
 | Sauvegarde | Deux conteneurs GPv2, restauration synthétique depuis B | Test CSI sur disque monté, capacité et redimensionnement |
 | Prototype | Huit images construites et relues, dont le contrôleur multi-artefacts, 32 tests | Admission, agent et observations sur deux nœuds |
-| GitOps | Sept tests et rendu de deux canaux Flux | Réconciliation réelle, gel pendant les mesures |
+| GitOps | Paquet OCI prêt, validation des Pods refusée | Livrer les comptes de service en premier |
 | Admission | [Cosign et Kyverno](evidence/signatures.json) sur trois images de test, deux refus justifiés | Signatures des images réelles, politiques déployées, refus attribués |
 | Bascule de test | [440/440 premières tentatives](evidence/tls.json) et 49 battements longs dans ACR | Vérifier sur AKS avec ingress-nginx |
 | Cluster | [AKS privé provisionné](evidence/aks-ready.json), [arrêt autonome confirmé](evidence/aks-stop.json) | [Première reprise effectuée](evidence/aks-restart-01.json), vérification de Flux en attente |
@@ -50,6 +50,8 @@ Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. T
 
 [Sixième fenêtre](evidence/aks-restart-06.json) close à 05 h 53 min 02 s UTC. Flux a confirmé le digest OCI, les deux ConfigMaps sont conformes. La première lecture des métriques a échoué avant mesure. L'appel re.sub avait deux arguments au lieu de trois. [Correction du lecteur](evidence/aks-cloud-reader.json) et relecture obligatoire des six séries par Azure, cluster arrêté, puis exigence inchangée de six états prêts simultanés sur une nouvelle minute de fonctionnement.
 
+[Septième fenêtre](evidence/aks-restart-07.json) close à 06 h 46 min 18 s UTC. Les six composants étaient prêts à 06 h 36. La première soumission de Q1 a reçu HTTP 201 à 06 h 37 min 17 s. Le serveur Kubernetes a refusé la validation préalable des Pods client et collecteur avant la création de leurs comptes de service. Aucun reçu de début sur les deux comptes. La mise à jour [Flux en deux étapes](first/bundle/split.json) conserve les 15 objets, la preuve signée prévue et les seuils.
+
 ## État actuel des prérequis
 
 | Propriété vérifiée | Résultat | Ce qui reste à observer |
@@ -58,7 +60,7 @@ Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. T
 | Quota ACI régional | [0/10 cœurs utilisés](evidence/archive-summary.json) | Vérifier le quota VM séparément avant création |
 | Images construites et relues | 8/8 | Signatures et exécution sur les nœuds |
 | Inventaire de gestion Azure dans le groupe | [15/15 lectures vérifiées](evidence/arm-read-02.json) après un premier écart de chemin du rôle | Contrôles de création et de coût, droits effectifs et arrêt armé |
-| Contrôle indépendant d'inactivité | 1/1 sur ACI, 1 arrêt sur 1 exercice de perte simulée AKS | 6 retours en service, 0 mesure Q1 |
+| Contrôle indépendant d'inactivité | 1/1 sur ACI, 1 arrêt sur 1 exercice de perte simulée AKS | 7 retours en service, 0 mesure Q1 |
 | Terrain AKS | 0/932 positions | Première qualification du cluster, disque, capteurs puis pilotes |
 
 Le [relevé antérieur au déploiement](evidence/power-after-inventory.json) ne contient aucun groupe ACI, aucun cluster et aucun workflow actif. Les premières tâches ACR ont atteint un état terminal. Les échecs de préparation restent documentés. Les [deux inventaires](retire/review-inventory.ps1) ont été relus et contrôlés sur les deux comptes. Les 15 lectures ne constituent pas les 20 contrôles d’admission du calcul. Le refus de tâche lié au quota est levé. Le poste utilisateur n'héberge aucun résultat privé.

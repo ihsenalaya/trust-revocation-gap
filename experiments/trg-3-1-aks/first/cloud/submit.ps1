@@ -5,13 +5,13 @@ $here=(Resolve-Path "$PSScriptRoot/../../gitops/extension").Path
 . "$here/runq.ps1"
 $acct="$root/providers/Microsoft.Automation/automationAccounts/aa-trg31-q1-19d3b7b"
 $ver='2024-10-23';$logic='2019-05-01'
-$Batch='q1-once-v8'
+$Batch='q1-once-v9'
 $rb="$acct/runbooks/$Batch"
-$wf="$root/providers/Microsoft.Logic/workflows/trg31-q1-guard-06"
+$wf="$root/providers/Microsoft.Logic/workflows/trg31-q1-guard-07"
 $target="$root/providers/Microsoft.ContainerService/managedClusters/$aks"
 $reg="$root/providers/Microsoft.ContainerRegistry/registries/$acr"
 $labels=@{owner=$tags.owner;campaign=$campaign;qualification='q1-only';expiry=$tags.expiry}
-if(!$Action -or [datetime]::UtcNow -gt ([datetime]'2026-12-30T06:07:00Z').ToUniversalTime()){throw "outside registration window"}
+if(!$Action -or [datetime]::UtcNow -gt ([datetime]'2026-12-30T06:58:00Z').ToUniversalTime()){throw "outside registration window"}
 $job=Invoke-LabArm GET "$reg/runs/dd14" 2019-06-01-preview
 if($job.properties.status -ne 'Succeeded'){throw 'release'}
 $link=(Invoke-LabArm POST "$reg/runs/dd14/listLogSasUrl" 2019-06-01-preview).logLink
@@ -31,11 +31,25 @@ if($net.discrepancy -or $net.power -ne 'Stopped'){throw 'network drift'}
 $cl=Invoke-LabArm GET $target 2026-03-01
 if((Get-TrgHash $cl.properties.resourceUID) -cne "91326d32e194cefeb1b8729295da2d84ebe3f88e5634ca247a77fa6c6c4ce1a5"){throw "cluster"}
 $op=Invoke-LabArm GET "$target/operations/latest" 2026-03-01
-if($op.status -ne "Succeeded" -or !$op.endTime -or ([datetime]$op.endTime).ToUniversalTime().AddMinutes(30) -gt ([datetime]'2026-12-30T06:28:00Z').ToUniversalTime()){throw 'restart time'}
+if($op.status -ne "Succeeded" -or !$op.endTime -or ([datetime]$op.endTime).ToUniversalTime().AddMinutes(30) -gt ([datetime]'2026-12-30T07:19:00Z').ToUniversalTime()){throw 'restart time'}
 $ex=Invoke-LabArm GET "$target/providers/Microsoft.KubernetesConfiguration/extensions" 2025-03-01
 $fl=Invoke-LabArm GET "$target/providers/Microsoft.KubernetesConfiguration/fluxConfigurations" 2025-04-01
-if($ex.value.Count -ne 1 -or $ex.nextLink -or $fl.nextLink -or $fl.value.Count -ne 1 -or $fl.value[0].name -ne "trg31-qualification" -or $fl.value[0].properties.ociRepository.repositoryRef.digest -cne "sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099" -or $ex.value[0].name -ne 'trg31-flux' -or $ex.value[0].properties.version -ne '1.26.7'){throw 'deployment drift'}
-$pin=$fl.value[0].properties
+if($ex.value.Count -ne 1 -or $ex.nextLink -or $fl.nextLink -or $fl.value.Count -ne 2 -or @($fl.value|Where-Object name -eq 'trg31-qualification').Count -ne 1 -or ($fl.value|Where-Object name -eq 'trg31-qualification').properties.ociRepository.repositoryRef.digest -cne "sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099" -or $ex.value[0].name -ne 'trg31-flux' -or $ex.value[0].properties.version -ne '1.26.7'){throw 'deployment drift'}
+$pin=($fl.value|Where-Object name -eq 'trg31-qualification').properties
+if(@($fl.value|Where-Object name -eq 'trg31-q1').Count -ne 1){throw 'prior name'}
+$prior=Invoke-LabArm GET "$target/providers/Microsoft.KubernetesConfiguration/fluxConfigurations/trg31-q1" 2025-04-01
+$old=$prior.properties
+if($prior.id -ine "$target/providers/Microsoft.KubernetesConfiguration/fluxConfigurations/trg31-q1" -or
+  ([datetime]$prior.systemData.createdAt).ToUniversalTime().ToString("o") -cne "2026-12-30T06:37:16.9948482Z" -or
+  $old.sourceKind -ne 'OCIRepository' -or $old.ociRepository.repositoryRef.digest -cne $pin.ociRepository.repositoryRef.digest -or
+  $old.ociRepository.url -cne $pin.ociRepository.url -or !$old.ociRepository.useWorkloadIdentity -or $old.ociRepository.insecure -or $old.suspend -or
+  $old.scope -ne 'namespace' -or $old.namespace -cne 'trg-q1' -or $old.kustomizations.bench.force -or $old.kustomizations.bench.prune -or
+  $old.kustomizations.bench.path -cne './experiments/trg-3-1-aks/first' -or
+  $old.provisioningState -ne 'Succeeded' -or $old.complianceState -ne 'Non-Compliant' -or
+  !@($old.statuses.statusConditions|Where-Object {$_.message -match 'dry-run failed.*serviceaccount .* not found'}).Count){throw 'unexpected prior delivery'}
+$updated=(Invoke-LabArm GET "$reg/runs/dd16" 2019-06-01-preview).properties
+if($updated.status -ne 'Succeeded' -or $updated.outputImages.Count -ne 1 -or $updated.outputImages[0].repository -cne 'trg/q1-source' -or
+  $updated.outputImages[0].digest -cne 'sha256:b5b1d2ab8fe9c15b9ebec5e5f29949898155c4aa82822e2bfefe2672a09eb2dd'){throw 'split artifact'}
 if($pin.sourceKind -ne 'OCIRepository' -or $pin.ociRepository.url -cne "oci://$acr.azurecr.io/trg/q1-source" -or !$pin.ociRepository.useWorkloadIdentity -or $pin.ociRepository.insecure -or $pin.suspend -or $pin.provisioningState -notin 'Creating','Updating','Succeeded'){throw 'OCI transport'}
 $build=(Invoke-LabArm GET "$reg/runs/dd15" 2019-06-01-preview).properties
 if($build.status -ne 'Succeeded' -or $build.outputImages.Count -ne 1 -or $build.outputImages[0].digest -cne $pin.ociRepository.repositoryRef.digest){throw 'payload digest'}
@@ -45,7 +59,7 @@ if($ex.value[0].properties.provisioningState -notin 'Creating','Updating','Faile
 if((Get-Q1Receipt opening).n -or (Get-Q1Receipt result).n){throw 'existing attempt'}
 $guard=Invoke-LabArm GET $wf $logic
 if($guard.properties.parameters.target.value -ine $target -or $guard.properties.parameters.identity.value -ine "$root/providers/Microsoft.ManagedIdentity/userAssignedIdentities/uai-trg31-stop" -or
-   ([datetime]$guard.properties.parameters.limit.value).ToUniversalTime() -ne ([datetime]'2026-12-30T06:43:00Z').ToUniversalTime()){throw 'guard drift'}
+   ([datetime]$guard.properties.parameters.limit.value).ToUniversalTime() -ne ([datetime]'2026-12-30T07:34:00Z').ToUniversalTime()){throw 'guard drift'}
 function Canonical-Q1($node){
  if($node -is [System.Collections.IDictionary]){
    $r=[ordered]@{};foreach($k in ($node.Keys|Sort-Object)){$r[$k]=Canonical-Q1 $node[$k]};return $r
@@ -58,10 +72,14 @@ $draft=[IO.File]::ReadAllText("$PSScriptRoot/guard.json")|ConvertFrom-Json -AsHa
 if((Canonical-Q1 $actual|ConvertTo-Json -Compress -Depth 80) -cne (Canonical-Q1 $draft|ConvertTo-Json -Compress -Depth 80)){throw 'guard code'}
 $params=Get-Q1Parameters
 $t=[IO.File]::ReadAllText("$here/q1.json")|ConvertFrom-Json -AsHashtable
-$bundle=[IO.File]::ReadAllText("$PSScriptRoot/../bundle/q1.json")|ConvertFrom-Json -AsHashtable
-if(($bundle.resources[0].properties.kustomizations|ConvertTo-Json -Compress -Depth 40) -cne ($t.resources[0].properties.kustomizations|ConvertTo-Json -Compress -Depth 40)){throw 'trial change'}
+$bundle=[IO.File]::ReadAllText("$PSScriptRoot/../bundle/split.json")|ConvertFrom-Json -AsHashtable
+$sets=$bundle.resources[0].properties.kustomizations
+if($sets.Count -ne 2 -or $sets.accounts.path -cne './experiments/trg-3-1-aks/accounts' -or $sets.accounts.force -or $sets.accounts.prune -or !$sets.accounts.wait -or $sets.bench.dependsOn.Count -ne 1 -or $sets.bench.dependsOn[0] -cne 'accounts'){throw 'dependency'}
+$test=($sets.bench|ConvertTo-Json -Depth 40)|ConvertFrom-Json -AsHashtable
+$test.Remove('dependsOn')
+if(($test|ConvertTo-Json -Compress -Depth 40) -cne ($t.resources[0].properties.kustomizations.bench|ConvertTo-Json -Compress -Depth 40)){throw 'trial change'}
 $props=$bundle.resources[0].properties
-if($props.namespace -cne 'trg-q1' -or $props.scope -ne 'namespace' -or $props.sourceKind -ne 'OCIRepository' -or !$props.ociRepository.useWorkloadIdentity -or $props.ociRepository.insecure -or $props.ociRepository.repositoryRef.digest -cne $pin.ociRepository.repositoryRef.digest){throw 'target'}
+if($props.namespace -cne 'trg-q1' -or $props.scope -ne 'namespace' -or $props.sourceKind -ne 'OCIRepository' -or !$props.ociRepository.useWorkloadIdentity -or $props.ociRepository.insecure -or $props.ociRepository.repositoryRef.digest -cne $updated.outputImages[0].digest){throw 'target'}
 $props.ociRepository.url=$pin.ociRepository.url
 $sub=$props.kustomizations.bench.postBuild.substitute
 $sub.TRG_PRIMARY=$params.primary.value;$sub.TRG_SECONDARY=$params.secondary.value
@@ -106,20 +124,20 @@ if($pub.properties.state -ne 'Published' -or $pub.tags.campaign -cne $campaign){
 $get=Invoke-WebRequest -Method GET -Headers $hdr -Uri "https://management.azure.com$rb/content?api-version=$ver" -MaximumRedirection 0 -SkipHttpErrorCheck
 $str=if($get.Content -is [byte[]]){[Text.Encoding]::UTF8.GetString($get.Content)}else{[string]$get.Content}
 if ($get.StatusCode -ne 200 -or $str.Trim([char]0xfeff).Replace("`r","").Trim() -cne $source.Trim()){throw 'published content mismatch'}
-$sch="resume-q1-20261230-f"
+$sch="resume-q1-20261230-g"
 $jobs=Invoke-LabArm GET "$acct/jobSchedules" $ver
-$expected=@('resume-q1-20261230/q1-once-v2','resume-q1-20261230-b/q1-once-v4','resume-q1-20261230-c/q1-once-v5','resume-q1-20261230-d/q1-once-v6','resume-q1-20261230-e/q1-once-v7')
-if($jobs.nextLink -or $jobs.value.Count -ne 5 -or (Compare-Object $expected @($jobs.value|ForEach-Object {"$($_.properties.schedule.name)/$($_.properties.runbook.name)"}))){throw 'duplicate scheduler'}
+$expected=@('resume-q1-20261230/q1-once-v2','resume-q1-20261230-b/q1-once-v4','resume-q1-20261230-c/q1-once-v5','resume-q1-20261230-d/q1-once-v6','resume-q1-20261230-e/q1-once-v7','resume-q1-20261230-f/q1-once-v8')
+if($jobs.nextLink -or $jobs.value.Count -ne 6 -or (Compare-Object $expected @($jobs.value|ForEach-Object {"$($_.properties.schedule.name)/$($_.properties.runbook.name)"}))){throw 'duplicate scheduler'}
 $previous=Invoke-LabArm GET "$acct/jobs" $ver
-if($previous.nextLink -or $previous.value.Count -ne 5 -or @($previous.value|Where-Object {$_.properties.status -ne 'Failed'}).Count -or (Compare-Object @('q1-once-v2','q1-once-v4','q1-once-v5','q1-once-v6','q1-once-v7') @($previous.value.properties.runbook.name))){throw 'prior session'}
+if($previous.nextLink -or $previous.value.Count -ne 7 -or @($previous.value|Where-Object {$_.properties.status -ne 'Failed'}).Count -or (Compare-Object @('q1-once-v2','q1-once-v4','q1-once-v5','q1-once-v6','q1-once-v7','q1-once-v8','q1-once-v8b') @($previous.value.properties.runbook.name))){throw 'prior session'}
 $null=Invoke-LabArm POST "$wf/triggers/manual/run" $logic @{}
 Start-Sleep -Seconds 10
 $run=(Invoke-LabArm GET "$wf/runs" $logic).value
 if($run.Count -ne 1 -or $run[0].properties.status -ne 'Running' -or $run[0].properties.workflow.id -ine "$wf/versions/$($guard.properties.version)"){throw 'guard unready'}
 $actions=(Invoke-LabArm GET "$($run[0].id)/actions" $logic).value
 if(($actions|Where-Object name -eq 'InitialRead').properties.status -ne 'Succeeded' -or ($actions|Where-Object name -eq 'Watch').properties.status -ne 'Running'){throw 'observer'}
-$def=Invoke-LabArm PUT "$acct/schedules/$sch" $ver @{properties=@{name=$sch;description='Single restart after safe time for TRG';startTime='2026-12-30T06:24:00Z';frequency='OneTime';timeZone='UTC'}}
+$def=Invoke-LabArm PUT "$acct/schedules/$sch" $ver @{properties=@{name=$sch;description='Single restart after safe time for TRG';startTime='2026-12-30T07:15:00Z';frequency='OneTime';timeZone='UTC'}}
 if($def.properties.frequency -ne 'OneTime' -or !$def.properties.isEnabled){throw 'schedule'}
 $link=Invoke-LabArm PUT "$acct/jobSchedules/$(New-TrgGuid "$campaign/$sch")" $ver @{properties=@{schedule=@{name=$sch};runbook=@{name=$Batch};parameters=@{}}}
 if($link.properties.schedule.name -cne $sch -or $link.properties.runbook.name -cne $Batch){throw 'job not linked'}
-@{stage='armed';utc=[datetime]::UtcNow.ToString('o');code_sha256=(Get-TrgHash $source);schedule=$def.properties.startTime;frequency=$def.properties.frequency;not_before='2026-12-30T06:28:00Z';guard='Running';absolute_limit='2026-12-30T06:53:00Z'}|ConvertTo-Json -Compress
+@{stage='armed';utc=[datetime]::UtcNow.ToString('o');code_sha256=(Get-TrgHash $source);schedule=$def.properties.startTime;frequency=$def.properties.frequency;not_before='2026-12-30T07:19:00Z';guard='Running';absolute_limit='2026-12-30T07:44:00Z'}|ConvertTo-Json -Compress

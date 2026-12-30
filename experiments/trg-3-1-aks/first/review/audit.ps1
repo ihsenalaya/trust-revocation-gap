@@ -1,5 +1,5 @@
-param([ValidateSet("Run","Read","Schedule","Receipt","Follow")][string]$Action="Read",[switch]$Second,[switch]$OCI,[switch]$Live)
-if(($OCI -and $Second) -or ($Live -and ($OCI -or $Second))){throw 'one window only'}
+param([ValidateSet("Run","Read","Schedule","Receipt","Follow")][string]$Action="Read",[switch]$Second,[switch]$OCI,[switch]$Live,[switch]$Split)
+if(($Split -and ($OCI -or $Second -or $Live)) -or ($OCI -and $Second) -or ($Live -and ($OCI -or $Second))){throw 'one window only'}
 $Batch="trg-q1-audit-v2"
 . "$PSScriptRoot/../../infra/control.ps1"
 . "$PSScriptRoot/../../control/review/region.ps1"
@@ -16,10 +16,11 @@ if($Action -eq 'Read'){
  if($all.nextLink){throw 'partial list'}
  $cut=([datetime]'2026-12-30T05:18:00Z').ToUniversalTime()
  $liveStart=([datetime]'2026-12-30T06:53:00Z').ToUniversalTime()
+ $newStart=([datetime]'2026-12-30T07:44:00Z').ToUniversalTime()
  $third=([datetime]'2026-12-30T06:09:00Z').ToUniversalTime()
  $items=@($all.value|Where-Object {
   $ts=([datetime]$_.properties.creationTime).ToUniversalTime()
-  $_.properties.runbook.name -eq $Batch -and $(if($Live){$ts -ge $liveStart}elseif($OCI){$ts -ge $third -and $ts -lt $liveStart}elseif($Second){$ts -ge $cut -and $ts -lt $third}else{$ts -lt $cut})
+  $_.properties.runbook.name -eq $Batch -and $(if($Split){$ts -ge $newStart}elseif($Live){$ts -ge $liveStart -and $ts -lt $newStart}elseif($OCI){$ts -ge $third -and $ts -lt $liveStart}elseif($Second){$ts -ge $cut -and $ts -lt $third}else{$ts -lt $cut})
  })
  if(!$items.Count){@{status='Waiting';output=@()}|ConvertTo-Json -Compress;return}
  if($items.Count -ne 1){throw 'duplicate'}
@@ -36,7 +37,7 @@ if($Action -eq 'Read'){
  return
 }
 if($Action -in @('Receipt','Follow')){
- $which=if($Live -and $Action -eq 'Receipt'){'q1-review-20261230-d'}elseif($OCI -and $Action -eq 'Receipt'){'q1-review-20261230-c'}elseif($Second){'q1-review-20261230-b'}else{'q1-review-20261230'}
+ $which=if($Split -and $Action -eq 'Receipt'){'q1-review-20261230-e'}elseif($Live -and $Action -eq 'Receipt'){'q1-review-20261230-d'}elseif($OCI -and $Action -eq 'Receipt'){'q1-review-20261230-c'}elseif($Second){'q1-review-20261230-b'}else{'q1-review-20261230'}
  $s=Invoke-LabArm GET "$acct/schedules/$which" $ver
  $q=Invoke-LabArm GET "$acct/jobSchedules/$(New-TrgGuid "$campaign/$which")" $ver
  $pub=Invoke-LabArm GET $rb $ver
@@ -46,14 +47,14 @@ if($Action -in @('Receipt','Follow')){
  $source=[IO.File]::ReadAllText("$PSScriptRoot/audit.py").Replace('__LAB_STORES__',($twin|ConvertTo-Json -Compress))
  if ($get.StatusCode -ne 200 -or $str.Trim([char]0xfeff).Replace("`r","").Trim() -cne $source.Trim()){throw 'published content mismatch'}
  if($Action -eq 'Follow'){
- if(!$Live -or [datetime]::UtcNow -gt ([datetime]'2026-12-30T06:24:00Z').ToUniversalTime() -or
+ if(!$Split -or [datetime]::UtcNow -gt ([datetime]'2026-12-30T07:15:00Z').ToUniversalTime() -or
    (Get-TrgHash $source) -cne 'd7caa00b8679e256364fdef26888be0c8705c1e4850a908f55f2c00e7fdd72d0'){throw 'time or source'}
  $safety=& "$PSScriptRoot/../cloud/status.ps1" |ConvertFrom-Json
  if($safety.guard -ne 'Running' -or $safety.jobs.Count -ne 0 -or $safety.power -ne 'Stopped'){throw 'guard'}
- $sch='q1-review-20261230-d'
+ $sch='q1-review-20261230-e'
  $lookup=Invoke-LabArm GET "$acct/schedules" $ver
  if($lookup.nextLink -or $lookup.value.name -contains $sch){throw 'duplicate schedule'}
- $item=Invoke-LabArm PUT "$acct/schedules/$sch" $ver @{properties=@{name=$sch;description='Two-copy TRG review without AKS';startTime='2026-12-30T06:54:00Z';frequency='OneTime';timeZone='UTC'}}
+ $item=Invoke-LabArm PUT "$acct/schedules/$sch" $ver @{properties=@{name=$sch;description='Two-copy TRG review without AKS';startTime='2026-12-30T07:45:00Z';frequency='OneTime';timeZone='UTC'}}
  if($item.properties.frequency -ne 'OneTime' -or !$item.properties.isEnabled){throw 'schedule'}
  $link=Invoke-LabArm PUT "$acct/jobSchedules/$(New-TrgGuid "$campaign/$sch")" $ver @{properties=@{schedule=@{name=$sch};runbook=@{name=$Batch};parameters=@{}}}
  if($link.properties.schedule.name -cne $sch -or $link.properties.runbook.name -cne $Batch){throw 'job not linked'}

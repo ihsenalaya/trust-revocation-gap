@@ -10,8 +10,8 @@ AK='2026-03-01'
 LA='2019-05-01'
 FC='2025-04-01'
 EX='2025-03-01'
-START='2026-12-30T06:28:00Z'
-LIMIT='2026-12-30T06:43:00Z'
+START='2026-12-30T07:19:00Z'
+LIMIT='2026-12-30T07:34:00Z'
 REV='41e02950117a1a20d9262d3f2f96725760519d2d'
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*a,**kw):raise ValueError("redirect")
@@ -44,7 +44,7 @@ def arm(path,api=AK,method='GET',body=None):
     check(method=='GET' or (method=='POST' and path in (T+'/start',T+'/stop')) or (method=='PUT' and path in (K+'/fluxConfigurations/trg31-q1',)),'verb')
     url='https://management.azure.com'+path+'?api-version='+api
     headers={'Authorization':ARM,'Content-Type':'application/json'}
-    if method=='PUT' and path==K+'/fluxConfigurations/trg31-q1':headers['If-None-Match']='*'
+    if method=='PUT' and path==K+'/fluxConfigurations/trg31-q1':headers['If-Match']='*'
     for i in range(3 if method=='GET' else 1):
         try:
             n,_,b=request(url,method,headers,json.dumps(body).encode() if body is not None else (b'' if method=='POST' else None))
@@ -86,9 +86,11 @@ def guard():
     check(len(m)<=1,'repeat')
     return min(stamp(LIMIT)+600,m[0]+900) if m else stamp(LIMIT)
 BUNDLE='sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099'
-def pinned(obj):
+SPLIT='sha256:b5b1d2ab8fe9c15b9ebec5e5f29949898155c4aa82822e2bfefe2672a09eb2dd'
+CREATED='2026-12-30T06:37:16.9948482'
+def pinned(obj,digest=BUNDLE):
     spec=obj['ociRepository']
-    return (obj['sourceKind']=='OCIRepository' and spec['repositoryRef']['digest']==BUNDLE and
+    return (obj['sourceKind']=='OCIRepository' and spec['repositoryRef']['digest']==digest and
             spec['url']==C['request']['properties']['ociRepository']['url'] and spec.get('useWorkloadIdentity') is True and
             not spec.get('insecure') and not obj.get('suspend'))
 def gitops():
@@ -102,11 +104,6 @@ def gitops():
     z=pin['properties']
     check(z['namespace']=='trg-aks-system' and z['scope'].lower()=='namespace' and pinned(z) and set(z['kustomizations'])=={'controller','green'},'foreign_pin')
     f=[x for x in f if x['name']!='trg31-qualification']
-    if f:
-        q,=f
-        x=q['properties']
-        check(q['name']=='trg31-q1' and x['scope'].lower()=='namespace' and x['namespace']=='trg-q1' and pinned(x),'configuration')
-        return p['provisioningState'],x['provisioningState'],x.get('complianceState')
     check(p['configurationSettings']=={'multiTenancy.enforce':'true'},'resource_settings')
     check(p['scope']['cluster']['releaseNamespace']=='flux-system' and p['releaseTrain']=='Stable','extension_ownership')
     check(e['id'].lower()==(K+'/extensions/trg31-flux').lower(),'extension_resource')
@@ -115,7 +112,22 @@ def gitops():
         item.get('kind')=='OCIRepository' and item.get('name')=='trg31-qualification'
         and item.get('namespace')=='trg-aks-system' and any(v.get('type')=='Ready' and v.get('status')=='True'
         for v in item.get('statusConditions') or []) for item in z.get('statuses') or []))
-    return p['provisioningState'],None,None
+    q,=f
+    check(q['name']=='trg31-q1','prior_name')
+    q=arm(K+'/fluxConfigurations/trg31-q1',FC)
+    x=q['properties']
+    check(q['name']=='trg31-q1' and q['id'].lower()==(K+'/fluxConfigurations/trg31-q1').lower() and
+          q['systemData']['createdAt'].startswith(CREATED) and x['scope'].lower()=='namespace' and x['namespace']=='trg-q1','configuration')
+    work=x['kustomizations']
+    plan=C['request']['properties']
+    check(pinned(plan,SPLIT) and work['bench']['path']==plan['kustomizations']['bench']['path']
+          and all(not job.get('force') and not job.get('prune') for job in work.values()),'deployment')
+    if pinned(x):
+        check(set(work)=={'bench'} and x['provisioningState']=='Succeeded','baseline')
+        return p['provisioningState'],None,'previous_unapplied'
+    check(pinned(x,SPLIT) and set(work)=={'bench','accounts'} and work['bench']['dependsOn']==['accounts']
+          and work['accounts']['path']==plan['kustomizations']['accounts']['path'],'source_update')
+    return p['provisioningState'],x['provisioningState'],x.get('complianceState')
 def pod_role(pod):
     check(isinstance(pod,str),'pod')
     # Match the complete Deployment + ReplicaSet + Pod form.
@@ -229,6 +241,7 @@ def run():
                 check(not f,'concurrent')
                 if (p,m)==('Running','Succeeded') and available and e in ('Succeeded','Creating','Updating') and bound-now()>420 and capacity(stamp(START)):
                     check(not summary('opening') and not summary('result'),'occupied')
+                    check(gitops()[1:] == (None,'previous_unapplied'),'changed')
                     sent=now()
                     emit('flux',http=arm(K+'/fluxConfigurations/trg31-q1',FC,'PUT',C['request']))
                 elif now()>stamp(LIMIT)-200 and bound==stamp(LIMIT):raise ValueError('no_progress')
