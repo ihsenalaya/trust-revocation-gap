@@ -9,13 +9,13 @@ COPY multitrust/build.sh multitrust/fetch.py /extension/
 RUN python3 -I -B -S /extension/fetch.py "$TRG_GIT_SHA"
 WORKDIR /parent/operator
 COPY first/trg/driver.go internal/controller/q1.go
-RUN set -eu; src=../experiments/trg-3-1-ebpf-enforcement/lecture; \
+RUN set -eux; src=../experiments/trg-3-1-ebpf-enforcement/lecture; \
     git apply "$src/controller/integration.patch"; \
     for name in trg31 trg31_effects metrics31 trace31; do cp "$src/controller/$name.go" internal/controller/; done; \
     sed -n '/^type statement struct/,/^func must(/{ /^func must(/!p; }; /^func sign(/,/^}/p; /^func sourceHandler(/,/^}/p' "$src/admission/source.go" >> internal/controller/q1.go; \
     sed -i 's/"trustgap-controlled-evidence"/"p2-controlled-evidence"/g' internal/controller/artifacttrustassessment_controller.go; \
     grep -q 'ControlledEvidenceConfigMap = "p2-controlled-evidence"' internal/controller/artifacttrustassessment_controller.go; \
-    sed -i 's|/evidence/q1/|/evidence/p2a01/|g;s|src.Data\\["phase"\\]=="trg-q1"|src.Data["phase"]=="p2a01"|' internal/controller/q1.go; \
+    sed -i 's|/evidence/q1/|/evidence/p2a01/|g;s|=="trg-q1"|=="p2a01"|' internal/controller/q1.go; \
     grep -Fq 'src.Data["phase"]=="p2a01"' internal/controller/q1.go; \
     grep -Fq '/evidence/p2a01/latest.json' internal/controller/q1.go; \
     mkdir cmd/q1; printf 'package main\nimport "github.com/ihsenalaya/trust-revocation-gap/operator/internal/controller"\nfunc main(){controller.RunQ1()}\n' > cmd/q1/main.go; \
