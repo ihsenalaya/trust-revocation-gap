@@ -1,0 +1,9 @@
+# Décomposition des remplacements
+
+Pour les essais avec un remplaçant, [cause.py](cause.py) réduit les journaux du transport et les lectures API, CRI et Linux après vérification des deux copies et des signatures. Les [bornes en nanosecondes](chronologie.json) sont relatives à la publication signée. Une dernière présence ne date ni une instruction CPU ni une communication. Un champ nul correspond à une observation indisponible.
+
+Dans B01 default, le PATCH de mise à zéro a réussi entre 925 et 949 ms. Le premier POST d’éviction se situe entre 960 et 1 005 ms. Le premier Pod supplémentaire, avec le même propriétaire ReplicaSet, est visible entre 1 210 et 1 228 ms. La dernière lecture Linux positive pour le nouveau Pod se situe entre 31,606 et 31,620 s. Les deux premières unités longues montrent aussi un nouvel UID lié à Linux. Les lectures API n’ont pas capturé ces deux nouveaux UID. L’appartenance au même ReplicaSet n’y est donc pas démontrée.
+
+L’ordre du code historique est une réduction du Deployment suivie d’évictions sur un instantané antérieur. L’accusé de réception du Deployment n’établit pas que le ReplicaSet a déjà reçu puis observé la consigne de zéro. Un contrôleur qui vise encore deux répliques peut remplacer un Pod en suppression. Ces traces établissent l’ordre des appels et le remplacement. L’état interne du ReplicaSet à l’instant de chaque éviction n’a pas été mesuré dans la version initiale. La contribution causale de cette course reste à éprouver.
+
+La variante à comparer porte sur les seuls cas ayant effectivement présenté un remplacement. Elle demande une lecture fraîche après la mise à zéro et vérifie les générations observées du Deployment et de ses ReplicaSets avant toute éviction. Les résultats restent hors du dénominateur de 88. La sélection sur incident ne permet pas d’estimer une réduction du taux de remplacement en population.
