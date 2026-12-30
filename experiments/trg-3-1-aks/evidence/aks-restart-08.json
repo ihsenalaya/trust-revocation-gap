@@ -1,0 +1,291 @@
+{
+  "run_id": "q1",
+  "operation": {
+    "install": null,
+    "utc": "2026-12-30T07:36:38.3757818Z",
+    "steps": [
+      null
+    ],
+    "code": null,
+    "power": "Stopped",
+    "reason": [
+      null,
+      null,
+      null
+    ],
+    "extension": "Succeeded",
+    "percent": null,
+    "op": "Succeeded",
+    "nodes": 2,
+    "start": "2026-12-30T07:34:40Z",
+    "version": "1.26.7",
+    "health": "Compliant",
+    "end": "2026-12-30T07:36:27Z",
+    "actual": "1.26.7",
+    "provisioning": "Succeeded",
+    "config": "Succeeded"
+  },
+  "power": {
+    "utc": "2026-12-30T07:36:41.1446181Z",
+    "power": "Stopped",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Stopped",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Stopped",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "control": {
+    "at": "2026-12-30T07:36:59.3017383Z",
+    "status": "Succeeded",
+    "start": "2026-12-30T06:49:25.0608794Z",
+    "end": "2026-12-30T07:36:32.0017254Z",
+    "deadline": "2026-12-30T07:34:00Z",
+    "Mark": {
+      "total": 46,
+      "latest": "2026-12-30T07:35:31.1312741Z",
+      "skipped": 45,
+      "ok": 1
+    },
+    "Check": {
+      "total": 46,
+      "latest": "2026-12-30T07:35:30.5630408Z",
+      "skipped": 0,
+      "ok": 46
+    },
+    "Stop": {
+      "total": 46,
+      "latest": "2026-12-30T07:35:31.2071787Z",
+      "skipped": 46,
+      "ok": 0
+    },
+    "Wait": {
+      "total": 46,
+      "latest": "2026-12-30T07:35:31.2486816Z",
+      "skipped": 0,
+      "ok": 46
+    }
+  },
+  "receipt": {
+    "utc": "2026-12-30T07:36:40.8514910Z",
+    "power": "Stopped",
+    "operation": "Succeeded",
+    "guard": "Succeeded",
+    "schedule": null,
+    "flux": "Succeeded",
+    "config": "Succeeded",
+    "health": "Compliant",
+    "jobs": [
+      {
+        "start": "2026-12-30T08:15:48.0825329+01:00",
+        "status": "Completed",
+        "end": "2026-12-30T08:36:30.0456401+01:00",
+        "lines": [
+          {
+            "at": 1798614950,
+            "live": false,
+            "parsed": 6,
+            "rows": 42,
+            "step": "metrics_reader"
+          },
+          {
+            "at": 1798614953,
+            "extension": "Creating",
+            "seconds": 189,
+            "step": "standby"
+          },
+          {
+            "at": 1798615142,
+            "http": 202,
+            "step": "start"
+          },
+          {
+            "at": 1798615144,
+            "digest": "sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099",
+            "step": "digest_source_ready"
+          },
+          {
+            "at": 1798615144,
+            "completed": 0,
+            "config": null,
+            "extension": "Creating",
+            "health": "previous_unapplied",
+            "limit": 1798616040,
+            "opened": 0,
+            "operation": "Starting",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798615502,
+            "completed": 0,
+            "config": null,
+            "extension": "Succeeded",
+            "health": "previous_unapplied",
+            "limit": 1798616040,
+            "opened": 0,
+            "operation": "Starting",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798615541,
+            "completed": 0,
+            "config": null,
+            "extension": "Succeeded",
+            "health": "previous_unapplied",
+            "limit": 1798616040,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798615581,
+            "completed": 0,
+            "config": null,
+            "extension": "Succeeded",
+            "health": "previous_unapplied",
+            "limit": 1798616480,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798615740,
+            "common_minute": 1798615680,
+            "components": 6,
+            "step": "delivery_ready"
+          },
+          {
+            "at": 1798615742,
+            "http": 201,
+            "step": "flux"
+          },
+          {
+            "at": 1798615762,
+            "completed": 0,
+            "config": "Creating",
+            "extension": "Succeeded",
+            "health": null,
+            "limit": 1798616480,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798615801,
+            "completed": 0,
+            "config": "Creating",
+            "extension": "Succeeded",
+            "health": null,
+            "limit": 1798616480,
+            "opened": 2,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798615821,
+            "completed": 0,
+            "config": "Succeeded",
+            "extension": "Succeeded",
+            "health": "Compliant",
+            "limit": 1798616480,
+            "opened": 2,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798616079,
+            "complete": true,
+            "events": 5278,
+            "parts": 19,
+            "sha256": "af1ffcd6a522aeb8f2c753f7f1be8b2440821891288c75fa146238866d50999b",
+            "step": "receipt"
+          },
+          {
+            "at": 1798616079,
+            "completed": 2,
+            "config": "Succeeded",
+            "extension": "Succeeded",
+            "health": "Compliant",
+            "limit": 1798616480,
+            "opened": 2,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798616080,
+            "http": 202,
+            "step": "stop"
+          },
+          {
+            "at": 1798616188,
+            "step": "stopped"
+          }
+        ]
+      }
+    ]
+  },
+  "inventory": {
+    "advanced": null,
+    "phase": "Succeeded",
+    "addons": "extensionManager",
+    "pool": "Stopped",
+    "command_disabled": true,
+    "pool_operation": "Succeeded",
+    "local_disabled": true,
+    "network": "cilium",
+    "monitor": null,
+    "policy": "cilium",
+    "plugin": "azure",
+    "mode": "overlay",
+    "api_private": true,
+    "profile_keys": [
+      "networkPlugin",
+      "networkPluginMode",
+      "networkPolicy",
+      "networkDataplane",
+      "loadBalancerSku",
+      "loadBalancerProfile",
+      "podCidr",
+      "serviceCidr",
+      "dnsServiceIP",
+      "outboundType",
+      "podCidrs",
+      "serviceCidrs",
+      "ipFamilies"
+    ],
+    "power": "Stopped",
+    "at": "2026-12-30T07:36:37.9996054Z",
+    "extensions": [
+      "trg31-flux"
+    ]
+  }
+}
