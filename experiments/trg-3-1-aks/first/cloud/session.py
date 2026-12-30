@@ -10,8 +10,8 @@ AK='2026-03-01'
 LA='2019-05-01'
 FC='2025-04-01'
 EX='2025-03-01'
-START='2026-12-30T05:44:00Z'
-LIMIT='2026-12-30T05:59:00Z'
+START='2026-12-30T06:28:00Z'
+LIMIT='2026-12-30T06:43:00Z'
 REV='41e02950117a1a20d9262d3f2f96725760519d2d'
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*a,**kw):raise ValueError("redirect")
@@ -116,11 +116,14 @@ def gitops():
         and item.get('namespace')=='trg-aks-system' and any(v.get('type')=='Ready' and v.get('status')=='True'
         for v in item.get('statusConditions') or []) for item in z.get('statuses') or []))
     return p['provisioningState'],None,None
-def capacity(applied):
+def pod_role(pod):
+    check(isinstance(pod,str),'pod')
+    return re.sub(r'-[a-z0-9]{7,12}-[a-z0-9]{5}$','',pod)
+def capacity(applied,review=False):
     # Physical application is measured in the workload. Here we only require
     # a running namespaced GitOps delivery path on the same live cluster.
     from urllib.parse import urlencode
-    t=now()
+    t=stamp('2026-12-30T05:54:00Z') if review else now()
     iso=lambda when:time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(when))
     args={'api-version':'2023-10-01','metricnames':'kube_pod_status_ready','interval':'PT1M','aggregation':'Average',
           'top':100,'timespan':iso(t-540)+'/'+iso(t),'$filter':"namespace eq 'flux-system' and pod eq '*' and condition eq 'true'"}
@@ -129,15 +132,22 @@ def capacity(applied):
     check(n==200,'metrics_'+str(n))
     names={'notification-controller','helm-controller','kustomize-controller','fluxconfig-agent','source-controller','fluxconfig-controller'}
     seen={}
-    for row in json.loads(b)['value'][0]['timeseries']:
+    rows=json.loads(b)['value'][0]['timeseries']
+    parsed=set()
+    for row in rows:
         md={x['name']['value']:x['value'] for x in row['metadatavalues']}
-        role=re.sub('-[a-z0-9]{7,12}-[a-z0-9]{5}$',md.get('pod',''))
+        role=pod_role(md.get('pod',''))
         if role not in names or md.get('namespace')!='flux-system' or md.get('condition')!='true':continue
+        parsed.add(role)
         for obs in row['data']:
             when=stamp(obs['timeStamp'])
             if obs.get('average')==1 and max(stamp(START),t-210,applied)<=when<t:
                 seen.setdefault(when,set()).add(role)
     common=[x for x in seen if seen[x]==names]
+    if review:
+        check(parsed==names,'metrics_schema')
+        emit('metrics_reader',rows=len(rows),parsed=len(parsed),live=False)
+        return False
     if common:
         emit('delivery_ready',common_minute=max(common),components=len(names))
         return True
@@ -171,6 +181,10 @@ def close():
         time.sleep(15)
     raise ValueError('stop_unconfirmed')
 def run():
+    check(pod_role('source-controller-754b9688ff-hx4d9')=='source-controller' and
+          pod_role('source-controller-extra')=='source-controller-extra','suffix')
+    check(machine()==('Stopped','Succeeded'),'precheck_power')
+    check(capacity(stamp(START),review=True) is False,'stale_window')
     early=stamp(START)-now()
     if 0<early<=360:
         check(machine()==('Stopped','Succeeded'),'pre_state')
@@ -227,5 +241,6 @@ try:
     run()
 except Exception as x:
     code=str(x) if type(x)==ValueError and re.fullmatch('[a-zA-Z0-9_]{1,60}',str(x)) else type(x).__name__
-    emit('halt',reason=code)
+    import traceback
+    emit('halt',reason=code,line=traceback.extract_tb(x.__traceback__)[-1].lineno)
     raise RuntimeError(code) from None

@@ -54,3 +54,15 @@ La [session v6](../../evidence/aks-cloud-after-conflict.json) refuse de redémar
 ./first/review/audit.ps1 -Action Receipt -Second
 ./first/review/audit.ps1 -Action Read -Second
 ~~~
+
+## Lecteur v8 et source OCI
+
+Les versions v7 et v8 ne changent aucune ressource d'extension. La [source OCI](../bundle/README.md) livrée par Flux est [conforme sur les deux canaux](../../evidence/aks-restart-06.json). Dans v7, l'appel à re.sub oubliait le remplacement vide, d'où TypeError avant l’envoi de Q1. Le [lecteur v8](session.py) vérifie la suppression du suffixe de Pod, puis relit la vraie fenêtre Azure Monitor de 05 h 45 à 05 h 54 UTC. Il exige que les six rôles soient reconnus. Cette lecture retourne toujours faux pour l'admission. La soumission exige ensuite la disponibilité commune sur des relevés frais de la fenêtre en cours et l'identité de la source.
+
+~~~powershell
+./first/cloud/status.ps1
+./first/review/audit.ps1 -Action Receipt -Live
+./first/review/audit.ps1 -Action Read -Live
+~~~
+
+Les versions précédentes, leurs causes d’arrêt et horaires restent identifiables dans Git. Ne pas réarmer une tâche passée.

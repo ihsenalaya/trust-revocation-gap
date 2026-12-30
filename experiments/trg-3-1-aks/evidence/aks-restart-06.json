@@ -1,0 +1,299 @@
+{
+  "scope": "AKS startup 06, reader exception before Q1",
+  "origin": "6bc37982bc80fa1d2b633bdf54bad0266191aed7",
+  "job": {
+    "utc": "2026-12-30T05:53:27.1872957Z",
+    "power": "Stopped",
+    "operation": "Succeeded",
+    "guard": "Running",
+    "schedule": null,
+    "flux": "Creating",
+    "config": null,
+    "health": null,
+    "jobs": [
+      {
+        "start": "2026-12-30T06:53:09.7045374+01:00",
+        "status": "Failed",
+        "end": "2026-12-30T06:53:09.7045375+01:00",
+        "lines": [
+          {
+            "at": 1798609247,
+            "extension": "Creating",
+            "seconds": 194,
+            "step": "standby"
+          },
+          {
+            "at": 1798609442,
+            "http": 202,
+            "step": "start"
+          },
+          {
+            "at": 1798609444,
+            "completed": 0,
+            "config": null,
+            "extension": "Creating",
+            "health": null,
+            "limit": 1798610340,
+            "opened": 0,
+            "operation": "Starting",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798609819,
+            "completed": 0,
+            "config": null,
+            "extension": "Creating",
+            "health": null,
+            "limit": 1798610340,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798609877,
+            "digest": "sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099",
+            "step": "digest_source_ready"
+          },
+          {
+            "at": 1798609877,
+            "completed": 0,
+            "config": null,
+            "extension": "Creating",
+            "health": null,
+            "limit": 1798610762,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798609879,
+            "http": 202,
+            "step": "stop"
+          },
+          {
+            "at": 1798609987,
+            "step": "stopped"
+          },
+          {
+            "at": 1798609987,
+            "reason": "TypeError",
+            "step": "halt"
+          }
+        ]
+      }
+    ]
+  },
+  "guard": {
+    "at": "2026-12-30T05:59:36.6875185Z",
+    "status": "Succeeded",
+    "start": "2026-12-30T05:14:13.8020983Z",
+    "end": "2026-12-30T05:59:13.9751855Z",
+    "deadline": "2026-12-30T05:59:00Z",
+    "Mark": {
+      "total": 44,
+      "latest": "2026-12-30T05:58:12.9740521Z",
+      "ok": 1,
+      "skipped": 43
+    },
+    "Check": {
+      "total": 44,
+      "latest": "2026-12-30T05:58:12.3324795Z",
+      "ok": 44,
+      "skipped": 0
+    },
+    "Stop": {
+      "total": 44,
+      "latest": "2026-12-30T05:58:13.0571168Z",
+      "ok": 0,
+      "skipped": 44
+    },
+    "Wait": {
+      "total": 44,
+      "latest": "2026-12-30T05:58:13.1148005Z",
+      "ok": 44,
+      "skipped": 0
+    }
+  },
+  "target": {
+    "utc": "2026-12-30T05:50:53.6886769Z",
+    "power": "Running",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Running",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Running",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "stop": {
+    "utc": "2026-12-30T05:53:49.0352712Z",
+    "extension": "Creating",
+    "version": "1.26.7",
+    "percent": null,
+    "install": null,
+    "start": "2026-12-30T05:51:19Z",
+    "code": null,
+    "power": "Stopped",
+    "provisioning": "Succeeded",
+    "health": "Compliant",
+    "op": "Succeeded",
+    "config": "Succeeded",
+    "reason": [
+      null,
+      null,
+      null
+    ],
+    "end": "2026-12-30T05:53:02Z",
+    "nodes": 2,
+    "steps": [
+      null
+    ],
+    "actual": null
+  },
+  "inventory": {
+    "utc": "2026-12-30T05:53:51.6917262Z",
+    "power": "Stopped",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Stopped",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Stopped",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "receipts": {
+    "utc": "2026-12-30T05:54:08.7928238Z",
+    "result": 0,
+    "open": 0
+  },
+  "deployment": {
+    "digest": "sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099",
+    "wi": true,
+    "deployment": "Succeeded",
+    "at": "2026-12-30T05:52:03.1754878Z",
+    "namespace": "trg-aks-system",
+    "kind": "OCIRepository",
+    "health": "Compliant",
+    "code": null,
+    "reason": "",
+    "config": "Succeeded"
+  },
+  "resources": [
+    {
+      "name": "trg31-qualification",
+      "namespace": "trg-aks-system",
+      "kind": "OCIRepository",
+      "complianceState": "Compliant",
+      "appliedBy": null,
+      "statusConditions": [
+        {
+          "lastTransitionTime": "2026-12-30T06:50:41+01:00",
+          "message": "stored artifact for digest 'sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099'",
+          "reason": "Succeeded",
+          "status": "True",
+          "type": "Ready"
+        },
+        {
+          "lastTransitionTime": "2026-12-30T06:50:41+01:00",
+          "message": "stored artifact for digest 'sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099'",
+          "reason": "Succeeded",
+          "status": "True",
+          "type": "ArtifactInStorage"
+        }
+      ],
+      "helmReleaseProperties": null
+    },
+    {
+      "name": "trg31-qualification-green",
+      "namespace": "trg-aks-system",
+      "kind": "Kustomization",
+      "complianceState": "Compliant",
+      "appliedBy": null,
+      "statusConditions": [
+        {
+          "lastTransitionTime": "2026-12-30T06:50:41+01:00",
+          "message": "Applied revision: sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099",
+          "reason": "ReconciliationSucceeded",
+          "status": "True",
+          "type": "Ready"
+        },
+        {
+          "lastTransitionTime": "2026-12-30T06:50:41+01:00",
+          "message": "Health check passed in 28.972355ms",
+          "reason": "Succeeded",
+          "status": "True",
+          "type": "Healthy"
+        }
+      ],
+      "helmReleaseProperties": null
+    },
+    {
+      "name": "trg31-qualification-controller",
+      "namespace": "trg-aks-system",
+      "kind": "Kustomization",
+      "complianceState": "Compliant",
+      "appliedBy": null,
+      "statusConditions": [
+        {
+          "lastTransitionTime": "2026-12-30T06:50:41+01:00",
+          "message": "Applied revision: sha256:157989abc4d788f8ae06617af7657bc2c5ca4703899d88c55a701a3f6838a099",
+          "reason": "ReconciliationSucceeded",
+          "status": "True",
+          "type": "Ready"
+        },
+        {
+          "lastTransitionTime": "2026-12-30T06:50:41+01:00",
+          "message": "Health check passed in 25.731099ms",
+          "reason": "Succeeded",
+          "status": "True",
+          "type": "Healthy"
+        }
+      ],
+      "helmReleaseProperties": null
+    }
+  ],
+  "observations": 0
+}
