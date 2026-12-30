@@ -1,6 +1,7 @@
-param([ValidateSet("Run","Read")][string]$Action="Read")
-$Batch="trg-q1-audit-v1"
+param([ValidateSet("Run","Read","Schedule","Receipt")][string]$Action="Read")
+$Batch="trg-q1-audit-v2"
 . "$PSScriptRoot/../../infra/control.ps1"
+. "$PSScriptRoot/../../control/review/region.ps1"
 $src=Split-Path -Parent $PSScriptRoot
 Assert-LabGroup
 $acct="$root/providers/Microsoft.Automation/automationAccounts/aa-trg31-archive-19d3b7b"
@@ -10,21 +11,36 @@ if ($a.tags.campaign -cne $campaign -or $a.tags.owner -cne $tags.owner -or $a.lo
 $rb="$acct/runbooks/$Batch"
 $job="$acct/jobs/$(New-TrgGuid "$campaign/$Batch")"
 if($Action -eq 'Read'){
+ $all=Invoke-LabArm GET "$acct/jobs" $ver
+ if($all.nextLink){throw 'partial list'}
+ $items=@($all.value|Where-Object {$_.properties.runbook.name -eq $Batch})
+ if(!$items.Count){@{status='Waiting';output=@()}|ConvertTo-Json -Compress;return}
+ if($items.Count -ne 1){throw 'duplicate'}
+ $job=$items[0].id
+ if(!$job.StartsWith("$acct/jobs/",[StringComparison]::OrdinalIgnoreCase)){throw 'unrelated'}
  $j=Invoke-LabArm GET $job $ver
- if($j.properties.runbook.name -ne $Batch){throw 'job'}
- $m=Invoke-LabArm GET "$job/streams" $ver
- if($m.nextLink){throw 'truncated'}
- $lines=@(foreach($row in $m.value){
-    if($row.properties.streamType -eq 'Output'){
-      $o=Invoke-LabArm GET $row.id $ver
-      $text=[string]$o.properties.streamText
-      if($text -match '^Q1REVIEW (\{.*\})\s*$'){$Matches[1]|ConvertFrom-Json}
-      if($text -match '^Q1ERROR ([a-z_]+) ([A-Za-z]+) ([0-9]+)\s*$'){@{error=$Matches[1];type=$Matches[2];code=$Matches[3]}}
-    }
+ $r=Invoke-WebRequest -Method GET -Headers $hdr -Uri "https://management.azure.com$job/output?api-version=$ver" -MaximumRedirection 0 -SkipHttpErrorCheck
+ $raw=if ($r.Content -is [byte[]]){[Text.Encoding]::UTF8.GetString($r.Content)}else{[string]$r.Content}
+ $lines=@($raw -split "\n"|Where-Object {$_ -match '^Q1(REVIEW|ERROR) ' -and $_ -notmatch 'https?://|/subscriptions|authorization|token|Bearer '}|ForEach-Object {
+     if($_ -match '^Q1REVIEW (\{.*\})\s*$'){$Matches[1]|ConvertFrom-Json}
+     if($_ -match '^Q1ERROR ([a-z_]+) ([A-Za-z]+) ([0-9]+)\s*$'){@{error=$Matches[1];type=$Matches[2];code=$Matches[3]}}
  })
  @{status=$j.properties.status;end=$j.properties.endTime;output=$lines}|ConvertTo-Json -Compress -Depth 10
  return
 }
+if($Action -eq 'Receipt'){
+ $s=Invoke-LabArm GET "$acct/schedules/q1-review-20261230" $ver
+ $q=Invoke-LabArm GET "$acct/jobSchedules/$(New-TrgGuid "$campaign/q1-review-20261230")" $ver
+ $pub=Invoke-LabArm GET $rb $ver
+ if($q.properties.schedule.name -cne "q1-review-20261230" -or $q.properties.runbook.name -cne $Batch -or $s.properties.frequency -ne 'OneTime' -or $pub.properties.state -ne 'Published'){throw 'binding'}
+ $get=Invoke-WebRequest -Method GET -Headers $hdr -Uri "https://management.azure.com$rb/content?api-version=$ver" -MaximumRedirection 0 -SkipHttpErrorCheck
+ $str=if($get.Content -is [byte[]]){[Text.Encoding]::UTF8.GetString($get.Content)}else{[string]$get.Content}
+ $source=[IO.File]::ReadAllText("$PSScriptRoot/audit.py").Replace('__LAB_STORES__',($twin|ConvertTo-Json -Compress))
+ if ($get.StatusCode -ne 200 -or $str.Trim([char]0xfeff).Replace("`r","").Trim() -cne $source.Trim()){throw 'published content mismatch'}
+ @{utc=[datetime]::UtcNow.ToString('o');code_sha256=(Get-TrgHash $source);schedule=$s.properties.startTime;enabled=$s.properties.isEnabled;frequency=$s.properties.frequency;scope='q1-only';action='read-only';published_checked=$true}|ConvertTo-Json -Compress
+ return
+}
+if($Action -eq 'Schedule' -and [datetime]::UtcNow -gt ([datetime]'2026-12-30T04:08:00Z').ToUniversalTime()){throw 'schedule window'}
 $old=Invoke-LabArm GET "$acct/runbooks" $ver
 if ($old.nextLink -or $old.value.name -contains $Batch){throw 'duplicate name'}
 
@@ -61,5 +77,19 @@ for($i=0;$i -lt 18;$i++){
  Start-Sleep -Seconds 2
 }
 if ($i -eq 18){throw 'publish timeout'}
+$get=Invoke-WebRequest -Method GET -Headers $hdr -Uri "https://management.azure.com$rb/content?api-version=$ver" -MaximumRedirection 0 -SkipHttpErrorCheck
+$str=if($get.Content -is [byte[]]){[Text.Encoding]::UTF8.GetString($get.Content)}else{[string]$get.Content}
+if ($get.StatusCode -ne 200 -or $str.Trim([char]0xfeff).Replace("`r","").Trim() -cne $source.Trim()){throw 'published content mismatch'}
+if($Action -eq 'Schedule'){
+ $sch="q1-review-20261230"
+ $lookup=Invoke-LabArm GET "$acct/schedules" $ver
+ if($lookup.nextLink -or $lookup.value.name -contains $sch){throw 'duplicate schedule'}
+ $item=Invoke-LabArm PUT "$acct/schedules/$sch" $ver @{properties=@{name=$sch;description='Two-copy TRG review without AKS';startTime='2026-12-30T04:28:00Z';frequency='OneTime';timeZone='UTC'}}
+ if($item.properties.frequency -ne 'OneTime' -or !$item.properties.isEnabled){throw 'schedule'}
+ $link=Invoke-LabArm PUT "$acct/jobSchedules/$(New-TrgGuid "$campaign/$sch")" $ver @{properties=@{schedule=@{name=$sch};runbook=@{name=$Batch};parameters=@{}}}
+ if($link.properties.schedule.name -cne $sch -or $link.properties.runbook.name -cne $Batch){throw 'job not linked'}
+ @{utc=[datetime]::UtcNow.ToString('o');code_sha256=(Get-TrgHash $source);schedule=$item.properties.startTime;frequency=$item.properties.frequency;scope='q1-only';action='read-only'}|ConvertTo-Json -Compress
+ return
+}
 $res=Invoke-LabArm PUT $job $ver @{properties=@{runbook=@{name=$Batch};parameters=@{}}}
 "$Batch status "+$res.properties.status
