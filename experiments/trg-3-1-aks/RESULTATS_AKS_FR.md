@@ -1,5 +1,11 @@
 # Résultats TRG 3.1 dans Azure · Q1 et pilote TCP
 
+## Pilote TCP A · AP202 interrompu avant émission
+
+Le [journal de lancement](evidence/prestart-ap202/README.md) distingue l'erreur de schéma survenue cluster arrêté et la tentative instrumentale sur AKS. [Les quatre séries](runs/ap202-20261230/clocks.csv) durent au moins 120 s. L'amplitude locale maximale est 5 578 ns. L'intersection de douze intervalles de différence UTC avec le collecteur vaut [−0,138270, +6,102296] ms pour le client, [+0,925641, +2,314892] ms pour la cible et [+0,918249, +3,147612] ms pour le témoin. Le premier intervalle contient zéro et dépasse la limite de +5 ms. Il ne prouve aucun décalage réel de 6,102296 ms. Le client et le collecteur sont prévus sur le même nœud. La borne gauche de chaque mesure incluait la résolution du nom et l'ouverture TCP. Les traces ne répartissent pas ce temps entre DNS, connexion, attente serveur et traitement.
+
+Le [rejeu brut](runs/ap202-20261230/clock.json) confirme le refus. Ni le succès du déploiement ni l'absence de trafic avant révocation ne renseignent sur la quarantaine. Le prochain ajustement instrumental doit préparer la connexion de contrôle avant l'horodatage de départ, conserver les douze échanges et le seuil inchangé. Conserver tous les essais du trafic scientifique tels quels.
+
 ## Verdict du point de contrôle
 
 **Q1, P2A02 et P2C01 ont exercé la révocation signée sur AKS hors des séries comparatives. P2A01 a été interrompu avant décision.** Le [registre](coverage.csv) sépare 898 positions du plan initial et 34 de la [comparaison Kyverno](KYVERNO_TRG_COMPARISON_FR.md). Les mesures 2.5 restent dans leur environnement d’acquisition. Ni le succès de huit builds, ni une régression logicielle réussie ne compte comme unité. Voir [état détaillé](STATUS.md), [plan](PROTOCOL_AKS.md) et [écarts avec kind](ECARTS_KIND_AKS.md).

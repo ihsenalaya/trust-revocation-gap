@@ -10,6 +10,9 @@ Tous les horaires de ce tableau sont en UTC. Les durées incluent les transition
 | [P2A02](runs/p2a02-20261230/azure.json) | 08 h 56 min 02 s | 09 h 07 min 57 s | 09 h 09 min 44 s | 822 s |
 | [P2C01 et installation](runs/p2c01-20261230/azure.json) | 09 h 41 min 32 s | 09 h 56 min 02 s | 09 h 57 min 50 s | 978 s |
 | [AP201](runs/ap201-20261230/azure.json) | 10 h 28 min 32 s | 10 h 41 min 27 s | 10 h 43 min 20 s | 888 s |
+| [AP202](runs/ap202-20261230/azure.json) | 11 h 14 min 02 s | 11 h 26 min 59 s | 11 h 28 min 44 s | 882 s |
+
+AP202 porte le cumul des cinq intervalles TCP à 4 229 s, transitions comprises. Le job a reçu les deux scellés puis demandé l'arrêt dans la seconde suivante. Le premier contrôle AP202 n'avait pas démarré le cluster. Une seule reprise du calcul pour les deux jobs. Aucune VM de commande, aucun groupe ACI.
 
 AP201 a fermé après l'incident technique et la relecture des deux copies. Le pool et le cluster sont arrêtés. Les quatre intervalles TCP totalisent 3 347 secondes, transitions comprises. Il subsiste des frais possibles de stockage, réseau et registre. Aucune durée de conservation supplémentaire demandée.
 

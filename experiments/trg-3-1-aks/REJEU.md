@@ -1,5 +1,16 @@
 # Rejeu des vérifications et des mesures Azure
 
+## Pilote AP202 · incident de préqualification
+
+~~~bash
+sha256sum --quiet -c ap202/SHA256SUMS
+sha256sum --quiet -c evidence/prestart-ap202/SHA256SUMS
+sha256sum --quiet -c runs/ap202-20261230/SHA256SUMS
+python3 -I -B ap202/check_offsets.py
+~~~
+
+Le lecteur privé déjà exécuté, `ap202/review.ps1 -Action Read`, vérifie les deux copies. Le complément `ap202/diagnose.ps1 -Action Read` relit les résultats du contrôle des mesures. L'analyse publique utilise uniquement les intervalles exportés. Aucune de ces commandes ne démarre le cluster.
+
 ## Statut persistant P2C01
 
 Depuis la racine de l'expérience Azure, les commandes suivantes contrôlent les pièces publiques, sans identifiant Azure.
