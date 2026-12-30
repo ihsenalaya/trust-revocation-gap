@@ -4,19 +4,41 @@ Développement distinct de la [campagne TRG 3.1 sur 88 positions](https://github
 
 - [Décision et admission](controller/README.md). L'autorité de décision du contrôleur signe après évaluation de la source. Le registre de génération persiste hors du namespace des charges.
 - [Agent](agent/README.md). L'agent relie le cgroup du Pod et celui du conteneur à l'autorisation et au journal. Le retrait persiste. Les deux constructions Linux et les tests logiciels ne prouvent pas le comportement dans le noyau AKS.
-- [Qualification noyau](kernel/README.md). Deux contrôles indépendants prévus, un par nœud. Aucune conclusion réseau à partir des seuls attachements.
+- [Qualification noyau](kernel/README.md). Qualification effectuée sur les deux nœuds, après correction de la lecture des métadonnées des liens. Aucune conclusion réseau à partir des seuls attachements.
 
 ## Origine et périmètre
 
 La branche publique [RuntimeGuard](https://github.com/ihsenalaya/runtimeguard/tree/0692cde338d7b581f6e80d60eb7f8129573cd0d9/experiments/RQ4) contient des données. Aucun fichier Go, C, Rust ou Python du moteur n'y est publié à ce SHA. Réutilisation des critères observables de RQ4-UID, RQ4-REPLAY, RQ4-FRESH et RQ4-RECREATE. En particulier, conserver le refus après redémarrage, refuser une association à une ancienne identité, distinguer la fraîcheur de l'autorisation et celle du rapport, garder la preuve du Pod antérieur. Aucune reprise de mesures ou prétention de réutilisation binaire.
 
-## Dénominateurs distincts
+## Mesures AKS du 30 décembre 2026 UTC
 
-| Volet | Prévu | État |
+La [campagne principale](https://github.com/ihsenalaya/trust-revocation-gap/blob/07da02f0c5da616bfb29057d365ca64c247cfd27/experiments/trg-3-1-aks/direct88/BILAN_AKS.md) est documentée sur **88/88**. P1 10/10, P2 8/8, P3 32/32, P4 18/18 et P5 20/20. Les six cas défavorables P1 et trois P4 restent dans ce décompte. Les 420 unités kind restent séparées. La complétude du registre AKS ne prouve ni l’attribution de tous les refus P2 ni la fraîcheur de toutes les lectures P5.
+
+| Validation supplémentaire distincte | Réalisé | Conclusion vérifiable |
 |---|---:|---|
-| Contre-épreuves P1/P4 B | 8 + 1 | NOT_RUN |
-| Connexions TCP avec C | Hors matrice | NOT_RUN |
-| NeuVector et TRG | 16 bras | NOT_RUN |
-| IngressNightmare | 2 pilotes | NOT_RUN, isolation du banc historique non démontrée |
+| [P1/P4 B](results/P14_FR.md) | 8/8 et 1/1 indépendant | Aucun remplacement observé, 9 fins Linux confirmées, aucune éviction additionnelle nécessaire |
+| [P3 B](results/P3_FR.md) | 4/4 vagues | 320/320 confirmations API, 316/320 canaux prouvés avant 60 s, 319/320 appliqués au dernier relevé. Critère conjoint atteint dans 2/4 vagues |
+| [Redémarrage](results/restart3.json) | 1 recevable sur 3 tentatives techniques | Cinq présentations de la preuve antérieure, retrait maintenu après redémarrage du processus dans le même Pod |
+| [Deux lectures du journal signé](results/reader.json) | 2/2 lecteurs dans deux Pods distincts | Rejeu refusé. L’autorisation ancienne était aussi expirée. Admission réelle d’un Pod via le webhook 3.2 non mesurée |
+| [Qualification des liens](kernel/README.md) | 2/2 nœuds, après deux refus instrumentaux | Liens entrants et sortants contrôlés sur le cgroup de la cible |
+| [Trafic TCP IPv4](results/TCP_FR.md) | 2/2 calibrations locales | 112/112 essais de communication entièrement dans la fenêtre interdite sans succès. 160/160 contrôles réussis. 60 envois persistants reçus après la levée |
+| Agent complet 3.2 et contrôle des recréations | NOT_RUN | La calibration utilise l’ELF 3.1 dans un cgroup feuille. Pas de preuve de la chaîne complète admission, parent du Pod, cgroup enfant, crash et nouvelle instance |
+| [NeuVector](neuvector/HTTP.md) | 0/16 bras | Aucune paire publiable, voir les [obstacles](VERIFICATION.md) |
+| [IngressNightmare](VERIFICATION.md) | 0/2 pilotes | Contrôles de signature Kyverno et d’isolation distincts. Aucune conclusion sur la continuité d'une bascule |
 
-Les huit cas P1/P4 ciblés sont les suivis longs 01, 02, 04, 05, 06 et 07, B01 default et B05 sigterm. Le contre-exemple B11 grace0 sert de contrôle indépendant supplémentaire. Cette série renseigne ces cas sélectionnés, sans estimer la fréquence générale des remplacements. B désigne le contrôleur sans filtre noyau TRG. L'absence API, l'état du dernier processus, la perte de joignabilité et l'attribution du filtrage se vérifient séparément.
+### Incidents conservés
+
+Le [premier redémarrage](results/restart.json) reste inconclusif après interruption d’une lecture. La [première reprise](p14/restart2.md) a produit une discordance entre l'horloge archivée et le calcul du collecteur. Le [correctif suivant](p14/restart3.md) attend la fin du fil de mesure. Le dernier échantillon fait partie des 695 contrôlés. L'ancienne preuve présentée était signée et antérieure au retrait. Rien n'indique qu'elle ait elle-même déjà été acceptée avant le redémarrage. Cette expérience ne couvre pas une perte du stockage du journal ni un redémarrage de nœud.
+
+Les deux premiers contrôles eBPF sont conservés sur les [nœuds 1](kernel/trg32-leaf-a-01.json) et [2](kernel/trg32-leaf-b-01.json). La correction de lecture est vérifiée sur les [nœuds 1](kernel/trg32-leaf-a-02.json) et [2](kernel/trg32-leaf-b-02.json). Sur le premier nœud le transfert TCP initial a échoué. Les journaux d’origine ont été récupérés avant retrait des Pods. Le code de sortie initial du transfert reste inconnu.
+
+### Vérification publique
+
+Depuis ce dossier, utiliser les deux commandes suivantes pour vérifier les empreintes des synthèses et recalculer les effectifs. Les deux copies brutes sont privées. Le contrôle public ne peut donc pas réauthentifier leur contenu.
+
+```sh
+(cd results && sha256sum --quiet -c SHA256SUMS)
+python3 -I -B results/check.py
+```
+
+[Registre P1/P4](results/p14.csv) · [Registre P3](results/p3.csv) · [Périmètre, arrêt et intégrité](VERIFICATION.md)
