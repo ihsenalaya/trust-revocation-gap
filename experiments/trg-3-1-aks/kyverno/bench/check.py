@@ -46,7 +46,7 @@ def tool(step,command,strict=True):
           "policy is invalid","must provide","invalid reference","tlog","failed to fetch","error loading"]
     safe.extend(["trusted_root.json","sigstore","root.json","tuf","metadata.azure","tuf-repo-cdn",
                  "failed to initialize signature","unable to access","registry client","azurecr.io",
-                 "expired","failure retrieving","not found","public key","no bundles","failed to verify","unsupported media type",
+                 "expired","failure retrieving","not found","public key","no bundles","offline verification failed","failed to verify","unsupported media type",
                  "signature verification","signed entry","trusted root","signedentity","authentication","transparency log","error fetching","local cache","failed to download","unable to initialize"])
     markers=[s for s in safe if s in log.decode(errors="ignore").lower()]
     print("BGCHECK",step,result.returncode,digest(log),json.dumps(markers),flush=True)
@@ -119,6 +119,7 @@ def check(tmp):
         ENV.pop("COSIGN_PASSWORD",None)
         ENV["SSL_CERT_FILE"]=str(trust)
         ENV["NO_PROXY"]="127.0.0.1,localhost,tuf-repo-cdn.sigstore.dev"
+        want(all(r.startswith(HOST+"/synthetic/probe@sha256:") for r in images.values()),"only_fixtures")
         verified_positive=False
         for role,ref in images.items():
             obj=dict(apiVersion="v1",kind="Pod",metadata=dict(namespace="trg31-bg",name="probe-"+role),

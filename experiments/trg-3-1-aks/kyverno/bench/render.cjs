@@ -9,4 +9,10 @@ delete p.spec.matchConstraints.namespaceSelector;
 // This test has no Azure identity or admission namespace resolver.
 if(p.spec.failurePolicy!=="Fail" || !p.spec.validationConfigurations.verifyDigest || p.spec.credentials.allowInsecureRegistry!==false)throw Error("policy");
 delete p.spec.credentials.providers;
+// Static keys generated inside this one loopback run do not publish to Rekor.
+// Only this synthetic fixture shares the CLI's explicit private-key test profile.
+if (!p.spec.attestors[0].cosign.key.data || p.spec.attestors.length!==1 ||
+    !p.spec.attestors[0].cosign.key.data.includes("BEGIN PUBLIC KEY") ||
+    !require("fs").realpathSync(process.argv[2]).startsWith("/dev/shm/")) throw Error("local test issuer required");
+p.spec.attestors[0].cosign.ctlog={insecureIgnoreTlog:true};
 process.stdout.write(JSON.stringify(p));
