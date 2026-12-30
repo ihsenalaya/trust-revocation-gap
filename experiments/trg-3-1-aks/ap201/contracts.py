@@ -35,8 +35,8 @@ for n in (320,400):
             k=i*8+rank
             item=tcp.info(k,struct.pack("!I",k)+bytes(12))
             assert item['flow']==flow and item['conn']==(k if flow.endswith('_new') else (rank+(2560 if i>=320 else 0)))
-assert run.check([[n*250000000,1000+n*250000000,n*250000000] for n in range(481)])==0
-refused(lambda:run.check([[n*250000000,1000+n*250000000+int(n==15)*5000001,n*250000000] for n in range(481)]))
-refused(lambda:run.check([[n*250000000,1000+n*250000000,n*250000000] for n in range(480)]))
+assert run.check([[n*250000000,1000+n*250000000,n*250000000] for n in range(481)],481)==0
+refused(lambda:run.check([[n*250000000,1000+n*250000000+int(n==15)*5000001,n*250000000] for n in range(481)],481))
+refused(lambda:run.check([[n*250000000,1000+n*250000000,n*250000000] for n in range(480)],481))
 assert run.ROLE=='collector'
 print('AP201_INTERFACE_OK',len(docs))

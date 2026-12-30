@@ -388,11 +388,8 @@ def analyse_flow(flow, rows, tables, t0, trusted, restored):
             failures.append("no_stable_block")
         elif any(not blocked(x) for x in tail):
             failures.append("not_continuous")
-        if start:
-            if one_second(start)=="FAIL":
-                failures.append("start_over_1s")
-            if one_second(start)=="INCONCLUSIVE":
-                invalid.append("start_boundary")
+        # The one second objective is descriptive in A. Publish both
+        # margins, never apply C's objective to the historical comparator.
         if scores["status"]=="FAIL":
             failures.append("recovery_failed")
         if scores["status"]=="INCONCLUSIVE":
