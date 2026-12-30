@@ -1,6 +1,6 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 30 décembre 2026 à 09 h 08 UTC. **Première révocation signée exécutée sur AKS hors matrice.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 30 décembre 2026 à 09 h 12 UTC. **Deux révocations signées hors matrice sur AKS. Q1 PASS, P2A02 FAIL, P2A01 interrompu avant décision.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
@@ -10,8 +10,8 @@ Point de contrôle du 30 décembre 2026 à 09 h 08 UTC. **Première révocation 
 | GitOps | Comptes de service et banc appliqués | Quatre Pods observés prêts |
 | Admission | [Cosign et Kyverno](evidence/signatures.json) sur trois images de test, deux refus justifiés | Signatures des images réelles, politiques déployées, refus attribués |
 | Bascule de test | [440/440 premières tentatives](evidence/tls.json) et 49 battements longs dans ACR | Vérifier sur AKS avec ingress-nginx |
-| Cluster | [AKS privé provisionné](evidence/aks-ready.json), [arrêt autonome confirmé](evidence/aks-stop.json) | [Première reprise effectuée](evidence/aks-restart-01.json), vérification de Flux en attente |
-| Expériences | Plan relu dans Azure, armement interdit | Qualifications indépendantes par voie |
+| Cluster | [Arrêt du cluster et du pool confirmé](runs/p2a02-20261230/azure.json) à 09 h 09 min 44 s UTC | Aucune VM auxiliaire et aucune autre acquisition programmée par ce pilote |
+| Expériences | [Deux mesures de service et une interruption](RESULTATS_AKS_FR.md) | [Définition ArtifactTrustAssessment absente](RESULTATS_AKS_FR.md#accès-au-pilote-avec-opérateur) pour la comparaison avec opérateur |
 | Audit final | En attente | Rejeu des mesures, comparaison des versions et arrêts vérifiés |
 
 | Série Azure | Prévu | Tenté | Recevable | Favorable | Défavorable | Censuré | Inconclusif | Reste |
@@ -48,6 +48,10 @@ Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. T
 
 **P2A02 exécuté, verdict du collecteur FAIL.** Révision 3d1b39af5c63b9e6dff7c533bde7ec1eb4ae83fb, reprise technique de P2A01. Les 3 040 créneaux ont donné lieu à une tentative. Sous politique, 0 succès sur 241 requêtes complètes pour chacun des quatre flux cibles. Le témoin réussit 1 520/1 520 sur la fenêtre entière. Le début des cinq expirations entrantes est mesuré entre 464,395 et 500,115 ms après l'évaluation de retrait. Après nouvelle décision TRUSTED et restitution de la règle, les connexions neuves retrouvent cinq réponses dans les deux sens. Aucun des deux sockets conservés ne les retrouve sous 15 s. Le défaut de récupération est conservé. Aucune attribution à eBPF. Deux copies scellées, 19 segments chacune.
 
+[Analyse des fenêtres et des réceptions côté serveur](runs/p2a02-20261230/windows.json). Entre décision et réautorisation, une réponse par flux cible sur 241 échanges entièrement inclus. Les deux réponses entrantes 329 et 330 précèdent la mutation de la règle. Dernière réponse entrante à 215,832–251,480 ms de la décision. Du PATCH à la réautorisation, aucun succès sur 240 échanges par flux. Les deux flux sortants sont classés par UTC à titre descriptif. Les deux émetteurs persistants ont confié 241 messages chacun à leur socket pendant la restriction. Aucun de ces 482 identifiants n’apparaît à la réception applicative sur toute l’observation.
+
+**[Rejeu indépendant](runs/p2a02-20261230/independent.json) et [CSV final](runs/p2a02-20261230/P2_TCP_20261230.csv)**. Six signatures vérifiées, 6 806 événements, huit flux concordants. Les nouvelles connexions réussissent 120/120 échanges entièrement observés pendant les 15 s de rétablissement. Les sessions conservées échouent sur 118/118. Échec scientifique terminal du pilote de service. L’arrêt du cluster, du pool et la fin de la garde externe sont [vérifiés](runs/p2a02-20261230/azure.json).
+
 ## Historique du déploiement
 
 [Première fenêtre de déploiement](evidence/aks-restart-01.json) close avec le code 1 avant l’arrivée de la configuration de mesure. Le contrôleur de coût a constaté la disponibilité du cluster. Le script de gestion a terminé son attente plus tôt que prévu. L’arrêt est confirmé et les deux comptes ne contenaient aucun reçu de début.
@@ -76,12 +80,12 @@ Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. T
 | Quota ACI régional | [0/10 cœurs utilisés](evidence/archive-summary.json) | Vérifier le quota VM séparément avant création |
 | Images construites et relues | 8/8 | Signatures et exécution sur les nœuds |
 | Inventaire de gestion Azure dans le groupe | [15/15 lectures vérifiées](evidence/arm-read-02.json) après un premier écart de chemin du rôle | Contrôles de création et de coût, droits effectifs et arrêt armé |
-| Contrôle indépendant d'inactivité | 1/1 sur ACI, 1 arrêt sur 1 exercice de perte simulée AKS | 8 retours en service, 1 mesure Q1 |
+| Contrôle indépendant d'inactivité | 1/1 sur ACI, 1 arrêt sur 1 exercice de perte simulée AKS | Reprises documentées, 2 mesures de service signées |
 | Terrain AKS | 0/932 positions | Première qualification du cluster, disque, capteurs puis pilotes |
 
 Le [relevé antérieur au déploiement](evidence/power-after-inventory.json) ne contient aucun groupe ACI, aucun cluster et aucun workflow actif. Les premières tâches ACR ont atteint un état terminal. Les échecs de préparation restent documentés. Les [deux inventaires](retire/review-inventory.ps1) ont été relus et contrôlés sur les deux comptes. Les 15 lectures ne constituent pas les 20 contrôles d’admission du calcul. Le refus de tâche lié au quota est levé. Le poste utilisateur n'héberge aucun résultat privé.
 
-Le [rejeu d’admission](evidence/gate-replay.json) a retrouvé 35 pièces identiques sur les deux comptes et confirmé 13 contrôles sur 20. L’[avis défavorable](evidence/gate-02.json) reste applicable au module complet. Les accès hérités et l’isolation des écritures ne sont pas résolus. Les sept contrôles restants n’ont reçu aucune dérogation pour la collecte.
+Le [rejeu d’admission](evidence/gate-replay.json) a retrouvé 35 pièces identiques sur les deux comptes et confirmé 13 contrôles sur 20. L’[avis défavorable](evidence/gate-02.json) reste applicable au module complet. Les accès hérités et l’isolation des écritures ne sont pas résolus. Ces contrôles de campagne ne conditionnent pas les deux mesures de service autorisées séparément.
 
 L’[exercice indépendant](terraform/powercheck/README.md) porte exclusivement sur l’alimentation d’un cluster vide. Il utilise un plan de contrôle privé sans Run Command ni compte local. Il ne consulte pas l’état Terraform contesté. La vérification de la version des documents et des préconditions passe par Terraform dans Azure. La création utilise ARM en mode incrémental. Une garde indépendante surveille cet exercice sans renouvellement par le poste. Les [21 tests du pont vers Green](gitops/bridge/README.md) ont réussi dans la même tâche de validation des sources. Le pont n’a pas activé de Deployment réel.
 

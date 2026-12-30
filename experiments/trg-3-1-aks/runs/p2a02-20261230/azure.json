@@ -1,0 +1,663 @@
+{
+  "run_id": "p2a02",
+  "retry_of": "p2a01",
+  "prior": {
+    "utc": "2026-12-30T08:35:51.9804085Z",
+    "target_hash_verified": true,
+    "operation": "Succeeded",
+    "power": "Stopped",
+    "private": true,
+    "command_disabled": true,
+    "local_disabled": true,
+    "local_context_matches": 0,
+    "configs": [
+      {
+        "scope": "namespace",
+        "name": "trg31-p2a01",
+        "kind": "OCIRepository",
+        "health": "Compliant",
+        "namespace": "trg-q1"
+      },
+      {
+        "scope": "namespace",
+        "name": "trg31-q1",
+        "kind": "OCIRepository",
+        "health": "Compliant",
+        "namespace": "trg-q1"
+      },
+      {
+        "scope": "namespace",
+        "name": "trg31-qualification",
+        "kind": "OCIRepository",
+        "health": "Compliant",
+        "namespace": "trg-aks-system"
+      }
+    ]
+  },
+  "prestart": {
+    "utc": "2026-12-30T08:52:58.1339129Z",
+    "power": "Stopped",
+    "operation": "Succeeded",
+    "guard": "Running",
+    "schedule": null,
+    "flux": "Succeeded",
+    "config": null,
+    "health": null,
+    "jobs": [
+      {
+        "start": "2026-12-30T09:52:36.3435212+01:00",
+        "status": "Running",
+        "end": null,
+        "lines": [
+          {
+            "at": 1798620760,
+            "extension": "Succeeded",
+            "seconds": 201,
+            "step": "standby"
+          }
+        ]
+      }
+    ]
+  },
+  "start": {
+    "percent": null,
+    "provisioning": "Succeeded",
+    "start": "2026-12-30T08:56:02Z",
+    "code": null,
+    "steps": [
+      null
+    ],
+    "op": "Succeeded",
+    "end": "2026-12-30T09:02:15Z",
+    "power": "Running",
+    "utc": "2026-12-30T09:02:29.8946986Z"
+  },
+  "active": {
+    "utc": "2026-12-30T09:02:34.5318792Z",
+    "power": "Running",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Running",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Running",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "flux": [
+    {
+      "name": "trg31-p2a02",
+      "namespace": "trg-q1",
+      "kind": "OCIRepository",
+      "complianceState": "Compliant",
+      "appliedBy": null,
+      "statusConditions": [
+        {
+          "lastTransitionTime": "2026-12-30T10:02:57+01:00",
+          "message": "stored artifact for digest 'sha256:4ab166556e5ec25b460b244c8a02992815b19e7a2ed5d87559b3cec730660e63'",
+          "reason": "Succeeded",
+          "status": "True",
+          "type": "Ready"
+        },
+        {
+          "lastTransitionTime": "2026-12-30T10:02:57+01:00",
+          "message": "stored artifact for digest 'sha256:4ab166556e5ec25b460b244c8a02992815b19e7a2ed5d87559b3cec730660e63'",
+          "reason": "Succeeded",
+          "status": "True",
+          "type": "ArtifactInStorage"
+        }
+      ],
+      "helmReleaseProperties": null
+    },
+    {
+      "name": "trg31-p2a02-tcp",
+      "namespace": "trg-q1",
+      "kind": "Kustomization",
+      "complianceState": "Compliant",
+      "appliedBy": null,
+      "statusConditions": [
+        {
+          "lastTransitionTime": "2026-12-30T10:02:58+01:00",
+          "message": "Applied revision: sha256:4ab166556e5ec25b460b244c8a02992815b19e7a2ed5d87559b3cec730660e63",
+          "reason": "ReconciliationSucceeded",
+          "status": "True",
+          "type": "Ready"
+        }
+      ],
+      "helmReleaseProperties": null
+    }
+  ],
+  "scope": {
+    "utc": "2026-12-30T09:06:37.2130403Z",
+    "target_hash_verified": true,
+    "operation": "Succeeded",
+    "power": "Running",
+    "private": true,
+    "command_disabled": true,
+    "local_disabled": true,
+    "local_context_matches": 0,
+    "configs": [
+      {
+        "health": "Compliant",
+        "scope": "namespace",
+        "name": "trg31-p2a02",
+        "namespace": "trg-q1",
+        "kind": "OCIRepository"
+      },
+      {
+        "health": "Compliant",
+        "scope": "namespace",
+        "name": "trg31-p2a01",
+        "namespace": "trg-q1",
+        "kind": "OCIRepository"
+      },
+      {
+        "health": "Compliant",
+        "scope": "namespace",
+        "name": "trg31-q1",
+        "namespace": "trg-q1",
+        "kind": "OCIRepository"
+      },
+      {
+        "health": "Compliant",
+        "scope": "namespace",
+        "name": "trg31-qualification",
+        "namespace": "trg-aks-system",
+        "kind": "OCIRepository"
+      }
+    ]
+  },
+  "pods": {
+    "rows": [
+      {
+        "role": "p2b-target",
+        "observed": "2026-12-30T09:05:00Z",
+        "positive": 1,
+        "latest": 1,
+        "scope": "trg-q1"
+      },
+      {
+        "role": "p2b-client",
+        "observed": "2026-12-30T09:05:00Z",
+        "positive": 1,
+        "latest": 1,
+        "scope": "trg-q1"
+      },
+      {
+        "role": "p2b-witness",
+        "observed": "2026-12-30T09:05:00Z",
+        "positive": 1,
+        "latest": 1,
+        "scope": "trg-q1"
+      },
+      {
+        "role": "p2b-collector",
+        "observed": "2026-12-30T09:05:00Z",
+        "positive": 1,
+        "latest": 1,
+        "scope": "trg-q1"
+      }
+    ],
+    "n": 12,
+    "at": "2026-12-30T09:06:35Z"
+  },
+  "journal_snapshots": [
+    {
+      "time": "2026-12-30T09:02:48.9605201Z",
+      "parts": [
+        {
+          "latest": null,
+          "sealed": 0,
+          "opened": 0,
+          "bytes": 0,
+          "n": 0
+        },
+        {
+          "latest": null,
+          "sealed": 0,
+          "opened": 0,
+          "bytes": 0,
+          "n": 0
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "n": 0,
+          "opened": 0,
+          "sealed": 0,
+          "latest": null,
+          "bytes": 0
+        },
+        {
+          "n": 0,
+          "opened": 0,
+          "sealed": 0,
+          "latest": null,
+          "bytes": 0
+        }
+      ],
+      "time": "2026-12-30T09:03:03.1765861Z"
+    },
+    {
+      "time": "2026-12-30T09:03:19.0222530Z",
+      "parts": [
+        {
+          "opened": 1,
+          "n": 0,
+          "sealed": 0,
+          "latest": null,
+          "bytes": 0
+        },
+        {
+          "opened": 1,
+          "n": 0,
+          "sealed": 0,
+          "latest": null,
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "time": "2026-12-30T09:03:34.9035905Z",
+      "parts": [
+        {
+          "sealed": 0,
+          "n": 1,
+          "latest": "Wed, 30 Dec 2026 09:03:24 GMT",
+          "opened": 1,
+          "bytes": 1110
+        },
+        {
+          "sealed": 0,
+          "n": 1,
+          "latest": "Wed, 30 Dec 2026 09:03:24 GMT",
+          "opened": 1,
+          "bytes": 1110
+        }
+      ]
+    },
+    {
+      "time": "2026-12-30T09:04:28.2675381Z",
+      "parts": [
+        {
+          "opened": 1,
+          "sealed": 0,
+          "n": 5,
+          "bytes": 5550,
+          "latest": "Wed, 30 Dec 2026 09:04:25 GMT"
+        },
+        {
+          "opened": 1,
+          "sealed": 0,
+          "n": 5,
+          "bytes": 5550,
+          "latest": "Wed, 30 Dec 2026 09:04:25 GMT"
+        }
+      ]
+    },
+    {
+      "time": "2026-12-30T09:05:30.3163819Z",
+      "parts": [
+        {
+          "n": 9,
+          "bytes": 192730,
+          "sealed": 0,
+          "opened": 1,
+          "latest": "Wed, 30 Dec 2026 09:05:26 GMT"
+        },
+        {
+          "n": 9,
+          "bytes": 192730,
+          "sealed": 0,
+          "opened": 1,
+          "latest": "Wed, 30 Dec 2026 09:05:26 GMT"
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "latest": "Wed, 30 Dec 2026 09:05:41 GMT",
+          "sealed": 0,
+          "bytes": 342172,
+          "opened": 1,
+          "n": 10
+        },
+        {
+          "latest": "Wed, 30 Dec 2026 09:05:41 GMT",
+          "sealed": 0,
+          "bytes": 342172,
+          "opened": 1,
+          "n": 10
+        }
+      ],
+      "time": "2026-12-30T09:05:44.3194797Z"
+    },
+    {
+      "parts": [
+        {
+          "bytes": 845849,
+          "sealed": 0,
+          "latest": "Wed, 30 Dec 2026 09:06:27 GMT",
+          "opened": 1,
+          "n": 13
+        },
+        {
+          "bytes": 845849,
+          "sealed": 0,
+          "latest": "Wed, 30 Dec 2026 09:06:27 GMT",
+          "opened": 1,
+          "n": 13
+        }
+      ],
+      "time": "2026-12-30T09:06:41.2504999Z"
+    },
+    {
+      "time": "2026-12-30T09:07:15.7120253Z",
+      "parts": [
+        {
+          "bytes": 1268819,
+          "n": 16,
+          "latest": "Wed, 30 Dec 2026 09:07:13 GMT",
+          "opened": 1,
+          "sealed": 0
+        },
+        {
+          "bytes": 1268819,
+          "n": 16,
+          "latest": "Wed, 30 Dec 2026 09:07:13 GMT",
+          "opened": 1,
+          "sealed": 0
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "opened": 1,
+          "latest": "Wed, 30 Dec 2026 09:07:28 GMT",
+          "sealed": 0,
+          "n": 17,
+          "bytes": 1355722
+        },
+        {
+          "opened": 1,
+          "latest": "Wed, 30 Dec 2026 09:07:28 GMT",
+          "sealed": 0,
+          "n": 17,
+          "bytes": 1355722
+        }
+      ],
+      "time": "2026-12-30T09:07:40.5309346Z"
+    },
+    {
+      "time": "2026-12-30T09:08:05.3068727Z",
+      "parts": [
+        {
+          "latest": "Wed, 30 Dec 2026 09:07:43 GMT",
+          "n": 19,
+          "bytes": 1608094,
+          "sealed": 1,
+          "opened": 1
+        },
+        {
+          "latest": "Wed, 30 Dec 2026 09:07:43 GMT",
+          "n": 19,
+          "bytes": 1608094,
+          "sealed": 1,
+          "opened": 1
+        }
+      ]
+    }
+  ],
+  "session": {
+    "utc": "2026-12-30T09:11:48.6523124Z",
+    "power": "Stopped",
+    "operation": "Succeeded",
+    "guard": "Succeeded",
+    "schedule": null,
+    "flux": "Succeeded",
+    "config": "Succeeded",
+    "health": "Compliant",
+    "jobs": [
+      {
+        "start": "2026-12-30T09:52:36.3435212+01:00",
+        "status": "Completed",
+        "end": "2026-12-30T10:09:46.6482448+01:00",
+        "lines": [
+          {
+            "at": 1798620760,
+            "extension": "Succeeded",
+            "seconds": 201,
+            "step": "standby"
+          },
+          {
+            "at": 1798620962,
+            "http": 202,
+            "step": "start"
+          },
+          {
+            "at": 1798620964,
+            "digest": "sha256:b5b1d2ab8fe9c15b9ebec5e5f29949898155c4aa82822e2bfefe2672a09eb2dd",
+            "step": "prior_source_ready"
+          },
+          {
+            "at": 1798620964,
+            "completed": 0,
+            "config": null,
+            "extension": "Succeeded",
+            "health": null,
+            "limit": 1798621860,
+            "opened": 0,
+            "operation": "Starting",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798621340,
+            "completed": 0,
+            "config": null,
+            "extension": "Succeeded",
+            "health": null,
+            "limit": 1798621860,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798621341,
+            "http": 201,
+            "step": "flux"
+          },
+          {
+            "at": 1798621361,
+            "completed": 0,
+            "config": "Creating",
+            "extension": "Succeeded",
+            "health": null,
+            "limit": 1798621860,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798621400,
+            "completed": 0,
+            "config": "Creating",
+            "extension": "Succeeded",
+            "health": null,
+            "limit": 1798622293,
+            "opened": 2,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798621439,
+            "completed": 0,
+            "config": "Succeeded",
+            "extension": "Succeeded",
+            "health": "Compliant",
+            "limit": 1798622293,
+            "opened": 2,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798621676,
+            "complete": true,
+            "events": 6806,
+            "parts": 19,
+            "sha256": "84260717f5735e54f04b36d299125bca9725655b6627dcd5a5c2456f709bb5c8",
+            "step": "receipt"
+          },
+          {
+            "at": 1798621676,
+            "completed": 2,
+            "config": "Succeeded",
+            "extension": "Succeeded",
+            "health": "Compliant",
+            "limit": 1798622293,
+            "opened": 2,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798621677,
+            "http": 202,
+            "step": "stop"
+          },
+          {
+            "at": 1798621786,
+            "step": "stopped"
+          }
+        ]
+      }
+    ]
+  },
+  "guard": {
+    "at": "2026-12-30T09:11:44.7193216Z",
+    "status": "Succeeded",
+    "start": "2026-12-30T08:30:25.9883086Z",
+    "end": "2026-12-30T09:11:25.2225584Z",
+    "deadline": "2026-12-30T09:11:00Z",
+    "Mark": {
+      "total": 40,
+      "ok": 1,
+      "latest": "2026-12-30T09:10:24.2449665Z",
+      "skipped": 39
+    },
+    "Check": {
+      "total": 40,
+      "ok": 40,
+      "latest": "2026-12-30T09:10:23.7465477Z",
+      "skipped": 0
+    },
+    "Stop": {
+      "total": 40,
+      "ok": 0,
+      "latest": "2026-12-30T09:10:24.3377812Z",
+      "skipped": 40
+    },
+    "Wait": {
+      "total": 40,
+      "ok": 40,
+      "latest": "2026-12-30T09:10:24.3800523Z",
+      "skipped": 0
+    }
+  },
+  "shutdown": {
+    "power": "Stopped",
+    "op": "Succeeded",
+    "utc": "2026-12-30T09:09:46.3434332Z",
+    "end": "2026-12-30T09:09:44Z",
+    "code": null,
+    "start": "2026-12-30T09:07:57Z",
+    "percent": null,
+    "provisioning": "Succeeded",
+    "steps": [
+      null
+    ]
+  },
+  "stopped": {
+    "utc": "2026-12-30T09:09:49.9354649Z",
+    "power": "Stopped",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Stopped",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Stopped",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "inventory": {
+    "VM": 0,
+    "aci": 0,
+    "at": "2026-12-30T09:11:44.4276194Z",
+    "aks": 1
+  },
+  "readonly": {
+    "windows": {
+      "utc": "2026-12-30T09:08:18.8494996Z",
+      "reader": "741d639d0889b927476c7a0b840516d205b119fb620ef57015f399b664c99a3f",
+      "status": "New",
+      "end": "2026-12-30T10:08:56.2263072+01:00",
+      "terminal": "Completed"
+    },
+    "independent": {
+      "schedule": "2026-12-30T10:11:00+01:00",
+      "scope": "p2a02",
+      "frequency": "OneTime",
+      "code_sha256": "249afc7077a44152505f33b731a15216a7d2001db93dc301397071fb176006c4",
+      "action": "read-only",
+      "utc": "2026-12-30T08:30:59.4533192Z",
+      "end": "2026-12-30T10:11:39.561386+01:00",
+      "terminal": "Completed"
+    }
+  }
+}

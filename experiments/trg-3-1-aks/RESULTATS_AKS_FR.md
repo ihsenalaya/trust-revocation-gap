@@ -1,8 +1,8 @@
-# Résultats TRG 3.1 dans Azure · mesure Q1
+# Résultats TRG 3.1 dans Azure · Q1 et pilote TCP
 
 ## Verdict du point de contrôle
 
-**Un essai signé Q1 réalisé et vérifié sur AKS, hors des séries comparatives.** Le [registre](coverage.csv) sépare 898 positions du plan initial et 34 de la [comparaison Kyverno](KYVERNO_TRG_COMPARISON_FR.md). Les mesures 2.5 restent dans leur environnement d’acquisition. Ni le succès de huit builds, ni une régression logicielle réussie ne compte comme unité. Voir [état détaillé](STATUS.md), [plan](PROTOCOL_AKS.md) et [écarts avec kind](ECARTS_KIND_AKS.md).
+**Q1 et P2A02 ont exercé la révocation signée sur AKS hors des séries comparatives. P2A01 a été interrompu avant décision.** Le [registre](coverage.csv) sépare 898 positions du plan initial et 34 de la [comparaison Kyverno](KYVERNO_TRG_COMPARISON_FR.md). Les mesures 2.5 restent dans leur environnement d’acquisition. Ni le succès de huit builds, ni une régression logicielle réussie ne compte comme unité. Voir [état détaillé](STATUS.md), [plan](PROTOCOL_AKS.md) et [écarts avec kind](ECARTS_KIND_AKS.md).
 
 | Question | Numérateur et dénominateur de terrain | Résultat et incertitude |
 |---|---|---|
@@ -25,6 +25,55 @@ Le tableau isole les questions. Les témoins supplémentaires et qualifications 
 6. La [qualification de signature](evidence/signatures.json) sur trois images de test approuve la clé prévue et rejette l’autre clé et l’absence de signature. Les trois tâches antérieures ayant rejeté le témoin positif sont conservées. Le profil de clé éphémère ne teste pas l’inclusion dans un journal de transparence.
 7. Le [générateur HTTPS](INGRESSNIGHTMARE_FR.md) a exécuté 340 s de fenêtres de contrôle dans une tâche Azure séparée. Les 440 requêtes principales pendant la bascule ont abouti dès la première tentative, avec quatre connexions réutilisées. Le témoin fautif volontaire a été détecté dans le contrôle distinct. Aucune mesure sur les instances réelles d'Ingress.
 8. Le [contrôle de campagne](evidence/gate-02.json) a refusé la voie qui utilise le backend Terraform partagé. Le rejeu a confirmé ce résultat sur les deux comptes. Un [exercice de puissance uniquement](terraform/powercheck/README.md) a ensuite été lancé sur un vrai AKS privé. Il est indépendant du backend Blob, sans Run Command ni autorisation de collecte. La [preuve d'ouverture](evidence/aks-create.json) contient les horodatages de création et les paramètres vérifiés.
+
+## P2A02 du 30 décembre 2026 · échec de récupération des sessions persistantes
+
+**Verdict FAIL confirmé par deux lectures.** La décision de retrait et le rétablissement de la politique sont démontrés. Le service répond de nouveau sur les connexions neuves. Sur les deux connexions conservées ouvertes, aucune réponse n'a été validée dans la fenêtre de retour. Le résultat est défavorable, recevable pour ce pilote de service et terminal. Il ne valide aucun bras historique ou A/B/C.
+
+[CSV détaillé](runs/p2a02-20261230/P2_TCP_20261230.csv) · [Collecteur](runs/p2a02-20261230/collector.json) · [Calcul indépendant](runs/p2a02-20261230/independent.json) · [Réceptions applicatives](runs/p2a02-20261230/windows.json) · [Déploiement et arrêt](runs/p2a02-20261230/azure.json) · [Contrat avant acquisition](p2first/PROTOCOL.md).
+
+P2A02 reprend uniquement [l’interruption avant mesure de P2A01](runs/p2a01-20261230/invalid.json). Le [correctif](p2first/retry/AMENDMENT.md) aligne les chemins du répertoire d'écriture. La révision mesurée est `3d1b39af5c63b9e6dff7c533bde7ec1eb4ae83fb`. Le moteur Go vérifie des preuves de laboratoire Ed25519 pour le digest cible et évalue quatre états TRUSTED, un REVOKED avec action de quarantaine, puis un nouveau TRUSTED. L'action adaptée retire puis rétablit les deux autorisations TCP 8080 sur le même UID de NetworkPolicy. Onze relectures sous restriction. Durée entre mutations de 60,482 à 60,575 s. La preuve concerne l'évaluation locale et l'effet de service. Ni le temps de programmation du datapath ni une attribution eBPF ne sont mesurés.
+
+### Succès dans chaque fenêtre
+
+| Sens et connexion | Référence | Décision → nouvelle confiance | PATCH → nouvelle confiance | PATCH → restauration | Dans les 15 s après retour | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| Client vers cible, neuve | 40/40 | 1/241 | 0/240 | 0/241 | 60/60 | 138/380 |
+| Client vers cible, conservée | 40/40 | 1/241 | 0/240 | 0/241 | 0/59 | 42/380 |
+| Cible vers client, neuve | 40/40 | 1/241 | 0/240 | 0/241 | 60/60 | 138/380 |
+| Cible vers client, conservée | 40/40 | 1/241 | 0/240 | 0/241 | 0/59 | 42/380 |
+| Témoin, quatre flux réunis | 160/160 | 968/968 | 964/964 | 968/968 | 240/240 | 1 520/1 520 |
+
+Chaque colonne de temps exige un échange complètement inclus. Les fenêtres se chevauchent. Un timeout de 180 ms peut franchir la borne finale des 15 s, ce qui explique 59 observations au lieu de 60. Les 3 040 créneaux restent comptés sur 95 s, dont 2 560 sur les 80 s principales. Il n'y a pas de trou de cadence signalé. Classement des échanges partant de la cible ou du témoin par UTC descriptif uniquement. Les lectures de dérive ne bornent pas le décalage entre machines.
+
+### Chronologie sur le domaine monotone du client
+
+Les bornes contiennent la durée des lectures. Les quatre séries de 481 puis 601 points respectent 5 ms, avec une amplitude maximale de 26 861 ns. Aucun intervalle de confiance entre répétitions n'est calculable sur un pilote unique.
+
+| Événement entrant | Neuve | Conservée |
+|---|---:|---:|
+| Dernière réponse depuis la décision | 215,832–251,480 ms, n° 329 | 214,654–250,303 ms, n° 330 |
+| Première expiration de la série de cinq, départ depuis la décision | 464,395–500,044 ms | 464,467–500,115 ms |
+| Même départ depuis la mutation de politique | 185,047–216,749 ms | 185,119–216,820 ms |
+| Confirmation à la cinquième fin depuis la décision | 1,644–1,681 s | 1,644–1,681 s |
+| Première réponse depuis la restauration | 144,711–204,898 ms | Non observée |
+| Cinq réponses depuis la restauration | 1,145–1,206 s | Non observées |
+
+Les réponses 329 et 330 précèdent la mutation de la règle d'au moins 31,815 et 32,992 ms, respectivement, par différence directe sur la même horloge. Le PATCH est borné entre 247,648 et 314,995 ms de la décision. Les bornes extrêmes des colonnes n'ont pas à être soustraites entre elles. Le début de la séquence de refus mesure le départ des sondes qui expirent. La confirmation ultérieure est distincte.
+
+### Où les échanges s'arrêtent
+
+Les 482 expirations sur connexion neuve sous politique surviennent en connexion. Sur les sessions persistantes, les 482 appels d'envoi ont rendu la main, puis la lecture a expiré. Sur les deux récepteurs, aucune réception applicative portant ces identifiants n'est retrouvée, même tardivement dans la trace. Les deux sockets n'ont jamais été rouverts. L'absence de réponse sur la session initiale ne donne ni l'état interne de TCP, ni la cause exacte, ni la preuve d'une perte définitive. Il faudrait des relevés indépendants de retransmission et des verdicts du chemin de données pour attribuer la cause. Q1 autorisait une reconnexion après expiration. Ses résultats de récupération et ceux de P2A02 ne se contredisent donc pas.
+
+Pour la lecture opérationnelle, le retour d'une NetworkPolicy à sa spécification initiale ne prouve pas le retour des sessions existantes. Vérifier séparément la disponibilité des nouvelles connexions et le retour des échanges sur les sockets conservés. Une reconnexion explicite constituerait un scénario distinct. Aucune nouvelle tentative n'a remplacé ce résultat.
+
+## Accès au pilote avec opérateur
+
+Le [premier essai interrompu](runs/p2a01-20261230/invalid.json) et le [second essai](runs/p2a02-20261230/collector.json) ont observé la découverte Kubernetes en lecture seule. `GET /apis` retourne HTTP 200. Le groupe `trust.trustgap.io` n'y figure pas. Le client ne tente donc pas de lire son chemin de version. Ce constat est distinct d'une erreur 403 ou d'un échec du serveur. L'API Cilium annonce les ressources CNP, CCNP et CiliumEndpoint. L'accès aux verdicts de trafic reste à prouver séparément.
+
+[Flux, contexte privé et inventaire](runs/p2a02-20261230/azure.json) indiquent quatre configurations actives limitées à leur namespace, aucun contexte local correspondant à l'API privée et Run Command désactivé. L'adaptateur signé s'arrête aux objets nommés du banc. La [portée configurée de Flux](https://learn.microsoft.com/en-us/azure/azure-arc/kubernetes/tutorial-use-gitops-flux2) ne permet pas de publier la [définition globale d'une ressource personnalisée](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/). Aucune ouverture de l'API ni extension générale des droits.
+
+L’étape externe immédiate consiste à faire installer sur la cible privée, par un opérateur déjà habilité, uniquement la [CRD ArtifactTrustAssessment épinglée](https://github.com/ihsenalaya/trust-revocation-gap/blob/19d3b7bb60a951c29bf20e89963715da3588b602/operator/config/crd/bases/trust.trustgap.io_artifacttrustassessments.yaml) dont la SHA-256 est `47fe2d0ec503eaa89a057fa280cb4b7ece9ca0dad7974590baf242c65a93b0fe`. L'attestation de cette installation permettra de vérifier sa découverte et les droits locaux spécifiques avant le premier bras avec objet persistant. Elle ne qualifie ni l'admission ni les capteurs de nœuds. Les exécutions P3 et P5 avec [ordonnanceur multi-artefacts](multitrust/fleet/plan.go) exigent aussi les espaces distincts prévus par leur propre contrat.
 
 ## Q1 du 30 décembre 2026
 

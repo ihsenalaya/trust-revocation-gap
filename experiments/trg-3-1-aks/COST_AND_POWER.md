@@ -1,5 +1,16 @@
 # Coût et arrêt des ressources
 
+## Pilotes TCP et coupure du calcul le 30 décembre 2026
+
+Tous les horaires de ce tableau sont en UTC. Les durées incluent les transitions de gestion. La dépense réelle ne se déduit pas de ces intervalles.
+
+| Tentative | Reprise demandée | Arrêt demandé | Arrêt confirmé | Temps écoulé |
+|---|---|---|---|---|
+| [P2A01](runs/p2a01-20261230/invalid.json) | 08 h 13 min 02 s | 08 h 22 min 20 s | 08 h 24 min 01 s | 659 s |
+| [P2A02](runs/p2a02-20261230/azure.json) | 08 h 56 min 02 s | 09 h 07 min 57 s | 09 h 09 min 44 s | 822 s |
+
+La seconde tâche a retrouvé le même UID du cluster. Le dernier des deux reçus était disponible au contrôle de 09 h 07 min 56 s. L'arrêt a été demandé une seconde après ce contrôle. La lecture finale distingue le code de puissance Stopped de la fin de l'opération et vérifie aussi le pool. Aucun groupe de conteneurs ACI ni VM auxiliaire dans le groupe dédié. Les deux sessions totalisent 1 481 s entre appels de reprise et fins d’arrêt. Le rejeu des réponses utilise l’identité de lecture dans Azure Automation. Il ne maintient aucun nœud en fonctionnement. Les objets de stockage, disques et registre sont conservés et peuvent encore être facturés.
+
 ## Alimentation du 30 décembre, UTC
 
 La [demande ARM](evidence/aks-create.json) a été reçue à 00 h 42 min 30 s. La [création](evidence/aks-ready.json) a abouti à 00 h 50 min 47 s. La garde indépendante a envoyé la demande d'arrêt à 01 h 01 min 54,826 s avec une seule réponse Accepted. La relecture a distingué l'affichage précoce Stopped pendant la transition de la [fin de l'opération](evidence/aks-stop.json) à 01 h 03 min 35 s. Les deux états de puissance du pool et du cluster sont Stopped, avec provisionnement Succeeded. Le workflow s'est terminé à 01 h 03 min 57 s. L'intervalle entre demande de déploiement et demande d'arrêt vaut 1 164,381 s. Cette durée inclut la création. Il ne s'agit pas de la durée facturée, ni de la durée après disponibilité des nœuds. Les instants proviennent des lectures de gestion, sans synchronisation scientifique.

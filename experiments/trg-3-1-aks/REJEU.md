@@ -16,6 +16,14 @@ Depuis le répertoire de cette expérience, sans création d’objet, un opérat
 
 La première commande lit P2A01, les quatre suivantes P2A02. Aucun de ces appels ne déclenche de mesures. Les actions de programmation et d'exécution dans les scripts sont à usage unique et ne doivent pas être répétées. Pour Q1, consulter les [résultats HTTP](runs/q1-20261230/Q1_20261230.csv) et leurs [bornes](runs/q1-20261230/edges.json).
 
+Le tableau P2A02 se régénère hors ligne depuis les résumés publics en utilisant Node.js et la commande suivante. Elle lit les trois fichiers JSON et les identifiants préenregistrés. Elle n'appelle aucun service et ne relance aucun essai.
+
+~~~bash
+set -euo pipefail
+node p2first/retry/export.mjs | cmp - runs/p2a02-20261230/P2_TCP_20261230.csv
+sha256sum --quiet -c runs/p2a02-20261230/SHA256SUMS
+~~~
+
 ### Fenêtres TCP
 
 Un succès exige la réponse vérifiée avant 180 ms. La colonne `decision_to_grant_ok` du rendu public compte ceux dont la sonde est entièrement comprise entre la fin de la décision de révocation et le début de la nouvelle évaluation de confiance. La fenêtre `patch_to_grant` débute après la réponse Kubernetes. Le critère de service du pilote utilise `patch_to_restore` qui se termine avant la requête de restauration. Ces trois fenêtres se chevauchent. Les requêtes à cheval restent dans les totaux. Une réponse relue tardivement n'annule jamais l’expiration de la requête.
