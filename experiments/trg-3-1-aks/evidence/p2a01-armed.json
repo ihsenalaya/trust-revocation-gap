@@ -1,0 +1,111 @@
+{
+  "scope": "aks-p2a01-signed-tcp",
+  "version": "960498ca41c0bec7502b17f69a4d46ef19ecd37f",
+  "driver_sha": "17175ce404625edee71c060f919479a350ff8e8f",
+  "first_build_failed": {
+    "error": null,
+    "end": "2026-12-30T08:42:40.6236529+01:00",
+    "cpu": null,
+    "start": "2026-12-30T08:41:35.6874729+01:00",
+    "tag": null,
+    "repo": null,
+    "tree": null,
+    "status": "Failed",
+    "digest": null,
+    "id": "dd17"
+  },
+  "driver": {
+    "end": "2026-12-30T08:47:43.4794043+01:00",
+    "start": "2026-12-30T08:43:59.2161488+01:00",
+    "id": "dd18",
+    "tree": null,
+    "digest": "sha256:c121b54ba8b0e2b4729b5dfbfcd54d519c11d5f1f2377a1338c5bddedd8bda99",
+    "tag": "p2a-v2",
+    "error": null,
+    "cpu": null,
+    "status": "Succeeded",
+    "repo": "trg/decision"
+  },
+  "package": {
+    "digest": "sha256:6e61f288fd78bbe1ef2932d16659a73180fc6239e212b81797defdfc6eabb5c0",
+    "error": null,
+    "id": "dd19",
+    "repo": "trg/q1-source",
+    "start": "2026-12-30T08:45:01.6182892+01:00",
+    "end": "2026-12-30T08:45:40.5042633+01:00",
+    "tree": {
+      "objects": 13,
+      "scope": "p2a01",
+      "sha": {
+        "assess.py": "a8a38e033fce4fb9ecbf0312f55b11cbf49a08fb374dec6b25a98e70136e1749",
+        "dual.py": "443dd5f099c2ee0c6a63ccea76d26f36f8f6126b5aa0956d72a0984800cfee4c",
+        "fence.py": "bd44ece1cb598d7152b7acae89f30748fd8929614dfe623b0eff5a79e49c8e4a",
+        "run.py": "2fadd7d11a877379bd03b1fb0a3b60a6326fba276672cf8da97f73659cd572df",
+        "tcp.py": "09612080a6e9776b1ebdfb0cc45632925cf3c45db220ca7740578a206cf67215",
+        "verify_subject.py": "8c02a4451391b1a2cdad9789fe3bd7b499c0e094455f2c8974dc1e52c29ab34a"
+      },
+      "spec": "ecb5149b8391a862f32468a56ac8ad3e7a35ea44221552caf307ed840a3ae4d2"
+    },
+    "tag": "dd19",
+    "cpu": null,
+    "status": "Succeeded"
+  },
+  "guard": {
+    "aks_scope": true,
+    "workflow_read": true,
+    "storage_read": 2,
+    "principals": "control-only",
+    "guard": "not-triggered",
+    "at": "2026-12-30T07:45:49.1049852Z",
+    "target": "Stopped"
+  },
+  "published": {
+    "code_sha256": "e44005d0204a5121f8b7702bbd2c890b8d0565085d467911f023c9dce3a3e844",
+    "guard_sha256": "93AE12ED4B9C26A604AF64DD98C52A6A96A4FA50C07B7C6E9DA80C883B8111E6",
+    "stage": "published",
+    "utc": "2026-12-30T07:48:59.4538778Z",
+    "git": "960498ca41c0bec7502b17f69a4d46ef19ecd37f"
+  },
+  "armed": {
+    "not_before": "2026-12-30T08:13:00Z",
+    "stage": "armed",
+    "code_sha256": "e44005d0204a5121f8b7702bbd2c890b8d0565085d467911f023c9dce3a3e844",
+    "absolute_limit": "2026-12-30T08:38:00Z",
+    "guard": "Running",
+    "frequency": "OneTime",
+    "utc": "2026-12-30T07:49:52.5374288Z",
+    "schedule": "2026-12-30T09:09:00+01:00"
+  },
+  "observed": {
+    "utc": "2026-12-30T07:50:03.2317152Z",
+    "power": "Stopped",
+    "operation": "Succeeded",
+    "guard": "Running",
+    "schedule": "2026-12-30T09:09:00+01:00",
+    "flux": "Succeeded",
+    "config": null,
+    "health": null,
+    "jobs": []
+  },
+  "scope_probe": {
+    "dedicated_contexts": 0,
+    "configurations": [
+      {
+        "status": "Compliant",
+        "type": "OCIRepository",
+        "scope": "namespace",
+        "ns": "trg-q1"
+      },
+      {
+        "status": "Compliant",
+        "type": "OCIRepository",
+        "scope": "namespace",
+        "ns": "trg-aks-system"
+      }
+    ],
+    "private": true,
+    "utc": "2026-12-30T07:39:24.9187383Z",
+    "exact_match": false,
+    "only_flux": true
+  }
+}
