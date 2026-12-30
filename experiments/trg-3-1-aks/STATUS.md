@@ -1,12 +1,12 @@
 # TRG 3.1 sur AKS · 88 essais
 
-**22/88 essais vérifiés (25,00 %).** Le dénominateur réduit est propre à AKS. La [référence kind de 420 unités](https://github.com/ihsenalaya/trust-revocation-gap/blob/76c01618f5ec49505b9accba4ce3d8e60745bc19/experiments/trg-kind-watch-25-20261229/lecture/bilan/coverage.csv) reste inchangée. Le fichier [couverture.csv](direct88/couverture.csv) fixe les identifiants avant les mesures P1 à P4.
+**23/88 essais vérifiés (26,14 %).** Le dénominateur réduit est propre à AKS. La [référence kind de 420 unités](https://github.com/ihsenalaya/trust-revocation-gap/blob/76c01618f5ec49505b9accba4ce3d8e60745bc19/experiments/trg-kind-watch-25-20261229/lecture/bilan/coverage.csv) reste inchangée. Le fichier [couverture.csv](direct88/couverture.csv) fixe les identifiants avant les mesures P1 à P4.
 
 | Série | Vérifiés | Prévus | Restants | Choix |
 |---|---:|---:|---:|---|
 | P1 | 0 | 10 | 10 | Dix suivis longs |
 | P2 | 1 | 8 | 7 | Deux premiers blocs, trois quarantaines et un témoin par placement |
-| P3 | 0 | 32 | 32 | Deux premiers blocs complets, 16 combinaisons par bloc |
+| P3 | 1 | 32 | 31 | Deux premiers blocs complets, 16 combinaisons par bloc |
 | P4 | 1 | 18 | 17 | Première occurrence de chaque ordre, blocs 01, 02, 05, 08, 11 et 13 |
 | P5 | 20 | 20 | 0 | Dix paires déjà vérifiées au changement de périmètre |
 
@@ -19,5 +19,7 @@ Les [trois paires supplémentaires déjà lancées](direct88/hors-perimetre/p5-r
 [P1 et P4](direct88/p14.csv) · 1 essais vérifiés, dont 0 favorables, 1 défavorables et 0 censurés.
 
 [P2](direct88/p2.csv) · 1 essais vérifiés, dont 1 favorables, 0 défavorables et 0 censurés.
+
+[P3](direct88/p3.csv) · 1 essais vérifiés, dont 1 favorables, 0 défavorables et 0 censurés.
 
 [Interprétation et écarts de mesure](direct88/LECTURE.md) · [Test logiciel Adaptive](adaptive88/README.md).
