@@ -9,6 +9,9 @@ Tous les horaires de ce tableau sont en UTC. Les durées incluent les transition
 | [P2A01](runs/p2a01-20261230/invalid.json) | 08 h 13 min 02 s | 08 h 22 min 20 s | 08 h 24 min 01 s | 659 s |
 | [P2A02](runs/p2a02-20261230/azure.json) | 08 h 56 min 02 s | 09 h 07 min 57 s | 09 h 09 min 44 s | 822 s |
 | [P2C01 et installation](runs/p2c01-20261230/azure.json) | 09 h 41 min 32 s | 09 h 56 min 02 s | 09 h 57 min 50 s | 978 s |
+| [AP201](runs/ap201-20261230/azure.json) | 10 h 28 min 32 s | 10 h 41 min 27 s | 10 h 43 min 20 s | 888 s |
+
+AP201 a fermé après l'incident technique et la relecture des deux copies. Le pool et le cluster sont arrêtés. Les quatre intervalles TCP totalisent 3 347 secondes, transitions comprises. Il subsiste des frais possibles de stockage, réseau et registre. Aucune durée de conservation supplémentaire demandée.
 
 P2C01 a réutilisé le même AKS et les deux nœuds du pool système. Les deux copies étaient vérifiées par l'orchestrateur à 09 h 56 min 01 s. L'API a accepté l'arrêt une seconde après ce contrôle. La garde indépendante a terminé ses 25 contrôles à 10 h 01 min 32 s. Les trois sessions TCP représentent 2 459 secondes, transitions comprises. Aucun calcul auxiliaire permanent. La relecture des deux copies s'est déroulée via Automation. Les deux attributions temporaires et la fédération de l'installateur ont été retirées. Les frais réels de cette session restent à rapprocher de la facturation différée.
 

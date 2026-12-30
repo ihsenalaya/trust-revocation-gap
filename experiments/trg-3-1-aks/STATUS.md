@@ -1,6 +1,6 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 30 décembre 2026 à 10 h 02 UTC. **Trois révocations signées hors matrice sur AKS. Q1 PASS, P2A02 et P2C01 FAIL, P2A01 interrompu avant décision.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 30 décembre 2026 à 10 h 45 UTC. **Trois révocations signées hors matrice sur AKS. Q1 PASS, P2A02 et P2C01 FAIL, P2A01 interrompu avant décision.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
@@ -10,7 +10,7 @@ Point de contrôle du 30 décembre 2026 à 10 h 02 UTC. **Trois révocations sig
 | GitOps | Comptes de service et banc appliqués | Quatre Pods observés prêts |
 | Admission | [Cosign et Kyverno](evidence/signatures.json) sur trois images de test, deux refus justifiés | Signatures des images réelles, politiques déployées, refus attribués |
 | Bascule de test | [440/440 premières tentatives](evidence/tls.json) et 49 battements longs dans ACR | Vérifier sur AKS avec ingress-nginx |
-| Cluster | [Arrêt du cluster et du pool confirmé](runs/p2c01-20261230/azure.json) à 09 h 57 min 50 s UTC | Garde terminée, aucune VM auxiliaire et aucun groupe ACI |
+| Cluster | [Arrêt du cluster et du pool confirmé](runs/ap201-20261230/azure.json) à 10 h 43 min 20 s UTC | Aucune VM auxiliaire et aucun groupe ACI |
 | Expériences | [CRD installée et relue](runs/ata1-20261230/installation.json) | P2C01 avec statut persistant, échec des sessions existantes, 0/932 unités de campagne |
 | Audit final | En attente | Rejeu des mesures, comparaison des versions et arrêts vérifiés |
 
@@ -33,6 +33,10 @@ Point de contrôle du 30 décembre 2026 à 10 h 02 UTC. **Trois révocations sig
 | Kyverno séparé | 34 |0|0|0|0|0|0|34|
 
 Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. Toute acquisition depuis la 2.5 reste hors de ces comptes. Les recettes ACI et builds ne remplissent aucune cellule scientifique. Voir [choix et filiation](plans/AVENANT.md).
+
+## Pilote A-P2 · AP201 interrompu avant révocation
+
+[Reçu](runs/ap201-20261230/collector.json) · [Rejeu](runs/ap201-20261230/independent.json) · [Cause](runs/ap201-20261230/diagnostic.json) · [Table](runs/ap201-20261230/AP201_20261230.csv). Les 96 échanges de calibration incluent une seule anomalie volontaire au numéro 81. Les neuf segments sont identiques sur les deux comptes. Après une publication TRUSTED signée, l'opérateur a produit deux calculs TRUSTED sur les mêmes UID et la même version d'objet, espacés de 23,957163 ms en UTC. Une seule relecture TRUSTED, ni label ni règle. Le contrôle `len(trace)==1` a interrompu le banc. Cause de la répétition non établie, aucun conflit HTTP déduit des seules traces. Aucun retrait, aucune émission principale et aucun délai de révocation mesurable. L'essai technique reste INCONCLUSIVE. Couverture inchangée à 0/932.
 
 ## Pilote officiel P2 du bras A · enregistré avant acquisition
 

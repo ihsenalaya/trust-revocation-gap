@@ -1,0 +1,335 @@
+{
+  "preflight": {
+    "workflow_read": true,
+    "principals": "control-only",
+    "aks_scope": true,
+    "target": "Stopped",
+    "guard": "not-triggered",
+    "at": "2026-12-30T10:12:55.9016848Z",
+    "storage_read": 2
+  },
+  "armed": {
+    "guard": "Running",
+    "status": "New",
+    "frequency": "OneTime",
+    "not_before": "2026-12-30T10:28:30Z",
+    "absolute_limit": "2026-12-30T10:59:30Z",
+    "utc": "2026-12-30T10:23:52.9935506Z",
+    "stage": "armed",
+    "code_sha256": "120fbdb94a08613b381944e81455d4bdc0f1033645a56f1269b32c5cae2c71d2"
+  },
+  "automation": {
+    "utc": "2026-12-30T10:43:52.6935681Z",
+    "power": "Stopped",
+    "operation": "Succeeded",
+    "guard": "Running",
+    "schedule": null,
+    "flux": "Succeeded",
+    "config": "Succeeded",
+    "health": "Compliant",
+    "jobs": [
+      {
+        "start": "2026-12-30T11:24:27.468223+01:00",
+        "status": "Completed",
+        "end": "2026-12-30T11:43:31.911905+01:00",
+        "lines": [
+          {
+            "at": 1798626271,
+            "seconds": 240,
+            "step": "standby"
+          },
+          {
+            "at": 1798626512,
+            "http": 202,
+            "step": "start"
+          },
+          {
+            "applied": null,
+            "at": 1798626514,
+            "completed": 0,
+            "config": null,
+            "extension": "Succeeded",
+            "health": null,
+            "limit": 1798627770,
+            "objects": null,
+            "opened": 0,
+            "operation": "Starting",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "applied": null,
+            "at": 1798626920,
+            "completed": 0,
+            "config": null,
+            "extension": "Succeeded",
+            "health": null,
+            "limit": 1798627770,
+            "objects": null,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "applied": null,
+            "at": 1798626965,
+            "completed": 0,
+            "config": null,
+            "extension": "Succeeded",
+            "health": null,
+            "limit": 1798627858,
+            "objects": null,
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798626966,
+            "http": 201,
+            "step": "objects"
+          },
+          {
+            "applied": null,
+            "at": 1798626978,
+            "completed": 0,
+            "config": null,
+            "extension": "Succeeded",
+            "health": null,
+            "limit": 1798627858,
+            "objects": "Creating",
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "applied": "Compliant",
+            "at": 1798627081,
+            "completed": 0,
+            "config": null,
+            "extension": "Succeeded",
+            "health": null,
+            "limit": 1798627858,
+            "objects": "Succeeded",
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798627083,
+            "http": 201,
+            "step": "flux"
+          },
+          {
+            "applied": "Compliant",
+            "at": 1798627098,
+            "completed": 0,
+            "config": "Creating",
+            "extension": "Succeeded",
+            "health": null,
+            "limit": 1798627858,
+            "objects": "Succeeded",
+            "opened": 0,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "applied": "Compliant",
+            "at": 1798627161,
+            "completed": 0,
+            "config": "Creating",
+            "extension": "Succeeded",
+            "health": null,
+            "limit": 1798627858,
+            "objects": "Succeeded",
+            "opened": 2,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "applied": "Compliant",
+            "at": 1798627208,
+            "completed": 0,
+            "config": "Succeeded",
+            "extension": "Succeeded",
+            "health": "Compliant",
+            "limit": 1798627858,
+            "objects": "Succeeded",
+            "opened": 2,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798627286,
+            "complete": false,
+            "events": 294,
+            "parts": 9,
+            "sha256": "c77b09e6cfd955ba8f35790a53ce19a877703dbe34c1e97f59116b566634ec8a",
+            "step": "receipt"
+          },
+          {
+            "applied": "Compliant",
+            "at": 1798627286,
+            "completed": 2,
+            "config": "Succeeded",
+            "extension": "Succeeded",
+            "health": "Compliant",
+            "limit": 1798627858,
+            "objects": "Succeeded",
+            "opened": 2,
+            "operation": "Succeeded",
+            "power": "Running",
+            "step": "watch"
+          },
+          {
+            "at": 1798627287,
+            "http": 202,
+            "step": "stop"
+          },
+          {
+            "at": 1798627410,
+            "step": "stopped"
+          }
+        ]
+      }
+    ]
+  },
+  "probes": {
+    "n": 3,
+    "at": "2026-12-30T10:41:15Z",
+    "rows": [
+      {
+        "positive": 2,
+        "role": "ap-client",
+        "observed": "2026-12-30T10:40:00Z",
+        "scope": "trg31-ap201",
+        "latest": 1
+      },
+      {
+        "positive": 2,
+        "role": "ap-witness",
+        "observed": "2026-12-30T10:40:00Z",
+        "scope": "trg31-ap201",
+        "latest": 1
+      },
+      {
+        "positive": 2,
+        "role": "ap-target",
+        "observed": "2026-12-30T10:40:00Z",
+        "scope": "trg31-ap201",
+        "latest": 1
+      }
+    ]
+  },
+  "collector_metric": {
+    "at": "2026-12-30T10:41:15Z",
+    "rows": [
+      {
+        "role": "ap-collector",
+        "latest": 0,
+        "scope": "trg-q1",
+        "positive": 0,
+        "observed": "2026-12-30T10:40:00Z"
+      }
+    ],
+    "n": 19
+  },
+  "twin": {
+    "parts": [
+      {
+        "bytes": 116205,
+        "latest": "Wed, 30 Dec 2026 10:41:24 GMT",
+        "opened": 1,
+        "n": 9,
+        "sealed": 1
+      },
+      {
+        "bytes": 116205,
+        "latest": "Wed, 30 Dec 2026 10:41:24 GMT",
+        "opened": 1,
+        "n": 9,
+        "sealed": 1
+      }
+    ],
+    "time": "2026-12-30T10:41:29.6672702Z"
+  },
+  "start": {
+    "provisioning": "Succeeded",
+    "power": "Running",
+    "percent": null,
+    "steps": [
+      null
+    ],
+    "end": "2026-12-30T10:35:12Z",
+    "start": "2026-12-30T10:28:32Z",
+    "code": null,
+    "utc": "2026-12-30T10:35:47.5753030Z",
+    "op": "Succeeded"
+  },
+  "stop": {
+    "utc": "2026-12-30T10:43:49.5363205Z",
+    "percent": null,
+    "code": null,
+    "provisioning": "Succeeded",
+    "end": "2026-12-30T10:43:20Z",
+    "steps": [
+      null
+    ],
+    "power": "Stopped",
+    "op": "Succeeded",
+    "start": "2026-12-30T10:41:27Z"
+  },
+  "check": {
+    "utc": "2026-12-30T10:43:52.6957807Z",
+    "power": "Stopped",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Stopped",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Stopped",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "resources": {
+    "aci": 0,
+    "aks": 1,
+    "VM": 0,
+    "at": "2026-12-30T10:43:49.0226165Z"
+  },
+  "reader": {
+    "status": "New",
+    "reader": "3c2b27d4ab49b7da41862370a916a0952504c51a97c98e2b288601686eb7b809",
+    "utc": "2026-12-30T10:41:40.5317602Z"
+  },
+  "diagnostic": {
+    "utc": "2026-12-30T10:42:33.1695377Z",
+    "reader": "a0c29e2ecd393bb9fe392c5f09972eda9d50d1e29c95b300c9a82b6dec2dc372",
+    "status": "New"
+  }
+}
