@@ -1,5 +1,7 @@
 # TRG 3.1 sur AKS · Priorité aux 420 unités
 
+Au 30 décembre 2026 à 13 h 10 UTC, **4 bras P5 acquis sur AKS**, dont deux déjà vérifiés indépendamment. Les 2 suivants ont deux copies concordantes et attendent le rejeu privé de la tranche. Dernière paire [p5v3-120-23](runs/hc-20261230/r02-20261230.csv), PeriodicUniform 12/12, compteur 144 et Adaptive 12/12, compteur 140. [Scellés](runs/hc-20261230/r02-scelles.json).
+
 Au 30 décembre 2026, 12 h 27 UTC, la paire principale **p5v3-120-07 est vérifiée sur AKS**. Deux unités sur 420, soit 0,48 %. La répartition est P1 0/10, P2 0/40, P3 0/160, P4 0/90 et P5 2/120. Les deux bras ont détecté les 12 changements chacun, sans censure. Les coûts sont de 140 et 144 GET. Une paire ne tranche pas la comparaison. Les qualifications distinctes HQ01 ont été annulées avant départ à la demande du responsable.
 
 [CSV vérifié](runs/h31-20261230/p5-20261230.csv) · [Résultats et limites](runs/h31-20261230/RESULTATS_FR.md) · [Contrôles par unité](runs/h31-20261230/rejeu.json) · [Scellés](runs/h31-20261230/collecteur.json) · [Protocole](h31/PROTOCOL.md)
