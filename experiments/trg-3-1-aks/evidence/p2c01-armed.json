@@ -1,0 +1,154 @@
+{
+  "run_id": "p2c01",
+  "revision": "40bdfae90296a13d3b589f6957e139257f6b3693",
+  "driver": {
+    "id": "dd1e",
+    "tree": null,
+    "status": "Succeeded",
+    "digest": "sha256:1761cfb206fb886c626642ee995ca46959e22262db7deee1294ec073e5eda60a",
+    "start": "2026-12-30T10:21:40.5756517+01:00",
+    "error": null,
+    "cpu": null,
+    "repo": "trg/decision",
+    "tag": "p2c-v1",
+    "end": "2026-12-30T10:25:38.1795847+01:00"
+  },
+  "artifacts": {
+    "tree": {
+      "objects": 15,
+      "scope": "p2c01",
+      "sha": {
+        "assess.py": "580b42aa5dd90cb0dbe4ca2d6e26177ced2f532f46b123d6aed2509e50743831",
+        "dual.py": "a0da97427e381f818a360913093862ec2df26b0d730908b4620868ea9604bc54",
+        "fence.py": "d9ec72db2d506473b25a6330831802a982d0473d8cd3871b8cff23fcdba09ef2",
+        "run.py": "068ac5843174328027a1019001fc16c9da594da5eab0fc301a9d7e907484142a",
+        "tcp.py": "09612080a6e9776b1ebdfb0cc45632925cf3c45db220ca7740578a206cf67215",
+        "verify_subject.py": "42e67d6c717f684498181ba22360f97050e303c9cae615cd73360773fe63e5d2"
+      },
+      "spec": "04ca3e39d75ebd7e85c1db12b0ba33eb3a702885076afd7a22b03ad7799db367"
+    },
+    "tag": "dd1d",
+    "digest": "sha256:bb7b9739e2905ed6ffe91dcbacfc1c2979b473fae997e658e7c43f929329b8b5",
+    "error": null,
+    "id": "dd1d",
+    "start": "2026-12-30T10:21:40.4357459+01:00",
+    "status": "Succeeded",
+    "end": "2026-12-30T10:22:19.3081496+01:00",
+    "cpu": null,
+    "repo": "trg/q1-source"
+  },
+  "bootstrap": {
+    "revision": "99200d8cb23879fb1824ec1b38c75fe722ae487f",
+    "objects": {
+      "tree": {
+        "objects": 12,
+        "scope": "ata1",
+        "sha": {
+          "ata.json": "9bada4c79e5187f3cdc2623246d78fe3231ce7a2ef418a2adcadedcfaa7f187e",
+          "dual.py": "8d758b1fa609d3d8506677aeda9dfdd1a7000d5603f318f2d7eab032a0902ee6",
+          "install.py": "27f026857dc0b92d3a95f0f839af88b76f5233a916e3cc2cd10e8f749cbabb4a",
+          "report.py": "c81f1ad7ceff2fc6d4576718f1a7d2042777fc473b094d141e6bca1f58f615e0"
+        }
+      },
+      "start": "2026-12-30T10:19:55.3796934+01:00",
+      "digest": "sha256:1797547125ba6f8c6173d354dd9ad5f55916ac5a9294cbe348013273823e4567",
+      "id": "dd1c",
+      "end": "2026-12-30T10:21:12.8164447+01:00",
+      "status": "Succeeded",
+      "error": null,
+      "tag": "dd1c",
+      "cpu": null,
+      "repo": "trg/q1-source"
+    },
+    "reader": {
+      "at": "2026-12-30T09:27:18.7708327Z",
+      "run": "ata1",
+      "open": 0,
+      "sealed": 0,
+      "opening_sha": null,
+      "sha": null
+    }
+  },
+  "plan": "ata1/PROTOCOL.md",
+  "previous": "p2a02",
+  "previous_sha256": "84260717f5735e54f04b36d299125bca9725655b6627dcd5a5c2456f709bb5c8",
+  "arm_read": {
+    "utc": "2026-12-30T09:15:34.9213329Z",
+    "target_hash_verified": true,
+    "operation": "Succeeded",
+    "power": "Stopped",
+    "private": true,
+    "command_disabled": true,
+    "local_disabled": true,
+    "local_context_matches": 0,
+    "configs": [
+      {
+        "scope": "namespace",
+        "name": "trg31-p2a02",
+        "namespace": "trg-q1",
+        "kind": "OCIRepository",
+        "health": "Compliant"
+      },
+      {
+        "scope": "namespace",
+        "name": "trg31-p2a01",
+        "namespace": "trg-q1",
+        "kind": "OCIRepository",
+        "health": "Compliant"
+      },
+      {
+        "scope": "namespace",
+        "name": "trg31-q1",
+        "namespace": "trg-q1",
+        "kind": "OCIRepository",
+        "health": "Compliant"
+      },
+      {
+        "scope": "namespace",
+        "name": "trg31-qualification",
+        "namespace": "trg-aks-system",
+        "kind": "OCIRepository",
+        "health": "Compliant"
+      }
+    ]
+  },
+  "pre": {
+    "at": "2026-12-30T09:27:18.7708469Z",
+    "run": "p2c01",
+    "open": 0,
+    "sealed": 0,
+    "opening_sha": null,
+    "sha": null
+  },
+  "automation": {
+    "guard_sha256": "93AE12ED4B9C26A604AF64DD98C52A6A96A4FA50C07B7C6E9DA80C883B8111E6",
+    "stage": "published",
+    "utc": "2026-12-30T09:27:02.0047397Z",
+    "code_sha256": "83be04eb2b2aea60cc19c22722ebf18eb3b875c3c8db043f3bef61379d11f3fd",
+    "git": "40bdfae90296a13d3b589f6957e139257f6b3693"
+  },
+  "setup": {
+    "aks_scope": true,
+    "workflow_read": true,
+    "target": "Stopped",
+    "guard": "not-triggered",
+    "storage_read": 2,
+    "at": "2026-12-30T09:25:26.8956638Z",
+    "principals": "control-only"
+  },
+  "temporary_access": {
+    "utc": "2026-12-30T09:22:07.9513401Z",
+    "subject": "system:serviceaccount:trg-q1:ata1-installer",
+    "step": "Prepare",
+    "federated": false,
+    "role_definition_read_write": true,
+    "can_remove_one_federation": true,
+    "scope": "lab-aks-only"
+  },
+  "time": {
+    "start": "2026-12-30T09:41:30Z",
+    "limit": "2026-12-30T10:01:30Z",
+    "absolute": "2026-12-30T10:11:30Z",
+    "arm": "2026-12-30T09:42:00Z"
+  }
+}
