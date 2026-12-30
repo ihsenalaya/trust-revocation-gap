@@ -20,7 +20,7 @@ output "release" {
     condition = (
       local.q1.type == local.pins.type && local.q1.scope == local.target && local.q1.name == "trg31-q1" &&
       local.q1.properties.scope == "namespace" && local.q1.properties.namespace == "trg-q1" &&
-      local.q1.properties.gitRepository.url == local.git.url && local.q1.properties.gitRepository.repositoryRef.commit == "73251c845e3697cd09d14cdaa73405c90557c45c" &&
+      local.q1.properties.gitRepository.url == local.git.url && local.q1.properties.gitRepository.repositoryRef.commit == "41e02950117a1a20d9262d3f2f96725760519d2d" &&
       local.bench.postBuild.substitute.REVISION == local.q1.properties.gitRepository.repositoryRef.commit &&
       local.bench.path == "./experiments/trg-3-1-aks/first" && !local.bench.force && !local.bench.prune && length(keys(local.q1.properties.kustomizations)) == 1 &&
       local.guard.Protect.actions.Stop.inputs == local.body.Protect.actions.Stop.inputs &&

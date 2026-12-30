@@ -14,7 +14,7 @@
         "gitRepository": {
           "url": "https://github.com/ihsenalaya/trust-revocation-gap",
           "repositoryRef": {
-            "commit": "73251c845e3697cd09d14cdaa73405c90557c45c"
+            "commit": "41e02950117a1a20d9262d3f2f96725760519d2d"
           },
           "syncIntervalInSeconds": 3600,
           "timeoutInSeconds": 120
@@ -30,12 +30,13 @@
             "retryIntervalInSeconds": 180,
             "postBuild": {
               "substitute": {
-                "REVISION": "73251c845e3697cd09d14cdaa73405c90557c45c",
+                "REVISION": "41e02950117a1a20d9262d3f2f96725760519d2d",
                 "TRG_PRIMARY": "[parameters('primary')]",
                 "TRG_SECONDARY": "[parameters('secondary')]",
                 "TRG_PRIMARY_CLIENT_ID": "[parameters('clientA')]",
                 "TRG_SECONDARY_CLIENT_ID": "[parameters('clientB')]",
-                "AZURE_TENANT_ID": "[subscription().tenantId]"
+                "AZURE_TENANT_ID": "[subscription().tenantId]",
+                "TRG_DECISION_IMAGE": "[concat(parameters('registry'), '/trg/decision@sha256:3d52f841d2f0a1f8a3a0c16d163f965bf5f7337858961f7d574c392769346fda')]"
               }
             }
           }
@@ -56,6 +57,11 @@
     },
     "clientB": {
       "type": "string"
+    },
+    "registry": {
+      "type": "string",
+      "minLength": 15,
+      "maxLength": 64
     }
   }
 }

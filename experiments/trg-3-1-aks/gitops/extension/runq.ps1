@@ -7,7 +7,9 @@ function Get-Q1Parameters {
   $u.properties.clientId
  })
  if($client.Count -ne 2 -or $client[0] -eq $client[1] -or $twin[0] -eq $twin[1]){throw 'duplicate identity'}
- return @{primary=@{value=$twin[0]};secondary=@{value=$twin[1]};clientA=@{value=$client[0]};clientB=@{value=$client[1]}}
+ $r=Invoke-LabArm GET "$root/providers/Microsoft.ContainerRegistry/registries/$acr/runs/dd11" 2019-06-01-preview
+ if($r.properties.status -ne 'Succeeded' -or $r.properties.outputImages.Count -ne 1 -or $r.properties.outputImages[0].digest -cne 'sha256:3d52f841d2f0a1f8a3a0c16d163f965bf5f7337858961f7d574c392769346fda'){throw 'image release'}
+ return @{registry=@{value="$acr.azurecr.io"};primary=@{value=$twin[0]};secondary=@{value=$twin[1]};clientA=@{value=$client[0]};clientB=@{value=$client[1]}}
 }
 function Get-Q1Receipt([string]$name) {
  if($name -notin 'opening','result'){throw 'unexpected summary'}
@@ -19,7 +21,7 @@ function Get-Q1Receipt([string]$name) {
    $raw=if($r.Content -is [string]){[Text.Encoding]::UTF8.GetBytes($r.Content)}else{$r.Content}
    $sha=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([byte[]]$raw)).ToLowerInvariant()
    $doc=[Text.Encoding]::UTF8.GetString([byte[]]$raw)|ConvertFrom-Json
-   if($doc.scope -cne 'aks-q1-direct-policy' -or ($name -eq 'opening' -and $doc.revision -cne '73251c845e3697cd09d14cdaa73405c90557c45c')){throw 'receipt scope'}
+   if($doc.scope -cne 'aks-q1-trg31-signed' -or ($name -eq 'opening' -and $doc.revision -cne '41e02950117a1a20d9262d3f2f96725760519d2d')){throw 'receipt scope'}
    [pscustomobject]@{sha=$sha;doc=$doc}
  })
  if($summaries.Count -eq 2 -and $summaries[0].sha -cne $summaries[1].sha){throw 'replica disagreement'}
@@ -52,7 +54,7 @@ function Wait-Q1Trial {
    }
    $q=(Invoke-LabArm GET "$target/providers/Microsoft.KubernetesConfiguration/fluxConfigurations" 2025-04-01).value|Where-Object {$_.id -ieq $qcfg}
    $v=$q.properties
-   if($q -and ($v.namespace -cne 'trg-q1' -or $v.scope -ine 'namespace' -or $v.gitRepository.repositoryRef.commit -cne '73251c845e3697cd09d14cdaa73405c90557c45c')){throw 'q1 source drift'}
+   if($q -and ($v.namespace -cne 'trg-q1' -or $v.scope -ine 'namespace' -or $v.gitRepository.repositoryRef.commit -cne '41e02950117a1a20d9262d3f2f96725760519d2d')){throw 'q1 source drift'}
    $opening=Get-Q1Receipt opening
    $receipt=Get-Q1Receipt result
    $finger="$($v.provisioningState) $($v.complianceState) $($opening.n) $($receipt.n) $deadline"
@@ -65,7 +67,7 @@ function Wait-Q1Trial {
      if($r.in_matrix -ne $false -or ($r.completed -and $opening.n -ne 2)){throw 'unlinked result'}
      [ordered]@{trial='q1';sha256=$receipt.sha;opening_sha256=$opening.sha;utc=[datetime]::UtcNow.ToString('o')
        replicated=2;completed=$r.completed;phase=$r.phase;error=$r.error;pre_ns=$r.pre_ns;during_ns=$r.during_ns
-       selection=$r.block;restore=$r.restore;parts=$r.parts.Count;events=$r.events;reachability=$r.observation.status}|ConvertTo-Json -Compress -Depth 6
+       selection=$r.block;restore=$r.restore;decisions=$r.decisions;parts=$r.parts.Count;events=$r.events;reachability=$r.observation.status}|ConvertTo-Json -Compress -Depth 6
      if(!$r.completed){throw 'incomplete acquisition sealed'}
      return
    }

@@ -74,7 +74,7 @@ function Publish-TrgSubstage([string]$Step){
   if($before.extensions -ne 1 -or $before.configurations -or $before.extension -ne 'Succeeded' -or
     $before.version -ne '1.26.7' -or ($before.actual -and $before.actual -ne '1.26.7') -or
     $before.auto -ne $false -or $before.multi -ne 'true'){throw 'unconfirmed extension'}
-  $params=$q1Params; $expected="16968462794456001553"
+  $params=$q1Params; $expected="15543447421734233500"
   if((Get-Q1Receipt opening).n -or (Get-Q1Receipt result).n){throw 'existing attempt'}
  }else{throw 'step'}
  $t=[IO.File]::ReadAllText("$here/$Step.json")|ConvertFrom-Json -AsHashtable
