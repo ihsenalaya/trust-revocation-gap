@@ -1,0 +1,303 @@
+{
+  "start": {
+    "steps": [
+      null
+    ],
+    "provisioning": "Succeeded",
+    "code": null,
+    "power": "Running",
+    "start": "2026-12-30T12:07:11Z",
+    "percent": null,
+    "end": "2026-12-30T12:13:48Z",
+    "utc": "2026-12-30T12:14:13.3578121Z",
+    "op": "Succeeded"
+  },
+  "stop": {
+    "percent": null,
+    "start": "2026-12-30T12:21:17Z",
+    "op": "Succeeded",
+    "steps": [
+      null
+    ],
+    "power": "Stopped",
+    "provisioning": "Succeeded",
+    "utc": "2026-12-30T12:24:42.4579831Z",
+    "end": "2026-12-30T12:23:11Z",
+    "code": null
+  },
+  "assets": {
+    "aks": 1,
+    "VM": 0,
+    "at": "2026-12-30T12:24:41.8099448Z",
+    "aci": 0
+  },
+  "cluster": {
+    "utc": "2026-12-30T12:24:45.6474846Z",
+    "power": "Stopped",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Stopped",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Stopped",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "automation": {
+    "start": "2026-12-30T13:07:05.5929921+01:00",
+    "status": "Completed",
+    "end": "2026-12-30T13:23:22.4927132+01:00",
+    "lines": [
+      {
+        "at": 1798632427,
+        "checks": 4,
+        "step": "p5q_absent"
+      },
+      {
+        "at": 1798632430,
+        "checks": 4,
+        "step": "p5q_absent"
+      },
+      {
+        "at": 1798632432,
+        "http": 202,
+        "step": "start"
+      },
+      {
+        "applied": [
+          null,
+          null
+        ],
+        "at": 1798632433,
+        "completed": 0,
+        "config": null,
+        "extension": "Succeeded",
+        "health": null,
+        "limit": 1798633967,
+        "objects": [
+          null,
+          null
+        ],
+        "opened": 0,
+        "operation": "Starting",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "applied": [
+          null,
+          null
+        ],
+        "at": 1798632834,
+        "completed": 0,
+        "config": null,
+        "extension": "Succeeded",
+        "health": null,
+        "limit": 1798633734,
+        "objects": [
+          null,
+          null
+        ],
+        "opened": 0,
+        "operation": "Succeeded",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "at": 1798632835,
+        "http": 201,
+        "step": "adaptive"
+      },
+      {
+        "at": 1798632835,
+        "http": 201,
+        "step": "uniform"
+      },
+      {
+        "applied": [
+          null,
+          null
+        ],
+        "at": 1798632847,
+        "completed": 0,
+        "config": null,
+        "extension": "Succeeded",
+        "health": null,
+        "limit": 1798633734,
+        "objects": [
+          "Creating",
+          "Creating"
+        ],
+        "opened": 0,
+        "operation": "Succeeded",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "applied": [
+          "Compliant",
+          "Compliant"
+        ],
+        "at": 1798632915,
+        "completed": 0,
+        "config": null,
+        "extension": "Succeeded",
+        "health": null,
+        "limit": 1798633734,
+        "objects": [
+          "Succeeded",
+          "Succeeded"
+        ],
+        "opened": 0,
+        "operation": "Succeeded",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "at": 1798632916,
+        "checks": 4,
+        "step": "p5q_absent"
+      },
+      {
+        "at": 1798632918,
+        "http": 201,
+        "step": "flux"
+      },
+      {
+        "applied": [
+          "Compliant",
+          "Compliant"
+        ],
+        "at": 1798632934,
+        "completed": 0,
+        "config": "Creating",
+        "extension": "Succeeded",
+        "health": null,
+        "limit": 1798633734,
+        "objects": [
+          "Succeeded",
+          "Succeeded"
+        ],
+        "opened": 0,
+        "operation": "Succeeded",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "applied": [
+          "Compliant",
+          "Compliant"
+        ],
+        "at": 1798632996,
+        "completed": 0,
+        "config": "Creating",
+        "extension": "Succeeded",
+        "health": null,
+        "limit": 1798633734,
+        "objects": [
+          "Succeeded",
+          "Succeeded"
+        ],
+        "opened": 2,
+        "operation": "Succeeded",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "applied": [
+          "Compliant",
+          "Compliant"
+        ],
+        "at": 1798633043,
+        "completed": 0,
+        "config": "Succeeded",
+        "extension": "Succeeded",
+        "health": "Compliant",
+        "limit": 1798633734,
+        "objects": [
+          "Succeeded",
+          "Succeeded"
+        ],
+        "opened": 2,
+        "operation": "Succeeded",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "arms": 2,
+        "at": 1798633277,
+        "complete": true,
+        "sha256": "7a8b08dac5c7984dffa598dcbb3af992f84b97e670fc3d20051df46a5439811a",
+        "step": "receipt"
+      },
+      {
+        "applied": [
+          "Compliant",
+          "Compliant"
+        ],
+        "at": 1798633277,
+        "completed": 2,
+        "config": "Succeeded",
+        "extension": "Succeeded",
+        "health": "Compliant",
+        "limit": 1798633734,
+        "objects": [
+          "Succeeded",
+          "Succeeded"
+        ],
+        "opened": 2,
+        "operation": "Succeeded",
+        "power": "Running",
+        "step": "watch"
+      },
+      {
+        "at": 1798633277,
+        "http": 202,
+        "step": "stop"
+      },
+      {
+        "at": 1798633401,
+        "step": "stopped"
+      }
+    ]
+  },
+  "cancelled_hq01": {
+    "start": "2026-12-30T12:58:45.4622187+01:00",
+    "status": "Failed",
+    "end": "2026-12-30T12:58:45.4622188+01:00",
+    "lines": [
+      {
+        "at": 1798631720,
+        "seconds": 265,
+        "step": "standby"
+      }
+    ]
+  },
+  "prior": {
+    "at": "2026-12-30T11:58:46.2781259Z",
+    "run": "p5q",
+    "open": 0,
+    "sealed": 0,
+    "opening_sha": null,
+    "sha": null
+  }
+}
