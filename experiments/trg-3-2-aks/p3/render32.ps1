@@ -14,7 +14,7 @@ function New-TRG32P3 {
         [ValidateRange(1,3)][int]$Attempt=1,
         [string]$Incident=''
     )
-    if ($PilotDigest -cne 'sha256:f6873d1276ec262acbd28a03d9b32525792f329f9fb2c567e9066f1a13e3c792') {throw 'unapproved image'}
+    if ($PilotDigest -cne 'sha256:59baff2711820b22957948b7f4375a2c38741a805ac7f6118d1d928568307441') {throw 'unapproved image'}
     $prior=@{
         13='4a51e793dff9bde0feef958b12cb12355f005b81419b72b5cc40d582b9d8ed0c'
         15='29215d5e5c2ebfec448fd4361337d2063835ed0c18467a043aa284ffbea68953'

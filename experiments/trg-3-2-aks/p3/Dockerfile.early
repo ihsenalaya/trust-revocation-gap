@@ -1,0 +1,7 @@
+ARG REGISTRY
+FROM ${REGISTRY}/trg/d32-p3@sha256:f6873d1276ec262acbd28a03d9b32525792f329f9fb2c567e9066f1a13e3c792
+USER 0
+COPY early.py /extension/early.py
+RUN python3 -I -B /extension/early.py
+USER 10001:10001
+RUN python3 -I -B /p5/wave.py --check && python3 -I -B /p5/test_lease.py
