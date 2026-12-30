@@ -48,6 +48,12 @@ def number(n, floor=0):
     return n
 
 
+def timestamp_ns(value):
+    # Absolute UTC timestamp, unlike the bounded quantities used in cost().
+    need(type(value) is int and 0 <= value < 1 << 63)
+    return value
+
+
 def cost(r, tariff):
     """Integer micro-USD. Add a conservative hour for crossing a metering boundary."""
     need(tariff["currency"] == "USD" and tariff["region"] == REGION and tariff["unit"] == "micro"
@@ -266,9 +272,10 @@ def finished(r, inv, receipt, now):
          and receipt["passed"] is True and receipt["approved_cluster_uid_sha256"] == r["cluster_uid_sha256"]
          and receipt["review_sha256"] == pin(r))
     p.digest(receipt["observed_system_uid_sha256"])
-    need(p.epoch(r["issued_at"])*10**9 <= number(receipt["started_ns"]) <= number(receipt["ended_ns"])
-         < p.epoch(r["valid_until"])*10**9 and receipt["ended_ns"] <= (p.epoch(inv["as_of"])+1)*10**9
-         and now-900 <= p.epoch(inv["as_of"]) <= now < p.epoch(r["work_until"]))
+    start, end = timestamp_ns(receipt["started_ns"]), timestamp_ns(receipt["ended_ns"])
+    observed = p.epoch(inv["as_of"])
+    need(p.epoch(r["issued_at"])*10**9 <= start <= end < p.epoch(r["valid_until"])*10**9
+         and end < (observed+1)*10**9 and now-900 <= observed <= now < p.epoch(r["work_until"]))
     return dict(scope="private-api-one-namespace", cluster_uid_sha256=r["cluster_uid_sha256"],
                 system_uid_sha256=receipt["observed_system_uid_sha256"], review_sha256=pin(r),
                 receipt_sha256=pin(receipt), after_sha256=pin(inv), private_route_observed=True)

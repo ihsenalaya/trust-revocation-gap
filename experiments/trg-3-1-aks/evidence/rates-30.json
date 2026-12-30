@@ -1,0 +1,151 @@
+{
+  "schema": "trg.price-evidence/1",
+  "asof": "2026-12-30",
+  "region": "francecentral",
+  "source": "https://prices.azure.com/api/retail/prices",
+  "hourly_sku": [
+    {
+      "armSkuName": "Standard_F4alds_v7",
+      "retailPrice": 0.336,
+      "currencyCode": "USD",
+      "unitOfMeasure": "1 Hour",
+      "armRegionName": "francecentral",
+      "effectiveStartDate": "2025-11-01T00:00:00Z",
+      "placements": "NvmeDisk",
+      "nvme": "450560",
+      "ram": "8",
+      "sku": "Standard_F4alds_v7",
+      "localMiB": "0",
+      "ephem": "True",
+      "cache": null
+    },
+    {
+      "armSkuName": "Standard_D4alds_v7",
+      "retailPrice": 0.224,
+      "currencyCode": "USD",
+      "unitOfMeasure": "1 Hour",
+      "armRegionName": "francecentral",
+      "effectiveStartDate": "2025-11-01T00:00:00Z",
+      "placements": "NvmeDisk",
+      "nvme": "225280",
+      "ram": "8",
+      "sku": "Standard_D4alds_v7",
+      "localMiB": "0",
+      "ephem": "True",
+      "cache": null
+    },
+    {
+      "armSkuName": "Standard_F4amds_v7",
+      "retailPrice": 0.512,
+      "currencyCode": "USD",
+      "unitOfMeasure": "1 Hour",
+      "armRegionName": "francecentral",
+      "effectiveStartDate": "2025-11-01T00:00:00Z",
+      "placements": "NvmeDisk",
+      "nvme": "450560",
+      "ram": "32",
+      "sku": "Standard_F4amds_v7",
+      "localMiB": "0",
+      "ephem": "True",
+      "cache": null
+    },
+    {
+      "armSkuName": "Standard_D4as_v7",
+      "retailPrice": 0.213,
+      "currencyCode": "USD",
+      "unitOfMeasure": "1 Hour",
+      "armRegionName": "francecentral",
+      "effectiveStartDate": "2025-11-01T00:00:00Z",
+      "placements": null,
+      "nvme": null,
+      "ram": "16",
+      "sku": "Standard_D4as_v7",
+      "localMiB": "0",
+      "ephem": "False",
+      "cache": null
+    },
+    {
+      "armSkuName": "Standard_F4ads_v7",
+      "retailPrice": 0.403,
+      "currencyCode": "USD",
+      "unitOfMeasure": "1 Hour",
+      "armRegionName": "francecentral",
+      "effectiveStartDate": "2025-11-01T00:00:00Z",
+      "placements": "NvmeDisk",
+      "nvme": "450560",
+      "ram": "16",
+      "sku": "Standard_F4ads_v7",
+      "localMiB": "0",
+      "ephem": "True",
+      "cache": null
+    },
+    {
+      "armSkuName": "Standard_D4ads_v7",
+      "retailPrice": 0.268,
+      "currencyCode": "USD",
+      "unitOfMeasure": "1 Hour",
+      "armRegionName": "francecentral",
+      "effectiveStartDate": "2025-11-01T00:00:00Z",
+      "placements": "NvmeDisk",
+      "nvme": "225280",
+      "ram": "16",
+      "sku": "Standard_D4ads_v7",
+      "localMiB": "0",
+      "ephem": "True",
+      "cache": null
+    }
+  ],
+  "rates_usd": {
+    "public_ip_h": 0.005,
+    "lb_h": 0.025,
+    "nat_h": 0.045,
+    "nat_GB": 0.045,
+    "registry_day": 0.1666,
+    "blob_GB_month": 0.0192,
+    "E6": 5.28,
+    "E10": 10.56,
+    "E15": 21.12,
+    "P6": 12.3499
+  },
+  "basis": "Retail USD, France Central. Global LB/NAT. No discount or tax estimate.",
+  "planning_reserves_usd": {
+    "dns": 0.5,
+    "automation": 5,
+    "operations_and_traffic": 5,
+    "additional_preparation": 1
+  },
+  "allocation": {
+    "planned": 932,
+    "clock_seconds": 259200,
+    "ceiling_usd": 75,
+    "display_threshold_eur": 30,
+    "days": 7,
+    "retention_days": 30
+  },
+  "jobs": [
+    {
+      "name": "seal-trg-01",
+      "seconds": 14
+    },
+    {
+      "name": "facts-trg-01",
+      "seconds": 6
+    },
+    {
+      "name": "facts-trg-02",
+      "seconds": 6
+    },
+    {
+      "name": "review-trg-01",
+      "seconds": 7
+    },
+    {
+      "name": "review-trg-02",
+      "seconds": 7
+    },
+    {
+      "name": "replay-trg-01",
+      "seconds": 4
+    }
+  ]
+}

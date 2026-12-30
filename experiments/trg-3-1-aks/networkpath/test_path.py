@@ -126,6 +126,26 @@ class Private(unittest.TestCase):
         observed(self.b)
         self.assertTrue(self.validate()["observation"]["private_route_observed"])
 
+    def test_utc_ns_not_a_cost(self):
+        stamp = T*10**9 + 1
+        self.assertGreater(stamp, 10**17)
+        self.assertEqual(v.timestamp_ns(stamp), stamp)
+        with self.assertRaises(p.Refused):
+            v.number(stamp)
+        for bad in (False, 1.0, -1, 1 << 63, str(stamp)):
+            with self.subTest(bad=bad), self.assertRaises(p.Refused):
+                v.timestamp_ns(bad)
+
+    def test_time_units_order_and_limits(self):
+        observed(self.b)
+        receipt = self.b["receipt"]
+        for change in (dict(started_ns=T), dict(started_ns=T*10**6),
+                       dict(started_ns=(T+69)*10**9), dict(ended_ns=(T+121)*10**9),
+                       dict(ended_ns=(T+600)*10**9), dict(ended_ns=True)):
+            self.b["receipt"] = {**receipt, **change}
+            with self.subTest(change=change), self.assertRaises(p.Refused):
+                self.validate()
+
     def test_initial_network_only(self):
         self.r["stage"] = "network"
         self.inv["vnet"]["properties"]["subnets"].pop()

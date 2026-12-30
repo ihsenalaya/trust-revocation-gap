@@ -5,6 +5,9 @@ ENV SSL_CERT_FILE=/etc/debian-bundle.crt
 WORKDIR /work
 COPY networkpath/ networkpath/
 COPY qualification/ qualification/
+COPY metering/ metering/
+COPY evidence/ evidence/
+RUN python3 -I -B -S metering/window.py
 COPY terraform/ terraform/
 COPY infra/check-public.py infra/
 RUN python3 -I -B -S networkpath/test_path.py
