@@ -1,0 +1,232 @@
+{
+  "revision": "99200d8cb23879fb1824ec1b38c75fe722ae487f",
+  "task": {
+    "tree": {
+      "objects": 12,
+      "scope": "ata1",
+      "sha": {
+        "ata.json": "9bada4c79e5187f3cdc2623246d78fe3231ce7a2ef418a2adcadedcfaa7f187e",
+        "dual.py": "8d758b1fa609d3d8506677aeda9dfdd1a7000d5603f318f2d7eab032a0902ee6",
+        "install.py": "27f026857dc0b92d3a95f0f839af88b76f5233a916e3cc2cd10e8f749cbabb4a",
+        "report.py": "c81f1ad7ceff2fc6d4576718f1a7d2042777fc473b094d141e6bca1f58f615e0"
+      }
+    },
+    "start": "2026-12-30T10:19:55.3796934+01:00",
+    "digest": "sha256:1797547125ba6f8c6173d354dd9ad5f55916ac5a9294cbe348013273823e4567",
+    "id": "dd1c",
+    "end": "2026-12-30T10:21:12.8164447+01:00",
+    "status": "Succeeded",
+    "error": null,
+    "tag": "dd1c",
+    "cpu": null,
+    "repo": "trg/q1-source"
+  },
+  "access": {
+    "utc": "2026-12-30T09:22:07.9513401Z",
+    "subject": "system:serviceaccount:trg-q1:ata1-installer",
+    "step": "Prepare",
+    "federated": false,
+    "role_definition_read_write": true,
+    "can_remove_one_federation": true,
+    "scope": "lab-aks-only"
+  },
+  "start": {
+    "not_before": "2026-12-30T09:41:30Z",
+    "absolute_limit": "2026-12-30T10:11:30Z",
+    "frequency": "OneTime",
+    "status": "New",
+    "utc": "2026-12-30T09:36:17.0520576Z",
+    "code_sha256": "83be04eb2b2aea60cc19c22722ebf18eb3b875c3c8db043f3bef61379d11f3fd",
+    "stage": "armed",
+    "guard": "Running",
+    "issued": {
+      "can_remove_one_federation": true,
+      "federated": true,
+      "scope": "lab-aks-only",
+      "utc": "2026-12-30T09:36:16.5858152Z",
+      "role_definition_read_write": true,
+      "step": "Issue",
+      "subject": "system:serviceaccount:trg-q1:ata1-installer"
+    }
+  },
+  "operation": {
+    "percent": null,
+    "steps": [
+      null
+    ],
+    "power": "Running",
+    "op": "Succeeded",
+    "utc": "2026-12-30T09:48:27.4064519Z",
+    "end": "2026-12-30T09:48:19Z",
+    "provisioning": "Succeeded",
+    "start": "2026-12-30T09:41:32Z",
+    "code": null
+  },
+  "target": {
+    "utc": "2026-12-30T09:48:32.2238854Z",
+    "power": "Running",
+    "provisioning": "Succeeded",
+    "cli": {
+      "nodes": 2,
+      "power": "Running",
+      "private": true,
+      "run": true,
+      "status": "Succeeded",
+      "version": "1.35.10"
+    },
+    "pool": "Succeeded",
+    "pool_power": "Running",
+    "size": 2,
+    "vm": "Standard_D4as_v7",
+    "version": "1.35.10",
+    "os": "Ubuntu2404",
+    "image": "AKSUbuntu-2404gen2containerd-202612.17.0",
+    "peering_count": 0,
+    "linked_subnets": 1,
+    "inbound_denies": 1,
+    "custom_rules": 1,
+    "no_node_public": true,
+    "private": true,
+    "command_closed": true,
+    "private_fqdn_present": true,
+    "no_local": true,
+    "outbound": "loadBalancer",
+    "discrepancy": false
+  },
+  "install": {
+    "at": "2026-12-30T09:50:32.6672648Z",
+    "run": "ata1",
+    "open": 2,
+    "sealed": 2,
+    "opening_sha": "51970f208ba7b64eb0fd69d9f1c50cd5988c5f0053ca11937a4e6a6e2eb5f950",
+    "sha": "facc1a2fe770bcf26499bf0f7cd0a9168a00ea62a1a2e6de157e6bc3d7d6883c",
+    "phase": "established",
+    "code": 200,
+    "reason": null,
+    "created": true,
+    "dry_run": true,
+    "established": true,
+    "names_accepted": true,
+    "ok": true,
+    "elapsed_ms": 1446,
+    "uid_sha256": "684fb6693586953b564bdebfc5e6b8841ffc3500a012d3377137776a54f265be",
+    "rv_sha256": "2e69ff223b2a7155e9a181f27a12a198fdd23fd41811b0454d72c6f5306af257",
+    "spec_sha256": "c5b3b10bc638f3e7ff09fcfac2ef79f09ae3ed99ccd18accd4c9e08a1f772527",
+    "json_sha256": "9bada4c79e5187f3cdc2623246d78fe3231ce7a2ef418a2adcadedcfaa7f187e",
+    "yaml_sha256": "47fe2d0ec503eaa89a057fa280cb4b7ece9ca0dad7974590baf242c65a93b0fe",
+    "events": [
+      {
+        "phase": "lookup",
+        "code": 404,
+        "before_utc_ns": "1798624169848818613",
+        "after_utc_ns": "1798624170529751923",
+        "duration_lo_ns": 680931887,
+        "duration_hi_ns": 680935142
+      },
+      {
+        "phase": "dry_run",
+        "code": 201,
+        "before_utc_ns": "1798624170529804322",
+        "after_utc_ns": "1798624170834632001",
+        "duration_lo_ns": 304826437,
+        "duration_hi_ns": 304827939
+      },
+      {
+        "phase": "create",
+        "code": 201,
+        "before_utc_ns": "1798624170834987153",
+        "after_utc_ns": "1798624170868018730",
+        "duration_lo_ns": 33030836,
+        "duration_hi_ns": 33031877
+      },
+      {
+        "phase": "confirm",
+        "code": 200,
+        "before_utc_ns": "1798624170868391989",
+        "after_utc_ns": "1798624171018088089",
+        "duration_lo_ns": 149695509,
+        "duration_hi_ns": 149696410
+      }
+    ]
+  },
+  "flux": [
+    {
+      "name": "trg31-ata1",
+      "namespace": "trg-q1",
+      "kind": "OCIRepository",
+      "complianceState": "Compliant",
+      "appliedBy": null,
+      "statusConditions": [
+        {
+          "lastTransitionTime": "2026-12-30T10:48:58+01:00",
+          "message": "stored artifact for digest 'sha256:1797547125ba6f8c6173d354dd9ad5f55916ac5a9294cbe348013273823e4567'",
+          "reason": "Succeeded",
+          "status": "True",
+          "type": "Ready"
+        },
+        {
+          "lastTransitionTime": "2026-12-30T10:48:58+01:00",
+          "message": "stored artifact for digest 'sha256:1797547125ba6f8c6173d354dd9ad5f55916ac5a9294cbe348013273823e4567'",
+          "reason": "Succeeded",
+          "status": "True",
+          "type": "ArtifactInStorage"
+        }
+      ],
+      "helmReleaseProperties": null
+    },
+    {
+      "name": "trg31-ata1-bench",
+      "namespace": "trg-q1",
+      "kind": "Kustomization",
+      "complianceState": "Compliant",
+      "appliedBy": null,
+      "statusConditions": [
+        {
+          "lastTransitionTime": "2026-12-30T10:49:28+01:00",
+          "message": "Applied revision: sha256:1797547125ba6f8c6173d354dd9ad5f55916ac5a9294cbe348013273823e4567",
+          "reason": "ReconciliationSucceeded",
+          "status": "True",
+          "type": "Ready"
+        }
+      ],
+      "helmReleaseProperties": null
+    },
+    {
+      "name": "trg31-ata1-accounts",
+      "namespace": "trg-q1",
+      "kind": "Kustomization",
+      "complianceState": "Compliant",
+      "appliedBy": null,
+      "statusConditions": [
+        {
+          "lastTransitionTime": "2026-12-30T10:48:58+01:00",
+          "message": "Applied revision: sha256:1797547125ba6f8c6173d354dd9ad5f55916ac5a9294cbe348013273823e4567",
+          "reason": "ReconciliationSucceeded",
+          "status": "True",
+          "type": "Ready"
+        },
+        {
+          "lastTransitionTime": "2026-12-30T10:48:58+01:00",
+          "message": "Health check passed in 98.873723ms",
+          "reason": "Succeeded",
+          "status": "True",
+          "type": "Healthy"
+        }
+      ],
+      "helmReleaseProperties": null
+    }
+  ],
+  "revocation": {
+    "at": 1798624175,
+    "step": "credential_closed"
+  },
+  "withdrawal": {
+    "scope": "lab-aks-only",
+    "utc": "2026-12-30T09:50:01.9294857Z",
+    "step": "Close",
+    "role_definition_read_write": false,
+    "can_remove_one_federation": false,
+    "federated": false,
+    "subject": "system:serviceaccount:trg-q1:ata1-installer"
+  }
+}

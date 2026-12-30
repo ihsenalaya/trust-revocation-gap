@@ -11,7 +11,7 @@ Point de contrôle du 30 décembre 2026 à 09 h 12 UTC. **Deux révocations sign
 | Admission | [Cosign et Kyverno](evidence/signatures.json) sur trois images de test, deux refus justifiés | Signatures des images réelles, politiques déployées, refus attribués |
 | Bascule de test | [440/440 premières tentatives](evidence/tls.json) et 49 battements longs dans ACR | Vérifier sur AKS avec ingress-nginx |
 | Cluster | [Arrêt du cluster et du pool confirmé](runs/p2a02-20261230/azure.json) à 09 h 09 min 44 s UTC | Aucune VM auxiliaire et aucune autre acquisition programmée par ce pilote |
-| Expériences | [Deux mesures de service et une interruption](RESULTATS_AKS_FR.md) | [Définition ArtifactTrustAssessment absente](RESULTATS_AKS_FR.md#accès-au-pilote-avec-opérateur) pour la comparaison avec opérateur |
+| Expériences | [CRD installée et relue](runs/ata1-20261230/installation.json) | Pilote signé avec persistance réelle, sans imputation aux 932 unités |
 | Audit final | En attente | Rejeu des mesures, comparaison des versions et arrêts vérifiés |
 
 | Série Azure | Prévu | Tenté | Recevable | Favorable | Défavorable | Censuré | Inconclusif | Reste |
@@ -33,6 +33,10 @@ Point de contrôle du 30 décembre 2026 à 09 h 12 UTC. **Deux révocations sign
 | Kyverno séparé | 34 |0|0|0|0|0|0|34|
 
 Les 898 premières positions et les 34 de l’avenant Kyverno sont séparées. Toute acquisition depuis la 2.5 reste hors de ces comptes. Les recettes ACI et builds ne remplissent aucune cellule scientifique. Voir [choix et filiation](plans/AVENANT.md).
+
+## Installation du 30 décembre à 09 h 49 UTC
+
+**ArtifactTrustAssessment est disponible.** [Reçu du serveur, livraison Flux et retrait des droits](runs/ata1-20261230/installation.json). GET initial 404, validation en dry-run 201, création 201, relecture 200 du même UID avec les conditions NamesAccepted et Established. Deux copies identiques. Fédération d'installation retirée avant livraison de l'essai. Les deux attributions temporaires ont été retirées et contrôlées à 09 h 50 min 01 s UTC. [Protocole P2C01](ata1/PROTOCOL.md).
 
 ## Première révocation sur AKS · q1 · 30 décembre 2026
 
