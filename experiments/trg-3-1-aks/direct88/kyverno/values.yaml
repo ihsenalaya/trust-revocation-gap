@@ -1,0 +1,77 @@
+# Release trg31-kyverno, local render on a clean dedicated AKS only.
+fullnameOverride: trg31-kyverno
+crds:
+  install: true
+  migration:
+    enabled: false
+rbac:
+  roles:
+    aggregate:
+      admin: false
+      view: false
+config:
+  preserve: false
+  enableDefaultRegistryMutation: false
+  excludeKyvernoNamespace: true
+  webhooks:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [trg31-bg]
+  webhookAnnotations:
+    admissions.enforcer/disabled: null
+  webhookLabels:
+    trg31.io/trg-policy: temporary
+  generateSuccessEvents: true
+features:
+  generateValidatingAdmissionPolicy:
+    enabled: false
+  generateMutatingAdmissionPolicy:
+    enabled: false
+  validatingAdmissionPolicyReports:
+    enabled: false
+  mutatingAdmissionPolicyReports:
+    enabled: false
+  registryClient:
+    allowInsecure: false
+    credentialHelpers: [default]
+  configMapCaching:
+    enabled: false
+  forceFailurePolicyIgnore:
+    enabled: false
+  admissionReports:
+    enabled: false
+  policyReports:
+    enabled: false
+  aggregateReports:
+    enabled: false
+  backgroundScan:
+    enabled: false
+    skipResourceFilters: false
+    backgroundScanWorkers: 1
+    backgroundScanInterval: 1m
+  policyExceptions:
+    enabled: false
+  protectGenerationLabels:
+    enabled: false
+admissionController:
+  replicas: 1
+  rbac:
+    createViewRoleBinding: false
+backgroundController:
+  enabled: false
+  replicas: 1
+  rbac:
+    createViewRoleBinding: false
+    coreClusterRole:
+      extraResources: []
+reportsController:
+  enabled: false
+  replicas: 1
+  rbac:
+    createViewRoleBinding: false
+cleanupController:
+  enabled: false
+webhooksCleanup:
+  enabled: false
