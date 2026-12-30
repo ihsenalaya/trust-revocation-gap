@@ -36,7 +36,7 @@ umask 077
 bash check.sh "$RUN" "$NODE" "$REGISTRY" dry "$NS"
 rc=0
 bash check.sh "$RUN" "$NODE" "$REGISTRY" execute "$NS" || rc=$?
-if [[ -d $RUN ]]; then tar czf - "$RUN" | base64 -w0; echo; fi
+if [[ -d $RUN ]]; then tar cf - "$RUN" | base64 -w0; echo; fi
 exit "$rc"
 ```
 
@@ -54,3 +54,7 @@ Le nettoyage est séparé. Placer les deux empreintes du manifeste récupérées
 ## Vérifications logicielles
 
 La compilation Linux de contrôle a repris directement guard.c de 3.1 hors du cluster avec Go 1.27.5 et Clang 15.0.7. Les trois tests Go et go vet passent. Cette compilation locale de contrôle est distincte de l'ELF de l'image ACR et ne l'autorise pas. Les huit tests en mémoire du lecteur portent sur les lacunes, le trou de télémétrie, les doublons, la substitution de socket et la différence entre livraison pendant le refus et transmission différée après réautorisation. La syntaxe des scripts, ShellCheck et le rendu des trois profils de sécurité ont été contrôlés sans appel au cluster.
+
+## Transfert AKS
+
+L'image Run Command de cette exécution disposait de tar, sans gzip. Utiliser un tar sans compression dans le terminal, puis compresser hors du shell de commande avant l'écriture sur les deux comptes. Un échec du premier transfert doit préserver les trois Pods terminés et leurs journaux. [recover.sh](recover.sh) est limité à la première acquisition sur le premier nœud. Utiliser les mêmes paramètres que check.sh, avec `recover` au lieu de `execute`. Cette lecture extrait la clé publique, les commandes signées et les UID depuis les trois objets encore présents. Elle vérifie les processus terminés et les journaux puis génère un second manifeste à partir des octets relus. Elle n'envoie aucune sonde et ne reconstitue pas le code de sortie initial perdu.
