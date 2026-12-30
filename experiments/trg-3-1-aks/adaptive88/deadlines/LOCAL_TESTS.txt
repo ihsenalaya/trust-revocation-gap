@@ -1,0 +1,46 @@
+Adaptive88C, contrôle logiciel local, Linux amd64.
+Python 3.10.12, Go 1.27.5. Le premier assemblage de développement a déterminé la nouvelle empreinte. La construction de contrôle suivante a vérifié cette empreinte.
+Les tests de file sont logiciels. Ils ne mesurent aucun effet AKS.
+
+python3 -I -B build.py
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/trgtrace	0.011s
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/fleet	0.125s
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/controller	3.489s
+    deadlines_test.go:76: 120 starts [22 22 22 22 18 18 18 18 16 16 16 16] slot ranges [9 11 14] [11 14 14]
+    deadlines_test.go:76: 180 starts [22 22 22 22 18 18 18 18 16 16 16 16] slot ranges [9 11 14] [11 14 14]
+--- PASS: TestAdaptive88Calendar (0.01s)
+--- PASS: TestAdaptive88CalendarLate (0.00s)
+ok  	github.com/ihsenalaya/trust-revocation-gap/operator/internal/fleet	0.094s
+Adaptive88-C 5e7b9b0f8fd0a6cae6f03a489592ecc89c4b14c5164f65a96e8252361ad7cd01
+
+python3 -I -B test_render.py -v
+test_reject (__main__.Tests) ... ok
+test_render (__main__.Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.071s
+
+OK
+
+python3 -I -B test_parallel.py -v
+test_arrival_gate (__main__.Tests) ... ok
+test_calendar (__main__.Tests) ... ok
+test_mutations (__main__.Tests) ... ok
+test_orders (__main__.Tests) ... ok
+test_replay (__main__.Tests) ... ok
+test_runner (__main__.Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.471s
+
+OK
+
+python3 -I -B test_diagnose.py -v
+test_contrasts (__main__.Diagnostics) ... ok
+test_no_grant (__main__.Diagnostics) ... ok
+test_not_late (__main__.Diagnostics) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
