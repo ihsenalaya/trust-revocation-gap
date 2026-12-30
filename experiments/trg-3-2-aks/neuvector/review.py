@@ -247,13 +247,15 @@ def recreated(rows,restore):
 
 
 
-def verify_bridge(raw,members,events):
+def verify_bridge(raw,members,events,*,http=False):
+    actions=("withdraw","restore") if http else adapter.ACTIONS
+    require(len(members)==len(events)==len(actions),"bridge_length")
     logs=list(V.rows(raw))
     result={}
     previous=0
     sandboxes=[]
     agents=set()
-    for action,member,signal in zip(adapter.ACTIONS,members,events):
+    for action,member,signal in zip(actions,members,events):
         pairs=[]
         answers=[]
         prev_action=previous
@@ -317,7 +319,8 @@ def verify_bridge(raw,members,events):
                        action+"_event_to_observed_ns":end["end"]["utc"]-signal["utc_ns"],
                        action+"_adapter_ns":V.mono(end["end"])-V.mono(end["start"]),
                        action+"_adapter_call_cpu_ns":end["adapter_cpu_ns"]})
-    require(not logs and len(agents)==1 and sandboxes[0]!=sandboxes[1]==sandboxes[2],"controller_close")
+    same=(sandboxes[0]==sandboxes[1] if http else sandboxes[0]!=sandboxes[1]==sandboxes[2])
+    require(not logs and len(agents)==1 and same,"controller_close")
     return result
 
 

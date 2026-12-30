@@ -48,7 +48,7 @@ def scope_hash(cfg):
     return sha(b"TRG32/scope/v1\n"+wire({k:cfg[k] for k in CONFIG}))
 
 
-def verify_record(cfg, proof, action, when):
+def verify_record(cfg, proof, action, when, *, renewal=False):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     require(action in ACTIONS and set(cfg)==set(CONFIG) and cfg["Namespace"]==TARGET_NS and
             cfg["Backend"] in ("B","C") and IMAGE.fullmatch(cfg["Image"]),"scope")
@@ -83,7 +83,8 @@ def verify_record(cfg, proof, action, when):
     source=Ed25519PublicKey.from_public_bytes(b64(cfg["SourceKeyB64"]))
     source.verify(b64(proof["source_signature"]),body)
     obj=decode(body)
-    intent = "grant" if action=="restore" else "revoke"
+    require(not renewal or action=="restore","renewal_intent")
+    intent = ("renew" if renewal else "grant") if action=="restore" else "revoke"
     expected = ":".join(("TRG32/v1",scope,bind["AssessmentUID"],bind["WorkloadUID"],intent))
     require(obj["reason"]==expected and sha(body)==rec["Digest"] and obj["subject"]==cfg["Image"] and
             obj["status"]==state.lower() and type(obj["version"]) is int and
@@ -254,14 +255,21 @@ class Bridge:
     """One non-resumable session per NV arm. Writer/reader callbacks are trusted
     private coordinator functions; a failed write or a timeout stops this object."""
     def __init__(self,run,cfg,node,api,observe,emit):
-        require(run in {p["id"] for p in positions() if p["arm"]=="NeuVector"} and NAME.fullmatch(node),"trial")
+        if run.startswith("nv32h-"):
+            from http_plan import positions as http_positions
+            allowed=[p for p in http_positions() if p["stimulus"]=="quarantine"]
+            self.actions=("withdraw","restore")
+        else:
+            allowed=positions()
+            self.actions=ACTIONS
+        require(run in {p["id"] for p in allowed if p["arm"]=="NeuVector"} and NAME.fullmatch(node),"trial")
         self.run,self.cfg,self.node=run,cfg,node
         self.api,self.observe,self.emit=api,observe,emit
         self.done=[]
         self.halted=False
 
     def apply(self,action,uid):
-        require(not self.halted and len(self.done)<3 and action==ACTIONS[len(self.done)],"order")
+        require(not self.halted and len(self.done)<len(self.actions) and action==self.actions[len(self.done)],"order")
         self.halted=True
         start=stamp()
         cpu=time.process_time_ns()

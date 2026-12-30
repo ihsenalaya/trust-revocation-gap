@@ -1,5 +1,11 @@
 # Comparaison AKS de TRG 3.2 avec NeuVector
 
+**Plan courant.** [Avenant HTTP](HTTP.md) et [ordre des 16 bras](http_plan.json). Six paires avec retrait, deux paires sans retrait, 60 s à 250 ms par flux. Les deux moteurs sont exclusifs. Aucune acquisition dans ce dossier.
+
+## Proposition antérieure TCP
+
+Le texte qui suit documente la proposition initiale. Elle reste disponible pour la traçabilité. Les mesures HTTP ont leur propre lecteur et leurs propres identifiants.
+
 **État du lot** — préparation hors ligne. Aucune mesure, aucun déploiement, aucune modification du réseau. Les 16 positions restent à exécuter. Le plan antérieur de comparaison n’a pas été retrouvé dans les chemins des 15 têtes Git distantes consultées ni dans les documents disponibles. Cette recherche ne couvre pas le contenu de tous les anciens commits. [Le plan proposé](plan.json) conserve 16 essais au total. Il faut le comparer à tout original retrouvé et faire valider les écarts avant acquisition.
 
 ## Sélection proposée
