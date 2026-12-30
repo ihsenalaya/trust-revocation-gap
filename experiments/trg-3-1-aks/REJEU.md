@@ -50,3 +50,14 @@ Recette des contrôles logiciels de cette révision, uniquement en cas de nouvea
 ./infra/test-public.ps1 -Profile signature -Revision 257c4bfd51ed1daacab05319832bf7ee689f6d0f
 ./infra/test-public.ps1 -Profile flow -Revision 257c4bfd51ed1daacab05319832bf7ee689f6d0f
 ~~~
+
+Pour le rejeu de l'arrêt, la tâche ddx s'appuie uniquement sur les trois exports expurgés de l'exercice et les documents contrôlés par Terraform. [Reçu du rejeu](evidence/aks-stop-review.json). Les deux recettes privées sur données synthétiques utilisent les versions consignées dans [leur journal](evidence/private-tests.json).
+
+~~~powershell
+./infra/test-public.ps1 -Profile audit -Revision 98a03a3a76e56ea73c9308cba034f59154d1eef8
+./infra/test-public.ps1 -Profile private -Revision 5ff2ccaba543f5bccb449c998c53150da004fab8
+./infra/test-public.ps1 -Profile disk -Revision ad651603c41621e399eeeb011fa32e54a97bb8eb
+./infra/test-public.ps1 -Profile recovery -Revision 85c110c4b95b35a3dc144c3df3a534e524e12bee
+~~~
+
+Le dernier profil vérifie le plan Terraform limité aux trois documents. Pour consulter la reprise réelle sans redémarrage, utiliser `./gitops/extension/recover.ps1 -Action Status`. Les préconditions et la règle d'exécution unique figurent dans [le contrat de reprise](gitops/extension/README.md).

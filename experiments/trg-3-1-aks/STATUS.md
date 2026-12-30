@@ -1,6 +1,6 @@
 # TRG 3.1 sur AKS · Feuille de route
 
-Point de contrôle du 30 décembre 2026 à 01 h 04 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
+Point de contrôle du 30 décembre 2026 à 01 h 06 UTC. **Aucune mesure scientifique sur AKS.** Groupe expérimental isolé en France Central. Le périmètre historique reste intact. Les chiffres ci-dessous décrivent une file, jamais un taux agrégé d'efficacité. [Couverture par version](coverage.csv) · [Recettes Azure](evidence/azure-jobs.json) · [Contrôle des deux copies](evidence/preflight.json).
 
 | Étape | Observation | Condition suivante |
 |---|---|---|
@@ -50,6 +50,8 @@ Le [relevé antérieur au déploiement](evidence/power-after-inventory.json) ne 
 Le [rejeu d’admission](evidence/gate-replay.json) a retrouvé 35 pièces identiques sur les deux comptes et confirmé 13 contrôles sur 20. L’[avis défavorable](evidence/gate-02.json) reste applicable au module complet. Les accès hérités et l’isolation des écritures ne sont pas résolus. Les sept contrôles restants n’ont reçu aucune dérogation pour la collecte.
 
 L’[exercice indépendant](terraform/powercheck/README.md) porte exclusivement sur l’alimentation d’un cluster vide. Il utilise un plan de contrôle privé sans Run Command ni compte local. Il ne consulte pas l’état Terraform contesté. La vérification de la version des documents et des préconditions passe par Terraform dans Azure. La création utilise ARM en mode incrémental. Une garde indépendante surveille cet exercice sans renouvellement par le poste. Les [21 tests du pont vers Green](gitops/bridge/README.md) ont réussi dans la même tâche de validation des sources. Le pont n’a pas activé de Deployment réel.
+
+Le [rejeu autonome dans ACR](evidence/aks-stop-review.json) a recalculé 487 s au niveau de l'opération ARM de création, environ 1 164 s entre la demande de déploiement et l'ordre d'arrêt, puis environ 100 s avant la confirmation ARM. Les dix contrôles de relecture ont réussi. L’instant de début de création et l’instant de début de l’état Succeeded restent distincts. Aucune reprise n’est incluse dans cette preuve. La [qualification privée sur données synthétiques](evidence/private-tests.json) inclut 15 contrôles de l'inventaire et 15 du superviseur de disque, sans exécution Kubernetes.
 
 ## Ce qu'indique l'avancement
 
