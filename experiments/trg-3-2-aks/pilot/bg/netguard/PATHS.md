@@ -9,6 +9,7 @@ Ce contrôle ne publie aucun webhook. Les cinq Pods utilisent seulement l’imag
 | Origine | Destination | Attendu sur IP de Pod et Service |
 |---|---|---|
 | load | proxy | 443 du Service vers 8443 du Pod autorisé |
+| load | backend témoin | 8080 autorisé sur le Service et le Pod |
 | proxy | Blue et Green | 443 autorisé, validation 443 vers 8443 refusée |
 | Blue et Green | backend | 8080 autorisé, 8081 refusé sur IP de Pod |
 | load | Blue et Green directement | 443 refusé |
@@ -51,7 +52,7 @@ Si le Service attend encore la publication de son EndpointSlice, relire la corre
 
 ## Interprétation et étapes distinctes
 
-Les trois cycles prévoient 30 échos corrélés entre les clients et les serveurs et 30 ouvertures interdites. Le lecteur compare les UID des Services, Pods, comptes, règles et l'identité des conteneurs. Il vérifie la destination des EndpointSlices, les ports, les cinq journaux, les séquences et chaque ticket reçu. Ce sont des contrôles TCP par segment. Ils ne mesurent ni une requête traversant tous les relais, ni TLS, ni un verdict noyau. Aucun état de conformité historique ne peut être émis.
+Les trois cycles prévoient 36 échos corrélés entre les clients et les serveurs et 30 ouvertures interdites. Les six échos supplémentaires vers le témoin utilisent les deux règles étroites de [la projection du client](../adapter/aliases.py). Le total attendu est de 17 NetworkPolicies et 4 CiliumNetworkPolicies. Le lecteur compare les UID des Services, Pods, comptes, règles et l'identité des conteneurs. Il vérifie la destination des EndpointSlices, les ports, les cinq journaux, les séquences et chaque ticket reçu. Ce sont des contrôles TCP par segment. Ils ne mesurent ni une requête traversant tous les relais, ni TLS, ni un verdict noyau. Aucun état de conformité historique ne peut être émis.
 
 La version finale des contrôleurs utilise des comptes distincts et des rôles Kubernetes, contrairement aux substituts. Les règles de flux elles-mêmes sont identiques. Vérifier les sources et traductions des connexions de l'API et l'exception de l’hôte avec le vrai trajet d’admission bénin, avant activation historique. Une exception improuvée reste indéterminée. Les adresses de nœuds et de Pods ne sont pas sélectionnables par ipBlock dans [Azure CNI Cilium](https://learn.microsoft.com/en-us/azure/aks/azure-cni-powered-by-cilium#why-is-traffic-being-blocked-when-the-networkpolicy-has-an-ipblock-that-allows-the-ip-address). Les limites de la politique locale s'appliquent aussi aux refus des entités hôte.
 

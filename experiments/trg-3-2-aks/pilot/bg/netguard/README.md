@@ -48,3 +48,22 @@ Le rejeu hors ligne emploie la dernière commande avec les mêmes paramètres et
 Les dénominateurs attendus sont 15 échanges autorisés et 18 ouvertures interdites, dont six vers IMDS. Une expiration TCP seule n'identifie aucun responsable du filtrage. La correspondance des politiques aux deux bornes n'établit pas à elle seule une continuité entre ces bornes. Le contrôle laisse toujours `historical_approved=false`. La sélection des sondes n'inclut ni les contrôleurs historiques, ni les composants système. Ne jamais extrapoler leur protection. Vérifier séparément l'inventaire signé et le caractère jetable des deux nœuds, les flux réels de l'hôte et de sortie, les identités, les traductions de Service, les exceptions exactes du webhook et de l’API privée, les politiques et leurs réalisations sur la configuration définitive, avec des charges bénignes avant toute admission historique.
 
 [Azure CNI Cilium, prise en charge L3/L4 et limites ipBlock](https://learn.microsoft.com/en-us/azure/aks/azure-cni-powered-by-cilium) · [Priorité des refus Cilium](https://docs.cilium.io/en/stable/security/policy/deny/) · [Exception du nœud local dans Kubernetes](https://kubernetes.io/docs/concepts/services-networking/network-policies/) · [Traitement de l'hôte par Cilium](https://docs.cilium.io/en/stable/security/policy/layer3/#access-to-from-local-host).
+
+## Relecture privée par fichiers
+
+Quand le poste de commande distant ne possède pas Python, joindre uniquement `snapshot.sh` et le `pins.json` produit localement avec `python3 -I -B transfer.py pins > "$PRIV/pins.json"`. Le fichier contient les commandes de sondes bénignes et la référence d'image attendue. Depuis le répertoire où les deux fichiers sont montés, utiliser `bash snapshot.sh before "$CTX" "$RUN" "$REG"` avec le contexte privé vérifié. Remplacer `before` par `servers`, `after`, `paths` ou `paths-after` pour chaque lecture correspondante. Conserver la sortie base64 seule dans un fichier privé neuf pour chaque étape, y compris les relectures répétées de [la seconde phase](PATHS.md). N'accepter que les réponses complètes de code zéro.
+
+Le seul contrôle hors des deux namespaces porte sur l'absence de CCNP. Une politique supplémentaire exige examen. Les identités et les commandes des Pods sont contrôlées avant les logs. Seules les pièces privées nécessaires à la relecture sont transférées. Ne pas publier ces fichiers ni leur forme encodée. Exemple de décodage local, avec les paramètres Bash précédents.
+
+```bash
+t() { python3 -I -B transfer.py "$@" "${cfg[@]}"; }
+t before < "$PRIV/before.b64" > "$PRIV/before.json"
+t servers < "$PRIV/servers.b64" > "$PRIV/bind.json"
+t after --before "$PRIV/before.json" < "$PRIV/after.b64" > "$PRIV/after.json"
+g verify < "$PRIV/after.json"
+t paths --peers "$PRIV/peers.json" < "$PRIV/path-before.b64" > "$PRIV/path-before.json"
+t paths-after --before "$PRIV/path-before.json" < "$PRIV/path-after.b64" > "$PRIV/path-after.json"
+q verify < "$PRIV/path-after.json"
+```
+
+`python3 -I -B test_snapshot.py` teste cette lecture avec des objets synthétiques, Bash, jq, tar et base64. Les commandes de gestion sont remplacées uniquement pendant le test local.
