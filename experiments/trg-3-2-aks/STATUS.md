@@ -74,3 +74,5 @@ python3 -I -B results/check.py
 **Adaptive88E.** [h06](results/advance/h06.csv), dépassements sur les intervalles mesurés. High 0/96 (max 3,558 s), Medium 0/68 (max 4,612 s), Low 0/56 (max 5,949 s). Lectures source sur 72 s, 208. Les pics sur la trace complète sont de 180 en 60 s et de 214 en 72 s.
 
 **Redémarrage.** [Contrôle p4-b01-default](results/restart/README.md) après reprise technique. Aucune nouvelle instance observée. Le canal atteint applied. La réduction du délai n'est pas démontrée et la qualification stricte reste indéterminée.
+
+**Adaptive88E.** [h07](results/advance/h07.csv), dépassements sur les intervalles mesurés. High 0/68 (max 4,871 s), Medium 0/48 (max 6,888 s), Low 0/36 (max 8,663 s). Lectures source sur 72 s, 140. Les pics sur la trace complète sont de 119 en 60 s et de 144 en 72 s.
