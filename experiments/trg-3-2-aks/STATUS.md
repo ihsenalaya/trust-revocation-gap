@@ -7,7 +7,7 @@
 |---|---|---|---|
 | [Renewal3 précédent](pilot/retry12/paired/COMPARAISON.md) | C11 et C13 | 2/2, contre-exemples conservés | La fermeture de la connexion persistante avant réautorisation empêche d’attribuer tous les refus au réseau. |
 | [Renewal3 avec idle01](pilot/idle32/images.json) | C14 et C15 | [C14 sur A](pilot/idle32/paired/A/LECTURE.md) et [C15 sur B](pilot/idle32/paired/B/LECTURE.md) vérifiés | Continuité FAIL sur les deux nœuds, arrivées TCP différées, une indisponibilité sur B |
-| [Contrôle applicatif](pilot/mixed16/app/PROTOCOL.md) | C16 et C17 | [C16 sur A](pilot/mixed16/app/C16/README.md), 96/96 différés refusés | 4/1 920 échéances de reprise manquées. C17 sur B à vérifier. |
+| [Contrôle applicatif](pilot/mixed16/README.md) | C16 et C17 | [A](pilot/mixed16/app/C16/README.md) et [B](pilot/mixed16/app/C17/README.md), 192/192 différés refusés | 8/3 840 échéances manquées, aucun différé de moins de 180 ms pour départager les causes |
 | [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [03/08 paires homogènes vérifiées](results/h5pairs/SYNTHESE_FR.md), rangs 01 à 03. [02 mixte](results/nominal05x/h5x-02.csv) hors compteur | Deux bras avec les mêmes images par paire. Les qualifications antérieures restent distinctes. |
 | [IngressNightmare](pilot/bg/verification1419/README.md) | 2 pilotes | NOT_RUN | Aucun nœud jetable attesté et isolement des métadonnées non démontré |
 
@@ -230,3 +230,7 @@ La reprise nécessaire à l’homogénéité emploiera deux identifiants distinc
 ## HTTP05 sur un nœud, paire 02 homogène
 
 [Les deux bras H5M](results/nominal05m/h5m-02.csv) utilisent les mêmes images. Sur les 238 requêtes lancées après décision dans chaque bras, 3 réussissent encore avec TRG et 9 avec NeuVector. La santé locale donne 320/320 et 72/320 réponses. Les deux témoins ont répondu dans chaque bras et le service distant s’est rétabli. L’échec de sélectivité reste dans [la synthèse](results/h5pairs/SYNTHESE_FR.md). Les observations mixtes H5X restent séparées.
+
+## C17 sur le nœud B et comparaison Fresh16
+
+[Les deux nœuds](pilot/mixed16/README.md) conservent leurs connexions persistantes lors du retrait temporaire et confirment 31 renouvellements chacun. Les 3 832 opérations éligibles à la lecture ont été exécutées sur 3 840 prévues. Les huit expirations d’opérations restent des interruptions de service. Les 6 912 créneaux témoins réussissent. Aucune indisponibilité de renouvellement n’a été observée sur B cette fois. Une seule réalisation ne démontre pas la disparition de l’incident de C15.
