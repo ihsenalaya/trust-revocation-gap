@@ -49,6 +49,7 @@ if __name__=='__main__':
     cli.add_argument('--stage',choices=['snapshot','quiesce','access','inspect','kept'],required=True)
     cli.add_argument('--directory',type=Path,required=True)
     cli.add_argument('--cluster-uid',required=True)
+    cli.add_argument('--finish',action='store_true')
     for k in ('copies','snap','retire','inventory'):
         cli.add_argument('--'+k,nargs=2,required=k=='copies',default=[])
     print(json.dumps(helpers().prepare(cli.parse_args())))

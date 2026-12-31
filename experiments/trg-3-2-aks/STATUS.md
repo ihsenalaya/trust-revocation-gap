@@ -114,3 +114,5 @@ python3 -I -B results/check.py
 **31 décembre · [Qualification HTTP04](results/nvhttp/QUALIFICATION_01_FR.md)** — TRG et NeuVector ont tous deux perturbé la boucle locale de la cible. Les deux verdicts FAIL restent hors des huit paires nominales. Les deux témoins sont restés joignables. Le [CSV](results/nvhttp/qualification-01.csv) sépare les fenêtres de mesure et les périmètres CPU.
 
 **[HTTP05 · qualification AKS de la santé locale](pilot/selective/AKS_FR.md)** — Sur 2/2 nœuds, le contrôle d’écho autorisé réussit. La connexion locale sans permission, celle d’un autre port et la session après expiration sont refusées sur les deux nœuds. La comparaison HTTP reste indépendante de cette vérification locale.
+
+**[C08, renouvellements sur le premier nœud](results/renewal2/README.md)** — 176/176 opérations légitimes avant la décision. Quatre succès de transition après décision et avant activation, aucun sur 1 096 créneaux après activation, dont 56 sur socket déjà fermée. Témoin 1 280/1 280. Les deux erreurs de lecture précèdent le trafic. Le gain sous incident et l’attribution exclusive au noyau restent indéterminés. Validation complémentaire distincte des 88.
