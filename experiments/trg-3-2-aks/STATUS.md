@@ -6,7 +6,7 @@
 | Série | Périmètre | Preuves vérifiées | Ce qui reste à établir |
 |---|---|---|---|
 | [Renewal3 précédent](pilot/retry12/paired/COMPARAISON.md) | C11 et C13 | 2/2, contre-exemples conservés | La fermeture de la connexion persistante avant réautorisation empêche d’attribuer tous les refus au réseau. |
-| [Renewal3 avec idle01](pilot/idle32/images.json) | C14 et C15 | Contrôle d’image requis dans les trois Pods par nœud | Réception différée, rétablissement des deux modes TCP, effet du retrait |
+| [Renewal3 avec idle01](pilot/idle32/images.json) | C14 et C15 | [C14 sur A](pilot/idle32/paired/A/LECTURE.md) vérifié, continuité FAIL | C15 reste à vérifier sur B |
 | [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | Aucune paire complète publiée dans cette série | Deux bras vérifiés par paire. Les qualifications antérieures restent distinctes. |
 | [IngressNightmare](pilot/bg/verification1419/README.md) | 2 pilotes | NOT_RUN | Aucun nœud jetable attesté et isolement des métadonnées non démontré |
 
@@ -180,3 +180,11 @@ Le test de reprise en boucle locale a été exécuté dans quatre Pods AKS, avec
 Les six identifiants d’image du runtime, pour le client, la cible et le témoin sur chaque nœud, portent le digest `sha256:400c0a1f56cc27a98dad2d3c707a4c48b20d9f74b4618dfa7fda0d1885eabcd1`. Les deux sessions persistantes de chaque essai sont déjà fermées après environ quatre secondes de silence. **Les deux échecs de continuité restent acquis.** Sur chaque nœud, le refus apparent après activation comprend 544 créneaux persistants sans émission. L’absence de réussite sur ces créneaux ne prouve aucun filtrage. La [sonde corrigée](pilot/recovery/README.md) requiert des autorisations distinctes.
 
 Aucun épisode Pending, lecture indisponible ou expiration pendant les 31 renouvellements de chaque essai. Les relectures bornées ont duré au maximum 210,039 ms sur A et 124,445 ms sur B. Les 95 observations sans nouvelle fenêtre sur les 127 de chaque essai ne sont pas des mesures supplémentaires de latence. La résistance du décalage de 650 ms à une latence supérieure reste inconnue.
+
+## C14 sur le nœud A · 31 décembre
+
+[Comparaison à C11](pilot/idle32/paired/A/LECTURE.md) et [détail par flux](pilot/idle32/paired/A/timings.csv). Les trois conteneurs applicatifs exécutent le digest idle01. Les 31 renouvellements attendus sont observés. Dans les 120 s suivant l’activation du rétablissement, les échecs persistants passent de 960/960 à 0/960. Les quatre flux témoins ont réussi 3 456/3 456 opérations sur la fenêtre entière. Cependant, le critère de continuité **depuis la décision** échoue avec 10 échecs sur 2 000, dont quatre sur flux persistants. Le verdict intégré reste indéterminé.
+
+**Les deux directions TCP montrent une livraison différée.** Sur 104 écritures persistantes émises strictement pendant le premier retrait, aucune n’est reçue pendant le blocage et 104 le sont après réouverture, 52 dans chaque direction. Le [compte historique](pilot/idle32/paired/inputs-A/recovery.csv) de 96 est limité aux opérations terminées avant la décision de rétablissement. Les références temporelles diffèrent. L’écho ne mesure pas l’exécution d’une action métier. Un récepteur doit vérifier la fraîcheur de l’opération et son autorisation avant de l’exécuter. Le [test de génération distinct](results/livegen/README.md) ne constitue pas un test de ce contrôle dans C14.
+
+Le dernier retrait s’active entre 690,745 et 690,760 ms après décision. La série stable commence à 911,597 ms, la première expiration est observée à 1 091,315 ms et la série est confirmée à 2 093,530 ms. Quatre requêtes réussissent après la décision, aucune après l’activation. Les 46 créneaux déjà fermés parmi les 544 créneaux persistants postérieurs ne prouvent aucun filtrage. Pas de conclusion sur la contribution isolée de l’agent en présence des autres politiques.
