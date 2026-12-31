@@ -146,13 +146,27 @@ def transport(table,c):
 
 
 
+def terminal_cancel(c, end, op, final, last_sample, latest_request, first):
+    # A cancellation during shutdown may return from the client before RoundTrip.
+    # It never adds an acknowledgement, or removes a transport row.
+    need(c["confirmed"] is False and c["reason"]=="cancelled" and c["method"]=="PUT"
+         and type(c["code"]) is int and c["code"]==0 and c["data"] is None
+         and op[-2] is c and op[-1] is end and end["result"]=="cancelled"
+         and chronology(c["before"])[0] > max(last_sample, latest_request)
+         and c["before"]["utc_ns"] > first + 60*S + EPS
+         and c["before"]["hi_ns"]<=c["after"]["lo_ns"] and c["after"]["hi_ns"]<=c["clock"]["lo_ns"]
+         and c["uid"]==final["uid"] and c["rv"]==final["rv"], "unmatched_cancel")
+
+
 def individual(m,out,files,clock,rows):
     op=m.lines(files,"operator.jsonl")
     starts,ends,queue=schedule(op)
     out.update(queue)
     renew=m.index([x for x in op if x["event"]=="trg31_multi_renew"],"request_id")
     ready,=[x for x in op if x["event"]=="trg31_multi_prepare" and x["phase"]=="ready"]
-    table=m._transport(m.lines(files,"transport.jsonl"))
+    tx=m.lines(files,"transport.jsonl")
+    table=m._transport(tx)
+    cancelled=0
     shots=[x for x in rows if x["kind"] in ("channels","deadline32","confirmation32")]
     need([x["kind"] for x in shots]==["channels","deadline32","confirmation32","channels"],"samples")
     initial=shots[0]["data"]
@@ -177,7 +191,12 @@ def individual(m,out,files,clock,rows):
         for field in ("before","after","clock"):
             lo,t,hi=chronology(c[field])
             offsets.append((t-hi,t-lo))
-        transport(table,c)
+        if c.get("reason")=="cancelled" and c["code"]==0 and not table[c["method"],CM+"/"+name]:
+            terminal_cancel(c,finish,op,final[key][name],shots[-1]["end"][2],
+                            max(x["headers_clock_mono_ns"] for x in tx),first)
+            cancelled+=1
+        else:
+            transport(table,c)
         if not c["confirmed"]:
             write_errors+=1
             continue
@@ -206,6 +225,7 @@ def individual(m,out,files,clock,rows):
                      int(initial[key][name]["data"]["generation"]),"before_revocation")
                 links[key]=c["after"]["utc_ns"]
     need(len(links)==out["final_channel_applied"],"channel_disagreement")
+    out['cancelled_after_samples']=cancelled
     return report(out,links,t0,len(responses),write_errors)
 
 
@@ -247,7 +267,7 @@ PUBLIC=(
     "channel_confirmed_by_60 both_by_60_proven list597_start_ns list597_end_ns "
     "list597_applied list597_unchanged list597_by_60 list597_both_by_60 individual_final_links "
     "individual_by_60 latest_confirmation_ns individual_both_by_60 retry_dispatches retry_succeeded "
-    "exhausted retry_max_wait_ns confirmed_writes unconfirmed_writes channel_read_start_ns "
+    "exhausted retry_max_wait_ns confirmed_writes unconfirmed_writes cancelled_after_samples channel_read_start_ns "
     "channel_read_end_ns transport_requests"
 ).split()
 
@@ -258,4 +278,3 @@ def aggregate(out):
          and out["rank"] in (15,17) and out["size"]==80 and out["workers"]==1 and
          out["additional_primary_units"]==0 and out["status"] in ("ok","censored"),"publication")
     return {k:out[k] for k in PUBLIC}
-

@@ -16,6 +16,24 @@ S=c.S
 
 
 class Confirmation(unittest.TestCase):
+    def test_terminal_cancel(self):
+        def stamp(t):
+            return dict(lo_ns=t,hi_ns=t+1,utc_ns=62*c.S+t)
+        s=dict(uid="a",rv="3")
+        x=dict(s,confirmed=False,reason="cancelled",method="PUT",code=0,data=None,
+               before=stamp(15),after=stamp(18),clock=stamp(22))
+        end=dict(result="cancelled")
+        def verify(a,b=end,trace=None):
+            c.terminal_cancel(a,b,trace or [a,b],s,11,14,1)
+        verify(x)
+        for k,v in dict(rv="2",uid="b",method="POST",code=200,confirmed=True,data={},
+                        reason="error",before=stamp(14)).items():
+            with self.assertRaises(ValueError):verify(dict(x,**{k:v}))
+        with self.assertRaises(ValueError):verify(x,dict(result="ok"))
+        with self.assertRaises(ValueError):verify(x,end,[x,end,end])
+        with self.assertRaises(ValueError):c.terminal_cancel(x,end,[x,end],s,15,12,1)
+        with self.assertRaises(ValueError):c.terminal_cancel(x,end,[x,end],s,11,12,4*c.S)
+
     def test_derivation(self):
         f=runpy.run_path(str(root/"direct88/p3fix/mount.py"))
         w=f["wave"]((root/"direct88/p3/wave.py").read_text(encoding="utf-8"))

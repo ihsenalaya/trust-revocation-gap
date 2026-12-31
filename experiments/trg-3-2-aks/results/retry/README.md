@@ -1,0 +1,14 @@
+# Deux contrôles ciblés du dernier défaut P3
+
+Référence du [lecteur antérieur](../P3_FR.md) et [modifications du collecteur](../../p3/confirmation/README.md). Aucune de ces vagues n’entre dans les 88. Le [CSV](comparison.csv) se recalcule avec `python3 -I -B compare.py`. Les deltas valent après moins avant. Les temps sont en ns, le CPU en secondes et le pic résident en octets. Les deux copies brutes restent privées. Ces mesures concernent la disparition API et le canal du contrôleur. Elles ne suffisent pas à prouver la fin de toute exécution.
+
+Sur le rang 17 initial, le créneau 27 a reçu HTTP 201 à la demande d’éviction, puis HTTP 404 à la relecture du Pod nommé. Les traces situent le début de ces deux appels vers 48,175 et 48,273 s. Les listes de ReplicaSets et de Pods ont ensuite répondu 200. Un traitement rejeté a demandé une reprise avec 250 ms de délai. Aucune exécution suivante de cette reprise n’apparaît dans la fenêtre. La condition précise du rejet reste inconnue. La nouvelle version alterne reprises éligibles et autres contrôles et parallélise les lectures indépendantes avec une seule réconciliation métier, comme l’exigent les deux identifiants en -1.
+
+L’AKS a conservé son identité et les UID des namespaces. Les deux nœuds ont changé après la remise en marche. La région, le pool, le SKU et la version Kubernetes ont été revérifiés. Les comparaisons portent sur deux cas choisis après incident. Elles ne permettent pas d’isoler l’effet causal de chaque modification.
+
+## [p3-01-80-1](rank15.json)
+
+- Au départ, 80/80 autorisations valides. Avant correction, 78/80 canaux démontrés avant 60 s et 80/80 au relevé final. Après correction, 80/80 confirmés avant 60 s par les trois lectures indépendantes des horodatages d’écriture, du relevé anticipé et du second relevé. Les 80 versions du second relevé concordent avec celles du relevé final.
+- Les 80 confirmations API sont réunies à 53,530 s contre 59,285 s précédemment. Dernière confirmation individuelle à 52,243 s. Marge d’horloge de 5 ms conservée. Les 14 réponses 201 et les 26 conflits 409 initiaux ont été contrôlés. Une reprise a été exécutée et a abouti.
+- Attente médiane en file de 50,887 à 46,382 s. Le coût CPU de l’opérateur augmente de 2,30 à 2,99 s (+30 %). Le nombre de requêtes instrumentées passe de 4 872 à 4 869.
+- Le lecteur initial exigeait une trace HTTP pour un dernier appel annulé au terme du processus. Le correctif de lecture identifie strictement une annulation locale terminale, code nul, sans données, même UID et version que le dernier relevé, après tous les échanges et après l’échéance. Elle reste une écriture non confirmée. Sur le rang 15 elle survient à 64,870 s. Aucune confirmation n’en dépend. Le changement de lecteur est testé sur des contre-exemples. Aucun changement de seuil, de données ou de code de terrain entre les deux vagues.
