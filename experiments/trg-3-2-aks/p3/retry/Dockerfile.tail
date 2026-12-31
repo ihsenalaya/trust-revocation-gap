@@ -1,0 +1,9 @@
+FROM ${REGISTRY}/trg/d32-p3@sha256:59baff2711820b22957948b7f4375a2c38741a805ac7f6118d1d928568307441
+USER 0
+COPY mount.py /p5/retry_mount.py
+RUN python3 -I -B /p5/retry_mount.py
+COPY --from=build /trg-p3 /trg-p3
+COPY --from=build /operator.sha256 /p5/p3.sha256
+RUN sha256sum /p5/wave.py /p5/retry_mount.py /p5/lease.py /p5/evaluate.py /p5/dual.py /trg-p3
+USER 10001:10001
+RUN python3 -I -B /p5/wave.py --check && python3 -I -B /p5/test_lease.py
