@@ -64,3 +64,5 @@ python3 -I -B results/check.py
 **Blue-Green.** [Relecture de l’isolation](pilot/bg/README.md) et deux nœuds contrôlés à 08 h 20 UTC. Aucun ne répond au sélecteur du banc jetable. L’isolement de l’identité cloud et du nœud hôte reste indéterminé. Les deux pilotes historiques sont NOT_RUN. Aucun délai de bascule ni aucune continuité HTTP ne sont déductibles.
 
 **Adaptive88D.** [HG 05 à 180 GET/min](results/capped/README.md), les plafonds sont respectés mais deux intervalles Low dépassent encore τ sur 53. L’effet est partiel.
+
+**P2.** [Contrôle HTTP intra-nœud](results/intervention/README.md) après correction de la lecture des étiquettes. Perte sélective réversible observée. Le lien individuel paquet → règle et l’application par TRG ne sont pas démontrés par ce contrôle.
