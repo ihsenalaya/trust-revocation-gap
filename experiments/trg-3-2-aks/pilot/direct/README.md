@@ -1,0 +1,27 @@
+# Pilote C · commandes après le lot 20
+
+Réservé au périmètre et aux autorisations de [la recette parente](../README.md). Ne jamais exécuter ce chemin pour compenser une indisponibilité de permissions. La voie [scoped](../scoped/README.md) est une expérience différente. Les commandes ci-dessous supposent un contexte privé de laboratoire vérifié, les deux nœuds identifiés et la configuration C, intra, quarantine. Ne pas importer les Secrets dans le dossier d'exécution ou les reçus.
+
+1. Après confirmation des deux Services, placer dans un dossier privé neuf settings.json, inventory.json, 30-guard.json, 50-control.json, agent-template.json, 60-witness.json, attach.sh et start.sh. Exécuter `KUBE_SYSTEM_UID="$UID_LAB" bash start.sh`. Le script vérifie la présence de l'API CNP, les propriétaires et endpoints, le webhook, un dry-run fonctionnel refusé pour absence de propriétaire, une première autorisation signée, la cible à zéro puis la liaison au seul cgroup du Pod. La sortie standard est un tar en Base64 même au refus après les précontrôles. En cas d'incident, rapprocher les UID et les événements sans réexécuter la création.
+2. Exiger stage=activated, exit=0 dans status.json. Utiliser les membres de la première archive avec settings.json, inventory.json, drive.sh et plan.py inchangé de 3.1/lecture/verifier. Exécuter `KUBE_SYSTEM_UID="$UID_LAB" bash drive.sh`. Le programme vérifie l'empreinte du lecteur de plan et exécute sa fonction generate dans l'observateur. Il assigne les quatre Pods actifs, prévoit environ 100 s pour la projection, puis 80 s de mesure. Le retrait à +10 s exige cinq succès initiaux sur chacun des huit flux. L'émission laisse une archive privée distincte. Un échec après écriture d'une partie du plan reste une tentative interrompue.
+3. En cas de succès, extraire l'archive de drive dans un autre dossier neuf. Ajouter les fichiers settings.json et inventory.json et les seuls membres status.json, agent-created.jsonl, guard.json, source.json et webhook.json de l'archive de start. Conserver target.json du drive dans ce nouveau dossier. Lancer `KUBE_SYSTEM_UID="$UID_LAB" bash capture.sh`. La capture attend la fin de la fenêtre sur le même nœud, puis collecte les logs et identités, compresse avec Python dans l'observateur et écrit des fragments privés immuables dans trg31-system. Vérifier chaque UID, concaténer data.part dans l'ordre des index, décoder et vérifier le SHA-256 du tar gzip, puis le manifeste interne. Conserver et vérifier deux copies hors cluster.
+4. Si la chaîne s'interrompt avant capture, préserver les journaux des Pods existants, les états, les UID, les événements et les reçus. Ne pas réinitialiser la décision. Le retrait reste soumis à la procédure parente. Les quatre étapes ci-dessus ne retirent aucun objet Kubernetes.
+
+### Reprise avant toute décision et retrait ciblé en cas de refus
+
+Si et seulement si le premier essai s'est arrêté après la création du webhook, avant l'émission TRUSTED et avant le contrôleur, reprendre le même identifiant avec la même configuration, les mêmes UID et les reçus privés originaux. Fournir l'UID vérifié dans RESUME_GUARD_UID. Cette voie exige les deux expressions NotIn ajoutées par AKS pour kubernetes.azure.com/managedby et control-plane et aucun autre changement de portée, vérifie les étiquettes du namespace protégé et relit le webhook avant l'autorisation et la mise à l'échelle. Aucun webhook existant n'est modifié. Les EndpointSlices sont lues par l'identité de commande préalablement autorisée, sans extension des droits du ServiceAccount webhook.
+
+Si une tentative est interrompue, conserver sa première archive et ses preuves antérieures. Exécuter failure.sh dans un dossier privé contenant uniquement settings.json, inventory.json et les reçus disponibles parmi status.json, guard.json, agent-created.jsonl et driver.json. Sa sortie Base64 contient un tar de diagnostic à conserver en privé. Elle ne remplace jamais une capture de mesure ou une preuve de disparition.
+
+Après sauvegarde, relecture des deux copies et comparaison du manifeste, procéder depuis l'extraction neuve du diagnostic. Fournir KUBE_SYSTEM_UID et, dans COPY_A_SHA256 et COPY_B_SHA256, l'empreinte SHA-256 du fichier SHA256SUMS dans chaque copie. Exécuter bash withdraw.sh quiesce pour les producteurs et la cible du seul pilote. Si un agent a existé, la levée de ses autorisations exige un retrait prouvé via la procédure parente retire.sh, dans le délai de disponibilité du Pod de maintenance. Connecter retire.json au reçu de retrait et archiver son résultat. Un refus est bloquant. La commande bash withdraw.sh access vérifie les conditions puis retire seulement les droits temporaires, la configuration de validation et le Pod de maintenance reconnu. Les namespaces, Secrets et journaux sont conservés.
+
+Ces scripts ne suffisent pas pour qualifier le pilote. Ils ne produisent ni runtime.jsonl ni une preuve indépendante de l'état réel du datapath Cilium. Vérifier séparément les lectures CRI/Linux, l'identité des deux liens, les signatures, les horloges, la couverture de chaque sonde, la récupération après réautorisation et le retrait des pins. Un Pod bloqué dans l'init est un incident de liaison, pas une mesure de révocation.
+
+Contrôles locaux sans transport Kubernetes, dans ce dossier.
+
+```bash
+python3 -I -B test_direct.py
+python3 -I -B test_drive.py
+python3 -I -B test_withdraw.py
+shellcheck start.sh drive.sh capture.sh failure.sh withdraw.sh
+```
