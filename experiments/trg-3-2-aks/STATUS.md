@@ -94,3 +94,5 @@ python3 -I -B results/check.py
 **[Adaptive88E, six blocs](results/advance/README.md).** 72/72 retraits détectés en dix secondes. Sur Low, 135/280 dépassements précédemment et 0/296 avec E. Les pics de lectures respectent les deux fenêtres. La détection Medium de h07 se dégrade malgré le respect de τ.
 
 **[Comparaison HG/E/F](results/fair/README.md).** F améliore Medium sur h07 sans retrouver le délai HG. Sur h09, F est plus lent que E. Les 24 retraits sont détectés en dix secondes, sans dépassement de τ sur les 308 intervalles. Les deux plafonds glissants sont respectés.
+
+**[Fast05 sur AKS](results/fast05/README.md)**. Après ajout de la lecture des générations observées, le canal passe de pending à applied sans remplacement. Un seul PUT après reprise. Le contrôle strict du redémarrage reste inconclusif.
