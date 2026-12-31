@@ -1,0 +1,6 @@
+"""Frozen experimental images. No managed identifiers, certificates or endpoints."""
+HTTP="sha256:1cbd401b8cf043510bd84bfbd984d2ecc421f03036b739d413e1d5a52ccbe133"
+CONTROL="sha256:e3d9a9f279e3ccf5c6edd1420d3c5e0fd6fec0b7744fcedddc04093915b48466"
+SCRIPT="49df788c2dbb74a663741d685193c46a6fbe4cef0a478473026734b62b82d3e7"
+POOL="b39da6270c6b82eb4a37a89f07f05d4b09be6bd103d36146346f1ce3e59f25c1"
+TOOLS="865c8cb587e04ac53f53c3b2ffcbfac8a746c54d81342ac7616e9938f572bddb"
