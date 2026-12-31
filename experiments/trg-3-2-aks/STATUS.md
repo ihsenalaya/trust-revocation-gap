@@ -62,3 +62,5 @@ python3 -I -B results/check.py
 **P3, CPU sur AKS.** [Deux vagues supplémentaires](results/cpu/README.md) respectent les deux critères à 60 s. Le temps CPU diminue et la mémoire progresse. La convergence ralentit de 4,18 et 4,54 s. Ces essais restent hors des 88.
 
 **Blue-Green.** [Relecture de l’isolation](pilot/bg/README.md) et deux nœuds contrôlés à 08 h 20 UTC. Aucun ne répond au sélecteur du banc jetable. L’isolement de l’identité cloud et du nœud hôte reste indéterminé. Les deux pilotes historiques sont NOT_RUN. Aucun délai de bascule ni aucune continuité HTTP ne sont déductibles.
+
+**Adaptive88D.** [HG 05 à 180 GET/min](results/capped/README.md), les plafonds sont respectés mais deux intervalles Low dépassent encore τ sur 53. L’effet est partiel.
