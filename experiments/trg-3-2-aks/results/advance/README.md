@@ -1,15 +1,24 @@
-# Adaptive88E sur AKS, contrôle de HG 05
+# Adaptive88E · six reprises ciblées sur AKS
 
-La [variante E](../../adaptive/advance/README.md) anticipe Low et ajuste Medium pour respecter l’enveloppe. Même stimulus, un worker, 180 GET/min, τ de 6 s, fenêtre nominale de 72 s. Les [données vérifiées](h05.csv) concernent une comparaison par version. Les classes ne constituent pas trois répétitions.
+Les deux sauvegardes de chaque essai ont été comparées et relues. La comparaison réutilise le stimulus de chaque bras HG. Elle ne modifie aucun résultat historique. Les blocs ont été choisis parce qu’ils présentaient des dépassements Low. Ces réexécutions ne constituent pas une estimation du taux de défaut sur une population indépendante.
 
-| Classe | Dépassements HG | Dépassements E | Intervalle maximal E | Détection avant ou à 10 s |
-|---|---:|---:|---:|---:|
-| High | 0/98 | 0/96 | 3,688 s | 4/4 |
-| Medium | 0/76 | 0/68 | 4,626 s | 4/4 |
-| Low | 27/52 | 0/56 | 5,769 s | 4/4 |
+| Classe | HG, intervalles au-delà de τ | E, intervalles au-delà de τ | Retraits détectés en 10 s, E |
+|---|---:|---:|---:|
+| High | 0/533 | 0/522 | 24/24 |
+| Medium | 0/408 | 0/368 | 24/24 |
+| Low | 135/280 | 0/296 | 24/24 |
 
-Le coût est de 208 GET source dans la fenêtre nominale contre 214 avec HG. Les pics sur la trace complète sont de 180 GET en 60 s et de 215 en 72 s. Distinguer les 832 GET Kubernetes et les 208 réponses attendues du sélecteur d’injection. Aucun autre échec API relevé. [Version D et contre-exemples](../capped/README.md).
+Les seuils restent 9 s à 120 GET/min et 6 s à 180 GET/min. Les intervalles sont calculés sur les fins de lecture par artefact. Aucun bord droit ne manque. Pour trois intervalles, l’analyse détaillée ne peut pas rattacher tous les événements internes de file. Ils sont conservés dans le calcul de fraîcheur. Les six traces complètes satisfont les plafonds de GET source sur les fenêtres glissantes de 60 et 72 s. Ces plafonds ne couvrent pas les appels d’administration Kubernetes.
 
-**Limite.** Sur ce cas, les bornes du délai moyen restreint de High augmentent de 0,894–1,190 s à 1,465–1,767 s. Conserver cette contrepartie. La tenue de τ sur ce contrôle ne démontre ni l’absence de famine en surcharge, ni un gain global.
+| Bloc | GET/min | GET source en 72 s | Pic glissant 60 / 72 s | Appels Kubernetes | Intervalles mesurés |
+|---|---:|---:|---:|---:|---:|
+| [h05](h05.csv) | 180 | 208 | 180 / 215 | 1040 | 220 |
+| [h06](h06.csv) | 180 | 208 | 180 / 214 | 1043 | 220 |
+| [h07](h07.csv) | 120 | 140 | 119 / 144 | 696 | 152 |
+| [h08](h08.csv) | 180 | 211 | 180 / 214 | 1058 | 223 |
+| [h09](h09.csv) | 120 | 137 | 120 / 144 | 685 | 149 |
+| [h10](h10.csv) | 180 | 210 | 180 / 215 | 1056 | 222 |
 
-Image E `sha256:e6c54aac252e165b64d8a32750fd83673f64e5a8f13afa674b6a1af1dad118c6`. Révision `f4b6266d7584548aeb98847c6a93e4e6fb0999f3`. La comparaison est générée avec le lecteur de l’édition E après relecture des deux copies. Les traces restent privées.
+**Détection et fraîcheur diffèrent.** Sur h07, le délai moyen restreint Medium passe de 1,002–1,299 s à 5,148–5,452 s. Les quatre retraits interviennent 0,58 à 2,17 s après la lecture précédente et attendent 4,67 à 6,27 s la suivante. Le départ du PUT suit le départ du GET de 0,46 à 0,57 ms. Le [rapprochement](phase07.json) localise donc l’essentiel du délai avant le GET. Sur h09, le délai diminue de 3,742–4,045 à 2,976–3,274 s. D’autres régressions sont visibles en High sur h05, Medium sur h06 et Low sur h10. Ces intervalles sont des bornes temporelles, sans interprétation en termes de confiance statistique.
+
+Le [rejeu consolidé](replay.json) est produit par [series.py](../../adaptive/advance/series.py) sur les six synthèses privées vérifiées. Les CSV incluent les empreintes des archives des deux versions. Le [diagnostic](../../adaptive/fair/diagnose.py) utilise une projection privée des événements de retrait et de lecture, extraite après concordance des deux archives. Les résultats d’une autre version ne sont jamais intégrés aux six lignes ci-dessus.
