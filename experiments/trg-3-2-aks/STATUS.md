@@ -98,3 +98,5 @@ python3 -I -B results/check.py
 **[Fast05 sur AKS](results/fast05/README.md)**. Après ajout de la lecture des générations observées, le canal passe de pending à applied sans remplacement. Un seul PUT après reprise. Le contrôle strict du redémarrage reste inconclusif.
 
 **[C05 intégré sur AKS](results/integrated05/README.md)**. Mise à jour du noyau à 438,027–438,046 ms. Premières pertes antérieures à la mise à jour et 12 expirations avant la décision. Les 1 280 opérations témoins ont réussi. L’attribution exclusive et la continuité restent inconclusives.
+
+**[Reprise TCP avec coopération applicative](results/cooperate/README.md)**. Les deux nœuds ont conservé leurs sockets. Reprise dans les 130 ms pour 53/53 opérations entrantes et 53/53 sortantes. Les refus avant écriture ne sont pas des rejets de paquets. La perte d’autorisation explicite observée lors de Fresh‑3 est conservée séparément.
