@@ -11,6 +11,7 @@
 | [Renewal3 avec idle01](pilot/idle32/images.json) | C14 et C15 | [C14 sur A](pilot/idle32/paired/A/LECTURE.md) et [C15 sur B](pilot/idle32/paired/B/LECTURE.md) vérifiés | Continuité FAIL sur les deux nœuds, arrivées TCP différées, une indisponibilité sur B |
 | [Contrôle applicatif](pilot/mixed16/README.md) | C16 et C17 | [A](pilot/mixed16/app/C16/README.md) et [B](pilot/mixed16/app/C17/README.md), 192/192 différés refusés | 8/3 840 échéances manquées, aucun différé de moins de 180 ms pour départager les causes |
 | [Relecture anticipée](pilot/mixed16/resume18/audit/C18/README.md) | C18 sur B | 80/80 différés refusés, 11/1 920 échéances de reprise manquées | Aucun déclenchement observé. Gain de la relecture inconnu. |
+| [Reprise à deux voies sur A](pilot/recover19/audit/C19/README.md) | C19 | 1 920/1 920 après activation, 2/2 défis périmés en génération refusés à temps | 12 échecs avant activation, +10,64 % de CPU des sondes |
 | [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [07/08 paires homogènes vérifiées](results/h5pairs/SYNTHESE_FR.md), rangs 01 à 07. [02 mixte](results/nominal05x/h5x-02.csv) hors compteur | Deux bras avec les mêmes images par paire. Les qualifications antérieures restent distinctes. |
 | [IngressNightmare](pilot/bg/recheck19/README.md) | 2 pilotes | NOT_RUN | Aucun nœud jetable attesté et isolement des métadonnées non démontré |
 
@@ -257,3 +258,7 @@ La reprise nécessaire à l’homogénéité emploiera deux identifiants distinc
 ## Paire 07, intra-nœud
 
 [Résultat vérifié](results/nominal05/BILAN_H5_07_FR.md). Les départs certainement postérieurs à la décision donnent 2/237 succès avec TRG et 10/238 avec NeuVector. La santé locale de la cible réussit 320/320 avec TRG, 80/320 avec NeuVector. Les deux sondes témoins ne perdent aucune réponse. La quarantaine de NeuVector perd la sélectivité attendue. Les deux bras récupèrent.
+
+## C19 · reprise sur A
+
+[Rejeu de C19, comparaison avec C16 et coûts](pilot/recover19/audit/C19/README.md). Les 88 opérations différées n’ont produit aucune exécution. Le contrôle distinct sur les deux sens a refusé la génération précédente encore valide et exécuté la génération courante. Sur les créneaux suivant l’activation pendant 120 s, on passe de 1 916/1 920 à 1 920/1 920. La continuité stricte reste en échec depuis la décision. Le contrôle du retrait des objets épinglés reste incomplet après disparition du chemin du cgroup. L’inventaire a été conservé sans détachement forcé.
