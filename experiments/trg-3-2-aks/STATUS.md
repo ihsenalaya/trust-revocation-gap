@@ -130,3 +130,13 @@ python3 -I -B results/check.py
 **[HTTP05 sans filtre](results/qualif05/SANS_FR.md)**. Sur les quatre flux, 320/320 succès par flux. Les 80 connexions locales de contrôle réussissent. Une tentative technique exclue pour décalage d’horloge est conservée. [Renewal3](pilot/renewal3/README.md) a été compilé pour les deux nœuds. Les quatre digests sont [consignés](pilot/renewal3/ACR.json). L’efficacité du correctif reste à mesurer.
 
 **[Isolement Blue-Green](pilot/bg/verification1158/review.json)**. Le 31 décembre à 11 h 58 min 56 s UTC, les deux nœuds sont prêts et aucun ne satisfait le placement jetable prévu. Le diagnostic réseau antérieur reste distinct de cette lecture. L’isolement de l’identité cloud, du trafic hôte et des sorties n’est pas attesté. Les deux pilotes historiques restent NOT_RUN. Le [retrait des épingles C10](pilot/pinreview/RETRAIT_C10_FR.md) a refusé la lecture du cgroup, sans preuve de détachement. Le retrait des permissions du pilote est vérifié.
+
+## 31 décembre • Première comparaison de Renewal3 sur AKS
+
+| Série | Exécuté et contrôlé | Reste | Limite principale |
+|---|---:|---:|---|
+| Renewal3 | C11 sur A | C12 sur B | Deux sessions persistantes fermées avant le retour de l’autorisation |
+| HTTP05 H5-Pool | 0 paire nominale | 8 paires | Les qualifications restent séparées |
+| Blue-Green | 0 pilote | 2 pilotes | [Isolement non démontré](pilot/bg/verification1158/review.json) |
+
+[Comparaison C10 et C11](pilot/renewal3/compare/partial-A/COMPARAISON.md) et [durée des lectures](pilot/renewal3/compare/LATENCE.md). Après réouverture, les 31 renouvellements de C11 ont été confirmés. Sur la fenêtre commune de 120 s, les échecs en connexion neuve passent de 24/960 à 0/960 et ceux des sessions persistantes de 24/960 à 960/960. Les témoins réussissent 3 456/3 456 opérations. La coupure intermédiaire n’existait pas dans C10. Ce contraste ne permet donc pas d’isoler l’effet causal du code. L’activation finale est mesurée à 715,455 ms. Le refus stable des quatre flux reste indéterminé. Les 88 essais historiques restent inchangés.
