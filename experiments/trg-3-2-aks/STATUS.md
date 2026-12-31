@@ -140,3 +140,9 @@ python3 -I -B results/check.py
 | Blue-Green | 0 pilote | 2 pilotes | [Isolement non démontré](pilot/bg/verification1158/review.json) |
 
 [Comparaison C10 et C11](pilot/renewal3/compare/partial-A/COMPARAISON.md) et [durée des lectures](pilot/renewal3/compare/LATENCE.md). Après réouverture, les 31 renouvellements de C11 ont été confirmés. Sur la fenêtre commune de 120 s, les échecs en connexion neuve passent de 24/960 à 0/960 et ceux des sessions persistantes de 24/960 à 960/960. Les témoins réussissent 3 456/3 456 opérations. La coupure intermédiaire n’existait pas dans C10. Ce contraste ne permet donc pas d’isoler l’effet causal du code. L’activation finale est mesurée à 715,455 ms. Le refus stable des quatre flux reste indéterminé. Les 88 essais historiques restent inchangés.
+
+## 31 décembre • Correction de la sonde de reprise TCP
+
+[Résultats et vérification](pilot/recovery/README.md) · [CSV des quatre contrôles](pilot/recovery/results/idle11.csv)
+
+Le test de reprise en boucle locale a été exécuté dans quatre Pods AKS, avec une seule version active à la fois. Après 44 créneaux silencieux, 0/40 échanges reprennent sur chaque nœud avec l’ancienne sonde et 40/40 avec la correction. Les témoins continus répondent sur 416/416 créneaux. Ce résultat porte sur la gestion du délai d’inactivité par la sonde. L’activation eBPF et la réautorisation intégrée ne sont pas mesurées par ce contrôle. C11 reste défavorable. La première tentative C12 n’a distribué aucun plan de trafic et reste exclue de la comparaison.
