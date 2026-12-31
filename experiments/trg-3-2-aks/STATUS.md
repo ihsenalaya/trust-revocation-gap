@@ -84,3 +84,5 @@ python3 -I -B results/check.py
 **[Contre-exemple fresh-2](results/resume2/README.md).** La lecture continue ne corrige pas la reprise TCP entrante. Aucune des 57 demandes sur les connexions initiales n’obtient de réponse en 130 ms, tandis que les 114 demandes sur de nouvelles connexions aboutissent. Les deux récepteurs n’ont accepté aucune des 63 trames sortantes différées.
 
 **Adaptive88E.** [h09](results/advance/h09.csv), dépassements sur les intervalles mesurés. High 0/65 (max 4,814 s), Medium 0/48 (max 6,941 s), Low 0/36 (max 8,626 s). Lectures source sur 72 s, 137. Les pics sur la trace complète sont de 120 en 60 s et de 144 en 72 s.
+
+**[Génération encore valide dans le temps](results/livegen/README.md).** Sur les deux nœuds, quatre refus de génération obsolète, quatre acceptations courantes. Marge minimale de 129,315 ms avant expiration du message. Contrôle applicatif sur TCP, journal signé de laboratoire.
