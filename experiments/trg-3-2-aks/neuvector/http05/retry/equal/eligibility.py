@@ -9,6 +9,19 @@ TWO=[
  ('nv32h-02-1-h5','verified','cc1ae179e3090503583495735c8ca3bc3b3cc2232ced956774f5082618796448','6d54df351a7791125053a1fda0b87e1dacb4757e406aebd495e139e031925829'),
  ('nv32h-02-2-h5','invalid_offset','93ffbd42b84d2423b6115fcbe8144e3101c6b6571245e187fb188377e647ce0c','2979dda85186cf88266a5c646eac2b0a8f08ecc9c540b3bf8e29c9783289f161'),
  ('nv32h-02-2-h5r','verified','a5444411e13e541f77abef56312869bab73cd93ce0a62c4598791e49f4e556cb','3ed19ffe0cc348fb8ffe8d9ce99aea360c3ae51c9f6ffd54827a23db78e45736')]
+# One failed pre-opening reader on 08-2. Bind both parent captures and their seals.
+EIGHT=[
+ ('nv32h-08-1-h5','verified','9ec0344d0a56c5849a5f046e3140752c104dfe87f2ccfe88a98d73ee4a3943f8','a1c2e049efa46f049d4898afe47ee9a2613a08a98a76072831605bf006b53ef8'),
+ ('nv32h-08-2-h5','reader_preflight','0fed429c1d95e307a181c0c5b63c29dfea5c17d10b7a66971a754c65498d1eae','8c147ebdce3dca1c3437d77f7d521a3818de366958acb960921d411d3cd17430')]
+
+def preflight(P,files,end):
+    code=P.decode(files['render.json'])['reader']['spec']['containers'][0]['command'][-1]
+    need(code.splitlines()[50].strip()=='check(x["journal"]["value"]["record"]==x["anchor"]["value"]["record"] or pre==0)'
+         and sha(files["reader.log"])=="d9c108e4efd3435d8b5bc5e8aacb06ffde307cd9b45de4f4ccc7efb15ac007d1"
+         and not files['nv-watch.jsonl'] and 'reader-ready.json' not in files
+         and [r["event"] for r in P.L.lines(files['client.log'])]==['identity','schedule']
+         and end['State']=='TRUSTED', 'not_preflight')
+
 def runs(n):
     need(type(n) is int and 2<=n<=8,"pair")
     return [f"nv32h-{n:02d}-{i}-h5m" for i in (1,2)]
@@ -17,6 +30,7 @@ def certify(n,records):
     r=runs(n)
     olds=[s[:-1] for s in r]
     if n==2:need([tuple(x) for x in records]==TWO,"mixed_parent")
+    elif n==8 and [tuple(x) for x in records]==EIGHT:pass
     else:
         sequence=[(x[0],x[1]) for x in records]
         need(sequence in ([(olds[0],"invalid_offset")],
@@ -40,8 +54,8 @@ class Lineage:
         rows=self.cert["parents"]
         base=rows[-1] if j else rows[0]
         source,state,digest,seal=base
-        retry=(state=="invalid_offset" and source==run[:-1])
-        why="matched_new_series" if state=="verified" else ("clock_offset" if retry else "first_in_series")
+        retry=(state in ("invalid_offset","reader_preflight") and source==run[:-1])
+        why="matched_new_series" if state=="verified" else ("preflight_join" if state=="reader_preflight" else "clock_offset" if retry else "first_in_series")
         return dict(run=run,source_run=source,source_sha256=digest,source_seal_sha256=seal,
                     retry_of=digest if retry else None,reason=why,eligibility_sha256=sha(S.E.pack(self.cert)))
 
@@ -61,7 +75,11 @@ def sealed(P,folder,run,script,tools):
     files=P.L.archive(b,archive["sha256"],run)
     doc=P.decode(get("case.json"))
     need(doc==P.decode(files["render.json"]) and doc["campaign"]=="nv32h-"+run.split("-")[-1]
-         and ticket["status"]["stage"]=="collected" and ticket["status"]["exit"]==0 and sha(get("run.sh"))==script,"edition")
+         and sha(get("run.sh"))==script,"edition")
+    if run==EIGHT[1][0] and archive["sha256"]==EIGHT[1][2]:
+        need(ticket['status']['stage']=='sensors' and ticket['status']['exit']==1,'unopened')
+    else:
+        need(ticket['status']['stage']=='collected' and ticket['status']['exit']==0,'incomplete')
     seal=get("journal.private.json")
     env=P.decode(seal)
     snap=P.decode(env["snapshot"])
@@ -124,6 +142,10 @@ def clock(o):
         if not existing:continue
         need(existing==[o.captures/("comparison-"+old+"-np15")],"other_attempt")
         doc,seal,files,end=sealed(P,existing[0],old,pool.SCRIPT,tools)
+        if old==EIGHT[1][0] and doc["sha256"]==EIGHT[1][2]:
+            preflight(P,files,end)
+            records.append((old,'reader_preflight',doc["sha256"],seal))
+            continue
         try:
             item=P.read(doc,o.aks)
             need(item["phase"]=="comparison" and item["row"]["id"]==old,"slot")

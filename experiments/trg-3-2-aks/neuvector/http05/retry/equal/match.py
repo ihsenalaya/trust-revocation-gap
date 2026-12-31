@@ -22,6 +22,30 @@ def launcher(lineage,pins):
     body=replace(body,'runs=sorted({k[:-4]+str(j)+"-h5m" for k in A.INCIDENTS for j in (1,2)})','runs=A.runs')
     l=S.derive("launch.py",body,A=lineage,pins=pins,H=S.M.H,C=S.C,E=S.E,sha=sha,need=need,replace=replace,base=S.M.base)
     need(l.transport()[0]==pins.POOL,"transport")
+    if lineage.n==8 and lineage.cert['parents']==[list(x) for x in G.EIGHT]:
+        prior=l.script
+        def synchronised(tools):
+            text,arm=prior(tools)
+            # Before scheduling the read-only Pod, see a new, joined TRUSTED record.
+            # The reader's two reads, signed replay and all measurement bounds stay intact.
+            gate=""" local initial latest observed limit
+ initial=$(sys get cm "$run" -o json |jq -er --arg uid "$journal" 'select(.metadata.uid==$uid)|.data.record|select(length>0)')
+ limit=$(( $(utcus)+8500000 ))
+ while :;do
+   (( $(utcus)<limit && $(utcus)+45000000<begin )) || return 4
+   latest=$(sys get cm "$run" -o json |jq -er --arg uid "$journal" 'select(.metadata.uid==$uid)|.data.record|select(length>0)')
+   if [[ $latest != "$initial" ]];then
+     observed=$(pro get cm trg31-anchor -o json |jq -er '.data.record|select(length>0)')
+     if [[ $latest == "$observed" ]];then
+       jq -e '.State=="TRUSTED"' <<<"$latest" >/dev/null
+       break
+     fi
+   fi
+   sleep .2
+ done
+"""
+            return replace(text,' peer reader "',gate+' peer reader "'),arm
+        l.script=synchronised
     return l
 
 def reviewer(l,pins):

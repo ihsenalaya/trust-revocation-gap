@@ -80,6 +80,21 @@ class Equal(unittest.TestCase):
         for foreign in (self.b.runs[1],self.b.runs[0][:-1],self.b.runs[0]+"q"):
             with self.assertRaises(ValueError):p.A.Bridge(foreign,{},"aks-node2",None,None,None)
 
+    def test_exact_preopening_join(self):
+        rows=G.EIGHT
+        for i in (0,1):
+            for j in range(4):
+                bad=[list(t) for t in rows]
+                bad[i][j]='invalid'
+                with self.assertRaises(ValueError): G.certify(8,bad)
+        c=G.Lineage(G.certify(8,rows))
+        self.assertIsNone(c.link(c.runs[0])['retry_of'])
+        self.assertEqual(c.link(c.runs[1])['retry_of'],rows[1][2])
+        l=M.launcher(c,M.pinset())
+        script,_=l.script(opt.tools)
+        self.assertEqual(script.count('limit=$(( $(utcus)+8500000 ))'),1)
+        self.assertEqual(sha(script.encode()),'dbb1391ef21f782cf0778bf4bd2af52ee37696275fbc3574c7ae3668b079956e')
+
 if __name__=="__main__":
     cli=argparse.ArgumentParser(allow_abbrev=False)
     G.arguments(cli)

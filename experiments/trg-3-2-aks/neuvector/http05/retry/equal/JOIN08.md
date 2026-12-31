@@ -1,0 +1,11 @@
+# Rang 08 · synchronisation préalable du lecteur
+
+Le premier bras H5 a une observation valide et une capture scellée. Le second s’est interrompu au démarrage du lecteur, avant le signal et le trafic planifié. La comparaison H5 n’existe donc pas pour ce rang. La lecture de contrôle a rencontré deux enregistrements différents entre le journal et l’ancre. Une décision a été publiée pendant la même seconde. Les deux valeurs transitoires n’étant pas journalisées par le lecteur, leur ordre exact est inconnu.
+
+La reprise est limitée à cette combinaison exacte de deux archives et de deux reçus, sous contrôle de leurs empreintes privées et du journal signé. Le lecteur exige la sortie technique au stade des capteurs, le diagnostic de la comparaison initiale, l’absence du témoin de disponibilité du lecteur et l’absence de trafic client mesuré. Aucune condition ne porte sur un résultat scientifique favorable.
+
+Les noms physiques et les autorisations sont liés aux images. Un bras isolé H5M ne pourrait pas être apparié avec H5. Les deux exécutions H5M à identités nouvelles suivent donc le même ordre. Le premier bras H5, conservé, ne contribue pas une deuxième fois. Seul le second porte le lien de reprise technique. La règle H5M antérieure sur les écarts d’horloge ne s’applique pas à cet incident.
+
+Pour les deux bras, après création des autorisations de lecture et avant démarrage du lecteur, la commande attend un changement du journal identifié par son UID puis l’égalité exacte de la nouvelle valeur de confiance avec l’ancre. Attente bornée à 8,5 secondes avec au moins 45 secondes de marge vérifiées avant lecture. Un échec arrête la préparation. Les deux lectures du Pod, les contrôles de signature, les heures planifiées, les quatre flux, l’ordre, les sondes, les critères et les fenêtres de mesure restent inchangés. Cette attente réduit le risque de lire pendant une publication. Elle ne rend pas deux objets Kubernetes atomiques.
+
+Le SHA-256 du lanceur des deux bras est `dbb1391ef21f782cf0778bf4bd2af52ee37696275fbc3574c7ae3668b079956e`. Le [lecteur](eligibility.py) conserve les règles du rang 02. Les contrôles publics vérifient les liens et les fichiers publiés. Le contrôle des copies brutes et des signatures requiert les preuves privées.
