@@ -1,5 +1,18 @@
 # TRG 3.2 sur AKS
 
+<!-- suivi-c14 -->
+## Suivi du 31 décembre 2026
+
+| Série | Périmètre | Preuves vérifiées | Ce qui reste à établir |
+|---|---|---|---|
+| [Renewal3 précédent](pilot/retry12/paired/COMPARAISON.md) | C11 et C13 | 2/2, contre-exemples conservés | La fermeture de la connexion persistante avant réautorisation empêche d’attribuer tous les refus au réseau. |
+| [Renewal3 avec idle01](pilot/idle32/images.json) | C14 et C15 | Contrôle d’image requis dans les trois Pods par nœud | Réception différée, rétablissement des deux modes TCP, effet du retrait |
+| [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | Aucune paire complète publiée dans cette série | Deux bras vérifiés par paire. Les qualifications antérieures restent distinctes. |
+| [IngressNightmare](pilot/bg/verification1419/README.md) | 2 pilotes | NOT_RUN | Aucun nœud jetable attesté et isolement des métadonnées non démontré |
+
+Les rubriques ci-dessous préservent les étapes antérieures. Leurs dénominateurs ne sont pas cumulés.
+<!-- fin-suivi-c14 -->
+
 Développement distinct de la [campagne TRG 3.1 sur 88 positions](https://github.com/ihsenalaya/trust-revocation-gap/tree/experiments/trg-3-1-aks/experiments/trg-3-1-aks/direct88). Base de code `257c97d699c872462b89d22382dfb49f6d954471`. Aucune position 3.1 n'est attribuée à 3.2.
 
 - [Décision et admission](controller/README.md). L'autorité de décision du contrôleur signe après évaluation de la source. Le registre de génération persiste hors du namespace des charges.
