@@ -77,4 +77,22 @@ Les fichiers de retrait sont privés, y compris les tickets et la réponse conte
 5. Avec les mêmes variables et une commande neuve, transmettre le nouveau ticket et lancer `bash release.sh ticket.json`. L'unique suppression possible est l'ancienne instance logique du journal. Les deux sauvegardes, la copie immuable identifiée par l'ancien UID, les fragments et les traces restent intacts. Le contrôle réinterroge les dépendances, les UID, la resourceVersion et les octets immédiatement avant l'opération. Au moindre refus, garder les preuves et ne pas forcer.
 6. La position suivante utilise un nouveau journal, un UID distinct, de nouvelles clés et un nouveau périmètre de signature. Un ancien retrait ne constitue jamais une autorisation de la nouvelle cible. Les paires nominales répétées restent interdites, quel que soit leur verdict. Le retrait du pont et de l'installation relève de la procédure distincte d'installation.
 
+### Appel PowerShell
+
+Utiliser [retire.ps1](retire.ps1) avec la fonction de transport privée `Invoke-TrgKubectl`, PowerShell 7 et un interpréteur Python disposant de cryptography. `$path` doit contenir `case.json` et le `dual.json` préparé ci-dessus. `$uids` contient les identités de kube-system, trg31-hc-u et trg31-hc-a aux indices 0, 2 et 3. Le nœud et le boot sont issus de la capture relue et contrôlés sur le cluster. Pour un test entièrement hors ligne exécuter `& $py -I -B "$live/test_retire_ps.py"`. Le transport y est remplacé par une fonction locale et les refus volontaires y sont attendus.
+
+```powershell
+. "$live/retire.ps1"
+$options = @{ Path=$path; Python=$py; Uids=$uids }
+$sealed = Invoke-TrgNvPreserve @options
+```
+
+Si `$sealed.HasJournal` est vrai, sauvegarder séparément sur les deux comptes les octets de `$sealed.JournalPath`, y compris le saut de ligne final. Les deux variables suivantes doivent provenir de deux relectures indépendantes. Les pièces jointes distantes sont limitées au script shell et au ticket du bras. Les répertoires de rendu privés ne sont pas publiables.
+
+```powershell
+Test-TrgNvJournal @options -Left $octetsCompteA -Right $octetsCompteB
+```
+
+Pour une qualification seulement, lorsqu’une réutilisation approuvée impose la libération du nom, l’opération explicite `Invoke-TrgNvRelease @options -Left $octetsCompteA -Right $octetsCompteB` vérifie de nouveau la signature et la concordance des deux copies. Aucune libération automatique. L'absence de journal est acceptable uniquement si la capture démontre que sa création n'a pas eu lieu.
+
 Le `cleanup.sh` historique produit par le rendu est réservé à la simple fermeture avec conservation du journal logique. Il ne suffit pas pour libérer un nom. L'édition de retrait ci-dessus en reprend le code épinglé, sans modifier la source des pilotes.
