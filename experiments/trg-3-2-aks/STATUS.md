@@ -50,3 +50,7 @@ python3 -I -B results/check.py
 **[Sessions TCP et générations](results/generation/README.md)**. Deux nœuds, 480/480 créneaux, 160/160 échanges témoins réussis. Les livraisons différées observées passent de 60 à 0 avec coopération applicative. Les quatre rejeux volontaires sont bien arrivés et aucune opération associée n’a été exécutée. Le contrôle utilise une décision locale. [CSV](results/generation/comparison.csv).
 
 [État de l’isolation Blue-Green](audit/current/README.md). La lecture des règles est possible, la portée du filtrage au nœud reste à établir. Aucun lancement des images historiques.
+
+**[Redémarrage et bail encore frais](results/FRESH_FR.md)**. Ancienne génération 7 présentée après retrait 8. Aucun rétablissement de la confiance observé, aucun remplacement. Le verdict du défi global reste indéterminé, avec neuf lectures opérationnelles failed puis sept applied. Ce contrôle hors série ne qualifie pas le pilote complet.
+
+**[Bilan et reprise](results/AKS_32R_FR.md)**. Aucun pilote intégré, aucune paire NeuVector et aucun pilote Blue-Green qualifiés. [Arrêt du cluster et de son pool confirmé](audit/current/stop.json). Run Command désactivé, accès temporaires retirés. Vérification des projections avec `python3 -I -B results/review32r.py`.
