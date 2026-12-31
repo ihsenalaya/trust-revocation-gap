@@ -72,3 +72,5 @@ python3 -I -B results/check.py
 **Adaptive88E.** [HG 05](results/advance/README.md) passe les contrôles de fraîcheur et de coût. Le délai High augmente. Ce contrôle est distinct des 88, et ne suffit pas à valider les autres stimuli.
 
 **Adaptive88E.** [h06](results/advance/h06.csv), dépassements sur les intervalles mesurés. High 0/96 (max 3,558 s), Medium 0/68 (max 4,612 s), Low 0/56 (max 5,949 s). Lectures source sur 72 s, 208. Les pics sur la trace complète sont de 180 en 60 s et de 214 en 72 s.
+
+**Redémarrage.** [Contrôle p4-b01-default](results/restart/README.md) après reprise technique. Aucune nouvelle instance observée. Le canal atteint applied. La réduction du délai n'est pas démontrée et la qualification stricte reste indéterminée.
