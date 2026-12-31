@@ -7,7 +7,7 @@
 |---|---|---|---|
 | [Renewal3 précédent](pilot/retry12/paired/COMPARAISON.md) | C11 et C13 | 2/2, contre-exemples conservés | La fermeture de la connexion persistante avant réautorisation empêche d’attribuer tous les refus au réseau. |
 | [Renewal3 avec idle01](pilot/idle32/images.json) | C14 et C15 | [C14 sur A](pilot/idle32/paired/A/LECTURE.md) vérifié, continuité FAIL | C15 reste à vérifier sur B |
-| [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | Aucune paire complète publiée dans cette série | Deux bras vérifiés par paire. Les qualifications antérieures restent distinctes. |
+| [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [01 vérifiée](results/nominal05r/BILAN_H5R_01_FR.md), 1/8 | Deux bras vérifiés par paire. Les qualifications antérieures restent distinctes. |
 | [IngressNightmare](pilot/bg/verification1419/README.md) | 2 pilotes | NOT_RUN | Aucun nœud jetable attesté et isolement des métadonnées non démontré |
 
 Les rubriques ci-dessous préservent les étapes antérieures. Leurs dénominateurs ne sont pas cumulés.
@@ -188,3 +188,11 @@ Aucun épisode Pending, lecture indisponible ou expiration pendant les 31 renouv
 **Les deux directions TCP montrent une livraison différée.** Sur 104 écritures persistantes émises strictement pendant le premier retrait, aucune n’est reçue pendant le blocage et 104 le sont après réouverture, 52 dans chaque direction. Le [compte historique](pilot/idle32/paired/inputs-A/recovery.csv) de 96 est limité aux opérations terminées avant la décision de rétablissement. Les références temporelles diffèrent. L’écho ne mesure pas l’exécution d’une action métier. Un récepteur doit vérifier la fraîcheur de l’opération et son autorisation avant de l’exécuter. Le [test de génération distinct](results/livegen/README.md) ne constitue pas un test de ce contrôle dans C14.
 
 Le dernier retrait s’active entre 690,745 et 690,760 ms après décision. La série stable commence à 911,597 ms, la première expiration est observée à 1 091,315 ms et la série est confirmée à 2 093,530 ms. Quatre requêtes réussissent après la décision, aucune après l’activation. Les 46 créneaux déjà fermés parmi les 544 créneaux persistants postérieurs ne prouvent aucun filtrage. Pas de conclusion sur la contribution isolée de l’agent en présence des autres politiques.
+
+## HTTP05 et H5-Pool · paire 01
+
+[Résultats et dénominateurs](results/nominal05r/BILAN_H5R_01_FR.md) · [Détail des délais](results/nominal05r/h5r-01-delays.csv).
+
+Retrait inter-nœuds, TRG puis NeuVector. Deux bras vérifiés et recevables. Après la décision, la cible répond à 2/236 requêtes pour TRG et 8/236 pour NeuVector. Les deux témoins réussissent 640/640 requêtes par bras. La sonde locale de la cible réussit 320/320 pour TRG et 75/320 pour NeuVector. Le retour des deux services est observé. La perte de sélectivité reste un échec au regard du test. La politique de quarantaine NeuVector a sa propre sémantique. L’attribution individuelle des pertes réseau est indéterminée.
+
+Avec H5-Pool, les deux vérifications de cible qui précèdent la commande NeuVector totalisent 482,175 ms. L’intention d’isoler arrive à 1,775 s de la décision, contre 3,351 s dans la [qualification HTTP04](results/nvdelay/README.md). C’est une observation descriptive. La qualification emploie d’autres images et ne compte pas dans les huit paires. Le coût du proxy de gestion n’est pas instrumenté. Les périmètres processeur et mémoire des agents diffèrent.
