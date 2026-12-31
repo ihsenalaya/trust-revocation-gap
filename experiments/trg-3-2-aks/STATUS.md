@@ -66,3 +66,5 @@ python3 -I -B results/check.py
 **Adaptive88D.** [HG 05 à 180 GET/min](results/capped/README.md), les plafonds sont respectés mais deux intervalles Low dépassent encore τ sur 53. L’effet est partiel.
 
 **P2.** [Contrôle HTTP intra-nœud](results/intervention/README.md) après correction de la lecture des étiquettes. Perte sélective réversible observée. Le lien individuel paquet → règle et l’application par TRG ne sont pas démontrés par ce contrôle.
+
+**TCP, contrôleur et filtre dans le cgroup de la sonde.** [Deux contrôles AKS](results/link/README.md). Les témoins réussissent 320/320. Les 61 messages persistants différés reçus par le témoin sont acceptés après réautorisation. Le critère applicatif échoue. Le webhook reste à qualifier séparément.
