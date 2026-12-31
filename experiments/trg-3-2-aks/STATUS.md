@@ -3,6 +3,8 @@
 <!-- suivi-c14 -->
 ## Suivi du 31 décembre 2026
 
+**[AKS arrêté et vérifié](audit/next/README.md)** · 19 h 29 à Paris. Pool arrêté, Run Command désactivé, retrait de NeuVector confirmé. Détachement complet des liens eBPF des pilotes TCP indéterminé.
+
 [Vue d’ensemble des expériences, des corrections et de leurs limites](results/AVANCEMENT_FR.md)
 
 | Série | Périmètre | Preuves vérifiées | Ce qui reste à établir |

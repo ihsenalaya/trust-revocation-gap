@@ -1,0 +1,89 @@
+{
+  "integrity": [
+    {
+      "prior": "b3d87a705bd0daceb2a9bc8e8a7b8511b151dba8",
+      "head": "07da02f0c5da616bfb29057d365ca64c247cfd27",
+      "remote": "07da02f0c5da616bfb29057d365ca64c247cfd27",
+      "changes": 270,
+      "unrelated": 0,
+      "dirty": 0,
+      "protected": 9344,
+      "sha": "f7c427dc9b43c2c1267def96538dca3847bd1463be86fbe8c573546753cbecb7"
+    },
+    {
+      "prior": "257c97d699c872462b89d22382dfb49f6d954471",
+      "head": "90ddf4eff90d4ba855ef6f2be85c94a66de1a47b",
+      "remote": "90ddf4eff90d4ba855ef6f2be85c94a66de1a47b",
+      "changes": 1253,
+      "unrelated": 0,
+      "dirty": 0,
+      "protected": 10354,
+      "sha": "f8f011e8f071d9a7938a6bf28fa0fe940439f052af90cced61bb839cddb3a86f"
+    }
+  ],
+  "clean_export": {
+    "head": "90ddf4eff90d4ba855ef6f2be85c94a66de1a47b",
+    "public_checks": [
+      "bilan.py --final --check",
+      "paired.py --check",
+      "test_bilan.py",
+      "review19.py 19",
+      "review19.py 20",
+      "windows.py 19",
+      "windows.py 20",
+      "compare.py 19",
+      "compare.py 20"
+    ],
+    "exit": 0
+  },
+  "comparison_private_crosscheck": {
+    "arms": 16,
+    "copies_per_arm": 2,
+    "total_http_slots": 20480,
+    "exit": 0
+  },
+  "neuvector": [
+    {
+      "stage": "bindings-remove-01",
+      "receipt_sha256": "9712f3c2b032216dfb4e6d04eff21411c697611adc0ec6d3310949e8c8981b59",
+      "recorded_utc": "2026-12-31T18:12:50.9952075Z",
+      "known_removals": 4,
+      "outcome": "bindings_removed"
+    },
+    {
+      "stage": "remove",
+      "receipt_sha256": "08786ebecff46881da4b4ef263baac2850661254a421e44eafe7ec61316f0cbb",
+      "recorded_utc": "2026-12-31T18:13:00.2017493Z",
+      "known_removals": 0,
+      "outcome": "rbac_read_forbidden"
+    },
+    {
+      "stage": "remove-retry-rbac",
+      "receipt_sha256": "89be7517314733e8ef630efc9ba13222e66c5b08e346c8f7942077ec4e49ed7d",
+      "recorded_utc": "2026-12-31T18:21:59.2840434Z",
+      "known_removals": 21,
+      "outcome": "remaining_generated_secret"
+    },
+    {
+      "stage": "store-read",
+      "receipt_sha256": "426e1dd7fde315d7160f5f3dfd8fd1a5c0efd788eb3eaa4de5c8fe7c7731788e",
+      "recorded_utc": "2026-12-31T18:23:30.1471860Z",
+      "known_removals": 0,
+      "outcome": "metadata_verified"
+    },
+    {
+      "stage": "store-retire",
+      "receipt_sha256": "b6addbf688a564109f1968f54341a972a70b6a97312b72f26bd9d50d540b0d66",
+      "recorded_utc": "2026-12-31T18:23:42.8431680Z",
+      "known_removals": 0,
+      "outcome": "generated_secret_removed"
+    },
+    {
+      "stage": "remove-final",
+      "receipt_sha256": "33cf8d15fe94a7d8c7a0cfd82812ca358535b193e41dc839f034df82a241d286",
+      "recorded_utc": "2026-12-31T18:24:18.8978664Z",
+      "known_removals": 0,
+      "outcome": "namespace_and_cluster_rbac_removed"
+    }
+  ]
+}
