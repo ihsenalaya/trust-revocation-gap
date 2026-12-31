@@ -21,7 +21,7 @@ class Proof(unittest.TestCase):
         m=V.edition()
         self.assertIn("script_sha256",m.EXTRA)
         self.assertIn("pool_sha256",m.EXTRA)
-        self.assertIn("-np12",m.private.__code__.co_consts)
+        self.assertIn("-np15",m.private.__code__.co_consts)
     def test_nominal(self):
         data,row=fake()
         verify(data,row)

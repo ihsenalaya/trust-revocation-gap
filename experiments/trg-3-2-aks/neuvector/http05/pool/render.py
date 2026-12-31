@@ -37,6 +37,12 @@ for x in bash kubectl''')
               'inventory initial\npool_start\nopen_broker\nbridge probe TRUSTED')
     s=replace(s,'kubectl --request-timeout=3s get --raw "$path" > "$dest/read-$slot.json" || return 4',
                 'pool_get "$path" "$dest/read-$slot.json" || return 4')
+    # Fresh reads at the admission fence, with the same comparison and deadlines.
+    for prefix,path in [('exec 8< <(', '$ns/configmaps/trg31-anchor'),
+                        ('channel=$(', '$ns/configmaps/trg31-decision'),
+                        ('b=$(', '$sys/configmaps/$run')]:
+        url='"/api/v1/namespaces/'+path+'")'
+        s=replace(s,prefix+'k get --raw '+url,prefix+'pool_read '+url)
     return s,series.arm
 
 if __name__=="__main__":

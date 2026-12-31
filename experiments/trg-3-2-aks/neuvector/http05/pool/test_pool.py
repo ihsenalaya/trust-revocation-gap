@@ -54,6 +54,17 @@ class Test(unittest.TestCase):
     def execute(self,script):
         d=self.path
         return subprocess.run(["bash","-c",BOOT+script],cwd=d,timeout=12,env=dict(KUBECONFIG=str(d/"config"),PATH=os.environ["PATH"],HOME=str(d)))
+    def test_probe_reads(self):
+        x=self.execute(r'''
+pool_read "/api/v1/namespaces/$ns/configmaps/trg31-anchor" > a
+pool_read "/api/v1/namespaces/$ns/configmaps/trg31-decision" > b
+pool_read "/api/v1/namespaces/$sys/configmaps/$run" > c
+if pool_read "/api/v1/namespaces/$ns/configmaps/trg31-decision-other";then exit 55;fi
+''')
+        self.assertEqual(x.returncode,0)
+        self.assertEqual([json.loads((self.path/f).read_bytes())["sequence"] for f in "abc"],[1,2,3])
+        self.assertEqual(len(self.srv.requests),3)
+        self.assertTrue(all(x[2]=="Bearer offline" for x in self.srv.requests))
     def test_pool(self):
         x=self.execute('''
 for i in 1 2 3;do
@@ -71,7 +82,7 @@ if pool_get "/api/v1/namespaces/$sys/configmaps/$run-x" extra;then exit 55;fi
     def test_fenced(self):
         import hashlib
         code=Path(os.environ["POOL_TEST_RUN_SH"]).read_bytes()
-        self.assertEqual(hashlib.sha256(code).hexdigest(),"d2a5be33311e0961a5dd7f34ff186cd2bb8876e27b7063f352ad37c9cc2927fd")
+        self.assertEqual(hashlib.sha256(code).hexdigest(),"26b3c4501ba0290d6af0c8a62c6ad13683014a8b6e427826595383b2ca6ce06d")
         text=code.decode()
         start=text.index(" rpc_get(){")
         end=text.index("push_rpc(){",start)

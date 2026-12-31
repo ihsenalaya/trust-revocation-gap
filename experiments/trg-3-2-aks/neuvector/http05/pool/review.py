@@ -7,8 +7,8 @@ import render as R
 import report_tail as T
 from build import need,sha,replace
 LOAD=T.load
-SCRIPT="d2a5be33311e0961a5dd7f34ff186cd2bb8876e27b7063f352ad37c9cc2927fd"
-POOL="bcb0120d0caa6941978f9b978b4a3b4893fafb9eaeb1da9a0242767d6a3ebc56"
+SCRIPT="26b3c4501ba0290d6af0c8a62c6ad13683014a8b6e427826595383b2ca6ce06d"
+POOL="9e9daffbe1a25b1a7f9041f70a4ef859f93c1f2d15b67802bb460ab52eb2933f"
 REPORT="733e497b65d03321bf38b5912197a5c86dee770ff7c936e26ea687786cdab2ee"
 
 def transport(files,row,decode):
@@ -67,7 +67,7 @@ def edition():
     raw=path.read_bytes().replace(b"\r\n",b"\n")
     need(sha(raw)==REPORT and R.transport()[0]==POOL,"report")
     s=raw.decode()
-    s=replace(s,'"-np8"','"-np12"')
+    s=replace(s,'"-np8"','"-np15"')
     s=replace(s,'EXTRA={','EXTRA={"pool_sha256","script_sha256",')
     s=replace(s,'tools_sha256=TOOLS,','tools_sha256=TOOLS,pool_sha256=POOL,script_sha256=SCRIPT,')
     s=replace(s,'item=B.validate(row,pos,sha(B.pack(plan)))',

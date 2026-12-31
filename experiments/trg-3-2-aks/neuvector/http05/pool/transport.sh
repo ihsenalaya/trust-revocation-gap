@@ -26,7 +26,7 @@ pool_start(){
  route="/api/v1/namespaces/$sys/configmaps/$run"
  route+="|/apis/trust[.]trustgap[.]io/v1alpha1/namespaces/$ns/artifacttrustassessments/assessment"
  route+="|/apis/apps/v1/namespaces/$ns/deployments/target|/apis/apps/v1/namespaces/$ns/replicasets/$rs"
- route+="|/api/v1/namespaces/$ns/pods/$tgt|/api/v1/namespaces/$ns/configmaps/trg31-anchor"
+ route+="|/api/v1/namespaces/$ns/pods/$tgt|/api/v1/namespaces/$ns/configmaps/trg31-anchor|/api/v1/namespaces/$ns/configmaps/trg31-decision"
  kubectl proxy --unix-socket="$pool_sock" --disable-filter=false --accept-hosts='^localhost$' \
    --accept-paths="^($route)$" --reject-methods='^([^G].*|G|G[^E].*|GE|GE[^T].*|GET.+)$' </dev/null >/dev/null 2>&1 &
  pool_pid=$!
@@ -41,6 +41,14 @@ pool_start(){
  [[ "$deny1" == 403 && "$deny2" == 403 ]]
  printf '{"run":"%s","sha256":"%s","script_sha256":"%s","start_us":%s,"ready_us":%s,"wrong_path":%s,"wrong_method":%s}\n' \
   "$run" "$pool_version" "${pool_sha:-missing}" "$start" "$(utcus)" "$deny1" "$deny2" > "$run/pool.json"
+}
+pool_read(){
+ local code payload
+ pool_alive || return 4
+ payload=$(pool_call --write-out $'\n%{http_code}' "http://localhost$1") || return 4
+ code=${payload##*$'\n'}
+ [[ $code == 200 ]] || return 4
+ printf '%s' "${payload%$'\n'*}"
 }
 pool_get(){
  local status

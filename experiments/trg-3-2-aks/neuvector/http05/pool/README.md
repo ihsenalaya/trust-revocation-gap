@@ -1,6 +1,12 @@
 # HTTP05 avec transport local H5-Pool
 
-Ce rendu s’applique aux 16 positions nominales avant leur première mesure. Les noms logiques, les images, les deux nœuds, le pont NeuVector et les fenêtres restent ceux de `h05-named`. La qualification HTTP05, HTTP04 et les reprises R1/R2 restent séparées. Une capture H5-Pool porte le suffixe de stockage privé `-np12`. Le rendu ne remplace jamais un dossier existant.
+Ce rendu s’applique aux 16 positions nominales avant leur première mesure. Les noms logiques, les images, les deux nœuds, le pont NeuVector et les fenêtres restent ceux de `h05-named`. La qualification HTTP05, HTTP04 et les reprises R1/R2 restent séparées. Une capture H5-Pool porte le suffixe de stockage privé `-np15`. Le rendu ne remplace jamais un dossier existant.
+
+## Correction du contrôle de fraîcheur préalable
+
+Le rendu précédent a rencontré une interruption technique avant le démarrage du trafic. Son journal reste réservé. Une lecture du candidat pouvait être suffisamment récente à la réception mais trop ancienne au terme des vérifications. Aucune valeur issue de cette tentative ne contribue aux comparaisons.
+
+Cette version réutilise le proxy authentifié pour les lectures de l’ancre, du canal et du journal. Les deux premières restent concurrentes. La troisième lecture encadre toujours le contrôle. Chaque appel exige un HTTP 200 et le contrôle de fraîcheur final reste fixé à 1 100 000 µs. La liste de lecture est limitée aux ressources du bras et ajoute uniquement le canal de décision. Le contrôle complémentaire de lecture refuse aussi un nom de canal voisin.
 
 ## Changement isolé
 
@@ -24,7 +30,7 @@ POOL_TEST_RUN_SH="$arm/run.sh" python3 -I -B test_pool.py
 python3 -I -B test_reader.py
 ```
 
-Le test TLS crée un serveur éphémère limité à la boucle locale avec une autorité de test, une identité fictive et un contexte isolé sans aucun accès au laboratoire. Il vérifie les réponses successives, la réutilisation des connexions côté serveur, les erreurs, les filtres et la séquence réelle de 21 lectures du script épinglé. Les cas du lecteur sont entièrement en mémoire, hors résultats. Le lancement sur le laboratoire conserve les commandes `dry` et `execute` de HTTP05 avec vérification externe des empreintes. Le nouveau `run.sh` commun aux deux bras doit avoir l’empreinte `d2a5be33311e0961a5dd7f34ff186cd2bb8876e27b7063f352ad37c9cc2927fd`. Le transport et le script ont chacun une empreinte distincte dans le reçu.
+Le test TLS crée un serveur éphémère limité à la boucle locale avec une autorité de test, une identité fictive et un contexte isolé sans aucun accès au laboratoire. Il vérifie les réponses successives, la réutilisation des connexions côté serveur, les erreurs, les filtres et la séquence réelle de 21 lectures du script épinglé. Les cas du lecteur sont entièrement en mémoire, hors résultats. Le lancement sur le laboratoire conserve les commandes `dry` et `execute` de HTTP05 avec vérification externe des empreintes. Le nouveau `run.sh` commun aux deux bras doit avoir l’empreinte `26b3c4501ba0290d6af0c8a62c6ad13683014a8b6e427826595383b2ca6ce06d`. Le transport et le script ont chacun une empreinte distincte dans le reçu.
 
 ## Rejeu
 
