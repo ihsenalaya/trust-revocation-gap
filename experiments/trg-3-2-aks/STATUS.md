@@ -46,3 +46,7 @@ python3 -I -B results/check.py
 ## Contrôles supplémentaires du 31 décembre 2026 UTC
 
 **[Deux vagues correctives à 80 cibles](results/retry/README.md)**. Les deux atteignent 80/80 confirmations API et 80/80 canaux avant 60 secondes. Les contrôles portent sur 18 réponses 201 et 44 conflits 409 initiaux. Une reprise a été exécutée, sur le rang 15. La médiane d’attente baisse dans les deux vagues, le CPU du contrôleur augmente. [Comparaison](results/retry/comparison.csv) · [Détail des 160 horodatages](results/retry/). Aucun ajout au dénominateur principal.
+
+**[Sessions TCP et générations](results/generation/README.md)**. Deux nœuds, 480/480 créneaux, 160/160 échanges témoins réussis. Les livraisons différées observées passent de 60 à 0 avec coopération applicative. Les quatre rejeux volontaires sont bien arrivés et aucune opération associée n’a été exécutée. Le contrôle utilise une décision locale. [CSV](results/generation/comparison.csv).
+
+[État de l’isolation Blue-Green](audit/current/README.md). La lecture des règles est possible, la portée du filtrage au nœud reste à établir. Aucun lancement des images historiques.
