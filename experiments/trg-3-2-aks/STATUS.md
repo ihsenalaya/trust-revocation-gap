@@ -112,3 +112,5 @@ python3 -I -B results/check.py
 **[Contraste eBPF et témoin sans filtre](results/actuator/CONTRASTE_FR.md)**. Une paire inter-nœuds vérifiée sur les deux archives par bras. Pendant les 60 s de retrait, 11/240 succès distants avec eBPF, 240/240 sans filtre. Les deux flux du témoin non ciblé restent disponibles. La sonde locale de la cible échoue sous eBPF. Le bras combiné est exclu de l’estimation pour décalage d’horloge hors seuil.
 
 **31 décembre · [Qualification HTTP04](results/nvhttp/QUALIFICATION_01_FR.md)** — TRG et NeuVector ont tous deux perturbé la boucle locale de la cible. Les deux verdicts FAIL restent hors des huit paires nominales. Les deux témoins sont restés joignables. Le [CSV](results/nvhttp/qualification-01.csv) sépare les fenêtres de mesure et les périmètres CPU.
+
+**[HTTP05 · qualification AKS de la santé locale](pilot/selective/AKS_FR.md)** — Sur 2/2 nœuds, le contrôle d’écho autorisé réussit. La connexion locale sans permission, celle d’un autre port et la session après expiration sont refusées sur les deux nœuds. La comparaison HTTP reste indépendante de cette vérification locale.
