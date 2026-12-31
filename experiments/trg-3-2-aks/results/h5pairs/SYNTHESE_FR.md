@@ -1,0 +1,34 @@
+# HTTP05 sur AKS, comparaisons par paire
+
+**2/8 paires vérifiées publiquement**, soit 4/16 bras. Chaque rang contribue au plus une fois. H5X, les qualifications et les tentatives interrompues restent hors décompte.
+
+| Rang | Édition | Signal | Placement | Premier bras | Verdict TRG32 | Verdict NeuVector | Délais |
+|---|---|---|---|---|---|---|---|
+| [01](../nominal05r/h5r-01.csv) | H5R | Retrait | inter | TRG32 | PASS | FAIL | [CSV](../nominal05r/h5r-01-delays.csv) |
+| [03](../nominal05/h5-03.csv) | H5 | Retrait | inter | NeuVector | PASS | FAIL | [CSV](../nominal05/h5-03-delays.csv) |
+
+## Continuité et coûts par bras
+
+| Édition | Signal | Placement | Bras | n | PASS / FAIL / censuré / inconclusif | Cible sous signal | Après décision | Pertes santé cible | Pertes témoin distant | Pertes témoin local | Rétablis | CPU (s) | Dont pont (s) | Pic RSS (Mio) |
+|---|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| H5 | Retrait | inter | TRG32 | 1 | 1 / 0 / 0 / 0 | 6/240 | 2/236 | 0/320 | 0/320 | 0/320 | 1/1 | 1,060 | — | 53,168 |
+| H5 | Retrait | inter | NeuVector | 1 | 0 / 1 / 0 / 0 | 12/240 | 10/238 | 242/320 | 0/320 | 0/320 | 1/1 | 36,920 | 0,050 | 1349,309 |
+| H5R | Retrait | inter | TRG32 | 1 | 1 / 0 / 0 / 0 | 6/240 | 2/236 | 0/320 | 0/320 | 0/320 | 1/1 | 1,140 | — | 54,387 |
+| H5R | Retrait | inter | NeuVector | 1 | 0 / 1 / 0 / 0 | 12/240 | 8/236 | 245/320 | 0/320 | 0/320 | 1/1 | 46,210 | 0,040 | 1400,234 |
+
+La cible compte les réponses réussies sur les 240 créneaux centraux (60 s) et le sous-ensemble commencé avec certitude après la décision. Les pertes des trois contrôles portent sur 320 créneaux chacun (80 s). Les requêtes d’un bras ne sont pas des répétitions indépendantes.
+
+## Différences appariées, NeuVector moins TRG32
+
+| Édition | Signal | Placement | Paires | Δ succès cible /240 | Δ début stable (ms) | Δ confirmation (ms) | Δ retour (ms) | Δ CPU (s) | Δ pic RSS (Mio) |
+|---|---|---|---:|---:|---|---|---|---:|---:|
+| H5 | Retrait | inter | 1 | +6 | [+1919, +1960] (1/1) | [+1919, +1960] (1/1) | [+7846, +7887] (1/1) | +35,860 | +1296,141 |
+| H5R | Retrait | inter | 1 | +6 | [+1333, +1374] (1/1) | [+1334, +1375] (1/1) | [+5938, +5979] (1/1) | +45,070 | +1345,848 |
+
+Les médianes sont calculées sur les différences au sein des paires, sans fusionner les éditions. Les intervalles soustraient les bornes opposées puis arrondissent les médianes vers l’extérieur. Ils expriment l’incertitude temporelle. Le dénominateur précise combien de paires documentent chaque délai.
+
+Les premières et cinquièmes pertes HTTP consécutives sont datées depuis la décision de retrait. Le retour exige cinq réponses successives depuis la réautorisation. Les échecs valides sont conservés. Une mesure absente ou inapplicable est indiquée par un tiret. L’attribution à un rejet réseau précis reste indéterminée.
+
+Les coûts par bras sont les médianes sur 80 s. TRG32 inclut décision et application cible avec agent embarqué. NeuVector inclut décision, contrôleur, deux Enforcers et pont, hors application cible. Le CPU du pont est déjà inclus. Les pics RSS des composants ne s’additionnent pas. Ces périmètres différents incluent le bruit de fond et excluent le proxy de gestion.
+
+Le calcul contrôle les projections et leurs empreintes avec les lecteurs publics de chaque édition. Les signatures et l’indépendance des identités entre paires nécessitent les archives privées. Le faible effectif ne justifie aucune conclusion générale de supériorité.

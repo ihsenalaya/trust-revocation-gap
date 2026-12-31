@@ -7,7 +7,7 @@
 |---|---|---|---|
 | [Renewal3 précédent](pilot/retry12/paired/COMPARAISON.md) | C11 et C13 | 2/2, contre-exemples conservés | La fermeture de la connexion persistante avant réautorisation empêche d’attribuer tous les refus au réseau. |
 | [Renewal3 avec idle01](pilot/idle32/images.json) | C14 et C15 | [C14 sur A](pilot/idle32/paired/A/LECTURE.md) et [C15 sur B](pilot/idle32/paired/B/LECTURE.md) vérifiés | Continuité FAIL sur les deux nœuds, arrivées TCP différées, une indisponibilité sur B |
-| [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [01 vérifiée](results/nominal05r/BILAN_H5R_01_FR.md), 1/8 homogène. [02 mixte](results/nominal05x/h5x-02.csv) hors compteur | Deux bras avec les mêmes images par paire. Les qualifications antérieures restent distinctes. |
+| [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [02/08 paires homogènes vérifiées](results/h5pairs/SYNTHESE_FR.md), rangs 01 et 03. [02 mixte](results/nominal05x/h5x-02.csv) hors compteur | Deux bras avec les mêmes images par paire. Les qualifications antérieures restent distinctes. |
 | [IngressNightmare](pilot/bg/verification1419/README.md) | 2 pilotes | NOT_RUN | Aucun nœud jetable attesté et isolement des métadonnées non démontré |
 
 Les rubriques ci-dessous préservent les étapes antérieures. Leurs dénominateurs ne sont pas cumulés.
@@ -217,3 +217,7 @@ Le bras initial NeuVector a été conservé. La première tentative TRG a dépas
 | TRG 3.2 H5R | 2/237 | 240/240 | 907,801–927,801 ms | 1 903,411–1 923,411 ms |
 
 La reprise nécessaire à l’homogénéité emploiera deux identifiants distincts dans l’ordre prévu, NeuVector en premier. Les mesures de ce tableau restent inchangées quel que soit le résultat du bloc homogène.
+
+## HTTP05 sur deux nœuds, paire 03
+
+[Les deux bras](results/nominal05/h5-03.csv) retrouvent le service et conservent leurs 640/640 réponses témoins. Après la décision signée, la cible répond encore à 2/236 requêtes pour TRG et 10/238 pour NeuVector. La sonde de santé locale fonctionne dans 320/320 et 78/320 créneaux respectivement. L’échec de sélectivité reste dans le [bilan apparié](results/nominal05/BILAN_H5_03_FR.md). Les six autres rangs restent à vérifier à images identiques dans chaque paire.
