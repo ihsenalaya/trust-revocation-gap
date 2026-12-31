@@ -6,7 +6,7 @@
 | Série | Périmètre | Preuves vérifiées | Ce qui reste à établir |
 |---|---|---|---|
 | [Renewal3 précédent](pilot/retry12/paired/COMPARAISON.md) | C11 et C13 | 2/2, contre-exemples conservés | La fermeture de la connexion persistante avant réautorisation empêche d’attribuer tous les refus au réseau. |
-| [Renewal3 avec idle01](pilot/idle32/images.json) | C14 et C15 | [C14 sur A](pilot/idle32/paired/A/LECTURE.md) vérifié, continuité FAIL | C15 reste à vérifier sur B |
+| [Renewal3 avec idle01](pilot/idle32/images.json) | C14 et C15 | [C14 sur A](pilot/idle32/paired/A/LECTURE.md) et [C15 sur B](pilot/idle32/paired/B/LECTURE.md) vérifiés | Continuité FAIL sur les deux nœuds, arrivées TCP différées, une indisponibilité sur B |
 | [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [01 vérifiée](results/nominal05r/BILAN_H5R_01_FR.md), 1/8 | Deux bras vérifiés par paire. Les qualifications antérieures restent distinctes. |
 | [IngressNightmare](pilot/bg/verification1419/README.md) | 2 pilotes | NOT_RUN | Aucun nœud jetable attesté et isolement des métadonnées non démontré |
 
@@ -196,3 +196,11 @@ Le dernier retrait s’active entre 690,745 et 690,760 ms après décision. La s
 Retrait inter-nœuds, TRG puis NeuVector. Deux bras vérifiés et recevables. Après la décision, la cible répond à 2/236 requêtes pour TRG et 8/236 pour NeuVector. Les deux témoins réussissent 640/640 requêtes par bras. La sonde locale de la cible réussit 320/320 pour TRG et 75/320 pour NeuVector. Le retour des deux services est observé. La perte de sélectivité reste un échec au regard du test. La politique de quarantaine NeuVector a sa propre sémantique. L’attribution individuelle des pertes réseau est indéterminée.
 
 Avec H5-Pool, les deux vérifications de cible qui précèdent la commande NeuVector totalisent 482,175 ms. L’intention d’isoler arrive à 1,775 s de la décision, contre 3,351 s dans la [qualification HTTP04](results/nvdelay/README.md). C’est une observation descriptive. La qualification emploie d’autres images et ne compte pas dans les huit paires. Le coût du proxy de gestion n’est pas instrumenté. Les périmètres processeur et mémoire des agents diffèrent.
+
+## C15 sur le nœud B · 31 décembre
+
+[Comparaison à C13](pilot/idle32/paired/B/LECTURE.md) et [détail par flux](pilot/idle32/paired/B/timings.csv). Les trois conteneurs applicatifs exécutent le digest idle01. En 120 s après réactivation, les échecs persistants passent de 960/960 à 6/960 et les échecs sur connexions neuves de 0/960 à 4/960. Les témoins réussissent 3 456/3 456 opérations. Depuis la décision de rétablissement, le critère de continuité échoue avec 22 échecs sur 2 016. Le verdict intégré reste indéterminé. Les 31 renouvellements sont confirmés. Un état indisponible est enregistré parmi les 127 observations de renouvellement, sans Pending ni expiration. L’agent a refusé un état incohérent à la transition des générations 62 et 63. Une lacune dépasse 1,5 s.
+
+Le retrait final s’active entre 723,768 et 723,778 ms après décision. Deux succès surviennent après décision, aucun après activation. La séquence commune débute à 939,644 ms et sa confirmation intervient à 2 120,307 ms. Sur les 544 créneaux persistants postérieurs au retrait final, 47 sont déjà fermés. Une fermeture ne démontre aucun rejet du noyau.
+
+**Les deux sens de trafic présentent des réceptions différées sur chaque hôte.** Les [104 écritures sur A](pilot/idle32/paired/delivery-A/joins.csv) et les [96 sur B](pilot/idle32/paired/delivery-B/joins.csv) sous retrait temporaire sont reçues après la réouverture. Sur A, deux échos ont même respecté les 180 ms du client. L’effet applicatif reste inconnu. Les contrôles [fresh-1](results/fresh/README.md) et [de génération](results/livegen/README.md) ont utilisé d’autres formats de messages. Ils ne valident pas cette propriété dans idle01.

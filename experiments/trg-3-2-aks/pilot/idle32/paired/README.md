@@ -24,7 +24,7 @@ Les colonnes decision, active et legacy rappellent les fenêtres historiques dep
 
 Le champ deferred de recovery.csv conserve le calcul historique. Le départ doit suivre la borne haute du retrait temporaire et le premier résultat du client doit précéder la **décision** de rétablissement, marges de 5 ms incluses. Le serveur reçoit ensuite la requête après cette décision. Le champ received_after_reopening de timings.csv porte sur les écritures encadrées strictement entre les **activations** locales du retrait et de la réouverture. Le serveur reçoit ensuite la requête après la borne haute d’activation de la réouverture. Ces populations peuvent différer même quand les deux calculs sont exacts.
 
-Sur A, C14 donne 96 réceptions différées au premier sens et 104 au second. L’ensemble de l’essai fournit 106 réponses persistantes après expiration côté client, dont deux hors de la fenêtre d’écriture sous retrait. Les 104 réceptions après réouverture ne sont créditées à aucune requête réussie dans les délais. Au retrait final, 496 des 544 créneaux persistants présentent le motif de perte réseau, deux envois expirent et 46 créneaux correspondent à une socket déjà fermée. Le début de T4 peut précéder T3 car la série stable est datée rétrospectivement à partir du début de la première tentative, tandis que T3 est daté à la constatation de la perte.
+Sur A, C14 donne 96 réceptions différées au premier sens et 104 au second. Parmi ces 104 réceptions, 102 suivent une expiration du client et deux conduisent à un écho TCP dans les délais. Les deux opérations de séquence 91, une par sens, ont été écrites environ 38 ms avant la réouverture et ont reçu leur écho environ 93 ms après. Elles ne démontrent aucune acceptation métier. Les 106 réponses persistantes après expiration sur l’ensemble de l’essai incluent donc quatre réponses hors de ces 104 séquences. Au retrait final, 496 des 544 créneaux persistants présentent le motif de perte réseau, deux envois expirent et 46 créneaux correspondent à une socket déjà fermée. Le début de T4 peut précéder T3 car la série stable est datée rétrospectivement à partir du début de la première tentative, tandis que T3 est daté à la constatation de la perte.
 
 ## Recalcul
 
@@ -33,6 +33,8 @@ Le lecteur public Python 3.12 vérifie les empreintes des tableaux, les dénomin
 ~~~sh
 python3 -I -B review.py A
 python3 -I -B review.py B
+python3 -I -B deferred.py A
+python3 -I -B deferred.py B
 python3 -I -B test_pair.py
 ~~~
 
@@ -42,6 +44,10 @@ La projection privée exige les archives, le vérificateur de signatures, les re
 & $python -I -B test_pair.py --work $work
 & $python -I -B project_idle.py A --work $work --copies $sha14a $sha14b --prefix $p14a $p14b
 & $python -I -B project_idle.py B --work $work --copies $sha15a $sha15b --prefix $p15a $p15b
+& $python -I -B deferred.py A --work $work --copies $sha14a $sha14b --prefix $p14a $p14b
+& $python -I -B deferred.py B --work $work --copies $sha15a $sha15b --prefix $p15a $p15b
 ~~~
 
 Par défaut, le reçu initial s’appelle replayed-live.json et celui de la sonde idle01 replayed-idle.json. L’option --receipt replayed-live.json permet de reprendre le nom historique pour le second reçu. Le contenu doit toujours correspondre au nouveau rejeu signé et à l’empreinte du préfixe.
+
+Le complément deferred.py utilise les séquences et leurs messages complets pour rapprocher les arrivées différées du résultat client et de l’éventuel écho. Le fichier joins.csv ne publie que les décomptes par flux. Les opérations différées et les expirations sont deux ensembles qui peuvent se chevaucher partiellement.

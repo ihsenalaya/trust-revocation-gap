@@ -62,6 +62,16 @@ def public():
         wrong=dict(data)
         wrong[f'C{new}-timing.csv']=data[f'C{old}-timing.csv']
         reject(lambda:check.compare(node,wrong))
+        aux=HERE/('delivery-'+node)
+        if aux.exists():
+            import deferred
+            payload=readset(aux)['joins.csv']
+            deferred.public(node,payload)
+            rows=tab(payload)
+            for col in ('result_ok','delayed_echo_after_failure','all_echo_after_failure'):
+                modified=[dict(r) for r in rows]
+                modified[1][col]=(modified[1][col] or 0)+1
+                reject(lambda:deferred.public(node,emit(modified)))
         print(node,'public pair verified')
 
 
