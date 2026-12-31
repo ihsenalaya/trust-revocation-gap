@@ -30,3 +30,11 @@ Le premier appel valide les preuves sans publier de valeur isolée. Le second co
 ## Portée
 
 `combined_network` mesure la fermeture observée puis la récupération. Le verdict du filtre local reste distinct et nécessite également des compteurs de refus en hausse. La politique Kubernetes peut bloquer avant le hook local, auquel cas l'effet individuel du filtre reste indéterminé. Les différences de succès portent sur les 240 créneaux sous retrait. La paire initiale reste nécessaire pour estimer la contribution du chemin eBPF proprement dit. La comparaison avec le combiné inclut l'opérateur, son délai de confirmation API et les lectures supplémentaires. Elle ne répartit pas causalement les rejets entre deux mécanismes. Les captures n'établissent ni le temps de programmation du datapath ni une propriété sur les sessions TCP persistantes.
+
+## Incident de validation sur AKS
+
+Le 31 décembre 2026, le retrait puis la réautorisation ont été émis. Les deux copies de la capture ont été relues. Le lecteur du bras combiné a rejeté le rapprochement temporel avec le motif `offset` (code 3). La limite préexistante de 5 ms sur les échanges entre les deux nœuds reste applicable. La faible variation de chaque horloge locale ne garantit pas leur accord. Cette tentative n'entre dans aucune estimation de délai ou d'effet causal. Une nouvelle observation courte après l'incident ne valide pas rétroactivement les échanges du bras.
+
+Après le retour explicite, la règle expérimentale avait disparu. À la fin des renouvellements, une autre règle s'est appliquée à l'état `Unknown`. Le retrait ordinaire du bras à décision seule s'est arrêté devant cette règle. L'opérateur et la cible étaient déjà supprimés. Le relevé terminal a été vérifié en double. [Le lecteur](expired.py) a contrôlé la signature de la décision, les liaisons, le propriétaire et la spécification de cette seconde règle. Les UID des deux règles sont distincts.
+
+[La procédure de fin](expired.sh) s'applique à cette seule qualification combinée. Elle compare à nouveau les deux empreintes du relevé et vérifie l'absence de cible. Elle retire uniquement l'évaluation du laboratoire par UID et version de ressource. La disparition du dépendant par Kubernetes, puis celle du journal temporaire après sa double sauvegarde, ont été contrôlées. Aucun droit de retrait de politique n'a été ajouté au collecteur.
