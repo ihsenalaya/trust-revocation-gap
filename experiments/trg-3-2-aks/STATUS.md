@@ -54,3 +54,5 @@ python3 -I -B results/check.py
 **[Redémarrage et bail encore frais](results/FRESH_FR.md)**. Ancienne génération 7 présentée après retrait 8. Aucun rétablissement de la confiance observé, aucun remplacement. Le verdict du défi global reste indéterminé, avec neuf lectures opérationnelles failed puis sept applied. Ce contrôle hors série ne qualifie pas le pilote complet.
 
 **[Bilan et reprise](results/AKS_32R_FR.md)**. Aucun pilote intégré, aucune paire NeuVector et aucun pilote Blue-Green qualifiés. [Arrêt du cluster et de son pool confirmé](audit/current/stop.json). Run Command désactivé, accès temporaires retirés. Vérification des projections avec `python3 -I -B results/review32r.py`.
+
+**[Terminaison après redémarrage, essai v32fast01](results/drain/README.md)**. Après reprise, 9 observations pending remplacent les 9 observations failed, puis 7 applied. Aucun remplacement observé. L’écriture finale ne s’accélère pas. Les deux verdicts du défi historique restent indéterminés. Deux répliques vérifiées, aucun ajout aux 88.
