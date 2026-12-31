@@ -9,8 +9,9 @@ import http_plan as H
 from plan import pack,decode,sha,require as check,S,EPS
 sys.path.insert(0,str(HERE.parent/"install"))
 import bridge
+SIGNER="sha256:c0f77c1c2fa6b52ed3586416a0703cece0410daff6f954c8b223c328f575dc8b"
 CONTROL="sha256:f157393fc81da4f3bf07a5afcc7802e56731f94518fe95a8c336c7a713d70b3b"
-IMAGE="sha256:91a6b2f0e355f467438ca20b11bbcd2c8d4c805d3be7a74c91b4d10fd6efd3ac"
+IMAGE="sha256:6844d32719f91c0446ec83a896aaed86f06a3b8cd61b263103b61641261ac2b8"
 NVD={"enforcer":"sha256:5cbbdb95eb24cf6189bc767946e94e1615cd441bc4dfc031eafb72a4db5a50c0","controller":"sha256:75400c1b81358778790519d3ff84cbf104a15585fdb46f2bcab4d95e4b5d57cd"}
 roles=("target","witness","client")
 
@@ -112,6 +113,9 @@ def derive_http(files,doc,clocks):
 
 def clock_config(files):
     doc=decode(files["render.json"])
+    signer=doc["source"]["spec"]["containers"][0]["image"]
+    check(signer.endswith('/trg/d32-grant@'+SIGNER) and
+          decode(files['source.start.json'])["container"]["imageID"].split("@")[-1]==SIGNER,"signer")
     check(doc["controlImage"].endswith("/trg/nv32-control@"+CONTROL) and doc["leaf"].endswith("/trg/nv32-http@"+IMAGE),"image")
     choice,=[x for x in H.positions() if x["id"]==doc["run"]]
     check(choice==doc["position"] and doc["target"]=="target" and doc["ata"]=="assessment","assignment")

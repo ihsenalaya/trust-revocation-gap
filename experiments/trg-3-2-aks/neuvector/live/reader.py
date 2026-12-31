@@ -50,6 +50,10 @@ with ThreadPoolExecutor(5) as pool:
         x=dict(zip(paths,pool.map(read,paths)))
         check(x["journal"]["value"]["record"]==x["anchor"]["value"]["record"] or pre==0)
     emit({"event":"pre","utc_ns":now()})
+    # No read is scheduled during the long warm-up. Never reuse idle TLS
+    # connections for sample 0. No retry or sampling-window change.
+    for client in clients.values():
+        client.close()
     for i in range(161):
         due=origin+i*500000000
         time.sleep(max(0,(due-mono())/1e9))

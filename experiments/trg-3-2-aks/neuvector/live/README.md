@@ -4,14 +4,14 @@ Le chargeur des deux bras réutilise la source et le moteur de décision signés
 
 ## Entrées
 
-Sous Linux, préparer les contextes privés dans des dossiers neufs. La compilation et le stockage des images relèvent du registre de laboratoire. L'image HTTP 02 laisse le client vivant jusqu'au dernier GET du capteur, sans envoyer de requête supplémentaire. Les manifestes retenus sont `trg/nv32-control@sha256:f157393fc81da4f3bf07a5afcc7802e56731f94518fe95a8c336c7a713d70b3b` et `trg/nv32-http@sha256:91a6b2f0e355f467438ca20b11bbcd2c8d4c805d3be7a74c91b4d10fd6efd3ac`. La recette rejette l'image HTTP 01. Le contrôleur ne possède aucune action réseau ou d'éviction dans ce comparatif.
+Sous Linux, préparer les contextes privés dans des dossiers neufs. La compilation et le stockage des images relèvent du registre de laboratoire. L'image HTTP 04 laisse le client vivant jusqu'au dernier GET du capteur, sans envoyer de requête supplémentaire. Les manifestes retenus sont `trg/nv32-control@sha256:f157393fc81da4f3bf07a5afcc7802e56731f94518fe95a8c336c7a713d70b3b` et `trg/nv32-http@sha256:6844d32719f91c0446ec83a896aaed86f06a3b8cd61b263103b61641261ac2b8`. La recette rejette l'image HTTP 01. Le contrôleur ne possède aucune action réseau ou d'éviction dans ce comparatif.
 
 ```sh
 python3 -I -B test_live.py
 python3 -I -B test_exclusivity.py
 python3 -I -B test_fresh_probe.py
 python3 -I -B test_fences.py
-python3 -I -B http02.py "$NOUVEAU_CONTEXTE_HTTP"
+python3 -I -B http04.py "$NOUVEAU_CONTEXTE_HTTP"
 ```
 
 Le plan historique HTTP est relu par SHA-256 dans `arm.py`. Deux nœuds, quatre flux, GET neufs avec fermeture de connexion, 320 appels par flux à 250 ms, délai de réponse 180 ms, 5 s initiales, 60 s de stimulus et 15 s de récupération. Le témoin et le client restent dans le namespace des observateurs. Un renouvellement n'annule jamais une révocation. Une boucle locale vers 127.0.0.1 peut être affectée par un refus de tout le cgroup. Cette observation peut entraîner un verdict défavorable même si la communication distante est bien bloquée.
@@ -31,7 +31,7 @@ Le conducteur ouvre le pont avant de choisir la preuve de la sonde initiale. La 
 Le conducteur lit le journal par watch nominatif pour la sonde initiale, puis l’ancre et le canal en parallèle avant une nouvelle lecture du journal. Pour chaque groupe de sept lectures du pont, il effectue les cinq GET indépendants entre deux GET du journal. Les deux barrières demeurent séquentielles, les observations conservent leur date de fin réelle et toute erreur interrompt le transfert. Le retrait et la restauration exigent trois groupes de sept lectures chacun. Un renouvellement concurrent peut encore conduire à un refus. Le diagnostic local `python3 -I -B fence_audit.py "$DOSSIER_PRIVE"` compare les deux archives et restitue les durées des lectures, la stabilité des barrières et le rattachement au digest du message. Il ne délivre aucun verdict scientifique.
 
 ```sh
-HTTP=sha256:91a6b2f0e355f467438ca20b11bbcd2c8d4c805d3be7a74c91b4d10fd6efd3ac
+HTTP=sha256:6844d32719f91c0446ec83a896aaed86f06a3b8cd61b263103b61641261ac2b8
 python3 -I -B series.py --run "$POSITION" --nodes "$NODE0" "$NODE1" \
   --registry "$REGISTRY" --http "$HTTP" --campaign "$CAMPAIGN" \
   --phase qualification --out "$NOUVEAU_DOSSIER"
@@ -105,3 +105,17 @@ Test-TrgNvJournal @options -Left $octetsCompteA -Right $octetsCompteB
 Pour une qualification seulement, lorsqu’une réutilisation approuvée impose la libération du nom, l’opération explicite `Invoke-TrgNvRelease @options -Left $octetsCompteA -Right $octetsCompteB` vérifie de nouveau la signature et la concordance des deux copies. Aucune libération automatique. L'absence de journal est acceptable uniquement si la capture démontre que sa création n'a pas eu lieu.
 
 Le `cleanup.sh` historique produit par le rendu est réservé à la simple fermeture avec conservation du journal logique. Il ne suffit pas pour libérer un nom. L'édition de retrait ci-dessus en reprend le code épinglé, sans modifier la source des pilotes.
+
+## Révision instrumentale HTTP 03 du 31 décembre
+
+Le changement de version reste hors du plan principal. Les archives de la révision 02 conservent le lecteur de [la révision précédente](https://github.com/ihsenalaya/trust-revocation-gap/tree/dede5e6189da4a357958074c714912a1f43a7646/experiments/trg-3-2-aks/neuvector/live).
+
+- L’ouverture TCP de la sonde auxiliaire d'horloge précède le premier horodatage. L'intervalle couvre encore l'envoi complet de la requête d'horloge et la réception de la réponse. Les douze échanges avant et douze après doivent **tous** satisfaire la borne de 5 ms. Le capteur séparé `offset03.py` donne un diagnostic et ne vaut jamais admission.
+- Le lecteur d’API ferme ses sessions TLS avant l’attente de préqualification. Aucun GET manquant n’est reconstruit. Le client de trafic réserve son plafond existant de 500 mCPU dans les deux bras. Un départ tardif reste une erreur.
+- Après observation d’un renouvellement remplaçant l'autorisation initiale, les deux bras utilisent [la source de Fresh‑4](../../pilot/grant/README.md), image `trg/d32-grant@sha256:c0f77c1c2fa6b52ed3586416a0703cece0410daff6f954c8b223c328f575dc8b`. Il faut acquitter une autorisation explicite signée au départ et à la restauration avant tout renouvellement. Ce mécanisme n'allonge pas les baux et ne convertit pas un renouvellement en nouvelle autorisation.
+- Le retrait de deux ConfigMaps après incident avant ouverture nécessite deux copies des pièces et des liens concordants entre journal signé, ancre observée, UID, génération initiale Unknown, canal pending et ressources créées. `aborted.py` et `aborted.sh` n'admettent aucun essai et n'écrivent aucun verdict.
+- [Le remplacement du pont expiré](refresh.md) conserve les mêmes limites de rôle et n'est admis qu'entre deux bras. Les instantanés transportés restent privés. Si un tar est compressé avant son envoi, on décompresse séparément les deux relectures et on exige leur égalité octet par octet avec le tar original avant tout rejeu.
+
+### HTTP 04
+
+Après deux départs du client en retard d'environ 99 ms au créneau zéro, le client se réveille toutes les 250 ms pendant l'échauffement jusqu'à moins de 500 ms du départ. Le réveil final reste programmé sur la même échéance absolue. La boucle ne génère ni connexion ni lecture API anticipée. Le seuil de rejet de 50 ms et les requêtes des quatre flux sont inchangés. Cette révision ne résout pas un décalage d'horloges externes aux processus. Le digest de l'édition 03 est `sha256:3876714d2fddff7b56386e1eedc7ad645791842952998b933232ef19fc66ccc4`.

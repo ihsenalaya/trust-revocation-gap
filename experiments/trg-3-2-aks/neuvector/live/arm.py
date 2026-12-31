@@ -6,6 +6,7 @@ PARENT=HERE.parents[1]/"pilot/scoped"
 PINS={"render.py":"cc9712b65225a2925f19406c0232ad25f3cab9fdaab663a4e58221d8dd00c375",
       "run.sh":"a6c3fcb8fbc4da1cff871fbd58c13fea71137f47e4271a419bf3f83fa9433aab",
       "cleanup.sh":"24bc349d5605a9187130b6b559234fbc7de8f3b8ed8b4c880ce8589f618b09b8"}
+SIGNER="sha256:c0f77c1c2fa6b52ed3586416a0703cece0410daff6f954c8b223c328f575dc8b"
 CTRL="sha256:f157393fc81da4f3bf07a5afcc7802e56731f94518fe95a8c336c7a713d70b3b"
 PY="sha256:6835027052236d684984b1ebf363e88e4c4f31fafe46fe4862d8a4a2a96433dd"
 PLAN="e90fc016e7d5d023dc1eb3239f4423328d1bdff219cf40682f1d72a16422bf9c"
@@ -27,7 +28,7 @@ def project(run,nodes,registry,http,phase,campaign):
     pos,=[r for r in plan["positions"] if r["id"]==run]
     check(len(nodes)==len(set(nodes))==2 and all(re.fullmatch(r"aks-[0-9a-z-]+",i) for i in nodes),"nodes")
     check(re.fullmatch(r"[a-z0-9][a-z0-9-]{2,40}",campaign),"campaign")
-    check(phase in ("qualification","comparison") and http=="sha256:91a6b2f0e355f467438ca20b11bbcd2c8d4c805d3be7a74c91b4d10fd6efd3ac","phase/image")
+    check(phase in ("qualification","comparison") and http=="sha256:6844d32719f91c0446ec83a896aaed86f06a3b8cd61b263103b61641261ac2b8","phase/image")
     src=parent("render.py").replace(r"trg32-link-[au]-\d\d","nv32h-0[1-8]-[12]").replace('run.split("-")[2]', '"a"')
     src=src.replace('target=run+"-target"','target="target"').replace('assessment=run+"-ata"','assessment="assessment"')
     src=src.replace("/trg/d32-link@","/trg/nv32-http@").replace("/trg/d32-control@","/trg/nv32-control@")
@@ -49,6 +50,11 @@ def project(run,nodes,registry,http,phase,campaign):
             a=s["containers"][0]
             del a["volumeMounts"]
             a["securityContext"]=copy.deepcopy(doc["witness"]["spec"]["containers"][0]["securityContext"])
+    doc["source"]["spec"]["containers"][0]["image"]=registry+"/trg/d32-grant@"+SIGNER
+    # Reserve the client's existing limit, identically in both arms.
+    client=doc["client"]["spec"]["containers"][0]
+    check(client["resources"]["limits"]["cpu"]=="500m","client_limit")
+    client["resources"]["requests"]["cpu"]="500m"
     for kind in ("source","control","client","witness"):
         p=doc[kind]
         p["metadata"]["namespace"]=sys

@@ -100,3 +100,5 @@ python3 -I -B results/check.py
 **[C05 intégré sur AKS](results/integrated05/README.md)**. Mise à jour du noyau à 438,027–438,046 ms. Premières pertes antérieures à la mise à jour et 12 expirations avant la décision. Les 1 280 opérations témoins ont réussi. L’attribution exclusive et la continuité restent inconclusives.
 
 **[Reprise TCP avec coopération applicative](results/cooperate/README.md)**. Les deux nœuds ont conservé leurs sockets. Reprise dans les 130 ms pour 53/53 opérations entrantes et 53/53 sortantes. Les refus avant écriture ne sont pas des rejets de paquets. La perte d’autorisation explicite observée lors de Fresh‑3 est conservée séparément.
+
+**[Inventaire avant Pending](pilot/direct/inspect_pair/README.md).** Sur le même démarrage AKS, les dix entrées des deux anciens répertoires sont encore présentes. La lecture en double confirme leurs métadonnées. Le nettoyage reste non certifié. La [qualification HTTP](neuvector/live/README.md) n’a pas donné de comparaison recevable. Une rupture de collecte, une autorisation remplacée trop tôt, un départ tardif et une incertitude entre horloges ont été constatés. Aucun bras isolé ne compte comme paire.

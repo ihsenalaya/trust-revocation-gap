@@ -79,7 +79,18 @@ def runner():
     s=once(s,'- "$run" "$start" > "$run/nv-watch.jsonl"','- "$run" "$start" "$journal" > "$run/nv-watch.jsonl"')
     s=once(s,'run,stamp=sys.argv[1:]','run,stamp,journal_id=sys.argv[1:]\nrequire(re.fullmatch(r"[a-f0-9-]{36}",journal_id),"uid")')
     s=once(s,'data=json.loads((OUT/run/"target").read_bytes())','data=json.loads((OUT/journal_id/run/"target").read_bytes())')
-    return watched_probe(fresh_probe(s))
+    s=watched_probe(fresh_probe(s))
+    once=comparison.once
+    s=once(s,'waitpod "$sys" "$run-source" source "$control"', '''source_image=$(jq -er '.source.spec.containers[0].image' "$cfg")
+[[ $source_image == */trg/d32-grant@'''+arm.SIGNER+''' ]]
+waitpod "$sys" "$run-source" source "$source_image"''')
+    opening='await_state TRUSTED 20 > "$run/open.json"'
+    s=once(s,opening,'''ack_grant(){
+ sys exec -i "$run-source" -c source -- /admission32 ack < "$1" >&2
+}
+'''+opening+'\nack_grant "$run/open.json"')
+    s=once(s,'then deliver TRUSTED;fi','then deliver TRUSTED;ack_grant "$run/generation-$last.json";fi')
+    return once(s,' bridge restore TRUSTED\n',' bridge restore TRUSTED\n ack_grant "$run/action-restore.json"\n')
 
 if __name__=="__main__":
     if "--phase" not in sys.argv:raise SystemExit("--phase qualification or comparison required")
