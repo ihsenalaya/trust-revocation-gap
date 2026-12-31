@@ -15,7 +15,7 @@ PINS={
 BUILD='2ddd285f8c5c7d40f069d4a63b869f7ac04b7ca4bf9c0d3e0f64eb3f5a79c5af'
 TRANSPORT='72ab6e6568cca6d501e8ad2b756bc71095d1593a06f2c5389b3975295a4a56d7'
 
-PINS19="928e9a5cc5e9b150c409b4bc8652fc3e9b3310da28a4d96e3d3cefe605af7f3a"
+PINS19="69afe91a73a7b87dd4b5276f2e057c353d94832236a29d3892493d4179d5a806"
 
 def checked(name):
     p=MIXED/('app' if name=='review_app.py' else 'audit')/name

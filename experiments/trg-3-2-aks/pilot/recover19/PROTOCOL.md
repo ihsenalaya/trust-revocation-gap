@@ -1,6 +1,6 @@
 # C19 et C20 · reprise TCP et contrôle conjoint de génération
 
-L'avenant concerne deux mesures intégrées sur AKS, une sur le nœud de C16 (C19) et une sur celui de C17 et C18 (C20). Le plan conserve la charge Fresh16 sur 216 s, 4 départs/s par flux, les huit flux, les 180 ms, 31 renouvellements attendus par nœud, la fenêtre de reprise de 120 s et les deux retraits. Le contrôleur, l'agent et l'observateur sont ceux de C18. Chaque exécution réserve sa propre identité signée. Les [images et portées antérieures](pins.py) sont épinglées. La sonde de cette variante est `sha256:d6b8c659fea578c2cc87bffd9b1ca43561ff164f6f00b269dde957ccf299d51a`.
+L'avenant concerne deux mesures intégrées sur AKS, une sur le nœud de C16 (C19) et une sur celui de C17 et C18 (C20). Le plan conserve la charge Fresh16 sur 216 s, 4 départs/s par flux, les huit flux, les 180 ms, 31 renouvellements attendus par nœud, la fenêtre de reprise de 120 s et les deux retraits. Le contrôleur, l'agent et l'observateur reprennent la logique de C18 avec des images dont les noms autorisés sont limités à C19 et C20. Chaque exécution réserve sa propre identité signée. Les [images et portées antérieures](pins.py) sont épinglées. La sonde de cette variante est `sha256:d6b8c659fea578c2cc87bffd9b1ca43561ff164f6f00b269dde957ccf299d51a`.
 
 ## Changement de transport explicite
 
@@ -31,3 +31,15 @@ done
 ```
 
 Le [constructeur de la sonde](app/build.py) assemble le contexte à partir de la version gelée. Le [lecteur des opérations](audit/review19.py) accepte le numéro de l'essai, avec `--run` sur les données privées ou sans cette option pour la projection publique.
+
+## Incident avant mesure et rectification
+
+La première préparation de C19 a conservé les images de service limitées à C18. Au démarrage, le webhook a quitté au code 2 avec `panic: unbound journal`, le lanceur au code 1. Le journal de décision était au bootstrap, aucune cible n'avait démarré, aucun agent n'était attaché et aucun trafic n'avait commencé. Le préfixe initial et l'archive de démarrage ont été préservés séparément. La suspension de la source et du webhook a été suivie du rétablissement des six modèles et du retrait des vingt objets RBAC temporaires vérifiés.
+
+La [construction corrigée](app/build_roles.py) reprend les fichiers de Fresh16, les modifications de cohérence de C18 et deux identifiants strictement liés aux noms de ressource correspondants. Même sonde, mêmes objets réservés et mêmes autorités. Les images du contrôleur et du webhook, de l'agent et de l'observateur ont changé. La lecture des UID, la vérification des octets de la réservation et la validation d'un nouveau préfixe précèdent la première exécution de mesure. Ce changement de configuration n'est ni un essai supplémentaire ni une modification de seuil.
+
+| Pièce de C19 | SHA-256 |
+|---|---|
+| Préfixe de démarrage initial | `d2764c888254a55656d0e173ed85af3c51f9d4e4b56fcfe7259bd5f7fe4e6efe` |
+| Archive d'incident | `5d282210c7943628b15b6414fdee3206537e79a5f8123dc7dfb7148f8f4be5cd` |
+| Nouveau préfixe | `ec21be11746624e40020cb6b4b5c51a39e9fb7853758f2f5afe561d118fa8d6d` |
