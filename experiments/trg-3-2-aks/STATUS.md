@@ -146,3 +146,7 @@ python3 -I -B results/check.py
 [Résultats et vérification](pilot/recovery/README.md) · [CSV des quatre contrôles](pilot/recovery/results/idle11.csv)
 
 Le test de reprise en boucle locale a été exécuté dans quatre Pods AKS, avec une seule version active à la fois. Après 44 créneaux silencieux, 0/40 échanges reprennent sur chaque nœud avec l’ancienne sonde et 40/40 avec la correction. Les témoins continus répondent sur 416/416 créneaux. Ce résultat porte sur la gestion du délai d’inactivité par la sonde. L’activation eBPF et la réautorisation intégrée ne sont pas mesurées par ce contrôle. C11 reste défavorable. La première tentative C12 n’a distribué aucun plan de trafic et reste exclue de la comparaison.
+
+## 31 décembre • Vérification du périmètre Blue-Green
+
+[Décision de 14 h 19 UTC et pièces de contrôle](pilot/bg/verification1419/README.md). Deux nœuds prêts, zéro éligible sur deux, restriction des métadonnées non attestée. Les deux pilotes restent NOT_RUN. Aucun contrôleur ingress-nginx historique n'a été déployé. Ce statut ne fournit aucune mesure de continuité du trafic.
