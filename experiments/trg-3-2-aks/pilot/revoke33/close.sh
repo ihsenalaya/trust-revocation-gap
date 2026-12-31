@@ -1,5 +1,29 @@
 #!/bin/bash
 set -euo pipefail
+# Fast path for batches of completed, standalone probe Pods only.
+if [[ $(wc -l < names.txt) -gt 1 ]];then
+ jq -e 'length>0 and all(.[];.kind=="Pod" or .kind=="RoleBinding" or .kind=="Role" or .kind=="ServiceAccount" or .kind=="ConfigMap")' refs.json >/dev/null
+ while read -r run;do
+   [[ $run =~ ^trg32-rx-[ab](0[1-9]|10)[12][a-z]$ ]]
+   jq -e --arg r "$run" '[.[]|select(.name|startswith($r))]| length==13' refs.json >/dev/null
+ done < names.txt
+ dir=$(mktemp -d)
+ sel="trg32.io/revoke in ($(awk '{printf "%s%s",NR==1?"":",",$0}' names.txt))"
+ for ns in trg31-controls trg31-system;do
+   live_batch(){ kubectl get pods,roles,rolebindings,configmaps,serviceaccounts -n "$ns" -l "$sel" -o json; }
+   live_batch|jq -ce --slurpfile ref refs.json '
+    [.items[]|. as $o
+     |if (.metadata.ownerReferences//[] | length)>0 or (.kind=="Pod" and .status.phase!="Succeeded") then error("active or owned") else . end
+     |if any($ref[0][];.name==$o.metadata.name and .ns==$o.metadata.namespace and .uid==$o.metadata.uid and .kind==$o.kind)
+      then {apiVersion,kind,metadata:{name:.metadata.name,namespace:.metadata.namespace,uid:.metadata.uid}}
+      else error("unrecognized object") end]
+    | {apiVersion:"v1",kind:"List",items:.}' > "$dir/verified-$ns.json"
+   if [[ $(jq '.items|length' "$dir/verified-$ns.json") != 0 ]];then kubectl delete -f "$dir/verified-$ns.json" --timeout=45s --wait=true >/dev/null;fi
+   live_batch|jq -e '.items|length==0' >/dev/null
+ done
+ while read -r run;do echo "$run clean";done < names.txt
+ exit 0
+fi
 while read -r run;do
  [[ $run =~ ^trg32-rx-[ab][0-9]{3}[a-z]$ ]]
  for ns in trg31-controls trg31-system;do
