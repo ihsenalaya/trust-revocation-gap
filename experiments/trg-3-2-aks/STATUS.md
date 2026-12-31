@@ -96,3 +96,5 @@ python3 -I -B results/check.py
 **[Comparaison HG/E/F](results/fair/README.md).** F améliore Medium sur h07 sans retrouver le délai HG. Sur h09, F est plus lent que E. Les 24 retraits sont détectés en dix secondes, sans dépassement de τ sur les 308 intervalles. Les deux plafonds glissants sont respectés.
 
 **[Fast05 sur AKS](results/fast05/README.md)**. Après ajout de la lecture des générations observées, le canal passe de pending à applied sans remplacement. Un seul PUT après reprise. Le contrôle strict du redémarrage reste inconclusif.
+
+**[C05 intégré sur AKS](results/integrated05/README.md)**. Mise à jour du noyau à 438,027–438,046 ms. Premières pertes antérieures à la mise à jour et 12 expirations avant la décision. Les 1 280 opérations témoins ont réussi. L’attribution exclusive et la continuité restent inconclusives.

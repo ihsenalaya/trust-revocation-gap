@@ -5,6 +5,7 @@ import base64
 import json
 from pathlib import Path
 import types
+import re
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import read_live as L
 from read_live import A,R,H,S,EPS,decode,pack,sha,check,lines
@@ -22,6 +23,57 @@ def snapshot(files,name,cfg):
                 service=get("svc"),slices=get("slices")["items"],controllers=users(readiness.CONTROL),
                 enforcers=users(readiness.ENFORCER))
 
+HC_SPEC={"podSelector":{"matchLabels":{"trg.campaign/id":"trg31-hc"}},"policyTypes":["Ingress","Egress"]}
+POD_FIELDS=("source","control","client","witness","proof","timer0","timer1","reader","cost0","cost1")
+
+def hc_pin(snapshot,space):
+    check(not snapshot.get("metadata",{}).get("continue"),"truncated_list")
+    if snapshot["items"]==[]:return []
+    check(len(snapshot["items"])==1,"additional_policy")
+    policy=snapshot["items"][0]
+    m=policy["metadata"]
+    check(m["namespace"]==space and m["name"]=="hc-deny" and not m.get("deletionTimestamp") and
+          re.fullmatch("[0-9a-f-]{36}",m["uid"]) and re.fullmatch("[a-zA-Z0-9._-]+",m["resourceVersion"])
+          and policy["spec"]==HC_SPEC,"foreign_policy")
+    return [dict(uid=m["uid"],rv=m["resourceVersion"],spec=policy["spec"])]
+
+def hc_coverage(files,doc,start):
+    spaces=(doc["ns"],doc["sys"])
+    check(spaces==("trg31-hc-a","trg31-hc-u"),"policy_scope")
+    check(files["cni-end.log"].rstrip(b"\n")==files["cni.log"].rstrip(b"\n"),"cni_changed")
+    load=lambda f:decode(files[f+".json"])
+    links={}
+    deployment,=[x for x in doc["setup"] if x["kind"]=="Deployment"]
+    check(deployment["metadata"]["namespace"]==spaces[0] and deployment["metadata"]["name"]=="target","deployment")
+    for role in (*POD_FIELDS,"target"):
+        space=spaces[role!="target"]
+        template=deployment["spec"]["template"] if role=="target" else doc[role]
+        labels=template["metadata"]["labels"]
+        check(labels["trg32.io/link"]==doc["run"] and labels.get("trg.campaign/id")!="trg31-hc","render_selected")
+        pod=load(role+".start")
+        for item in (pod,load(role+".id")):
+            check(item["role"]==role and item["uid"]==pod["uid"] and item["namespace"]==space and
+                  item["name"]==pod["name"] and item["campaign_label"]!="trg31-hc" and
+                  (item["name"].startswith("target-") if role=="target" else
+                   item["name"]==template["metadata"]["name"]==doc["run"]+"-"+role),"live_selected")
+        check(pod["uid"] and pod["uid"] not in links,"pod_duplicate")
+        links[pod["uid"]]=pod["name"]
+    stages=("initial","before","after")
+    t=[load(stage+"/utc") for stage in stages]
+    check(t[0]<t[1] and t[1]+EPS<=start and t[2]-EPS>=start+80*S,"inventory_time")
+    result={}
+    for space in spaces:
+        pin=hc_pin(load(space+"-np.snapshot"),space)
+        for stage in stages:
+            key=stage+"/"+space
+            check(load(key+".pin")==pin==hc_pin(load(key),space),"policy_changed")
+        result[space]=pin
+        h=load(space+"-hc.snapshot")
+        check(not h["metadata"].get("continue") and all(x["uid"] not in links and x["name"] not in links.values()
+             and x["link"]!=doc["run"] and not x["name"].startswith(("target-",doc["run"]+"-"))
+             for x in h["items"]),"selected_pod")
+    return result
+
 def filters(files,doc,start):
     a=files["cni.log"].decode().splitlines()
     resources=set()
@@ -29,10 +81,18 @@ def filters(files,doc,start):
         resources.add(ns+"-np")
         if "ciliumnetworkpolicies.cilium.io" in a: resources.add(ns+"-cnp")
     if "ciliumclusterwidenetworkpolicies.cilium.io" in a:resources.add("ccnp")
+    scope=dict(inventory=sorted(a),namespaces=[doc["ns"],doc["sys"]])
+    guarded=doc.get("policy_scope")=="hc-deny-v1"
+    if guarded:
+        scope["policy_pin"]=hc_coverage(files,doc,start)
+        resources.update(s+"-hc" for s in scope["namespaces"])
+    else:
+        check("policy_scope" not in doc and "cni-end.log" not in files,"unknown_policy_scope")
     for key in resources|{"anchors"}:
         w=decode(files[key+".window.json"])
         initial=decode(files[key+".snapshot.json"])
-        check(initial["items"]==[] and initial["metadata"]["resourceVersion"] and
+        check((initial["items"]==[] or (guarded and key.endswith(("-np","-hc")))) and
+              initial["metadata"]["resourceVersion"] and not initial["metadata"].get("continue") and
               w["begin"]+EPS<=start and w["end"]-EPS>=start+80*S,"watch_coverage")
         raw=files[key+".events.jsonl"]
         if key=="anchors":
@@ -40,7 +100,7 @@ def filters(files,doc,start):
             continue
         if raw:
             check(all(x["type"]=="BOOKMARK" for x in lines(raw)),"concurrent_filter_or_error")
-    return sha(pack(dict(resources=sorted(resources),inventory=sorted(a),namespaces=[doc["ns"],doc["sys"]])))
+    return sha(pack(dict(resources=sorted(resources),**scope)))
 
 def actuator(files,logs,doc,members,start,cni):
     nv=lines(files["nv-watch.jsonl"])

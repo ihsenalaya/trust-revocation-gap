@@ -111,6 +111,9 @@ def runner():
     s=common(parent("run.sh"))
     s=s[:s.index('stage=witness')]
     s=s.replace('scope\nleaf_ns_uid=',(HERE/"scope.sh").read_text(encoding="utf-8")+'\nleaf_ns_uid=')
+    s=s.replace('select(.metadata.labels["trg32.io/link"]==$r and .spec.nodeName',
+                'select(.metadata.labels["trg.campaign/id"]!="trg31-hc" and .metadata.labels["trg32.io/link"]==$r and .spec.nodeName')
+    s=s.replace('{role:$role,name:.metadata.name,uid:', '{campaign_label:.metadata.labels["trg.campaign/id"],role:$role,name:.metadata.name,uid:')
     s=s.replace('source control target witness client;','source control target witness client proof reader timer0 timer1 cost0 cost1;')
     s=s.replace('   witness|client) space=$ns;;','   witness|client) space=$sys;;')
     s=s.replace('--arg n "$node" \'\n select(.metadata.labels', '--arg n "$(host "$role")" \'\n select(.metadata.labels')
@@ -145,6 +148,7 @@ def main():
     o=parser.parse_args()
     if o.phase=="comparison" and not globals().get("HOST_TELEMETRY"):raise SystemExit("use comparison.py")
     doc=project(o.run,o.nodes,o.registry,o.http,o.phase,o.campaign)
+    if globals().get("HOST_TELEMETRY"):doc["policy_scope"]="hc-deny-v1"
     files={"case.json":json.dumps(doc,separators=(",",":"),sort_keys=True)+"\n","run.sh":runner(),"cleanup.sh":cleanup(),
            "invoke.sh":(HERE/"invoke.sh").read_text(encoding="utf-8")}
     o.out.mkdir(mode=0o700,parents=False,exist_ok=False)

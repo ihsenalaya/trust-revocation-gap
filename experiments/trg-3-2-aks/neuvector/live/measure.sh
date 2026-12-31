@@ -45,7 +45,8 @@ bridge(){
  else
   pro logs "$tgt" -c app|jq -se 'any(.[];.event=="ready" and .guard==false) and all(.[];.event!="guard")' >/dev/null
  fi
- [[ -z $(pro get networkpolicies -o name) && -z $(sys get networkpolicies -o name) ]]
+ pro get networkpolicies -o json | np_same "$ns"
+ sys get networkpolicies -o json | np_same "$sys"
  file="$run/task-$op.json"
  jq -nc --arg run "$run" --arg node "$node" --arg op "$op" --arg p "$tgt" --arg rs "$rs" --argjson s "$envJSON" \
    --argjson now "$(date +%s)" --argjson linked "$linked" --argjson evidence "$evidence" --slurpfile t "$run/target.start.json" '

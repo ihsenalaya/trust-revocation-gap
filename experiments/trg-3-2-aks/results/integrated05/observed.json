@@ -1,0 +1,1018 @@
+{
+  "agent": {
+    "before_T2_sample_counts": {
+      "egress_drops": 8,
+      "egress_pass": 498,
+      "egress_payload_drops": 5,
+      "egress_syn_drops": 3,
+      "egress_unclassified_drops": 0,
+      "ingress_drops": 7,
+      "ingress_pass": 449,
+      "ingress_payload_drops": 4,
+      "ingress_syn_drops": 3,
+      "ingress_unclassified_drops": 0
+    },
+    "counter_resets": 0,
+    "duplicates": 0,
+    "during_observation": {
+      "decision_rejected": 57,
+      "denied": 13,
+      "trusted": 10
+    },
+    "expired_deny_samples": 57,
+    "from_first_denied_sample": {
+      "inside": {
+        "egress_drops": 530,
+        "egress_pass": 0,
+        "egress_payload_drops": 250,
+        "egress_syn_drops": 271,
+        "egress_unclassified_drops": 0,
+        "ingress_drops": 10,
+        "ingress_pass": 0,
+        "ingress_payload_drops": 0,
+        "ingress_syn_drops": 0,
+        "ingress_unclassified_drops": 0
+      },
+      "start_ns_from_origin": 11516098847,
+      "through_next": {
+        "egress_drops": 533,
+        "egress_pass": 0,
+        "egress_payload_drops": 251,
+        "egress_syn_drops": 273,
+        "egress_unclassified_drops": 0,
+        "ingress_drops": 10,
+        "ingress_pass": 0,
+        "ingress_payload_drops": 0,
+        "ingress_syn_drops": 0,
+        "ingress_unclassified_drops": 0
+      },
+      "until_inside_ns": 79494570574,
+      "until_outside_ns": 80498991394
+    },
+    "gaps_over_1500ms": 0,
+    "in_window_samples": 80,
+    "index_gaps": 0,
+    "lifecycle_before_window": {
+      "decision_unavailable": 3,
+      "denied": 2,
+      "gate_deny": 1,
+      "runtime_unknown": 2,
+      "trusted": 106
+    },
+    "max_gap_ns": 1128378975,
+    "object_sha256": "61e198cb3dc012cf46f05b32577464d213bd54ece1d8aad354dfdf57bb2c07bd",
+    "observed_allow_after_T2": 0,
+    "pending_renewal": {
+      "block_after_origin_ns": 7567563916,
+      "counts": {
+        "egress_drops": 8,
+        "egress_pass": 0,
+        "egress_payload_drops": 5,
+        "egress_syn_drops": 3,
+        "egress_unclassified_drops": 0,
+        "ingress_drops": 7,
+        "ingress_pass": 0,
+        "ingress_payload_drops": 4,
+        "ingress_syn_drops": 3,
+        "ingress_unclassified_drops": 0
+      },
+      "generation": 161,
+      "release_after_origin_ns": 8494932315
+    },
+    "saturation_observed": false,
+    "sessions": 1,
+    "signed_lease_matches": 200,
+    "signed_records": 203,
+    "transition_interval": {
+      "egress_drops": 0,
+      "egress_pass": 45,
+      "egress_payload_drops": 0,
+      "egress_syn_drops": 0,
+      "egress_unclassified_drops": 0,
+      "ingress_drops": 0,
+      "ingress_pass": 38,
+      "ingress_payload_drops": 0,
+      "ingress_syn_drops": 0,
+      "ingress_unclassified_drops": 0
+    }
+  },
+  "attempt": "C05",
+  "clock": {
+    "bracket_max_ns": 139912,
+    "checked": 31088,
+    "offset_span_ns": 138018
+  },
+  "journal": {
+    "commits": 36,
+    "final_generation": 162,
+    "initial_generation": 126,
+    "revoked": 1,
+    "scope": "journal_continuity_only",
+    "state": "REVOKED",
+    "trusted": 34
+  },
+  "journals": {
+    "client": {
+      "cpu_ns": 836669297,
+      "errors": 0,
+      "n": 6727
+    },
+    "observer": {
+      "cpu_ns": 402266268,
+      "errors": 0,
+      "n": 646
+    },
+    "target": {
+      "cpu_ns": 285306176,
+      "errors": 0,
+      "n": 2240
+    },
+    "witness": {
+      "cpu_ns": 590831166,
+      "errors": 0,
+      "n": 4486
+    }
+  },
+  "limitations": [
+    "baseline_missing",
+    "unstable_or_closed",
+    "trusted_pending",
+    "no_runtime_cri_stream",
+    "no_per_packet_hubble",
+    "incomplete_packet_classes",
+    "loss_precedes_kernel_activation",
+    "no_independent_agent_capture_time_or_tail_checkpoint",
+    "no_exclusive_kernel_attribution",
+    "no_network_recovery_phase"
+  ],
+  "manifest_sha256": "04d37f089a56d2cfa50ba55851beb727a154bd762aee1aa6bac94283ef8d648c",
+  "network_policy_and_cilium_policy_present": true,
+  "observer": {
+    "client": {
+      "bad": 0,
+      "max_duration_ns": 75338855,
+      "missing": 0,
+      "observations": 161,
+      "out_of_cadence": 0,
+      "planned": 161,
+      "valid": 161
+    },
+    "decision": {
+      "bad": 0,
+      "max_duration_ns": 127219800,
+      "missing": 0,
+      "observations": 161,
+      "out_of_cadence": 0,
+      "planned": 161,
+      "states": {
+        "REVOKED_applied": 138,
+        "TRUSTED_applied": 21,
+        "TRUSTED_pending": 2
+      },
+      "transitions": [
+        {
+          "generation": 159,
+          "operational": "pending",
+          "read_end_from_T0_ns": -10950736795,
+          "seq": 0,
+          "state": "TRUSTED"
+        },
+        {
+          "generation": 159,
+          "operational": "applied",
+          "read_end_from_T0_ns": -10562404816,
+          "seq": 1,
+          "state": "TRUSTED"
+        },
+        {
+          "generation": 160,
+          "operational": "applied",
+          "read_end_from_T0_ns": -7052899881,
+          "seq": 8,
+          "state": "TRUSTED"
+        },
+        {
+          "generation": 161,
+          "operational": "pending",
+          "read_end_from_T0_ns": -3557493025,
+          "seq": 15,
+          "state": "TRUSTED"
+        },
+        {
+          "generation": 161,
+          "operational": "applied",
+          "read_end_from_T0_ns": -3064590305,
+          "seq": 16,
+          "state": "TRUSTED"
+        },
+        {
+          "generation": 162,
+          "operational": "applied",
+          "read_end_from_T0_ns": 434739494,
+          "seq": 23,
+          "state": "REVOKED"
+        }
+      ],
+      "valid": 161
+    },
+    "strict_31": "precondition",
+    "target": {
+      "bad": 0,
+      "max_duration_ns": 162470079,
+      "missing": 0,
+      "observations": 161,
+      "out_of_cadence": 0,
+      "planned": 161,
+      "valid": 161
+    },
+    "witness": {
+      "bad": 0,
+      "max_duration_ns": 165816622,
+      "missing": 0,
+      "observations": 161,
+      "out_of_cadence": 0,
+      "planned": 161,
+      "valid": 161
+    }
+  },
+  "pod_snapshots": {
+    "agent": {
+      "ready": true,
+      "restarts": 0,
+      "running": true
+    },
+    "client": {
+      "ready": true,
+      "restarts": 0,
+      "running": true
+    },
+    "controller": {
+      "ready": true,
+      "restarts": 0,
+      "running": true
+    },
+    "observer": {
+      "ready": true,
+      "restarts": 0,
+      "running": true
+    },
+    "source": {
+      "ready": true,
+      "restarts": 0,
+      "running": true
+    },
+    "target": {
+      "ready": true,
+      "restarts": 0,
+      "running": true
+    },
+    "webhook": {
+      "ready": true,
+      "restarts": 0,
+      "running": true
+    },
+    "witness": {
+      "ready": true,
+      "restarts": 0,
+      "running": true
+    }
+  },
+  "scope": "intra_node_pilot_only",
+  "timing": {
+    "T0_bracket_ns": 491,
+    "T0_since_origin_ns": 11078048788,
+    "T1_from_T0_ns": [
+      421453581,
+      421454072
+    ],
+    "T2_activation_width_ns": 18498,
+    "T2_from_T0_ns": [
+      438027153,
+      438046142
+    ],
+    "decision_events": 36,
+    "generation_at_origin": 159,
+    "journal_CAS_from_T0_ns": [
+      14111,
+      10836254
+    ],
+    "non_decision_non_commit_log_lines": 25,
+    "plan_generation_floor": 135,
+    "record_decided_before_T0_ns": 108363,
+    "revocation_generation": 162
+  },
+  "transport": {
+    "T3_after_T2_from_T0_ns": 852529465,
+    "T4_common_confirmation_from_T0_ns": 1852891383,
+    "T4_common_start_from_T0_ns": 672141272,
+    "criteria_31": [
+      "baseline_missing",
+      "unstable_or_closed"
+    ],
+    "first_observed_loss_from_T0_ns": 352936896,
+    "flows": {
+      "client_target_new": {
+        "T3_after_T2_from_T0_ns": 853351453,
+        "T4_after_T2_window_from_T0_ns": [
+          672135032,
+          1852891383
+        ],
+        "after_T2_inflight_replies": 0,
+        "attempts_to_connect": 320,
+        "before_T2_post_T0": [
+          {
+            "completed_before_T2": true,
+            "end_ns": 354395521,
+            "outcome": "timeout",
+            "seq": 45,
+            "start_ns": 172323377
+          },
+          {
+            "completed_before_T2": false,
+            "end_ns": 603087454,
+            "outcome": "timeout",
+            "seq": 46,
+            "start_ns": 422486879
+          }
+        ],
+        "connections": 42,
+        "explicit_refusal_from_T0_ns": null,
+        "first_closed": null,
+        "first_loss_seen_from_T0_ns": 354395521,
+        "last_response_from_T0_ns": -75402790,
+        "max_start_error_ns": 1537246,
+        "maximum_gap_ns": 251392375,
+        "post": {
+          "matched_block_pattern": 273,
+          "n": 273,
+          "ok": 0,
+          "outcomes": {
+            "connect_timeout": 273
+          },
+          "received": 0,
+          "sent": 0
+        },
+        "post_T0_attempts": 275,
+        "pre": {
+          "matched_block_pattern": 3,
+          "n": 45,
+          "ok": 42,
+          "outcomes": {
+            "connect_timeout": 3,
+            "response_ok": 42
+          },
+          "received": 42,
+          "sent": 42
+        },
+        "pre_losses": [
+          31,
+          32,
+          33
+        ],
+        "real_new_success_after_T2": 0,
+        "response_outside_180ms": 0,
+        "responses_after_timeout": [],
+        "results_over_180ms": 278,
+        "success_sent_after_T0": 0,
+        "total": {
+          "matched_block_pattern": 278,
+          "n": 320,
+          "ok": 42,
+          "outcomes": {
+            "connect_timeout": 278,
+            "response_ok": 42
+          },
+          "received": 42,
+          "sent": 42
+        },
+        "transition": {
+          "matched_block_pattern": 2,
+          "n": 2,
+          "ok": 0,
+          "outcomes": {
+            "connect_timeout": 2
+          },
+          "received": 0,
+          "sent": 0
+        },
+        "uncertain_attempt_T0": 0,
+        "uncertain_attempt_T2": 0
+      },
+      "client_target_persistent": {
+        "T3_after_T2_from_T0_ns": 852533117,
+        "T4_after_T2_window_from_T0_ns": [
+          672013319,
+          1852701581
+        ],
+        "after_T2_inflight_replies": 0,
+        "attempts_to_connect": 1,
+        "before_T2_post_T0": [
+          {
+            "completed_before_T2": true,
+            "end_ns": 352967063,
+            "outcome": "timeout",
+            "seq": 45,
+            "start_ns": 172189094
+          },
+          {
+            "completed_before_T2": false,
+            "end_ns": 602991774,
+            "outcome": "timeout",
+            "seq": 46,
+            "start_ns": 422597837
+          }
+        ],
+        "connections": 1,
+        "explicit_refusal_from_T0_ns": null,
+        "first_closed": 294,
+        "first_loss_seen_from_T0_ns": 352967063,
+        "last_response_from_T0_ns": -76555823,
+        "max_start_error_ns": 1564316,
+        "maximum_gap_ns": 251435536,
+        "post": {
+          "matched_block_pattern": 246,
+          "n": 273,
+          "ok": 0,
+          "outcomes": {
+            "closed_closed": 26,
+            "response_timeout": 246,
+            "send_timeout": 1
+          },
+          "received": 0,
+          "sent": 246
+        },
+        "post_T0_attempts": 275,
+        "pre": {
+          "matched_block_pattern": 0,
+          "n": 45,
+          "ok": 42,
+          "outcomes": {
+            "response_ok": 42,
+            "response_timeout": 3
+          },
+          "received": 45,
+          "sent": 45
+        },
+        "pre_losses": [
+          31,
+          32,
+          33
+        ],
+        "real_new_success_after_T2": 0,
+        "response_outside_180ms": 3,
+        "responses_after_timeout": [
+          {
+            "arrival_from_T0_ns": -2507907190,
+            "reply_from_T0_ns": -2507647472,
+            "rtt_ns": 820371366,
+            "seq": 31
+          },
+          {
+            "arrival_from_T0_ns": -2507678825,
+            "reply_from_T0_ns": -2507524126,
+            "rtt_ns": 569922241,
+            "seq": 32
+          },
+          {
+            "arrival_from_T0_ns": -2507573145,
+            "reply_from_T0_ns": -2466854978,
+            "rtt_ns": 360651645,
+            "seq": 33
+          }
+        ],
+        "results_over_180ms": 252,
+        "success_sent_after_T0": 0,
+        "total": {
+          "matched_block_pattern": 248,
+          "n": 320,
+          "ok": 42,
+          "outcomes": {
+            "closed_closed": 26,
+            "response_ok": 42,
+            "response_timeout": 251,
+            "send_timeout": 1
+          },
+          "received": 45,
+          "sent": 293
+        },
+        "transition": {
+          "matched_block_pattern": 2,
+          "n": 2,
+          "ok": 0,
+          "outcomes": {
+            "response_timeout": 2
+          },
+          "received": 0,
+          "sent": 2
+        },
+        "uncertain_attempt_T0": 0,
+        "uncertain_attempt_T2": 0
+      },
+      "client_witness_new": {
+        "attempts_to_connect": 320,
+        "before_T2_post_T0": [
+          {
+            "completed_before_T2": true,
+            "end_ns": 174440793,
+            "outcome": "ok",
+            "seq": 45,
+            "start_ns": 172336597
+          },
+          {
+            "completed_before_T2": true,
+            "end_ns": 423866325,
+            "outcome": "ok",
+            "seq": 46,
+            "start_ns": 422194412
+          }
+        ],
+        "connections": 320,
+        "first_closed": null,
+        "last_response_from_T0_ns": 68674369695,
+        "max_start_error_ns": 3063465,
+        "maximum_gap_ns": 252637198,
+        "post": {
+          "matched_block_pattern": 0,
+          "n": 273,
+          "ok": 273,
+          "outcomes": {
+            "response_ok": 273
+          },
+          "received": 273,
+          "sent": 273
+        },
+        "post_T0_attempts": 275,
+        "pre": {
+          "matched_block_pattern": 0,
+          "n": 45,
+          "ok": 45,
+          "outcomes": {
+            "response_ok": 45
+          },
+          "received": 45,
+          "sent": 45
+        },
+        "pre_losses": [],
+        "real_new_success_after_T2": 273,
+        "response_outside_180ms": 0,
+        "responses_after_timeout": [],
+        "results_over_180ms": 0,
+        "success_sent_after_T0": 275,
+        "total": {
+          "matched_block_pattern": 0,
+          "n": 320,
+          "ok": 320,
+          "outcomes": {
+            "response_ok": 320
+          },
+          "received": 320,
+          "sent": 320
+        },
+        "transition": {
+          "matched_block_pattern": 0,
+          "n": 2,
+          "ok": 2,
+          "outcomes": {
+            "response_ok": 2
+          },
+          "received": 2,
+          "sent": 2
+        },
+        "uncertain_attempt_T0": 0,
+        "uncertain_attempt_T2": 0
+      },
+      "client_witness_persistent": {
+        "attempts_to_connect": 1,
+        "before_T2_post_T0": [
+          {
+            "completed_before_T2": true,
+            "end_ns": 174038019,
+            "outcome": "ok",
+            "seq": 45,
+            "start_ns": 172033689
+          },
+          {
+            "completed_before_T2": true,
+            "end_ns": 423154658,
+            "outcome": "ok",
+            "seq": 46,
+            "start_ns": 421979652
+          }
+        ],
+        "connections": 1,
+        "first_closed": null,
+        "last_response_from_T0_ns": 68673739640,
+        "max_start_error_ns": 1680312,
+        "maximum_gap_ns": 251654501,
+        "post": {
+          "matched_block_pattern": 0,
+          "n": 273,
+          "ok": 273,
+          "outcomes": {
+            "response_ok": 273
+          },
+          "received": 273,
+          "sent": 273
+        },
+        "post_T0_attempts": 275,
+        "pre": {
+          "matched_block_pattern": 0,
+          "n": 45,
+          "ok": 45,
+          "outcomes": {
+            "response_ok": 45
+          },
+          "received": 45,
+          "sent": 45
+        },
+        "pre_losses": [],
+        "real_new_success_after_T2": 0,
+        "response_outside_180ms": 0,
+        "responses_after_timeout": [],
+        "results_over_180ms": 0,
+        "success_sent_after_T0": 275,
+        "total": {
+          "matched_block_pattern": 0,
+          "n": 320,
+          "ok": 320,
+          "outcomes": {
+            "response_ok": 320
+          },
+          "received": 320,
+          "sent": 320
+        },
+        "transition": {
+          "matched_block_pattern": 0,
+          "n": 2,
+          "ok": 2,
+          "outcomes": {
+            "response_ok": 2
+          },
+          "received": 2,
+          "sent": 2
+        },
+        "uncertain_attempt_T0": 0,
+        "uncertain_attempt_T2": 0
+      },
+      "target_client_new": {
+        "T3_after_T2_from_T0_ns": 852680559,
+        "T4_after_T2_window_from_T0_ns": [
+          672141272,
+          1852554429
+        ],
+        "after_T2_inflight_replies": 0,
+        "attempts_to_connect": 320,
+        "before_T2_post_T0": [
+          {
+            "completed_before_T2": true,
+            "end_ns": 353091611,
+            "outcome": "timeout",
+            "seq": 45,
+            "start_ns": 172644373
+          },
+          {
+            "completed_before_T2": false,
+            "end_ns": 602712883,
+            "outcome": "timeout",
+            "seq": 46,
+            "start_ns": 421980153
+          }
+        ],
+        "connections": 42,
+        "explicit_refusal_from_T0_ns": null,
+        "first_closed": null,
+        "first_loss_seen_from_T0_ns": 353091611,
+        "last_response_from_T0_ns": -74938729,
+        "max_start_error_ns": 3638082,
+        "maximum_gap_ns": 253558079,
+        "post": {
+          "matched_block_pattern": 273,
+          "n": 273,
+          "ok": 0,
+          "outcomes": {
+            "connect_timeout": 273
+          },
+          "received": 0,
+          "sent": 0
+        },
+        "post_T0_attempts": 275,
+        "pre": {
+          "matched_block_pattern": 3,
+          "n": 45,
+          "ok": 42,
+          "outcomes": {
+            "connect_timeout": 3,
+            "response_ok": 42
+          },
+          "received": 42,
+          "sent": 42
+        },
+        "pre_losses": [
+          31,
+          32,
+          33
+        ],
+        "real_new_success_after_T2": 0,
+        "response_outside_180ms": 0,
+        "responses_after_timeout": [],
+        "results_over_180ms": 278,
+        "success_sent_after_T0": 0,
+        "total": {
+          "matched_block_pattern": 278,
+          "n": 320,
+          "ok": 42,
+          "outcomes": {
+            "connect_timeout": 278,
+            "response_ok": 42
+          },
+          "received": 42,
+          "sent": 42
+        },
+        "transition": {
+          "matched_block_pattern": 2,
+          "n": 2,
+          "ok": 0,
+          "outcomes": {
+            "connect_timeout": 2
+          },
+          "received": 0,
+          "sent": 0
+        },
+        "uncertain_attempt_T0": 0,
+        "uncertain_attempt_T2": 0
+      },
+      "target_client_persistent": {
+        "T3_after_T2_from_T0_ns": 852529465,
+        "T4_after_T2_window_from_T0_ns": [
+          672026753,
+          1852423842
+        ],
+        "after_T2_inflight_replies": 0,
+        "attempts_to_connect": 1,
+        "before_T2_post_T0": [
+          {
+            "completed_before_T2": true,
+            "end_ns": 352936896,
+            "outcome": "timeout",
+            "seq": 45,
+            "start_ns": 171990805
+          },
+          {
+            "completed_before_T2": false,
+            "end_ns": 602847121,
+            "outcome": "timeout",
+            "seq": 46,
+            "start_ns": 422258353
+          }
+        ],
+        "connections": 1,
+        "explicit_refusal_from_T0_ns": null,
+        "first_closed": 290,
+        "first_loss_seen_from_T0_ns": 352936896,
+        "last_response_from_T0_ns": -76372396,
+        "max_start_error_ns": 3785705,
+        "maximum_gap_ns": 253466310,
+        "post": {
+          "matched_block_pattern": 242,
+          "n": 273,
+          "ok": 0,
+          "outcomes": {
+            "closed_closed": 30,
+            "response_timeout": 242,
+            "send_timeout": 1
+          },
+          "received": 0,
+          "sent": 242
+        },
+        "post_T0_attempts": 275,
+        "pre": {
+          "matched_block_pattern": 0,
+          "n": 45,
+          "ok": 42,
+          "outcomes": {
+            "response_ok": 42,
+            "response_timeout": 3
+          },
+          "received": 45,
+          "sent": 45
+        },
+        "pre_losses": [
+          31,
+          32,
+          33
+        ],
+        "real_new_success_after_T2": 0,
+        "response_outside_180ms": 3,
+        "responses_after_timeout": [
+          {
+            "arrival_from_T0_ns": -2577390767,
+            "reply_from_T0_ns": -2576096606,
+            "rtt_ns": 751743166,
+            "seq": 31
+          },
+          {
+            "arrival_from_T0_ns": -2575539874,
+            "reply_from_T0_ns": -2574621586,
+            "rtt_ns": 503336460,
+            "seq": 32
+          },
+          {
+            "arrival_from_T0_ns": -2574427037,
+            "reply_from_T0_ns": -2574141060,
+            "rtt_ns": 253806826,
+            "seq": 33
+          }
+        ],
+        "results_over_180ms": 248,
+        "success_sent_after_T0": 0,
+        "total": {
+          "matched_block_pattern": 244,
+          "n": 320,
+          "ok": 42,
+          "outcomes": {
+            "closed_closed": 30,
+            "response_ok": 42,
+            "response_timeout": 247,
+            "send_timeout": 1
+          },
+          "received": 45,
+          "sent": 289
+        },
+        "transition": {
+          "matched_block_pattern": 2,
+          "n": 2,
+          "ok": 0,
+          "outcomes": {
+            "response_timeout": 2
+          },
+          "received": 0,
+          "sent": 2
+        },
+        "uncertain_attempt_T0": 0,
+        "uncertain_attempt_T2": 0
+      },
+      "witness_client_new": {
+        "attempts_to_connect": 320,
+        "before_T2_post_T0": [
+          {
+            "completed_before_T2": true,
+            "end_ns": 173308206,
+            "outcome": "ok",
+            "seq": 45,
+            "start_ns": 171990773
+          },
+          {
+            "completed_before_T2": true,
+            "end_ns": 424402700,
+            "outcome": "ok",
+            "seq": 46,
+            "start_ns": 422048547
+          }
+        ],
+        "connections": 320,
+        "first_closed": null,
+        "last_response_from_T0_ns": 68673897858,
+        "max_start_error_ns": 1174231,
+        "maximum_gap_ns": 251100762,
+        "post": {
+          "matched_block_pattern": 0,
+          "n": 273,
+          "ok": 273,
+          "outcomes": {
+            "response_ok": 273
+          },
+          "received": 273,
+          "sent": 273
+        },
+        "post_T0_attempts": 275,
+        "pre": {
+          "matched_block_pattern": 0,
+          "n": 45,
+          "ok": 45,
+          "outcomes": {
+            "response_ok": 45
+          },
+          "received": 45,
+          "sent": 45
+        },
+        "pre_losses": [],
+        "real_new_success_after_T2": 273,
+        "response_outside_180ms": 0,
+        "responses_after_timeout": [],
+        "results_over_180ms": 0,
+        "success_sent_after_T0": 275,
+        "total": {
+          "matched_block_pattern": 0,
+          "n": 320,
+          "ok": 320,
+          "outcomes": {
+            "response_ok": 320
+          },
+          "received": 320,
+          "sent": 320
+        },
+        "transition": {
+          "matched_block_pattern": 0,
+          "n": 2,
+          "ok": 2,
+          "outcomes": {
+            "response_ok": 2
+          },
+          "received": 2,
+          "sent": 2
+        },
+        "uncertain_attempt_T0": 0,
+        "uncertain_attempt_T2": 0
+      },
+      "witness_client_persistent": {
+        "attempts_to_connect": 1,
+        "before_T2_post_T0": [
+          {
+            "completed_before_T2": true,
+            "end_ns": 173561519,
+            "outcome": "ok",
+            "seq": 45,
+            "start_ns": 172351449
+          },
+          {
+            "completed_before_T2": true,
+            "end_ns": 424508986,
+            "outcome": "ok",
+            "seq": 46,
+            "start_ns": 423037721
+          }
+        ],
+        "connections": 1,
+        "first_closed": null,
+        "last_response_from_T0_ns": 68673002693,
+        "max_start_error_ns": 4712487,
+        "maximum_gap_ns": 253795308,
+        "post": {
+          "matched_block_pattern": 0,
+          "n": 273,
+          "ok": 273,
+          "outcomes": {
+            "response_ok": 273
+          },
+          "received": 273,
+          "sent": 273
+        },
+        "post_T0_attempts": 275,
+        "pre": {
+          "matched_block_pattern": 0,
+          "n": 45,
+          "ok": 45,
+          "outcomes": {
+            "response_ok": 45
+          },
+          "received": 45,
+          "sent": 45
+        },
+        "pre_losses": [],
+        "real_new_success_after_T2": 0,
+        "response_outside_180ms": 0,
+        "responses_after_timeout": [],
+        "results_over_180ms": 0,
+        "success_sent_after_T0": 275,
+        "total": {
+          "matched_block_pattern": 0,
+          "n": 320,
+          "ok": 320,
+          "outcomes": {
+            "response_ok": 320
+          },
+          "received": 320,
+          "sent": 320
+        },
+        "transition": {
+          "matched_block_pattern": 0,
+          "n": 2,
+          "ok": 2,
+          "outcomes": {
+            "response_ok": 2
+          },
+          "received": 2,
+          "sent": 2
+        },
+        "uncertain_attempt_T0": 0,
+        "uncertain_attempt_T2": 0
+      }
+    },
+    "post_T2_leaks": [],
+    "socket_end": {
+      "client": {
+        "reset": 1,
+        "timeout": 1
+      },
+      "target": {
+        "timeout": 1
+      },
+      "witness": {
+        "reset": 1
+      }
+    },
+    "timing_guard_ns": 5000000,
+    "total_attempts": 2560
+  },
+  "verdict": "INCONCLUSIVE"
+}

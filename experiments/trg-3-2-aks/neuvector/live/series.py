@@ -5,6 +5,33 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import arm,comparison
 
+def fresh_probe(s):
+    """Keep the seven live reads inside one signed renewal before the baseline."""
+    once=comparison.once
+    verify=s[s.index("verify(){",s.index("push_rpc(){")):s.index('run=$(jq -er .run "$doc")',s.index("push_rpc(){"))]
+    startup=s[s.index(' if [[ -z ${broker_pid:-} ]];then'):s.index('jq -c . "$doc" >&"$infd"')]
+    # Start the read-only session before selecting a proof. Do not retry an
+    # operation after it reaches the bridge, or replace a restore with renew.
+    s=once(s,startup,"")
+    s=once(s,"push_rpc(){",'''open_broker(){
+ local bridge_uid=$BRIDGE_UID line
+'''+verify+startup+'''
+ [[ ! -e "$run/session.json" ]]
+ IFS= read -r -t 12 -u "$outfd" line
+ jq -e --arg r "$run" '.session_stat.run==$r and .session_stat.start_ticks>0' <<<"$line" >/dev/null
+ printf '%s\\n' "$line" > "$run/session.json"
+}
+push_rpc(){''')
+    s=once(s,"inventory initial\nbridge probe TRUSTED","inventory initial\nopen_broker\nbridge probe TRUSTED")
+    a=s.index(' doc=$(await_state "$state" 10)',s.index("bridge(){"))
+    b=s.index(' linked=false',a)
+    c=s.index(' file="$run/task-$op.json"',b)
+    # Read the pod and both namespace inventories first, then select the
+    # signed record. Probing is still outside the 80 s measurement window.
+    proof=s[a:b]
+    proof=once(proof,' doc=$(await_state "$state" 10)',(HERE/'fresh_probe.sh').read_text(encoding="utf-8").rstrip())
+    return s[:a]+s[b:c]+proof+s[c:]
+
 def runner():
     s=comparison.runner()
     once=comparison.once
@@ -21,7 +48,7 @@ def runner():
     s=once(s,'- "$run" "$start" > "$run/nv-watch.jsonl"','- "$run" "$start" "$journal" > "$run/nv-watch.jsonl"')
     s=once(s,'run,stamp=sys.argv[1:]','run,stamp,journal_id=sys.argv[1:]\nrequire(re.fullmatch(r"[a-f0-9-]{36}",journal_id),"uid")')
     s=once(s,'data=json.loads((OUT/run/"target").read_bytes())','data=json.loads((OUT/journal_id/run/"target").read_bytes())')
-    return s
+    return fresh_probe(s)
 
 if __name__=="__main__":
     if "--phase" not in sys.argv:raise SystemExit("--phase qualification or comparison required")

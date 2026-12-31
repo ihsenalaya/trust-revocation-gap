@@ -33,15 +33,37 @@ host(){
 [[ -z $(pro get artifacttrustassessments.trust.trustgap.io assessment --ignore-not-found -o name) ]]
 [[ -z $(pro get pods -l trg31.io/target=target -o name) ]]
 [[ -z $(sys get cm "$run" --ignore-not-found -o name) ]] || { echo "existing journal retained" >&2;exit 4; }
+# Never change another campaign's policy. Admit an empty list or one exact,
+# non-selecting hc-deny per namespace. Freeze UID, resourceVersion and spec.
+declare -A np_pin
+np_record(){
+ jq -ceS --arg n "$1" '
+ select((.metadata.continue//"")=="" and (.items|type)=="array") |
+ if .items==[] then [] else
+   select((.items|length)==1) | .items[0] |
+   select(.metadata.namespace==$n and .metadata.name=="hc-deny" and
+    .metadata.deletionTimestamp==null and (.metadata.uid|test("^[0-9a-f-]{36}$")) and
+    (.metadata.resourceVersion|test("^[A-Za-z0-9._-]+$")) and
+    .spec=={podSelector:{matchLabels:{"trg.campaign/id":"trg31-hc"}},policyTypes:["Ingress","Egress"]}) |
+   [{uid:.metadata.uid,rv:.metadata.resourceVersion,spec}] end'
+}
+np_same(){
+ local value
+ value=$(np_record "$1") || return 4
+ [[ $value == "${np_pin[$1]}" ]] || return 4
+}
+jq -e 'all(.source,.control,.witness,.client,.timer0,.timer1,.proof,.reader,.cost0,.cost1;
+ .kind=="Pod" and .metadata.labels["trg.campaign/id"]!="trg31-hc") and
+ ([.setup[] | select(.kind=="Deployment") | .spec.template.metadata.labels["trg.campaign/id"]!="trg31-hc"]==[true])' "$cfg" >/dev/null
 for a in "$ns" "$sys";do
- [[ -z $(k -n "$a" get networkpolicies -o name) ]] || { echo "unresolved filter" >&2;exit 4; }
+ np_pin[$a]=$(k -n "$a" get networkpolicies -o json | np_record "$a") || { echo "unresolved filter" >&2;exit 4; }
 done
 hasCnp=$(k api-resources --api-group=cilium.io -o name)
 if [[ $hasCnp == *ciliumnetworkpolicies.cilium.io* ]];then
- for a in "$ns" "$sys";do [[ -z $(k -n "$a" get ciliumnetworkpolicies.cilium.io -o name) ]];done
+ for a in "$ns" "$sys";do k -n "$a" get ciliumnetworkpolicies.cilium.io -o json |jq -e '.items==[]' >/dev/null;done
 fi
 if [[ $hasCnp == *ciliumclusterwidenetworkpolicies.cilium.io* ]];then
- [[ -z $(k get ciliumclusterwidenetworkpolicies.cilium.io -o name) ]] || { echo "cluster policy requires independent scope check" >&2;exit 4; }
+ k get ciliumclusterwidenetworkpolicies.cilium.io -o json |jq -e '.items==[]' >/dev/null || { echo "cluster policy requires independent scope check" >&2;exit 4; }
 fi
 nv get ds neuvector-enforcer-pod -o json|jq -e '.status.numberReady==2 and .status.numberMisscheduled==0 and .status.updatedNumberScheduled==2' >/dev/null
 nv get deploy neuvector-controller-pod -o json|jq -e '.status.readyReplicas==1 and .status.availableReplicas==1' >/dev/null

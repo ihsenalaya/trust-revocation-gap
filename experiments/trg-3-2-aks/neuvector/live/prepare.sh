@@ -65,8 +65,13 @@ inventory(){
  .metadata.labels["trg31.io/nv-install"]!=null and all(.status.containerStatuses[];.ready and .restartCount==0))' "$dir/pods.json" >/dev/null
  for a in "$ns" "$sys";do
   k -n "$a" get networkpolicies -o json > "$dir/$a.json"
-  jq -e '.items==[]' "$dir/$a.json" >/dev/null
+  np_same "$a" < "$dir/$a.json"
+  printf '%s\n' "${np_pin[$a]}" > "$dir/$a.pin.json"
  done
+ if [[ $1 == after ]];then
+  k api-resources --api-group=cilium.io -o name > "$run/cni-end.log"
+  [[ $(<"$run/cni-end.log") == "$hasCnp" ]]
+ fi
  printf '%s000\n' "$(utcus)" > "$dir/utc.json"
 }
 costs(){

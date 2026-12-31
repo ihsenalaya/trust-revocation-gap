@@ -8,6 +8,7 @@ Sous Linux, préparer les contextes privés dans des dossiers neufs. La compilat
 
 ```sh
 python3 -I -B test_live.py
+python3 -I -B test_exclusivity.py
 python3 -I -B http02.py "$NOUVEAU_CONTEXTE_HTTP"
 ```
 
@@ -18,6 +19,8 @@ Le plan historique HTTP est relu par SHA-256 dans `arm.py`. Deux nœuds, quatre 
 La [procédure temporaire](../install/README.md) et les deux Enforcers doivent être acceptés avant toute action. Rendre uniquement le couple programme et Pod avec `python3 -I -B pod.py --registry "$REGISTRY" --node "$NODE0" --run "$INSTALL_ID" --namespace-uid "$NV_UID" > pod.json`. Vérifier son empreinte sur le chemin de commande autorisé. Lancer `sh pod.sh pod.json "$KUBE_SYSTEM_UID" "$POD_SHA" "$NV_UID"`. Le conteneur de préparation génère une clé d'API temporaire, hors des logs et des arguments, pendant une heure au maximum. Il vérifie le rôle personnalisé `rt_policy` et l'absence de rôle global, le seul domaine `trg31-hc-a` et le certificat du contrôleur. Toute divergence implique un refus. Le conteneur opérationnel n'a pas le secret de bootstrap ni de jeton Kubernetes. La commande d'exécution relaie uniquement des lectures sur le journal, son ancre et les objets de la cible. Les droits du domaine sont plus larges qu'un seul Pod. Le pont fait donc partie de la base de confiance. Retirer le périmètre à l'issue de la fenêtre autorisée.
 
 ## Qualification isolée et paire
+
+L'édition `hc-deny-v1` conserve telles quelles les politiques préexistantes des deux namespaces. Elle admet dans chacun une liste vide ou la seule NetworkPolicy `hc-deny`, avec le seul sélecteur `trg.campaign/id=trg31-hc`, les deux directions Ingress et Egress et aucune autre règle. L'identité et la version de chaque politique restent figées. La vérification compare les étiquettes des manifestes rendus et des onze Pods réels au démarrage et à la fin. Un watch issu du LIST des Pods correspondant au sélecteur repère une sélection transitoire pendant la mesure. Seules les métadonnées nécessaires au contrôle sont conservées pour ce watch. Une modification, une erreur ou une couverture insuffisante invalide la comparaison. Les API Cilium découvertes sont contrôlées avant et après. Toute CNP dans les namespaces d'essai ou CCNP découverte doit rester absente durant la fenêtre. Cette vérification exclut un double filtrage par ces politiques observables sans prouver l'absence de tout autre mécanisme réseau.
 
 Sur les sources publiques, générer un seul dossier privé par tentative avec les mêmes paramètres et le même ordre de nœuds pour toute la paire. `series.py` reprend `comparison.py` avec la surveillance des politiques, le récepteur persistant et la mesure de tous les processus. Il isole aussi les fragments de chaque archive et le dossier privé du pont par UID du journal, sans régénérer les images. Le chemin `arm.py` direct est un rendu antérieur et n'est pas admis pour une comparaison complète.
 
