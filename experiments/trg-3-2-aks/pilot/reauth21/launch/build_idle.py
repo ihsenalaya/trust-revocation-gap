@@ -16,7 +16,12 @@ def script():
     s=change(s,"raw(HERE.parent/'identity/scope.sh').replace(b'\\r\\n',b'\\n')","pins.shell('scope.sh')")
     s=change(s,"if k == n-2:","if k == n-7:")
     s=change(s,"for x in ('nodes','node_uids','boots','cluster_uid',",
-             "for x in ('nodes','cluster_uid',")
+             "for x in ('cluster_uid',")
+    s=change(s,"        if k == n-7:", """        if k == n-7:
+            t4=pins.transition(d.parent)
+            need(all(prior['inventory'][field]==t4['old'][field][::1 if n==21 else -1]
+                     and i[field]==t4['current'][field][::1 if n==21 else -1] for field in pins.FIELDS),
+                 'reference worker migration')""")
     s=change(s,"    return text\n\n\ndef attach_guard", """    return checked(text,
           "        need(i[k] == (prior[k][::-1] if n == 21 else prior[k]), 'worker identity')",
           "        t4 = pins.transition(d.parent)\\n"

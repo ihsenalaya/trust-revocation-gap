@@ -26,13 +26,20 @@ HISTORY={**prev.HISTORY,
 FIELDS=('nodes','node_uids','boots')
 def require(test,why):
     if not test:raise ValueError(why)
+AMENDMENT='reauth21-workers/v2'
+INVENTORY={3:'fb14935e42a4b14f7d0e64e921f495b076c45d05464f6349953c8be86c3037ec',
+           4:'8a1267093e7f2f92bb0560e374effb917cc53c4efee5dd0922a02fffedf59adc'}
+ARM='eda48da55cba1e99f37cb70bde6adf90044340d44a32c02a96ccc53a595d1d91'
+VMSS='b0d7615b111114d6923cea5e5bd6cdf396f61eed721a9f057b428565989a3967'
+
 def transition(w):
-    # Freeze two separate boot domains, tied to the same worker placements.
+    # The worker names, UIDs, VM IDs and clocks belong to separate populations.
     samples=[];result={}
     for n,key in ((3,'old'),(4,'current')):
         f=w/f'node-inventory-round{n}.private'
         require(f.is_file() and not f.is_symlink() and f.stat().st_size<=65536,'worker receipt')
         raw=f.read_bytes()
+        require(hashlib.sha256(raw).hexdigest()==INVENTORY[n],'unexpected worker inventory')
         rows=json.loads(raw)
         require(len(rows)==2 and all(r['ready'] is True and r['pressures']==[] and r['provider']
              and re.fullmatch('aks-[a-z0-9-]+',r['n']) and all(re.fullmatch(
@@ -42,10 +49,31 @@ def transition(w):
         samples.append(rows)
         result[key]={a:[r[b] for r in rows] for a,b in zip(FIELDS,('n','uid','boot'))}
         result[key+'_sha256']=hashlib.sha256(raw).hexdigest()
-    for old,new in zip(*samples):
-        require(all(old[k]==new[k] for k in ('n','provider','max','sku','region','pool','k8s','kernel')),
-                'worker placement or version drift')
-    require(set(result['old']['boots']).isdisjoint(result['current']['boots']),'new boot required')
+    allrows=samples[0]+samples[1]
+    require(all(len({r[k] for r in allrows})==4 for k in ('n','uid','boot','provider')),'worker reuse')
+    for row in allrows:
+        require(all(row[k]==allrows[0][k] for k in ('max','sku','region','pool','k8s','kernel')),
+                'pool or worker version drift')
+        vmss,kind,index=row['provider'].rsplit('/',2)
+        require(hashlib.sha256(vmss.encode()).hexdigest()==VMSS and kind=='virtualMachines'
+                and re.fullmatch('[0-9]+',index) and vmss.startswith('azure:///subscriptions/'),
+                'unexpected ARM parent')
+        name=vmss.rsplit('/',1)[1]
+        require(name.startswith('aks-'+row['pool']+'-') and row['n'][:-6]==name and
+                int(row['n'][-6:],36)==int(index),'VMSS instance name')
+    f=w/'basis-workers-21.private'
+    require(f.is_file() and not f.is_symlink() and f.stat().st_size<=65536,'ARM receipt')
+    arm=f.read_bytes()
+    require(hashlib.sha256(arm).hexdigest()==ARM,'ARM receipt drift')
+    att=json.loads(arm)
+    require(att['source3'].lower()==INVENTORY[3] and att['source4'].lower()==INVENTORY[4]
+            and len(att['rows'])==len({v['vm'] for v in att['rows']})==2,'ARM inventory')
+    for v,row in zip(att['rows'],samples[1]):
+        require(v['state']=='Succeeded' and v['node']==row['n'] and v['uid']==row['uid']
+                and v['boot']==row['boot'] and v['arm'].lower()==row['provider'][8:].lower(),
+                'AKS worker and ARM receipt mismatch')
+    result.update(amendment=AMENDMENT,vmss_sha256=VMSS,arm_sha256=ARM,
+                  current_providers=[r['provider'] for r in samples[1]])
     return result
 
 def assignment(t,n,old,cur):
@@ -67,6 +95,7 @@ k get nodes -o json |jq -e --slurpfile b basis.json '
   ($r|length)==2 and all(range(0;2);. as $i|
     any($r[];.metadata.name==$c.nodes[$i] and .metadata.uid==$c.node_uids[$i] and
         .metadata.deletionTimestamp==null and .status.nodeInfo.bootID==$c.boots[$i] and
+        .spec.providerID==$b[0].worker_transition.current_providers[$i] and
         .metadata.labels["kubernetes.io/hostname"]==.metadata.name and
         any(.status.conditions[];.type=="Ready" and .status=="True")))' >/dev/null
 check old_journals""")

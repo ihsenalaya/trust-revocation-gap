@@ -41,6 +41,12 @@ def script():
     s=change(s,"    ap.add_argument('--copies16',nargs=2)",
              "    for k in range(16,22):ap.add_argument('--copies'+str(k),nargs=2,required=k<21)")
     s=change(s,"basis(a.root,a.n,a.copies16)","basis(a.root,a.n,{k:getattr(a,'copies'+str(k)) for k in range(16,a.n)})")
+    s=change(s,"def config(n,c,images,keys,public=None):",
+             "def config(n,c,images,keys,public=None,*,workers):\n"
+             "    need(c['nodes']==workers['old']['nodes'] and workers['amendment']==pins.AMENDMENT,'worker origin')")
+    s=change(s,"nodes=c['nodes'][::1 if n==21 else -1]","nodes=workers['current']['nodes'][::1 if n==21 else -1]")
+    s=change(s,"config(a.n,prior,read(a.images),keys,public)",
+             "config(a.n,prior,read(a.images),keys,public,workers=b['worker_transition'])")
     s=change(s,"    im=dict(c['images'],probe=", """    need(n in (21,22) and all(re.fullmatch('[0-9a-f]{64}',v) for v in pins.IMAGES.values())
          and all(images[role].endswith('@sha256:'+pins.IMAGES['controller' if role=='control' else role])
                  for role in ('control','agent','observer')),'C21/C22 pinned images')

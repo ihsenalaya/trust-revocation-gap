@@ -343,8 +343,11 @@ def summary(rows, cpu):
 
 def transition(workers, n, old, inv):
     # Check each boot separately. C20 and C22 both report their selected worker first.
-    need(n in ARCHIVES and workers["old"]["nodes"] == workers["current"]["nodes"] and
-         set(workers["old"]["boots"]).isdisjoint(workers["current"]["boots"]), "boot transition")
+    need(n in ARCHIVES and workers.get("amendment") == "reauth21-workers/v2" and
+         re.fullmatch(r"[a-f0-9]{64}", workers.get("vmss_sha256", "")) and
+         len(set(workers["current_providers"])) == len(workers["current_providers"]) == 2 and
+         all(set(workers["old"][k]).isdisjoint(workers["current"][k])
+             for k in ("nodes", "node_uids", "boots")), "replacement under pinned VMSS")
     for record, label in ((old, "old"), (inv, "current")):
         for k in ("nodes", "node_uids", "boots"):
             need(len(set(record[k])) == len(record[k]) == 2 and
@@ -368,7 +371,13 @@ def private(n, folder):
     need(not basis.is_symlink() and not prefix.is_symlink()
          and digest(prefix.read_bytes()) == receipt["prefix_sha256"]
          and base.load(prefix)["prior_state_sha256"] == digest(basis.read_bytes()), "basis checksum")
-    transition(base.load(basis)["worker_transition"], n, old, inv)
+    import sys
+    sys.path.insert(0,str(HERE))
+    import basis21
+    launcher = basis21.bound.loader()
+    workers = base.load(basis)["worker_transition"]
+    need(workers == launcher.pins.transition(folder.parent), "pinned AKS inventory")
+    transition(workers, n, old, inv)
     rows, cpu, events, agent, plan = base.from_archives(folder, receipt, ref)
     inspect(rows, events, agent, plan)
     data = base.csvout(rows)

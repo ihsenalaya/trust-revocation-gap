@@ -43,18 +43,23 @@ class ReplayTests(unittest.TestCase):
 
     def test_boot_domains_and_worker_assignments(self):
         old = dict(nodes=['a','b'],boots=['x','y'],node_uids=['01','02'])
-        new = dict(nodes=['a','b'],boots=['t','u'],node_uids=['03','04'])
+        new = dict(nodes=['c','d'],boots=['t','u'],node_uids=['03','04'])
         keys = dict(cluster_uid='c', namespace_uid='n', system_uid='s', controls_uid='w')
         for n in (21,22):
             def ordered(inv):
                 return dict(keys, **{k:v[::1 if n==21 else -1] for k,v in inv.items()})
-            w = dict(old=old,current=new)
+            w = dict(old=old,current=new,amendment='reauth21-workers/v2',
+                     current_providers=['c','d'],vmss_sha256='0'*64)
             r.transition(w,n,ordered(old),ordered(new))
             for k in ('boots','node_uids','nodes','system_uid'):
                 with self.assertRaises(ValueError):
                     r.transition(w,n,ordered(old),dict(ordered(new),**{k:['z','q']}))
             with self.assertRaises(ValueError):
-                r.transition(dict(old=old,current=old),n,ordered(old),ordered(old))
+                r.transition(dict(w,current=old),n,ordered(old),ordered(old))
+            for invalid in (dict(w,amendment=None),dict(w,current_providers=['c','c']),
+                            dict(w,vmss_sha256=None),dict(w,current=dict(new,nodes=['a','d']))):
+                with self.assertRaises((ValueError,TypeError)):
+                    r.transition(invalid,n,ordered(old),ordered(new))
 
 
     def test_four_receipts_two_operations(self):

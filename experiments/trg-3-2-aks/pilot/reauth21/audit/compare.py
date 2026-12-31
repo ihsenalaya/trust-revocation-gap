@@ -66,7 +66,7 @@ def paired(n,ref):
         return a[math.ceil(.95*len(a))-1] if a else None
     deferred=[q for q in rows if q['deferred']=='1']
     require(len(deferred)==r['delayed']['attempts'],'delayed')
-    z=dict(reference=ref,trial=n,node='A' if n==21 else 'B',
+    z=dict(reference=ref,trial=n,worker_replaced=True,placement='A' if n==21 else 'B',
            slots=len(w),reference_ok=count(base),ok=count(w),eligible=r['eligible120']['attempts'],
            eligible_executed=r['eligible120']['executed'],expired=sum(q['decision']=='expired' for q in w),
            late_replies=sum(q['outcome']!='ok' for q in w),

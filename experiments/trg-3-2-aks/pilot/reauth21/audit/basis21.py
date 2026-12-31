@@ -12,10 +12,10 @@ PINS={
     'restore.sh':'e51715aa05e5a6944d68955a6ce47e6bce5cfa3645a70fa86f490720d31ca91c',
     'test_audit.py':'31e634c64ecf083d5c13ca53e07e6648db816baeec9f63187f79c7627e95f566',
     'review_app.py':'e4766b62b5610ab0067f882c3933954ce64fafdd3aca82f9a4c4246119520087'}
-BUILD='ce9b5db5bb37d2c97b675eac64710da303ef0e304ee1192e6805ea13757c5558'
+BUILD='8684731f5eba685ec58371ac8d55a4071eb7aab36870e7596f21cc1b5fcec721'
 TRANSPORT='ffdabd99af62ebfe77d4393ef4e1bc6430732a30f906461af4b6fc9dd4d23350'
 
-PINS21='63aa2086077d0637befda97bc27e34880da4a9105cb724efdb6e1a49189d6c1d'
+PINS21='d40bdd95b259b3d06f338993b121b7d8b083fa8ce8bec2c67e9b5f929e1cd4b1'
 
 def checked(name):
     p=MIXED/('app' if name=='review_app.py' else 'audit')/name
