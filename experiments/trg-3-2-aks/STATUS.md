@@ -3,6 +3,8 @@
 <!-- suivi-c14 -->
 ## Suivi du 31 décembre 2026
 
+[Vue d’ensemble des expériences, des corrections et de leurs limites](results/AVANCEMENT_FR.md)
+
 | Série | Périmètre | Preuves vérifiées | Ce qui reste à établir |
 |---|---|---|---|
 | [Renewal3 précédent](pilot/retry12/paired/COMPARAISON.md) | C11 et C13 | 2/2, contre-exemples conservés | La fermeture de la connexion persistante avant réautorisation empêche d’attribuer tous les refus au réseau. |
