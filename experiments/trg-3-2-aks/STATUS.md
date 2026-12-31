@@ -7,6 +7,7 @@
 |---|---|---|---|
 | [Renewal3 précédent](pilot/retry12/paired/COMPARAISON.md) | C11 et C13 | 2/2, contre-exemples conservés | La fermeture de la connexion persistante avant réautorisation empêche d’attribuer tous les refus au réseau. |
 | [Renewal3 avec idle01](pilot/idle32/images.json) | C14 et C15 | [C14 sur A](pilot/idle32/paired/A/LECTURE.md) et [C15 sur B](pilot/idle32/paired/B/LECTURE.md) vérifiés | Continuité FAIL sur les deux nœuds, arrivées TCP différées, une indisponibilité sur B |
+| [Contrôle applicatif](pilot/mixed16/app/PROTOCOL.md) | C16 et C17 | [C16 sur A](pilot/mixed16/app/C16/README.md), 96/96 différés refusés | 4/1 920 échéances de reprise manquées. C17 sur B à vérifier. |
 | [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [02/08 paires homogènes vérifiées](results/h5pairs/SYNTHESE_FR.md), rangs 01 et 03. [02 mixte](results/nominal05x/h5x-02.csv) hors compteur | Deux bras avec les mêmes images par paire. Les qualifications antérieures restent distinctes. |
 | [IngressNightmare](pilot/bg/verification1419/README.md) | 2 pilotes | NOT_RUN | Aucun nœud jetable attesté et isolement des métadonnées non démontré |
 
@@ -221,3 +222,7 @@ La reprise nécessaire à l’homogénéité emploiera deux identifiants distinc
 ## HTTP05 sur deux nœuds, paire 03
 
 [Les deux bras](results/nominal05/h5-03.csv) retrouvent le service et conservent leurs 640/640 réponses témoins. Après la décision signée, la cible répond encore à 2/236 requêtes pour TRG et 10/238 pour NeuVector. La sonde de santé locale fonctionne dans 320/320 et 78/320 créneaux respectivement. L’échec de sélectivité reste dans le [bilan apparié](results/nominal05/BILAN_H5_03_FR.md). Les six autres rangs restent à vérifier à images identiques dans chaque paire.
+
+## C16 sur le nœud A
+
+[Lecture des opérations](pilot/mixed16/app/C16/README.md) et [comparaison avec C14](pilot/mixed16/paired/A/LECTURE.md). Les 96 écritures entièrement sous retrait reçues après rétablissement n'ont donné lieu à aucun incrément. L'échec de reprise persiste pour quatre requêtes légitimes sur 1 920. Elles avaient déjà expiré lors de la lecture par le serveur. Les 3 456 créneaux témoins réussissent. La continuité reste en échec et le verdict intégré indéterminé.
