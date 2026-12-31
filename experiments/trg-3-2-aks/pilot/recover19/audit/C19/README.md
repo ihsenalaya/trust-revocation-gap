@@ -1,6 +1,6 @@
 # Nœud A · C19 comparé à C16
 
-**Les 1 920 échéances de la fenêtre de 120 s suivant l’activation ont été respectées. La continuité depuis la décision reste en échec.** Dans les 691,880 à 691,888 ms nécessaires à l’application de la réautorisation, 12 des 2 048 créneaux ouverts depuis la décision ont échoué. Les quatre flux ont ensuite livré 2 036 réponses à temps sur 2 036 jusqu’au retrait suivant, dont la fenêtre de 120 s. Ces dénominateurs se recouvrent. Le verdict intégré reste `INCONCLUSIVE`.
+**Les 1 920 échéances de la fenêtre de 120 s suivant l’activation ont été respectées. La continuité depuis la décision reste en échec.** Dans les 691,880 à 691,888 ms nécessaires à l’application de la réautorisation, 12 des 2 048 créneaux ouverts depuis la décision ont échoué. Six connexions neuves ont échoué et six opérations persistantes ont été livrées en retard, puis refusées. Les quatre flux ont ensuite livré 2 036 réponses à temps sur 2 036 jusqu’au retrait suivant, dont la fenêtre de 120 s. Ces dénominateurs se recouvrent. Le verdict intégré reste `INCONCLUSIVE`.
 
 ## Reprise et coût
 
@@ -11,7 +11,7 @@
 | Exécutions de ces opérations | 0/96 | 0/88 |
 | CPU client et cible sur 216 s, en secondes CPU | 5,570 | 6,163 |
 
-Le surcoût observé atteint 10,64 % pour les deux sondes réunies. Pour 1 916 créneaux appariables avec réponse et exécution réussies dans les deux essais, la médiane des écarts de temps écoulé atteint +0,309 ms et le 95e centile +1,955 ms. Ces créneaux partagent les mêmes deux essais. Ils ne constituent pas des répétitions indépendantes. Le coût inclut le diagnostic et le contrôle de génération.
+Le surcoût observé atteint 10,64 % pour les deux sondes réunies. Pour 1 916 créneaux appariables avec réponse et exécution réussies dans les deux essais, la médiane des écarts du délai entre émission et fin du contrôle serveur atteint +0,309 ms et le 95e centile +1,955 ms. Ces créneaux partagent les mêmes deux essais. Ils ne constituent pas des répétitions indépendantes. Le coût inclut le diagnostic et le contrôle de génération.
 
 La file d’émission de la connexion initiale contenait 15 822 octets au premier envoi de reprise dans chaque sens, avec un segment non acquitté, un indicateur de recul de 5 et des temporisateurs de 6,432 s et 6,496 s. Il restait des octets jusqu’au relevé à environ +1,985 s. Le relevé à +2,235 s montre une file vide et une retransmission supplémentaire. La durée du temporisateur ne mesure pas directement l’attente subie. Cette observation est compatible avec le blocage en tête de file des anciennes opérations sur un flux TCP ordonné. Les traces anciennes ne permettent pas de reconstruire chaque retransmission.
 

@@ -33,5 +33,6 @@ Les références [C14 sur A](../pilot/idle32/paired/A/LECTURE.md) et [C15 sur B]
 
 ## Comparaisons et pilotes
 
+- **Reprise TCP et génération** · [C19 sur A](../pilot/recover19/audit/C19/README.md) et [C20 sur B](../pilot/recover19/audit/C20/README.md) passent de 3 832 à 3 840 opérations exécutées à temps sur 3 840 après activation. Aucun des 192 messages différés n’a été exécuté. Les 4 contrôles avec bail ancien valide isolent un refus de génération. Le contrôle strict depuis la décision échoue encore. Surcoûts CPU client et cible de 10,64 % et 11,03 % face à C16 et C17, sur deux observations.
 - **TRG 3.2 et NeuVector** · Les [décomptes vérifiés, les CSV et les écarts appariés](h5pairs/SYNTHESE_FR.md) distinguent les éditions et les placements des 8 paires prévues, dont 6 avec retrait et 2 témoins. Les périmètres CPU et mémoire diffèrent entre produits.
-- **IngressNightmare** · [Aucun des deux pilotes exécuté](../pilot/bg/verification1419/README.md). Aucun nœud jetable attesté et aucune preuve suffisante d’isolement des métadonnées Azure. Les interruptions, les délais de bascule et les accès résiduels restent inconnus.
+- **IngressNightmare** · [Aucun des deux pilotes exécuté](../pilot/bg/recheck19/README.md). Aucun nœud jetable attesté et aucune preuve suffisante d’isolement des métadonnées Azure. Les interruptions, les délais de bascule et les accès résiduels restent inconnus.
