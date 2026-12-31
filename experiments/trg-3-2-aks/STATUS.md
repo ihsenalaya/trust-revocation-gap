@@ -11,7 +11,7 @@
 | [Renewal3 avec idle01](pilot/idle32/images.json) | C14 et C15 | [C14 sur A](pilot/idle32/paired/A/LECTURE.md) et [C15 sur B](pilot/idle32/paired/B/LECTURE.md) vérifiés | Continuité FAIL sur les deux nœuds, arrivées TCP différées, une indisponibilité sur B |
 | [Contrôle applicatif](pilot/mixed16/README.md) | C16 et C17 | [A](pilot/mixed16/app/C16/README.md) et [B](pilot/mixed16/app/C17/README.md), 192/192 différés refusés | 8/3 840 échéances manquées, aucun différé de moins de 180 ms pour départager les causes |
 | [Relecture anticipée](pilot/mixed16/resume18/audit/C18/README.md) | C18 sur B | 80/80 différés refusés, 11/1 920 échéances de reprise manquées | Aucun déclenchement observé. Gain de la relecture inconnu. |
-| [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [05/08 paires homogènes vérifiées](results/h5pairs/SYNTHESE_FR.md), rangs 01 à 05. [02 mixte](results/nominal05x/h5x-02.csv) hors compteur | Deux bras avec les mêmes images par paire. Les qualifications antérieures restent distinctes. |
+| [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [06/08 paires homogènes vérifiées](results/h5pairs/SYNTHESE_FR.md), rangs 01 à 06. [02 mixte](results/nominal05x/h5x-02.csv) hors compteur | Deux bras avec les mêmes images par paire. Les qualifications antérieures restent distinctes. |
 | [IngressNightmare](pilot/bg/verification1419/README.md) | 2 pilotes | NOT_RUN | Aucun nœud jetable attesté et isolement des métadonnées non démontré |
 
 Les rubriques ci-dessous préservent les étapes antérieures. Leurs dénominateurs ne sont pas cumulés.
@@ -249,3 +249,7 @@ La reprise nécessaire à l’homogénéité emploiera deux identifiants distinc
 ## Paire 05, inter-nœuds
 
 [Rejeu des deux bras HTTP05](results/nominal05/BILAN_H5_05_FR.md). Sur 238 départs après décision par bras, 3 réponses aboutissent avec TRG et 9 avec NeuVector. La santé locale réussit 320/320 contre 77/320. Les deux contrôles non ciblés réussissent chacun 320/320 dans chaque bras. Les deux rétablissements sont observés. La perte de santé de la cible reste un échec au critère de sélectivité.
+
+## Paire 06, témoin inter-nœuds
+
+[Les deux bras](results/nominal05/BILAN_H5_06_FR.md) ont servi 240/240 requêtes sur la fenêtre centrale. La santé de la cible et les deux sondes témoins ont chacune répondu 320/320 dans chaque bras. Les deux contrôles sans retrait sont complets. Aucun délai d'isolation n'est défini dans ces contrôles.
