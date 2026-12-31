@@ -126,3 +126,5 @@ python3 -I -B results/check.py
 **[HTTP05, eBPF seul](results/qualif05/EBPF_FR.md)**. Sur le bras inter-nœuds, 0/245 succès distants entre activations, santé 245/245 et 0/61 connexions depuis le port local non autorisé. L’attribution individuelle reste indéterminée. Le résultat de qualification reste hors des paires nominales.
 
 **[C10, avant correction du renouvellement](pilot/renewal120/COMPARAISON_FR.md)**. Sur A, 52/1 988 opérations légitimes hors délai, 0/1 068 succès après activation, 3 072/3 072 succès témoins. Activation à 913,91 ms. La disponibilité reste en échec sur A et B. Le délai jusqu’au refus stable commun dépasse une seconde sur les deux nœuds. Nouvelle version à évaluer séparément.
+
+**[HTTP05 sans filtre](results/qualif05/SANS_FR.md)**. Sur les quatre flux, 320/320 succès par flux. Les 80 connexions locales de contrôle réussissent. Une tentative technique exclue pour décalage d’horloge est conservée. [Renewal3](pilot/renewal3/README.md) a été compilé pour les deux nœuds. Les quatre digests sont [consignés](pilot/renewal3/ACR.json). L’efficacité du correctif reste à mesurer.

@@ -1,0 +1,5 @@
+# HTTP05 sans filtre, témoin de sélectivité
+
+Le [témoin sans filtre](sans.csv) traite correctement 320/320 requêtes sur chacun des quatre flux. Les 80 tentatives locales depuis le port alternatif établissent une connexion. Sur 60 s après le signal la cible sert 240/240 requêtes, contre 5/240 sous [eBPF seul](EBPF_FR.md). Les deux observations se déroulent sur AKS, inter-nœuds, avec NeuVector en observation passive. L'absence de refus stable avant la fin est censurée, conformément au contrat du bras sans filtre. Ce témoin fournit une observation de référence. Une seule exécution exploitable par configuration ne permet pas de généraliser la taille de l'effet.
+
+La première tentative sans filtre est techniquement invalide. Les 12 échanges finaux d'horloge dépassent la borne entre nœuds de 5 ms. Aucun relevé n'est retiré. La capture complète et le journal ont été relus sur les deux comptes. Un diagnostic de 12 échanges a confirmé un retour sous la limite, sans ajustement d'horloge. La reprise utilise les mêmes sondes et leurs propres preuves de synchronisation avant et après. Les deux tentatives restent hors des huit paires nominales.
