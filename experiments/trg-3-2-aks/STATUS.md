@@ -150,3 +150,20 @@ Le test de reprise en boucle locale a été exécuté dans quatre Pods AKS, avec
 ## 31 décembre • Vérification du périmètre Blue-Green
 
 [Décision de 14 h 19 UTC et pièces de contrôle](pilot/bg/verification1419/README.md). Deux nœuds prêts, zéro éligible sur deux, restriction des métadonnées non attestée. Les deux pilotes restent NOT_RUN. Aucun contrôleur ingress-nginx historique n'a été déployé. Ce statut ne fournit aucune mesure de continuité du trafic.
+
+## 31 décembre • Renewal3 sur les deux nœuds, sonde initiale
+
+[Résultats C09, C10, C11 et C13](pilot/retry12/paired/COMPARAISON.md) · [Détail des renouvellements](pilot/retry12/paired/renewals.csv) · [Latences des lectures](pilot/retry12/paired/latency.csv) · [Incident C12](pilot/live120/ABORT12.md)
+
+| Mesure | C11 sur A | C13 sur B |
+|---|---:|---:|
+| Renouvellements distincts confirmés | 31/31 | 31/31 |
+| Succès neufs sur 120 s comparables | 960/960 | 960/960 |
+| Succès persistants sur les mêmes créneaux | 0/960 | 0/960 |
+| Témoins de la capture complète | 3 456/3 456 | 3 456/3 456 |
+| Décision → activation du retrait final | 715,455 à 715,473 ms environ | 696,929 à 696,944 ms |
+| Refus stable sur les quatre flux | Indéterminé | Indéterminé |
+
+Les six identifiants d’image du runtime, pour le client, la cible et le témoin sur chaque nœud, portent le digest `sha256:400c0a1f56cc27a98dad2d3c707a4c48b20d9f74b4618dfa7fda0d1885eabcd1`. Les deux sessions persistantes de chaque essai sont déjà fermées après environ quatre secondes de silence. **Les deux échecs de continuité restent acquis.** Sur chaque nœud, le refus apparent après activation comprend 544 créneaux persistants sans émission. L’absence de réussite sur ces créneaux ne prouve aucun filtrage. La [sonde corrigée](pilot/recovery/README.md) requiert des autorisations distinctes.
+
+Aucun épisode Pending, lecture indisponible ou expiration pendant les 31 renouvellements de chaque essai. Les relectures bornées ont duré au maximum 210,039 ms sur A et 124,445 ms sur B. Les 95 observations sans nouvelle fenêtre sur les 127 de chaque essai ne sont pas des mesures supplémentaires de latence. La résistance du décalage de 650 ms à une latence supérieure reste inconnue.
