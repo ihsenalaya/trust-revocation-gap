@@ -1,6 +1,6 @@
 # HTTP05 sur AKS, comparaisons par paire
 
-**7/8 paires vérifiées publiquement**, soit 14/16 bras. Chaque rang contribue au plus une fois. H5X, les qualifications et les tentatives interrompues restent hors décompte.
+**8/8 paires vérifiées publiquement**, soit 16/16 bras. Chaque rang contribue au plus une fois. H5X, les qualifications et les tentatives interrompues restent hors décompte.
 
 | Rang | Édition | Signal | Placement | Premier bras | Verdict TRG32 | Verdict NeuVector | Délais |
 |---|---|---|---|---|---|---|---|
@@ -11,6 +11,7 @@
 | [05](../nominal05/h5-05.csv) | H5 | Retrait | inter | TRG32 | PASS | FAIL | [CSV](../nominal05/h5-05-delays.csv) |
 | [06](../nominal05/h5-06.csv) | H5 | Témoin | inter | NeuVector | PASS | PASS | [CSV](../nominal05/h5-06-delays.csv) |
 | [07](../nominal05/h5-07.csv) | H5 | Retrait | intra | TRG32 | PASS | FAIL | [CSV](../nominal05/h5-07-delays.csv) |
+| [08](../nominal05r/h5r-08.csv) | H5R | Retrait | intra | NeuVector | PASS | FAIL | [CSV](../nominal05r/h5r-08-delays.csv) |
 
 ## Continuité et coûts par bras
 
@@ -28,6 +29,8 @@
 | H5M | Retrait | intra | NeuVector | 1 | 0 / 1 / 0 / 0 | 11/240 | 9/238 | 248/320 | 0/320 | 0/320 | 1/1 | 45,080 | 0,040 | 1418,832 |
 | H5R | Retrait | inter | TRG32 | 1 | 1 / 0 / 0 / 0 | 6/240 | 2/236 | 0/320 | 0/320 | 0/320 | 1/1 | 1,140 | — | 54,387 |
 | H5R | Retrait | inter | NeuVector | 1 | 0 / 1 / 0 / 0 | 12/240 | 8/236 | 245/320 | 0/320 | 0/320 | 1/1 | 46,210 | 0,040 | 1400,234 |
+| H5R | Retrait | intra | TRG32 | 1 | 1 / 0 / 0 / 0 | 5/240 | 1/236 | 0/320 | 0/320 | 0/320 | 1/1 | 1,170 | — | 53,891 |
+| H5R | Retrait | intra | NeuVector | 1 | 0 / 1 / 0 / 0 | 12/240 | 10/238 | 246/320 | 0/320 | 0/320 | 1/1 | 36,790 | 0,050 | 1369,395 |
 
 La cible compte les réponses réussies sur les 240 créneaux centraux (60 s) et le sous-ensemble commencé avec certitude après la décision. Les pertes des trois contrôles portent sur 320 créneaux chacun (80 s). Les requêtes d’un bras ne sont pas des répétitions indépendantes.
 
@@ -41,6 +44,7 @@ La cible compte les réponses réussies sur les 240 créneaux centraux (60 s) et
 | H5 | Témoin | intra | 1 | +0 | — | — | — | +36,640 | +1310,984 |
 | H5M | Retrait | intra | 1 | +6 | [+1506, +1547] (1/1) | [+1507, +1548] (1/1) | [+8481, +8522] (1/1) | +44,000 | +1364,199 |
 | H5R | Retrait | inter | 1 | +6 | [+1333, +1374] (1/1) | [+1334, +1375] (1/1) | [+5938, +5979] (1/1) | +45,070 | +1345,848 |
+| H5R | Retrait | intra | 1 | +7 | [+2085, +2126] (1/1) | [+2084, +2125] (1/1) | [+5974, +6015] (1/1) | +35,620 | +1315,504 |
 
 Les médianes sont calculées sur les différences au sein des paires, sans fusionner les éditions. Les intervalles soustraient les bornes opposées puis arrondissent les médianes vers l’extérieur. Ils expriment l’incertitude temporelle. Le dénominateur précise combien de paires documentent chaque délai.
 

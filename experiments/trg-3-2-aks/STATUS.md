@@ -13,7 +13,7 @@
 | [Relecture anticipée](pilot/mixed16/resume18/audit/C18/README.md) | C18 sur B | 80/80 différés refusés, 11/1 920 échéances de reprise manquées | Aucun déclenchement observé. Gain de la relecture inconnu. |
 | [Reprise à deux voies sur A](pilot/recover19/audit/C19/README.md) | C19 | 1 920/1 920 après activation, 2/2 anciennes générations encore fraîches refusées | 12 échecs avant activation, +10,64 % de CPU des sondes |
 | [Reprise à deux voies sur B](pilot/recover19/audit/C20/README.md) | C20 | 1 920/1 920 après activation, 104/104 différés refusés, 2/2 défis réussis | 10 échanges hors délai et 2 refus à temps avant activation, +11,03 % de CPU des sondes face à C17 |
-| [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [07/08 paires homogènes vérifiées](results/h5pairs/SYNTHESE_FR.md), rangs 01 à 07. [02 mixte](results/nominal05x/h5x-02.csv) hors compteur | Deux bras avec les mêmes images par paire. Les qualifications antérieures restent distinctes. |
+| [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [08/08 paires homogènes vérifiées](results/h5pairs/SYNTHESE_FR.md), rangs 01 à 08. [02 mixte](results/nominal05x/h5x-02.csv) hors compteur | Deux bras avec les mêmes images par paire. Les qualifications antérieures restent distinctes. |
 | [IngressNightmare](pilot/bg/recheck19/README.md) | 2 pilotes | NOT_RUN | Aucun nœud jetable attesté et isolement des métadonnées non démontré |
 
 Les rubriques ci-dessous préservent les étapes antérieures. Leurs dénominateurs ne sont pas cumulés.
@@ -267,3 +267,9 @@ La reprise nécessaire à l’homogénéité emploiera deux identifiants distinc
 ## C20 · reprise sur B
 
 [Comparaisons C20, C17 et C18](pilot/recover19/audit/C20/README.md). Les captures de C19 et C20 ont été relues chacune sur deux comptes. Les 3 840 opérations cibles ont toutes respecté l’échéance pendant les 120 s suivant l’activation de la réautorisation. Les 192 différés reçus après retrait ont été refusés, dont deux avant 180 ms sur B. Les 4 défis d’ancienne génération toujours valide ont été rejetés et les 4 opérations courantes exécutées. Le verdict de continuité depuis la décision reste défavorable sur les deux nœuds. Ces deux mesures de validation ne changent aucun effectif des campagnes antérieures.
+
+## Paire 08 et clôture des comparaisons HTTP05
+
+Les [huit paires](results/h5pairs/SYNTHESE_FR.md) ont passé le rejeu privé puis public, hors des 88 expériences. Le [rang 08](results/nominal05r/BILAN_H5R_08_FR.md) a mesuré NeuVector puis TRG32. Le premier a laissé passer 10/238 requêtes après décision et maintenu 74/320 réponses locales de santé. Le second a laissé passer 1/236 requêtes et maintenu 320/320 réponses de santé. Les deux ont retrouvé cinq réponses distantes consécutives. Les [incidents de lecture](neuvector/http05/retry/rescue8/README.md) restent exclus et archivés.
+
+Le [CSV des différences appariées](results/h5pairs/paired.csv) distingue conditions, placements et éditions. Une seconde lecture des deux copies des 16 captures a confirmé les effectifs par flux et par fenêtre sur 20 480 créneaux. L’attribution individuelle des pertes HTTP reste indéterminée.

@@ -25,7 +25,7 @@ def require(ok, message):
 
 def paths(n):
     # The mixed pair H5X and the qualification folders are never candidates.
-    editions = ('h5r',) if n == 1 else ('h5m',) if n == 2 else ('h5', 'h5m')
+    editions = ('h5r',) if n in (1, 8) else ('h5m',) if n == 2 else ('h5', 'h5m')
     for phase in editions:
         folder = RESULTS / ('nominal05' + phase[2:])
         file = folder / f'{phase}-{n:02}.csv'
@@ -36,6 +36,8 @@ def paths(n):
 
 def read_pair(n, phase, file):
     reader, *args = EDITIONS[phase]
+    if n == 8 and phase == 'h5r':
+        reader, *args = ('retry/rescue8/match08.py', 'review', '--pair')
     raw = file.read_bytes()
     result = subprocess.run([sys.executable, '-I', '-B', str(READERS / reader), *args, str(n),
                              '--out', str(file.parent), '--public', '--check'], capture_output=True)
