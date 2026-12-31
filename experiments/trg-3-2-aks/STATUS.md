@@ -7,7 +7,7 @@
 |---|---|---|---|
 | [Renewal3 précédent](pilot/retry12/paired/COMPARAISON.md) | C11 et C13 | 2/2, contre-exemples conservés | La fermeture de la connexion persistante avant réautorisation empêche d’attribuer tous les refus au réseau. |
 | [Renewal3 avec idle01](pilot/idle32/images.json) | C14 et C15 | [C14 sur A](pilot/idle32/paired/A/LECTURE.md) et [C15 sur B](pilot/idle32/paired/B/LECTURE.md) vérifiés | Continuité FAIL sur les deux nœuds, arrivées TCP différées, une indisponibilité sur B |
-| [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [01 vérifiée](results/nominal05r/BILAN_H5R_01_FR.md), 1/8 | Deux bras vérifiés par paire. Les qualifications antérieures restent distinctes. |
+| [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [01 vérifiée](results/nominal05r/BILAN_H5R_01_FR.md), 1/8 homogène. [02 mixte](results/nominal05x/h5x-02.csv) hors compteur | Deux bras avec les mêmes images par paire. Les qualifications antérieures restent distinctes. |
 | [IngressNightmare](pilot/bg/verification1419/README.md) | 2 pilotes | NOT_RUN | Aucun nœud jetable attesté et isolement des métadonnées non démontré |
 
 Les rubriques ci-dessous préservent les étapes antérieures. Leurs dénominateurs ne sont pas cumulés.
@@ -204,3 +204,16 @@ Avec H5-Pool, les deux vérifications de cible qui précèdent la commande NeuVe
 Le retrait final s’active entre 723,768 et 723,778 ms après décision. Deux succès surviennent après décision, aucun après activation. La séquence commune débute à 939,644 ms et sa confirmation intervient à 2 120,307 ms. Sur les 544 créneaux persistants postérieurs au retrait final, 47 sont déjà fermés. Une fermeture ne démontre aucun rejet du noyau.
 
 **Les deux sens de trafic présentent des réceptions différées sur chaque hôte.** Les [104 écritures sur A](pilot/idle32/paired/delivery-A/joins.csv) et les [96 sur B](pilot/idle32/paired/delivery-B/joins.csv) sous retrait temporaire sont reçues après la réouverture. Sur A, deux échos ont même respecté les 180 ms du client. L’effet applicatif reste inconnu. Les contrôles [fresh-1](results/fresh/README.md) et [de génération](results/livegen/README.md) ont utilisé d’autres formats de messages. Ils ne valident pas cette propriété dans idle01.
+
+## Paire 02 mixte conservée hors compteur
+
+[Rejeu et conditions](neuvector/http05/retry/second/README.md) · [Observations](results/nominal05x/h5x-02.csv) · [Phases et coûts](results/nominal05x/h5x-02-delays.csv).
+
+Le bras initial NeuVector a été conservé. La première tentative TRG a dépassé la borne de décalage entre horloges. La nouvelle tentative TRG passe les mêmes contrôles temporels. Elle possède un identifiant de journal distinct, intégré aux binaires. Leurs empreintes diffèrent donc entre les deux bras. Cette paire intra-nœud documente les observations individuelles. Elle est exclue des différences appariées à images identiques.
+
+| Bras | Réponses cible après décision | Réponses de santé pendant le retrait | Début stable depuis la décision | Retour confirmé depuis la levée |
+|---|---:|---:|---:|---:|
+| NeuVector H5 | 8/237 | 11/240 | 2 228,883–2 248,883 ms | 7 431,643–7 451,643 ms |
+| TRG 3.2 H5R | 2/237 | 240/240 | 907,801–927,801 ms | 1 903,411–1 923,411 ms |
+
+La reprise nécessaire à l’homogénéité emploiera deux identifiants distincts dans l’ordre prévu, NeuVector en premier. Les mesures de ce tableau restent inchangées quel que soit le résultat du bloc homogène.
