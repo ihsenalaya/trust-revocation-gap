@@ -3,7 +3,7 @@
 <!-- suivi-c14 -->
 ## Suivi du 31 décembre 2026
 
-**[AKS arrêté et vérifié](audit/next/README.md)** · 19 h 29 à Paris. Pool arrêté, Run Command désactivé, retrait de NeuVector confirmé. Détachement complet des liens eBPF des pilotes TCP indéterminé.
+**Nouvelle session du 31 décembre.** Après [l’arrêt de 18 h 29 UTC](audit/next/README.md), Azure a redémarré le cluster avec deux nouvelles instances du même pool. [Contrôle eBPF avant C21](audit/bpfs/r01.json) · 22 chemins TRG absents sur chacun des deux nœuds actuels. Le détachement sur les anciennes instances reste indéterminé.
 
 [Vue d’ensemble des expériences, des corrections et de leurs limites](results/AVANCEMENT_FR.md)
 
@@ -275,3 +275,5 @@ La reprise nécessaire à l’homogénéité emploiera deux identifiants distinc
 Les [huit paires](results/h5pairs/SYNTHESE_FR.md) ont passé le rejeu privé puis public, hors des 88 expériences. Le [rang 08](results/nominal05r/BILAN_H5R_08_FR.md) a mesuré NeuVector puis TRG32. Le premier a laissé passer 10/238 requêtes après décision et maintenu 74/320 réponses locales de santé. Le second a laissé passer 1/236 requêtes et maintenu 320/320 réponses de santé. Les deux ont retrouvé cinq réponses distantes consécutives. Les [incidents de lecture](neuvector/http05/retry/rescue8/README.md) restent exclus et archivés.
 
 Le [CSV des différences appariées](results/h5pairs/paired.csv) distingue conditions, placements et éditions. Une seconde lecture des deux copies des 16 captures a confirmé les effectifs par flux et par fenêtre sur 20 480 créneaux. L’attribution individuelle des pertes HTTP reste indéterminée.
+
+**31 décembre, 19 h 11 UTC.** Deux lectures bpffs indépendantes par nœud, en lecture seule. Les deux Pods de lecture ont été retirés. Vérification des correspondances entre les deux fournisseurs Kubernetes et les deux instances Azure du pool système. Les images du [correctif TCP](pilot/reauth21/REAUTH21.md) et de [la variante Adaptive88G](adaptive/hg07/README.md) sont épinglées. Ni le redémarrage ni la disponibilité des images ne valent validation des corrections.
