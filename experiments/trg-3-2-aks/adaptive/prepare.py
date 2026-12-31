@@ -75,6 +75,9 @@ def overhead(''')
     text=one(text,'need(extra["source_get"]==', '''extra["within_60s_budget"]=extra["peak_get_60s"]<=d["budget"]
         extra["within_72s_budget"]=extra["source_get"]<=d["budget"]*6//5
         need(extra["source_get"]==''')
+    # The slot reserves K8s names. The original HG stimulus defines the source version.
+    text=one(text,'link["version_source"]=="2.2-kind"', 'link["version_source"]=="1.0" and link["position_source"]=={5:36,6:38,7:47,8:49,9:60,10:61}[orig]')
+    text=one(text,'h.VERSIONS["2.2-kind"]','h.VERSIONS["1.0"]')
     out["review.py"]=text
     text=one(out["table.py"],'len(report["arms"])==3','len(report["arms"])==1')
     out["table.py"]=text.replace("triplets","runs").replace('"triplet"','"run"')

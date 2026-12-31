@@ -56,3 +56,5 @@ python3 -I -B results/check.py
 **[Bilan et reprise](results/AKS_32R_FR.md)**. Aucun pilote intégré, aucune paire NeuVector et aucun pilote Blue-Green qualifiés. [Arrêt du cluster et de son pool confirmé](audit/current/stop.json). Run Command désactivé, accès temporaires retirés. Vérification des projections avec `python3 -I -B results/review32r.py`.
 
 **[Terminaison après redémarrage, essai v32fast01](results/drain/README.md)**. Après reprise, 9 observations pending remplacent les 9 observations failed, puis 7 applied. Aucun remplacement observé. L’écriture finale ne s’accélère pas. Les deux verdicts du défi historique restent indéterminés. Deux répliques vérifiées, aucun ajout aux 88.
+
+**[Adaptive88B, reprise HG 05](results/low/README.md)**. Deux copies vérifiées. Les intervalles Low supérieurs à τ passent de 27/52 à 0/54. Les 218 GET de source dépassent le budget de 216. Contrôle séparé des 88, sans conclusion de gain à coût égal.

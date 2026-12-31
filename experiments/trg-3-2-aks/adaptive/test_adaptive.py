@@ -58,6 +58,13 @@ class Tests(unittest.TestCase):
             self.assertTrue(all(set(o["enforcementPolicy"].values())=={"audit"} for o in atas))
             self.assertFalse(any(o["kind"]=="Deployment" for o in objects))
 
+    def test_sources(self):
+        for block,offsets in (("r05-r07",[36,38,47]),("r08-r10",[49,60,61])):
+            d=json.loads((aks/"runs/p5-direct"/block/"rejeu.json").read_bytes())
+            self.assertEqual([(a["version_source"],a["source_position"]) for p in d["pairs"]
+                for a in p["arms"] if a["strategy"]=="Adaptive"], [("1.0",k) for k in offsets])
+        self.assertIn('link["version_source"]=="1.0"', (dest/"review.py").read_text())
+
     def test_budgets(self):
         for budget in (120,180):
             periods=review.period88(budget,"Adaptive")
