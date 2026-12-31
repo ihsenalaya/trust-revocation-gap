@@ -1,0 +1,9 @@
+# Adaptive Medium — vérification h07 et h09
+
+Base `467e56ac70f1a90a61a3ea665ad12de6b9415d7f`, variante H définie dans le [contrat existant](../hg07/minimum/README.md), code du [correctif](../hg07/minimum/overlay.py) au commit `13e1e24725cc25b71943cbe95faef68e46fac6bb`. Les deux blocs où la borne basse du délai Medium de G dépasse la borne haute de HG sont [h07](../../results/hg07/h07.csv) et [h09](../../results/hg07/h09.csv). Rendu additionnel h09 par [prepare09.py](prepare09.py), même image et seul changement d'identité du stimulus. Contrôles de filiation distincts. Aucune nouvelle exécution des témoins historiques.
+
+Exécuter h07 puis h09, un seul bras H par bloc et aucune simultanéité. Fenêtre de 72 s, un exécutant, 12 artefacts et quatre retraits par classe, mêmes stimuli que G, 120 GET sur toute fenêtre glissante de 60 s et 144 sur 72 s, τ = 9 s. Conserver la période de 5 000 ms en High et 8 610 ms en Low. En Medium, 6 025 ms au lieu de 6 050, intervalle minimal conservé de 6 010 ms après réponse. [Justification par le débit](../hg07/DIAGNOSTIC.md). Pas de réglage à partir de l'instant des publications.
+
+Comparer par classe le délai moyen restreint à 30 s de la publication à la confirmation API observée. La différence H moins G est l'intervalle de la borne basse H moins la borne haute G à la borne haute H moins la borne basse G. Un intervalle strictement négatif établit une baisse sur la trace et un intervalle strictement positif une dégradation. Sinon, le sens reste indéterminé. Contrôles complémentaires HG, E, F. Conserver les censures et les dépassements, y compris défavorables, sans les rejouer. Relire les deux archives avant retrait des seuls objets de l'essai. Les deux bras sont exploratoires et ne s'ajoutent pas aux 88 essais AKS.
+
+Image `sha256:66b63444133d92dca2c4a071ea944da3fc36554e4d59c20f26f7a83a29543ebb`. Binaire `d0853fdf6a5360570ce169e0afabe80d61ce7fa75a6f931116ec11205eadc621`.
