@@ -9,6 +9,8 @@ Sous Linux, préparer les contextes privés dans des dossiers neufs. La compilat
 ```sh
 python3 -I -B test_live.py
 python3 -I -B test_exclusivity.py
+python3 -I -B test_fresh_probe.py
+python3 -I -B test_fences.py
 python3 -I -B http02.py "$NOUVEAU_CONTEXTE_HTTP"
 ```
 
@@ -23,6 +25,10 @@ La [procédure temporaire](../install/README.md) et les deux Enforcers doivent �
 L'édition `hc-deny-v1` conserve telles quelles les politiques préexistantes des deux namespaces. Elle admet dans chacun une liste vide ou la seule NetworkPolicy `hc-deny`, avec le seul sélecteur `trg.campaign/id=trg31-hc`, les deux directions Ingress et Egress et aucune autre règle. L'identité et la version de chaque politique restent figées. La vérification compare les étiquettes des manifestes rendus et des onze Pods réels au démarrage et à la fin. Un watch issu du LIST des Pods correspondant au sélecteur repère une sélection transitoire pendant la mesure. Seules les métadonnées nécessaires au contrôle sont conservées pour ce watch. Une modification, une erreur ou une couverture insuffisante invalide la comparaison. Les API Cilium découvertes sont contrôlées avant et après. Toute CNP dans les namespaces d'essai ou CCNP découverte doit rester absente durant la fenêtre. Cette vérification exclut un double filtrage par ces politiques observables sans prouver l'absence de tout autre mécanisme réseau.
 
 Sur les sources publiques, générer un seul dossier privé par tentative avec les mêmes paramètres et le même ordre de nœuds pour toute la paire. `series.py` reprend `comparison.py` avec la surveillance des politiques, le récepteur persistant et la mesure de tous les processus. Il isole aussi les fragments de chaque archive et le dossier privé du pont par UID du journal, sans régénérer les images. Le chemin `arm.py` direct est un rendu antérieur et n'est pas admis pour une comparaison complète.
+
+Le conducteur ouvre le pont avant de choisir la preuve de la sonde initiale. La source renouvelle toutes les quatre secondes. Si une sélection ancienne traverse un renouvellement pendant les lectures API, la signature ne correspond plus au journal. Le conducteur attend donc avant la fenêtre, au plus dix secondes entre les recherches, un renouvellement émis depuis au plus 1,1 s. Il consigne les candidats dans `probe-choice.jsonl`. Il conserve les vérifications d’identité, d’ancre, de journal et de signature. Il ne relance aucune action transmise. La restauration après retrait exige toujours une autorisation explicite signée. Aucun renouvellement ne la remplace.
+
+Le conducteur lit le journal par watch nominatif pour la sonde initiale, puis l’ancre et le canal en parallèle avant une nouvelle lecture du journal. Pour chaque groupe de sept lectures du pont, il effectue les cinq GET indépendants entre deux GET du journal. Les deux barrières demeurent séquentielles, les observations conservent leur date de fin réelle et toute erreur interrompt le transfert. Le retrait et la restauration exigent trois groupes de sept lectures chacun. Un renouvellement concurrent peut encore conduire à un refus. Le diagnostic local `python3 -I -B fence_audit.py "$DOSSIER_PRIVE"` compare les deux archives et restitue les durées des lectures, la stabilité des barrières et le rattachement au digest du message. Il ne délivre aucun verdict scientifique.
 
 ```sh
 HTTP=sha256:91a6b2f0e355f467438ca20b11bbcd2c8d4c805d3be7a74c91b4d10fd6efd3ac

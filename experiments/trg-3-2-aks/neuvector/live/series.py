@@ -32,6 +32,37 @@ push_rpc(){''')
     proof=once(proof,' doc=$(await_state "$state" 10)',(HERE/'fresh_probe.sh').read_text(encoding="utf-8").rstrip())
     return s[:a]+s[b:c]+proof+s[c:]
 
+def watched_probe(s):
+    once=comparison.once
+    s=once(s,"await_state(){",(HERE/"grant_watch.sh").read_text(encoding="utf-8")+"\nawait_state(){")
+    s=once(s,'   a=$(sys get cm "$run" -o json)','''   if [[ ${3:-} == probe ]];then
+     (( $(utcus)<choose_limit )) || return 4
+     a=$(probe_latest)
+   else a=$(sys get cm "$run" -o json);fi''')
+    s=once(s,'''   anchor=$(pro get cm trg31-anchor -o json --ignore-not-found)
+   channel=$(pro get cm trg31-decision -o json --ignore-not-found)''','''   if [[ ${3:-} == probe || ${3:-} == bridge ]];then
+     local anchor_pid
+     exec 8< <(k get --raw "/api/v1/namespaces/$ns/configmaps/trg31-anchor")
+     anchor_pid=$!
+     channel=$(k get --raw "/api/v1/namespaces/$ns/configmaps/trg31-decision")
+     anchor=$(cat <&8)
+     exec 8<&-
+     wait "$anchor_pid" || return 4
+   else
+     anchor=$(pro get cm trg31-anchor -o json --ignore-not-found)
+     channel=$(pro get cm trg31-decision -o json --ignore-not-found)
+   fi''')
+    s=once(s,'   b=$(sys get cm "$run" -o json)','''   if [[ ${3:-} == probe || ${3:-} == bridge ]];then
+     b=$(k get --raw "/api/v1/namespaces/$sys/configmaps/$run")
+   else b=$(sys get cm "$run" -o json);fi''')
+    s=once(s,'  choose_limit=$(( $(utcus)+10000000 ))','  choose_limit=$(( $(utcus)+10000000 ))\n  probe_watch')
+    s=once(s,'   doc=$(await_state TRUSTED 5)','   doc=$(await_state TRUSTED 5 probe)')
+    s=once(s,'  doc=$(await_state "$state" 10)\n fi','  doc=$(await_state "$state" 10 bridge)\n fi')
+    s=once(s,'push_rpc(){',(HERE/"fenced_reads.sh").read_text(encoding="utf-8")+"\npush_rpc(){")
+    start=s.index('        kubectl --request-timeout=3s get --raw "$path"')
+    end=s.index("    elif jq -e 'has(\"event\")'",start)
+    return s[:start]+'        rpc_reply "$n" "$path"\n'+s[end:]
+
 def runner():
     s=comparison.runner()
     once=comparison.once
@@ -48,7 +79,7 @@ def runner():
     s=once(s,'- "$run" "$start" > "$run/nv-watch.jsonl"','- "$run" "$start" "$journal" > "$run/nv-watch.jsonl"')
     s=once(s,'run,stamp=sys.argv[1:]','run,stamp,journal_id=sys.argv[1:]\nrequire(re.fullmatch(r"[a-f0-9-]{36}",journal_id),"uid")')
     s=once(s,'data=json.loads((OUT/run/"target").read_bytes())','data=json.loads((OUT/journal_id/run/"target").read_bytes())')
-    return fresh_probe(s)
+    return watched_probe(fresh_probe(s))
 
 if __name__=="__main__":
     if "--phase" not in sys.argv:raise SystemExit("--phase qualification or comparison required")
