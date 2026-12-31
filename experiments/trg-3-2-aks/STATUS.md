@@ -68,3 +68,5 @@ python3 -I -B results/check.py
 **P2.** [Contrôle HTTP intra-nœud](results/intervention/README.md) après correction de la lecture des étiquettes. Perte sélective réversible observée. Le lien individuel paquet → règle et l’application par TRG ne sont pas démontrés par ce contrôle.
 
 **TCP, contrôleur et filtre dans le cgroup de la sonde.** [Deux contrôles AKS](results/link/README.md). Les témoins réussissent 320/320. Les 61 messages persistants différés reçus par le témoin sont acceptés après réautorisation. Le critère applicatif échoue. Le webhook reste à qualifier séparément.
+
+**Adaptive88E.** [HG 05](results/advance/README.md) passe les contrôles de fraîcheur et de coût. Le délai High augmente. Ce contrôle est distinct des 88, et ne suffit pas à valider les autres stimuli.
