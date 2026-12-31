@@ -1,0 +1,61 @@
+# Comparaison HTTP à deux actionneurs
+
+Le chargeur des deux bras réutilise la source et le moteur de décision signés 3.2. Le module [décision seule](../adapter) supprime les voies d'action concurrentes. L'édition HTTP utilise un autre programme et une image distincte du chemin TCP `/link`. Le serveur reste attaché à son seul cgroup applicatif dans le bras TRG32. Le bras NeuVector reçoit une image identique, sans capacités additionnelles du processus HTTP et sans initContainer d'application TRG. L'agent de sécurité tiers reste installé dans les deux bras pour observer la cible. Une seule commande de quarantaine est autorisée par retrait, dans le seul bras NeuVector. Le témoin sans retrait ne demande aucune quarantaine.
+
+## Entrées
+
+Sous Linux, préparer les contextes privés dans des dossiers neufs. La compilation et le stockage des images relèvent du registre de laboratoire. L'image HTTP 02 laisse le client vivant jusqu'au dernier GET du capteur, sans envoyer de requête supplémentaire. Les manifestes retenus sont `trg/nv32-control@sha256:f157393fc81da4f3bf07a5afcc7802e56731f94518fe95a8c336c7a713d70b3b` et `trg/nv32-http@sha256:91a6b2f0e355f467438ca20b11bbcd2c8d4c805d3be7a74c91b4d10fd6efd3ac`. La recette rejette l'image HTTP 01. Le contrôleur ne possède aucune action réseau ou d'éviction dans ce comparatif.
+
+```sh
+python3 -I -B test_live.py
+python3 -I -B http02.py "$NOUVEAU_CONTEXTE_HTTP"
+```
+
+Le plan historique HTTP est relu par SHA-256 dans `arm.py`. Deux nœuds, quatre flux, GET neufs avec fermeture de connexion, 320 appels par flux à 250 ms, délai de réponse 180 ms, 5 s initiales, 60 s de stimulus et 15 s de récupération. Le témoin et le client restent dans le namespace des observateurs. Un renouvellement n'annule jamais une révocation. Une boucle locale vers 127.0.0.1 peut être affectée par un refus de tout le cgroup. Cette observation peut entraîner un verdict défavorable même si la communication distante est bien bloquée.
+
+## Installation du pont
+
+La [procédure temporaire](../install/README.md) et les deux Enforcers doivent être acceptés avant toute action. Rendre uniquement le couple programme et Pod avec `python3 -I -B pod.py --registry "$REGISTRY" --node "$NODE0" --run "$INSTALL_ID" --namespace-uid "$NV_UID" > pod.json`. Vérifier son empreinte sur le chemin de commande autorisé. Lancer `sh pod.sh pod.json "$KUBE_SYSTEM_UID" "$POD_SHA" "$NV_UID"`. Le conteneur de préparation génère une clé d'API temporaire, hors des logs et des arguments, pendant une heure au maximum. Il vérifie le rôle personnalisé `rt_policy` et l'absence de rôle global, le seul domaine `trg31-hc-a` et le certificat du contrôleur. Toute divergence implique un refus. Le conteneur opérationnel n'a pas le secret de bootstrap ni de jeton Kubernetes. La commande d'exécution relaie uniquement des lectures sur le journal, son ancre et les objets de la cible. Les droits du domaine sont plus larges qu'un seul Pod. Le pont fait donc partie de la base de confiance. Retirer le périmètre à l'issue de la fenêtre autorisée.
+
+## Qualification isolée et paire
+
+Sur les sources publiques, générer un seul dossier privé par tentative avec les mêmes paramètres et le même ordre de nœuds pour toute la paire. `series.py` reprend `comparison.py` avec la surveillance des politiques, le récepteur persistant et la mesure de tous les processus. Il isole aussi les fragments de chaque archive et le dossier privé du pont par UID du journal, sans régénérer les images. Le chemin `arm.py` direct est un rendu antérieur et n'est pas admis pour une comparaison complète.
+
+```sh
+HTTP=sha256:91a6b2f0e355f467438ca20b11bbcd2c8d4c805d3be7a74c91b4d10fd6efd3ac
+python3 -I -B series.py --run "$POSITION" --nodes "$NODE0" "$NODE1" \
+  --registry "$REGISTRY" --http "$HTTP" --campaign "$CAMPAIGN" \
+  --phase qualification --out "$NOUVEAU_DOSSIER"
+```
+
+Le nom du journal est imposé par la compilation. L'identifiant de la campagne, les UID du journal et du workload, les clés fraîches et le manifeste de l'archive distinguent les tentatives. Une collision bloque le lancement, même après retrait des Pods. Le lanceur ne supprime pas le journal. Tant qu'un nom est occupé, ne pas réutiliser cette position. Pour la transition entre qualification et comparaison, suivre le retrait en deux temps décrit ci-dessous. Le nom logique n'est pas une identité durable. Un pilote ne peut pas être reclassé en comparaison.
+
+Vérifier le digest du transfert de `case.json`, `run.sh`, `invoke.sh` et du reçu `leaf.json` qualifiant l'attachement local sur le nœud cible. Les variables attendues sont `KUBE_SYSTEM_UID`, `NS_UID` (trg31-hc-a), `JOURNAL_NS_UID` (trg31-hc-u), `NODE_UID` et `BOOT_ID` du nœud cible, `NV_UID` du namespace temporaire et `BRIDGE_UID` du seul Pod de pont. Lancer `bash run.sh case.json leaf.json dry`, puis, sous autorisation et en l'absence de concurrence, `bash run.sh case.json leaf.json execute`. Les clés de signature sont créées sur le canal privé. Les quatre flux, témoins, mesures d'horloge, logs d'actionneurs et observations sont conservés séparément. La requête de restauration nécessite une signature fraîche et une identité inchangée. Un changement de génération pendant la vérification à trois lectures interdit toute conclusion sur une opération non confirmée. Garder l'échec. Ne pas élargir le contrôle de durée.
+
+Le profil `--phase comparison` s'emploie uniquement sur les positions disponibles après qualification. L'ordre des deux bras de chaque paire est celui de [http_plan.json](../http_plan.json). Pour les contrôles sans retrait les deux points de temps sont conservés, sans requête de changement de confiance. Le contrôleur continue à renouveler les autorisations. L'analyse de la fenêtre conserve toutes les décisions jusqu'à son terme. Les renouvellements postérieurs restent dans l'archive brute.
+
+## Contrôle des preuves
+
+Reconstruire le tar privé depuis les fragments ordonnés. Conserver même les erreurs de démarrage. Vérifier son SHA-256 et la relecture intégrale de deux copies indépendantes. Les copies brutes ne sont jamais publiables. L'entrée de chaque bras est un objet JSON avec `run`, `sha256` du tar brut et `left`, `right` contenant le tar de chaque compte encodé en base64. Ne pas réutiliser une seule copie dans les deux champs. Le transport des acquisitions n'est pas une fonction du lecteur. Le contrôle `--single` vérifie la preuve et n'émet aucune comparaison.
+
+```sh
+python3 -I -B pair.py --aks "$RACINE_31_AKS" --single < "$ENTREE_PRIVEE"
+python3 -I -B pair.py --aks "$RACINE_31_AKS" < "$PAIRE_PRIVEE"
+```
+
+Pour la seconde commande, fournir un objet avec une liste `arms` des deux documents dans l'ordre fixé. Les preuves de disponibilité du contrôleur sont relues par le code épinglé, en adaptant uniquement son namespace. Le calcul vérifie les signatures Ed25519 par bras, les deux chaînes de temps, le rattachement de la source, les 161 contrôles, les 81 relevés de processus, les témoins, les permissions et la règle d'exclusion mutuelle. Un code 3 indique une preuve absente ou incohérente. Un code 0 du lecteur ne prouve aucune supériorité.
+
+Les deux observateurs hostPID ne lisent que le montage cgroup v2 en lecture seule et les entrées proc des processus dont la feuille a été résolue depuis un Pod autorisé et un ID containerd. Ni socket CRI ni lecture de fichiers des autres charges. L'unité de CPU est le temps cumulé utilisateur et système par processus à la résolution de l'horloge de ticks. Le RSS cumulé peut compter des pages partagées. L'application TRG32 inclut le serveur et son agent dans le même processus, tandis que NeuVector mesure le moteur de décision, son contrôleur, ses deux Enforcers et le récepteur d'action. L'attente inactive et l'observateur API ne sont pas assimilés au récepteur. Leur présence reste vérifiée. Ces périmètres ne permettent pas d'identifier le coût marginal pur du filtrage. Les transitions du contrôleur NeuVector et les compteurs eBPF ne suffisent pas à attribuer un rejet individuel. L'attribution paquet/règle reste indéterminée.
+
+## Retrait conditionnel par bras
+
+Les fichiers de retrait sont privés, y compris les tickets et la réponse contenant le journal. Aucun fichier d'acquisition ou de ticket dans Git. Exécuter `python3 -I -B test_retirement.py` avant un nouveau lot. Les deux labels Kubernetes de zone et de région ont leur test positif sur les deux bras. Les labels de ciblage du workload et de l'essai restent obligatoires.
+
+1. Après double sauvegarde et vérification, fournir l'entrée privée de ce bras avec les deux relectures du tar. Générer `python3 -I -B retirement.py preserve "$DOSSIER_NEUF" < "$ENTREE_PRIVEE"`. Le ticket est une projection des objets autorisés et des UID de la capture. Il n'inclut ni jeton ni clé privée.
+2. Sur le canal du laboratoire, dans un répertoire neuf, fournir les mêmes `KUBE_SYSTEM_UID NS_UID JOURNAL_NS_UID NODE_UID BOOT_ID`. Vérifier les empreintes des fichiers joints, puis exécuter `bash preserve.sh ticket.json`. Le script arrête l'unique écrivain, retire les ressources du bras avec préconditions UID et resourceVersion, refuse les objets inattendus et vérifie l'absence de la cible. Une ConfigMap immuable `<position>-seal-<ancien UID>` reçoit le journal final, ses coordonnées d'origine, les clés publiques et les empreintes de l'acquisition. Le journal logique reste en place.
+3. Sauvegarder sur les deux comptes distincts les octets décodés de la seule ligne `PRIVATE_JOURNAL_B64`. Conserver le saut de ligne final inclus dans ces octets. Vérifier les deux relectures intégrales et leurs SHA-256. **Fin du retrait pour une nominale.**
+4. Uniquement pour libérer un nom de qualification indispensable à la suite approuvée, ajouter à l'entrée précédente le membre `journal` contenant `left`, `right` des deux relectures en base64 et `sha256` des octets bruts. Générer `python3 -I -B retirement.py release "$AUTRE_DOSSIER_NEUF" < "$ENTREE_ENRICHIE"`. Le contrôle vérifie la signature Ed25519 finale et la liaison au sujet. Un bootstrap sans décision n'est accepté que sur échec de démarrage avant ouverture. Le rendu refuse une nominale.
+5. Avec les mêmes variables et une commande neuve, transmettre le nouveau ticket et lancer `bash release.sh ticket.json`. L'unique suppression possible est l'ancienne instance logique du journal. Les deux sauvegardes, la copie immuable identifiée par l'ancien UID, les fragments et les traces restent intacts. Le contrôle réinterroge les dépendances, les UID, la resourceVersion et les octets immédiatement avant l'opération. Au moindre refus, garder les preuves et ne pas forcer.
+6. La position suivante utilise un nouveau journal, un UID distinct, de nouvelles clés et un nouveau périmètre de signature. Un ancien retrait ne constitue jamais une autorisation de la nouvelle cible. Les paires nominales répétées restent interdites, quel que soit leur verdict. Le retrait du pont et de l'installation relève de la procédure distincte d'installation.
+
+Le `cleanup.sh` historique produit par le rendu est réservé à la simple fermeture avec conservation du journal logique. Il ne suffit pas pour libérer un nom. L'édition de retrait ci-dessus en reprend le code épinglé, sans modifier la source des pilotes.

@@ -1,0 +1,31 @@
+"""Unique physical storage per new journal UID, preserving all logical HTTP IDs."""
+from pathlib import Path
+import sys
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
+import arm,comparison
+
+def runner():
+    s=comparison.runner()
+    once=comparison.once
+    s=once(s,'name=$run-archive-$ix','name=$run-${journal:-$campaign}-archive-$ix')
+    s=once(s,'        for expected in ("probe","withdraw","restore"):',
+          '''        import relay,re
+        uid=sys.argv[3]
+        require(re.fullmatch(r"[a-f0-9-]{36}",uid),"uid")
+        relay.OUT=OUT/uid
+        relay.OUT.mkdir(mode=0o700,exist_ok=False)
+        for expected in ("probe","withdraw","restore"):''')
+    s=once(s,'            p=trial(doc)','            p=trial(doc)\n            require(doc["config"]["JournalUID"]==uid,"foreign_journal")')
+    s=once(s,'"$payload" "$run" "$((begin+83000000))000";','"$payload" "$run" "$((begin+83000000))000" "$journal";')
+    s=once(s,'- "$run" "$start" > "$run/nv-watch.jsonl"','- "$run" "$start" "$journal" > "$run/nv-watch.jsonl"')
+    s=once(s,'run,stamp=sys.argv[1:]','run,stamp,journal_id=sys.argv[1:]\nrequire(re.fullmatch(r"[a-f0-9-]{36}",journal_id),"uid")')
+    s=once(s,'data=json.loads((OUT/run/"target").read_bytes())','data=json.loads((OUT/journal_id/run/"target").read_bytes())')
+    return s
+
+if __name__=="__main__":
+    if "--phase" not in sys.argv:raise SystemExit("--phase qualification or comparison required")
+    s=runner()
+    arm.runner=lambda:s
+    arm.HOST_TELEMETRY=True
+    arm.main()
