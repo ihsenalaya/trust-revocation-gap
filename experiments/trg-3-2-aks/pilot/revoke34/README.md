@@ -2,9 +2,32 @@
 
 [Plan](DESIGN.md) · [Exécutions](integrated.csv) · [Écarts appariés](paired.csv) · [Lectures](gets.csv) · [Réceptions TCP](boundaries.csv) · [Détachement](detachment.csv) · [Nettoyage](scope.csv)
 
-Dans la première paire terminée sur A, la relecture passe de 81,62 à 71,07 ms et l'activation vérifiée de 108,81 à 97,53 ms. Quatre requêtes principales sur 60 aboutissent après décision dans chacun des deux bras. Aucune réception pour les 56 tentatives primaires par bras émises après activation et marge de 5 ms. L'accélération de la lecture ne suffit donc pas à éliminer l'exposition sur cette paire. La NetworkPolicy est active. L'absence de SYN entrant rejeté par le programme eBPF laisse son attribution exclusive indéterminée.
+Les quatre paires intégrées sont complètes. Le correctif accélère la relecture et la mise à jour de la carte dans trois paires sur quatre. Les quatre flux primaires ciblés réussissent encore chacun leur première requête après décision dans les huit essais.
 
-Sur B, la première paire donne 83,82 puis 59,77 ms de relecture et 117,57 puis 84,91 ms pour l'activation, avec 4/60 succès après décision dans chacun des deux bras. Les deux autres paires prévues seront rapportées après vérification.
+| Mesure en ms | Série, médiane de 4 | Parallèle, médiane de 4 | Médiane des 4 écarts appariés |
+|---|---:|---:|---:|
+| Cycle jusqu'à réception du second journal | 82,72 | 69,39 | −17,30 |
+| Intervalle externe des 7 lectures | 58,64 | 42,81 | −13,43 |
+| Décision à activation vérifiée | 113,19 | 92,70 | −21,97 |
+| Début stable, sonde primaire | 327,98 | 318,25 | −6,48 |
+| Confirmation primaire | 1 508,32 | 1 498,48 | −6,66 |
+| Début stable, sonde auxiliaire | 127,80 | 103,18 | −24,62 |
+| Confirmation auxiliaire | 387,82 | 363,17 | −24,65 |
+
+**Contre-exemple B12.** L'activation se produit à 138,24 ms en parallèle contre 100,58 ms en série. Les sept lectures encadrées raccourcissent de 56,41 à 52,09 ms, mais l'intervalle de sélection et filiation avant ce groupe passe de 22,46 à 50,99 ms. Les intervalles avant le début de la relecture et après la réception du journal augmentent aussi. Les traces ne permettent pas d'identifier une cause unique sur le serveur. Les trois autres écarts d'activation sont −11,27, −32,66 et −55,40 ms. Les sept lectures horodatées sont présentes dans chacun des huit cycles. Le maximum simultané est de trois dans les quatre retraits modifiés et de un dans la référence.
+
+| Trafic | Série | Parallèle |
+|---|---:|---:|
+| Réponses principales réussies après décision | 16/240 | 16/240 |
+| Réponses auxiliaires réussies après décision | 48/1 526 | 40/1 522 |
+| Réceptions principales après activation | 0/224 | 0/224 |
+| Réceptions auxiliaires après activation | 0/1 478 | 0/1 482 |
+| Réponses des témoins principaux | 448/448 | 448/448 |
+| Réponses des témoins auxiliaires | 1 400/1 400 | 1 400/1 400 |
+
+Les départs sont comptés après la borne indiquée plus 5 ms. Les écarts de dénominateurs proviennent des créneaux par rapport aux instants observés. Les sessions auxiliaires persistantes et les quatre flux primaires ne sont pas interchangeables. Le démarrage stable observé dépasse 200 ms pour la sonde primaire dans les huit bras. Le journal signé, le retour REVOKED/applied, la relecture des cartes et les sondes TCP sont vérifiés. Les huit verdicts d'attribution exclusive restent INCONCLUSIVE. La NetworkPolicy est active et aucun SYN entrant rejeté n'est corroboré au crochet eBPF. Ces essais ne montrent aucune supériorité générale de la nouvelle version. L'exposition initiale justifie de mesurer à part une fermeture conservatoire.
+
+**Nettoyage.** 8/8 cgroups vivants observés avec deux programmes, puis trois lectures vides chacun. Les 16 recherches de liens par identifiant retournent EPERM. La destruction globale de ces objets reste non certifiée. Les 184 objets temporaires inventoriés ont été retirés. Les 48 Pods ont des identités distinctes.
 
 ## Reproduction
 
