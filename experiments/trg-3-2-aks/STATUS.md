@@ -13,7 +13,7 @@
 | [Relecture anticipée](pilot/mixed16/resume18/audit/C18/README.md) | C18 sur B | 80/80 différés refusés, 11/1 920 échéances de reprise manquées | Aucun déclenchement observé. Gain de la relecture inconnu. |
 | [Reprise à deux voies sur A](pilot/recover19/audit/C19/README.md) | C19 | 1 920/1 920 après activation, 2/2 anciennes générations encore fraîches refusées | 12 échecs avant activation, +10,64 % de CPU des sondes |
 | [Reprise à deux voies sur B](pilot/recover19/audit/C20/README.md) | C20 | 1 920/1 920 après activation, 104/104 différés refusés, 2/2 défis réussis | 10 échanges hors délai et 2 refus à temps avant activation, +11,03 % de CPU des sondes face à C17 |
-| [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [08/08 paires homogènes vérifiées](results/h5pairs/SYNTHESE_FR.md), rangs 01 à 08. [02 mixte](results/nominal05x/h5x-02.csv) hors compteur | Deux bras avec les mêmes images par paire. Les qualifications antérieures restent distinctes. |
+| [HTTP05 et H5-Pool](neuvector/http05/retry/README.md) | 6 paires avec retrait, 2 témoins | [08/08 paires homogènes vérifiées](results/h5pairs/SYNTHESE_FR.md), rangs 01 à 08. [02 mixte](results/nominal05x/h5x-02.csv) hors compteur | [Délais et coûts](results/h5pairs/LECTURE_FR.md) · 1 dépassement de la cible d’une seconde pour TRG, perte de sélectivité dans les 6 retraits NeuVector. Attribution par paquet indéterminée. |
 | [IngressNightmare](pilot/bg/recheck19/README.md) | 2 pilotes | NOT_RUN | Aucun nœud jetable attesté et isolement des métadonnées non démontré |
 
 Les rubriques ci-dessous préservent les étapes antérieures. Leurs dénominateurs ne sont pas cumulés.
