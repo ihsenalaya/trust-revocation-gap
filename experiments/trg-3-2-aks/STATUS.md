@@ -9,6 +9,7 @@
 
 | Série | Périmètre | Preuves vérifiées | Ce qui reste à établir |
 |---|---|---|---|
+| [C21, réautorisation sur A](pilot/reauth21/audit/C21/README.md) | 1/2, hors campagne | 686,954–686,960 ms. 102/102 différés refusés. [Deux liens détachés et six objets retirés](audit/bpfs/C21.json) | Continuité FAIL, verdict global INCONCLUSIVE. 90/2 136 incohérences de génération pendant les renouvellements. |
 | [Adaptive88G h07](results/hg07/h07.md) | 1 bras hors campagne | 12/12 à 10 s, 0/152 intervalles > 9 s. Pic de 116 GET sur 60 s | Medium plus rapide que E et F mais plus lent que HG. High plus lent que F. |
 | [Renewal3 précédent](pilot/retry12/paired/COMPARAISON.md) | C11 et C13 | 2/2, contre-exemples conservés | La fermeture de la connexion persistante avant réautorisation empêche d’attribuer tous les refus au réseau. |
 | [Renewal3 avec idle01](pilot/idle32/images.json) | C14 et C15 | [C14 sur A](pilot/idle32/paired/A/LECTURE.md) et [C15 sur B](pilot/idle32/paired/B/LECTURE.md) vérifiés | Continuité FAIL sur les deux nœuds, arrivées TCP différées, une indisponibilité sur B |

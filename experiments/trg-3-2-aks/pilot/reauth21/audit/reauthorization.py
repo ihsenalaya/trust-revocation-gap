@@ -95,7 +95,11 @@ def application_window(rows,start,stop):
 
 def availability(n,d):
     """Same 5 ms margins and endpoints as live120, plus application evidence."""
-    import compare
+    # detail.py also imports a module named compare. Bind only this pilot's reader.
+    import importlib.util
+    spec=importlib.util.spec_from_file_location('reauth21_compare',HERE/'compare.py')
+    compare=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(compare)
     report=[]
     for q in (n-2,n):
         folder=d.parent/f'trg32-pilot-c-{q}-run'
