@@ -36,7 +36,26 @@ Le profil `--phase comparison` s'emploie uniquement sur les positions disponible
 
 ## Contrôle des preuves
 
-Reconstruire le tar privé depuis les fragments ordonnés. Conserver même les erreurs de démarrage. Vérifier son SHA-256 et la relecture intégrale de deux copies indépendantes. Les copies brutes ne sont jamais publiables. L'entrée de chaque bras est un objet JSON avec `run`, `sha256` du tar brut et `left`, `right` contenant le tar de chaque compte encodé en base64. Ne pas réutiliser une seule copie dans les deux champs. Le transport des acquisitions n'est pas une fonction du lecteur. Le contrôle `--single` vérifie la preuve et n'émet aucune comparaison.
+Reconstruire le tar privé depuis les fragments ordonnés. Conserver même les erreurs de démarrage. Vérifier son SHA-256 et la relecture intégrale de deux copies indépendantes. Les copies brutes ne sont jamais publiables. L'entrée de chaque bras est un objet JSON avec `run`, `sha256` du tar brut et `left`, `right` contenant le tar de chaque compte encodé en base64. Ne pas réutiliser une seule copie dans les deux champs. Le transport des acquisitions est indépendant du lecteur. Le contrôle `--single` vérifie la preuve et n'émet aucune comparaison.
+
+### Transport privé du bras
+
+Le script [fetch.py](fetch.py) travaille depuis un répertoire privé hors Git. Les variables `KUBE_SYSTEM_UID`, `NS_UID` et `JOURNAL_NS_UID` sont celles du lancement. Avec `--logs`, le journal contient le marqueur final `final-rc-<n>` seul sur la dernière ligne. Pour la réponse JSON Azure intégrale, utiliser à sa place `--receipt` avec le fichier contenant les champs `exitCode` et `logs`. Les fichiers sont traités sans imprimer leur contenu. Un petit tar direct accepté ne nécessite aucune commande distante. Pour chaque fragment, seul [pull.sh](pull.sh) et le ticket `parts.json` sont transmis. Le script effectue exclusivement des lectures de namespaces et de la ConfigMap nommée. Il contrôle les UID avant et après lecture, l'immutabilité, l'identité de la campagne, les indices, les annotations et la taille. La reprise avec `--resume` nécessite le même journal et la même demande. Elle relit les fragments locaux avant de revenir aux seuls fragments manquants.
+
+```sh
+python3 -I -B test_fetch.py
+python3 -I -B fetch.py get --case "$DOSSIER/case.json" --logs "$DOSSIER/execute.private" \
+    --resource-group "$GROUPE" --cluster "$CLUSTER" --out "$RECUPERATION"
+```
+
+La sortie privée comprend `capture.tar`, `receipt.json` et les fragments. La vérification inclut l’empreinte du tar entier, son manifeste interne, le rendu du bras et la liaison du journal à l’UID de la tentative. Préserver ces fichiers selon la procédure de sauvegarde existante. Pour les deux copies indépendantes, relire chaque tar dans un fichier distinct et fournir les deux chemins. L’égalité d’octets contrôle l’intégrité. L’indépendance des deux comptes reste à vérifier avec les reçus de sauvegarde correspondants.
+
+```sh
+python3 -I -B fetch.py dual --case "$DOSSIER/case.json" --proof "$RECUPERATION/receipt.json" \
+    --left "$LECTURE_COMPTE_1" --right "$LECTURE_COMPTE_2" --out "$ENTREE_PRIVEE"
+```
+
+Pour les deux commandes, 0 signifie transport vérifié et fin déclarée `collected`, 2 transport vérifié d’une capture en échec ou interrompue, 3 erreur de transport ou preuve incohérente. Un code 2 laisse une entrée exploitable pour le diagnostic et le retrait conditionnel après sauvegarde. Un code 3 interdit le retrait. Le transport n’autorise aucune suppression, ne qualifie aucun essai et n’écrit aucun verdict scientifique. Les étapes suivantes nécessitent Python avec `cryptography` pour la vérification des signatures.
 
 ```sh
 python3 -I -B pair.py --aks "$RACINE_31_AKS" --single < "$ENTREE_PRIVEE"
