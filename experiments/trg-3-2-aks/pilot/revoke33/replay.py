@@ -1,11 +1,9 @@
 """Replay all published blocks without access to Kubernetes, credentials or private logs."""
 import csv
-import hashlib
 import io
 import json
 from pathlib import Path
 import sys
-import zlib
 import gzip
 
 HERE=Path(__file__).resolve().parent
@@ -27,6 +25,8 @@ def attachments(r):
          and base['parent']!=base['child'],'cgroup identity')
     need(base['hi']<a['ns']<b['ns']<on['hi']<r['T0_ns']<r['counts'][-1]['ns']<c['ns']<d['ns']<off['lo'] and
          off['empty_after']==3 and off['sample']>on['sample']>base['sample']==0,'query time')
+    need(all(len(x['hooks'])==2 and x['lo']<=x['hi']<=x['ns'] for x in (base,on,off)) and
+         off['sample']>=on['sample']+3 and all(type(x['absent']) is bool for x in (c,d)),'query integrity')
     for i,x in enumerate((a,b)):
         for phase in (base,on,off):
             h=phase['hooks'][i]
