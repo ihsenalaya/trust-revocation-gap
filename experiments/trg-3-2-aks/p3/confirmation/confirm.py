@@ -226,6 +226,13 @@ def individual(m,out,files,clock,rows):
                 links[key]=c["after"]["utc_ns"]
     need(len(links)==out["final_channel_applied"],"channel_disagreement")
     out['cancelled_after_samples']=cancelled
+    origin=min(t0.values())
+    out["channel_times"]=[
+        dict(slot=int(k.rsplit("-",1)[1]),source_ns=t0[k]-origin,
+             confirmed_ns=links[k]-origin if k in links else None,
+             elapsed_ns=links[k]-t0[k] if k in links else None,
+             applied_by_60=k in links and links[k]-t0[k]+EPS<=60*S)
+        for k in sorted(initial)]
     return report(out,links,t0,len(responses),write_errors)
 
 

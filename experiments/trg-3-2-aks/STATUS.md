@@ -42,3 +42,7 @@ python3 -I -B results/check.py
 ```
 
 [Registre P1/P4](results/p14.csv) · [Registre P3](results/p3.csv) · [Périmètre, arrêt et intégrité](VERIFICATION.md)
+
+## Contrôles supplémentaires du 31 décembre 2026 UTC
+
+**[Deux vagues correctives à 80 cibles](results/retry/README.md)**. Les deux atteignent 80/80 confirmations API et 80/80 canaux avant 60 secondes. Les contrôles portent sur 18 réponses 201 et 44 conflits 409 initiaux. Une reprise a été exécutée, sur le rang 15. La médiane d’attente baisse dans les deux vagues, le CPU du contrôleur augmente. [Comparaison](results/retry/comparison.csv) · [Détail des 160 horodatages](results/retry/). Aucun ajout au dénominateur principal.
