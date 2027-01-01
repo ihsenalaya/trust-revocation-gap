@@ -80,7 +80,6 @@ Ajouté après avoir vu les échecs de `sw21` et `sw23`, et annoncé avant lance
 
 - **Aucun témoin sans protection.** Ces pilotes ne mesurent pas la durée pendant laquelle Blue resterait accessible sans le mécanisme.
 - Aucune exploitation n'est jouée : rien ici ne démontre le blocage d'une attaque.
-
 - **Blue disparaît encore après 35 s quand l'isolement total arrive tôt sous charge** (`sw23`, et de même dans la série d'origine). Cause probable, non vérifiée : nginx attend des connexions que l'isolement a coupées, jusqu'à la limite de 15 s de Kubernetes.
 - Les restes eBPF d'un essai antérieur provoquent toujours l'isolement total. Les nœuds sont nettoyés avant chaque essai.
 - Le générateur de charge ne rouvre pas une connexion cassée. Il est resté inchangé pour garder la même charge.
