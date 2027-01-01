@@ -1,0 +1,176 @@
+--- api.go
++++ api.go
+@@ -7,21 +7,35 @@
+ 	"crypto/tls"
+ 	"crypto/x509"
+ 	"encoding/json"
++	"errors"
+ 	"io"
++	"maps"
+ 	"net/http"
+ 	"net/url"
+ 	"os"
+ 	"strconv"
+ 	"strings"
++	"sync/atomic"
+ 	"time"
+ )
+ 
+-const sa = "/var/run/secrets/kubernetes.io/serviceaccount/"
++var sa = "/var/run/secrets/kubernetes.io/serviceaccount/"
++
+ const limit = 4 << 20
+ 
++// The controller renews trust with successive writes: anchor, decision pending,
++// decision applied, assessment status. A read in between sees two generations.
++// Such a read is repeated within this budget instead of denying the workload.
++// The installed permit keeps its own deadline meanwhile and is never extended.
++const rereadBudget = 250 * time.Millisecond
++const rereadPause = 20 * time.Millisecond
++
++var torn = errors.New("renewal under way")
++
+ type api struct {
+-	cfg    config
+-	client *http.Client
++	cfg                config
++	client             *http.Client
++	rereads, exhausted atomic.Uint64
+ }
+ 
+ func newAPI(c config) (*api, error) {
+@@ -31,7 +45,7 @@
+ 		return nil, reject
+ 	}
+ 	transport := &http.Transport{TLSClientConfig: &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12}, MaxIdleConnsPerHost: 2}
+-	return &api{c, &http.Client{Transport: transport, Timeout: 1500 * time.Millisecond,
++	return &api{cfg: c, client: &http.Client{Transport: transport, Timeout: 1500 * time.Millisecond,
+ 		CheckRedirect: func(*http.Request, []*http.Request) error { return reject }}}, nil
+ }
+ 
+@@ -240,6 +254,28 @@
+ 	return false, s.ContainerID, nil
+ }
+ func (a *api) decision(ctx context.Context, notify func(update) error) (assessment, response, error) {
++	start := time.Now()
++	for {
++		ata, answer, e := a.consistent(ctx, notify)
++		if e != torn {
++			return ata, answer, e
++		}
++		if time.Since(start) >= rereadBudget {
++			a.exhausted.Add(1)
++			return ata, response{}, reject
++		}
++		a.rereads.Add(1)
++		select {
++		case <-ctx.Done():
++			return ata, response{}, reject
++		case <-time.After(rereadPause):
++		}
++	}
++}
++
++// One complete read of the published objects. Returns torn only for an
++// authenticated TRUSTED renewal seen before its last write.
++func (a *api) consistent(ctx context.Context, notify func(update) error) (assessment, response, error) {
+ 	c := a.cfg
+ 	var ata assessment
+ 	var m, anchor cm
+@@ -257,6 +293,7 @@
+ 	if e != nil || !valid(m.Metadata, c.Namespace, "trg31-decision-blue") {
+ 		return ata, response{}, reject
+ 	}
++	revoked := false
+ 	read := func(name string, into *cm) error {
+ 		lo, hi, e := a.get(ctx, a.base()+"configmaps/"+name, into)
+ 		if e != nil {
+@@ -268,25 +305,74 @@
+ 				return e
+ 			}
+ 			if u.Record.State == "REVOKED" {
++				revoked = true
+ 				return notify(u)
+ 			}
+ 		}
+ 		return nil
+ 	}
+-	if read("trg31-anchor-blue", &anchor) != nil || !fenced(c, ata, m, anchor) {
++	if read("trg31-anchor-blue", &anchor) != nil {
++		return ata, response{}, reject
++	}
++	if !fenced(c, ata, m, anchor) {
++		if !revoked && behind(c, ata, m, anchor) {
++			return ata, response{}, torn
++		}
+ 		return ata, response{}, reject
+ 	}
+ 	// Race check exactly the two published objects. A later update still has to
+ 	// propagate and is bounded by the local expiry, not a distributed transaction.
+ 	for _, obj := range []cm{m, anchor} {
+ 		var fresh cm
+-		if read(obj.Metadata.Name, &fresh) != nil || !unchanged(c, obj, fresh) {
++		if read(obj.Metadata.Name, &fresh) != nil {
++			return ata, response{}, reject
++		}
++		if !unchanged(c, obj, fresh) {
++			if !revoked && renewed(c, obj, fresh) {
++				return ata, response{}, torn
++			}
+ 			return ata, response{}, reject
+ 		}
+ 	}
+ 	return ata, response{m.Metadata.UID, m.Data, begin, end, anchor.Metadata.UID, anchor.Data["record"]}, nil
+ }
+ 
++// The pair would be valid if the decision carried the anchor's generation and
++// dates, and the anchor is strictly newer. Nothing else may differ.
++func behind(c config, ata assessment, m, anchor cm) bool {
++	var r struct {
++		Generation       uint64
++		State            string
++		Decided, Expires time.Time
++	}
++	g, ok := generation(m)
++	if !ok || json.Unmarshal([]byte(anchor.Data["record"]), &r) != nil || r.State != "TRUSTED" || r.Generation <= g {
++		return false
++	}
++	next := cm{m.Metadata, maps.Clone(m.Data)}
++	next.Data["generation"] = strconv.FormatUint(r.Generation, 10)
++	next.Data["decidedAt"] = r.Decided.UTC().Format(time.RFC3339Nano)
++	next.Data["expiresAt"] = r.Expires.UTC().Format(time.RFC3339Nano)
++	return m.Data["image"] == c.Image && m.Data["assessmentUID"] == ata.Metadata.UID && fenced(c, ata, next, anchor)
++}
++
++// The same object, rewritten by its own manager with an equal or newer generation.
++func renewed(c config, before, now cm) bool {
++	g, ok := generation(before)
++	n, ok2 := generation(now)
++	return ok && ok2 && n >= g && valid(now.Metadata, c.Namespace, before.Metadata.Name) && now.Metadata.UID == before.Metadata.UID &&
++		len(now.Metadata.OwnerReferences) == 0 && maps.Equal(now.Metadata.Labels, before.Metadata.Labels)
++}
++func generation(m cm) (uint64, bool) {
++	if text, ok := m.Data["generation"]; ok {
++		g, e := strconv.ParseUint(text, 10, 64)
++		return g, e == nil && g > 0 && strconv.FormatUint(g, 10) == text
++	}
++	var r struct{ Generation uint64 }
++	e := json.Unmarshal([]byte(m.Data["record"]), &r)
++	return r.Generation, e == nil && r.Generation > 0
++}
++
+ func unchanged(c config, before, now cm) bool {
+ 	return valid(now.Metadata, c.Namespace, before.Metadata.Name) && now.Metadata.UID == before.Metadata.UID && now.Metadata.ResourceVersion == before.Metadata.ResourceVersion && hash(before.Data) == hash(now.Data)
+ }
+--- main.go
++++ main.go
+@@ -77,6 +77,9 @@
+ 		"pending": l.Pending == 1, "expires_at_ns": l.Expires, "applied": true, "updated": updated, "reason": reason,
+ 		"allow": s.cfg.Mode == "R" || (l.Grant == 1 && b < l.Deadline), "expired": l.Generation > 0 && b >= l.Deadline,
+ 	}
++	if s.api != nil {
++		event["decision_rereads"], event["decision_rereads_exhausted"] = s.api.rereads.Load(), s.api.exhausted.Load()
++	}
+ 	if series[0].Frozen != 0 {
+ 		event["kernel_latched"] = true
+ 		event["phase"] = "isolated"
