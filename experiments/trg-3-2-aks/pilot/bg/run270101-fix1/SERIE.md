@@ -37,3 +37,15 @@ SHA-256 des scripts :
 06bbd55c1500ee5a22f56866bc11494be1a1e51c083e31b8baf333838c7d90e7  policies.py
 49f51de41375e1be6637ea7e582d2eee59ac66d90527791aa12ab7e10dac36d2  common.py
 ```
+
+## Essai complémentaire annoncé le 1er janvier 2027 à 01:33 UTC
+
+Dans les cinq premiers essais avec l'agent corrigé, aucune lecture n'est tombée pendant une écriture du contrôleur (`decision_rereads` = 0). L'absence de coupure ne prouve donc pas encore le correctif. À ce moment, `sw21` à `sw23` ne sont pas terminés.
+
+`stress.py` accélère les renouvellements, sans retrait ni charge HTTPS. Deux essais de 180 s, une fois chacun, dans cet ordre, après la fin de la série : `trg32ing-st1` avec l'agent d'origine, puis `trg32ing-st2` avec l'agent corrigé.
+
+Mesures : écritures d'ancre, coupures de Blue, cycles refusés par motif, relectures. Les deux résultats sont publiés quels qu'ils soient. Ils ne remplacent aucun essai des deux séries et ne comptent pas dans leurs verdicts.
+
+```
+40bd4117b8b704c2a9c415ccc832242ea954b8913c2f7d6c00348ca0c4346167  stress.py
+```
