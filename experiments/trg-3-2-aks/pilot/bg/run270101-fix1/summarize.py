@@ -15,6 +15,7 @@ import summarize  # noqa: E402
 
 summarize.ROLES = {"%s-%d" % (pilot, n): ("contrôle" if n == 20 else "série", "agent corrigé")
                    for pilot in ("targeting", "switch") for n in (20, 21, 22, 23)}
+summarize.ROLES.update({"switch-%d" % n: ("complément", "agent corrigé, script réparé") for n in (24, 25, 26)})
 base_row = summarize.row
 
 

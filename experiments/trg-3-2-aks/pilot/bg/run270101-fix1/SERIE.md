@@ -49,3 +49,15 @@ Mesures : écritures d'ancre, coupures de Blue, cycles refusés par motif, relec
 ```
 40bd4117b8b704c2a9c415ccc832242ea954b8913c2f7d6c00348ca0c4346167  stress.py
 ```
+
+## Complément de trois bascules, annoncé le 1er janvier 2027 à 01:46 UTC
+
+`sw21` (arrêté avant T0) et `sw23` (bascule refusée) ont échoué sur le contrôle `assessment` du script de pilotage : il lisait la décision puis le statut pendant un renouvellement. C'est le même défaut de lecture que `applied channel`, sur une écriture de plus. Le contrôle est maintenant relu pendant 2 s au plus. Ni le système mesuré, ni les seuils, ni les verdicts ne changent.
+
+Essais ajoutés, après l'essai de renouvellements : `trg32ing-sw24`, `trg32ing-sw25`, `trg32ing-sw26`.
+
+`sw21` et `sw23` restent publiés et comptés dans la série annoncée. Le complément est présenté à part. Tous ses essais sont publiés, quel que soit leur résultat.
+
+```
+bdb19a758bd3f278341b2d49908516cad5786032c30f6e2d634588e9393eaf9a  pilot.py
+```

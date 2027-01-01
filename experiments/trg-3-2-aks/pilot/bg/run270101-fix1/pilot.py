@@ -253,9 +253,10 @@ class Lab:
                 result = self.act_obj.stage()
                 break
             except ValueError as e:
-                # Ancre et décision sont deux objets écrits l'un après l'autre à chaque renouvellement :
-                # une lecture entre les deux les voit discordants. Le contrôle est rejoué tel quel.
-                if str(e) != "applied channel" or time.monotonic_ns() - start > 2 * S:
+                # Ancre, décision puis statut sont écrits l'un après l'autre à chaque renouvellement : une
+                # lecture entre deux écritures les voit discordants. Le contrôle, qui précède toute
+                # écriture de l'action, est rejoué tel quel pendant 2 s au plus, puis refuse.
+                if str(e) not in ("applied channel", "assessment") or time.monotonic_ns() - start > 2 * S:
                     raise
                 rereads += 1
                 time.sleep(0.1)
