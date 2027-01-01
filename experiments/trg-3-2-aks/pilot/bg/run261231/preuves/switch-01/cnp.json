@@ -1,0 +1,922 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "agent",
+                "namespace": "trg31-bg-system",
+                "resourceVersion": "20042",
+                "uid": "uid-12"
+            },
+            "spec": {
+                "egress": [
+                    {
+                        "toEntities": [
+                            "kube-apiserver"
+                        ]
+                    }
+                ],
+                "endpointSelector": {
+                    "matchLabels": {
+                        "app": "agent"
+                    }
+                }
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "controller",
+                "namespace": "trg31-bg-system",
+                "resourceVersion": "20040",
+                "uid": "uid-13"
+            },
+            "spec": {
+                "egress": [
+                    {
+                        "toEntities": [
+                            "kube-apiserver"
+                        ]
+                    }
+                ],
+                "endpointSelector": {
+                    "matchLabels": {
+                        "app.kubernetes.io/name": "controller"
+                    }
+                }
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "default-deny",
+                "namespace": "trg31-bg-system",
+                "resourceVersion": "20019",
+                "uid": "uid-14"
+            },
+            "spec": {
+                "egress": [
+                    {}
+                ],
+                "endpointSelector": {},
+                "ingress": [
+                    {}
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "deny-cloud-endpoints",
+                "namespace": "trg31-bg-system",
+                "resourceVersion": "20021",
+                "uid": "uid-15"
+            },
+            "spec": {
+                "egressDeny": [
+                    {
+                        "toCIDR": [
+                            "169.254.169.254/32",
+                            "168.63.129.16/32"
+                        ]
+                    }
+                ],
+                "enableDefaultDeny": {
+                    "egress": false,
+                    "ingress": false
+                },
+                "endpointSelector": {}
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "guard",
+                "namespace": "trg31-bg-system",
+                "resourceVersion": "20037",
+                "uid": "uid-16"
+            },
+            "spec": {
+                "egress": [
+                    {
+                        "toEntities": [
+                            "kube-apiserver"
+                        ]
+                    }
+                ],
+                "endpointSelector": {
+                    "matchLabels": {
+                        "app.kubernetes.io/name": "guard"
+                    }
+                },
+                "ingress": [
+                    {
+                        "fromEndpoints": [
+                            {
+                                "matchLabels": {
+                                    "k8s:app": "konnectivity-agent",
+                                    "k8s:io.kubernetes.pod.namespace": "kube-system"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "8443",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "load",
+                "namespace": "trg31-bg-system",
+                "resourceVersion": "20033",
+                "uid": "uid-17"
+            },
+            "spec": {
+                "egress": [
+                    {
+                        "toEndpoints": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "k8s:trg31.io/target",
+                                        "operator": "In",
+                                        "values": [
+                                            "proxy"
+                                        ]
+                                    }
+                                ],
+                                "matchLabels": {
+                                    "k8s:io.kubernetes.pod.namespace": "trg31-bg"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "8443",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "toEndpoints": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "k8s:trg31.io/target",
+                                        "operator": "In",
+                                        "values": [
+                                            "backend"
+                                        ]
+                                    }
+                                ],
+                                "matchLabels": {
+                                    "k8s:io.kubernetes.pod.namespace": "trg31-bg"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "8080",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                "endpointSelector": {
+                    "matchExpressions": [
+                        {
+                            "key": "k8s:trg31.io/target",
+                            "operator": "In",
+                            "values": [
+                                "load"
+                            ]
+                        }
+                    ]
+                }
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "sentinel",
+                "namespace": "trg31-bg-system",
+                "resourceVersion": "20035",
+                "uid": "uid-18"
+            },
+            "spec": {
+                "egress": [
+                    {
+                        "toEndpoints": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "k8s:trg31.io/target",
+                                        "operator": "In",
+                                        "values": [
+                                            "blue",
+                                            "green"
+                                        ]
+                                    }
+                                ],
+                                "matchLabels": {
+                                    "k8s:io.kubernetes.pod.namespace": "trg31-bg"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "8443",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "toEndpoints": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "k8s:trg31.io/target",
+                                        "operator": "In",
+                                        "values": [
+                                            "green"
+                                        ]
+                                    }
+                                ],
+                                "matchLabels": {
+                                    "k8s:io.kubernetes.pod.namespace": "trg31-bg"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "443",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                "endpointSelector": {
+                    "matchExpressions": [
+                        {
+                            "key": "k8s:trg31.io/target",
+                            "operator": "In",
+                            "values": [
+                                "sentinel"
+                            ]
+                        }
+                    ]
+                }
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "backend",
+                "namespace": "trg31-bg",
+                "resourceVersion": "20031",
+                "uid": "uid-19"
+            },
+            "spec": {
+                "endpointSelector": {
+                    "matchExpressions": [
+                        {
+                            "key": "k8s:trg31.io/target",
+                            "operator": "In",
+                            "values": [
+                                "backend"
+                            ]
+                        }
+                    ]
+                },
+                "ingress": [
+                    {
+                        "fromEndpoints": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "k8s:trg31.io/target",
+                                        "operator": "In",
+                                        "values": [
+                                            "blue",
+                                            "green"
+                                        ]
+                                    }
+                                ],
+                                "matchLabels": {
+                                    "k8s:io.kubernetes.pod.namespace": "trg31-bg"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "8080",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "fromEndpoints": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "k8s:trg31.io/target",
+                                        "operator": "In",
+                                        "values": [
+                                            "load"
+                                        ]
+                                    }
+                                ],
+                                "matchLabels": {
+                                    "k8s:io.kubernetes.pod.namespace": "trg31-bg-system"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "8080",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "colors",
+                "namespace": "trg31-bg",
+                "resourceVersion": "20023",
+                "uid": "uid-20"
+            },
+            "spec": {
+                "egress": [
+                    {
+                        "toEndpoints": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "k8s:trg31.io/target",
+                                        "operator": "In",
+                                        "values": [
+                                            "backend"
+                                        ]
+                                    }
+                                ],
+                                "matchLabels": {
+                                    "k8s:io.kubernetes.pod.namespace": "trg31-bg"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "8080",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "toEntities": [
+                            "kube-apiserver"
+                        ]
+                    }
+                ],
+                "endpointSelector": {
+                    "matchExpressions": [
+                        {
+                            "key": "k8s:trg31.io/target",
+                            "operator": "In",
+                            "values": [
+                                "blue",
+                                "green"
+                            ]
+                        }
+                    ]
+                },
+                "ingress": [
+                    {
+                        "fromEndpoints": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "k8s:trg31.io/target",
+                                        "operator": "In",
+                                        "values": [
+                                            "proxy"
+                                        ]
+                                    }
+                                ],
+                                "matchLabels": {
+                                    "k8s:io.kubernetes.pod.namespace": "trg31-bg"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "443",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "fromEndpoints": [
+                            {
+                                "matchLabels": {
+                                    "k8s:app": "konnectivity-agent",
+                                    "k8s:io.kubernetes.pod.namespace": "kube-system"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "8443",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "fromEndpoints": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "k8s:trg31.io/target",
+                                        "operator": "In",
+                                        "values": [
+                                            "sentinel"
+                                        ]
+                                    }
+                                ],
+                                "matchLabels": {
+                                    "k8s:io.kubernetes.pod.namespace": "trg31-bg-system"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "8443",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "colors-deny-nodes",
+                "namespace": "trg31-bg",
+                "resourceVersion": "20027",
+                "uid": "uid-21"
+            },
+            "spec": {
+                "egressDeny": [
+                    {
+                        "toEntities": [
+                            "host",
+                            "remote-node"
+                        ]
+                    }
+                ],
+                "enableDefaultDeny": {
+                    "egress": false,
+                    "ingress": false
+                },
+                "endpointSelector": {
+                    "matchExpressions": [
+                        {
+                            "key": "k8s:trg31.io/target",
+                            "operator": "In",
+                            "values": [
+                                "blue",
+                                "green"
+                            ]
+                        }
+                    ]
+                },
+                "ingressDeny": [
+                    {
+                        "fromEntities": [
+                            "host",
+                            "remote-node"
+                        ]
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "default-deny",
+                "namespace": "trg31-bg",
+                "resourceVersion": "20015",
+                "uid": "uid-22"
+            },
+            "spec": {
+                "egress": [
+                    {}
+                ],
+                "endpointSelector": {},
+                "ingress": [
+                    {}
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "deny-cloud-endpoints",
+                "namespace": "trg31-bg",
+                "resourceVersion": "20017",
+                "uid": "uid-23"
+            },
+            "spec": {
+                "egressDeny": [
+                    {
+                        "toCIDR": [
+                            "169.254.169.254/32",
+                            "168.63.129.16/32"
+                        ]
+                    }
+                ],
+                "enableDefaultDeny": {
+                    "egress": false,
+                    "ingress": false
+                },
+                "endpointSelector": {}
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "green-sentinel",
+                "namespace": "trg31-bg",
+                "resourceVersion": "20025",
+                "uid": "uid-24"
+            },
+            "spec": {
+                "endpointSelector": {
+                    "matchExpressions": [
+                        {
+                            "key": "k8s:trg31.io/target",
+                            "operator": "In",
+                            "values": [
+                                "green"
+                            ]
+                        }
+                    ]
+                },
+                "ingress": [
+                    {
+                        "fromEndpoints": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "k8s:trg31.io/target",
+                                        "operator": "In",
+                                        "values": [
+                                            "sentinel"
+                                        ]
+                                    }
+                                ],
+                                "matchLabels": {
+                                    "k8s:io.kubernetes.pod.namespace": "trg31-bg-system"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "443",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "cilium.io/v2",
+            "kind": "CiliumNetworkPolicy",
+            "metadata": {
+                "creationTimestamp": "2026-12-31T23:44:57Z",
+                "generation": 1,
+                "name": "proxy",
+                "namespace": "trg31-bg",
+                "resourceVersion": "20029",
+                "uid": "uid-25"
+            },
+            "spec": {
+                "egress": [
+                    {
+                        "toEndpoints": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "k8s:trg31.io/target",
+                                        "operator": "In",
+                                        "values": [
+                                            "blue",
+                                            "green"
+                                        ]
+                                    }
+                                ],
+                                "matchLabels": {
+                                    "k8s:io.kubernetes.pod.namespace": "trg31-bg"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "443",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                "endpointSelector": {
+                    "matchExpressions": [
+                        {
+                            "key": "k8s:trg31.io/target",
+                            "operator": "In",
+                            "values": [
+                                "proxy"
+                            ]
+                        }
+                    ]
+                },
+                "ingress": [
+                    {
+                        "fromEndpoints": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "k8s:trg31.io/target",
+                                        "operator": "In",
+                                        "values": [
+                                            "load"
+                                        ]
+                                    }
+                                ],
+                                "matchLabels": {
+                                    "k8s:io.kubernetes.pod.namespace": "trg31-bg-system"
+                                }
+                            }
+                        ],
+                        "toPorts": [
+                            {
+                                "ports": [
+                                    {
+                                        "port": "8443",
+                                        "protocol": "TCP"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-12-31T23:44:57Z",
+                        "message": "Policy validation succeeded",
+                        "status": "True",
+                        "type": "Valid"
+                    }
+                ]
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

@@ -1,0 +1,32 @@
+start {"node_a": "noeud-a", "node_b": "noeud-b", "pilot": "targeting", "run": "trg32ing-tg03"}
+installed {}
+action {"ms": 162, "name": "start-backend"}
+action {"ms": 165, "name": "start-proxy"}
+trusted {"side": "blue"}
+action {"ms": 887, "name": "start-blue"}
+trusted {"side": "green"}
+action {"ms": 863, "name": "start-green"}
+workloads_ready {}
+action {"ms": 334, "name": "validation"}
+abort {"error": "ValueError('validation scope')", "trace": "Traceback (most recent call last):\n  File \"/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run261231/pilot.py\", line 565, in <module>\n    main()\n  File \"/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run261231/pilot.py\", line 379, in main
+collect_failed {"error": "RuntimeError('kubectl exec -n trg31-bg-system load: Error from server (NotFound): pods \"load\" not found\\n')"}
+Traceback (most recent call last):
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run261231/pilot.py", line 565, in <module>
+    main()
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run261231/pilot.py", line 379, in main
+    lab.act("probe-blue")
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run261231/pilot.py", line 195, in act
+    result = self.act_obj.stage()
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/adapter/action.py", line 290, in stage
+    need(prev==hooks(side),'validator target')
+               ^^^^^^^^^^^
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/adapter/action.py", line 275, in <lambda>
+    hooks=lambda side:switched(doc['webhooks'],side,self.p['green_ca'])
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/adapter/action.py", line 75, in switched
+    need(wh['name']=='ingresses.bg.trg31.io' and wh['failurePolicy']=='Fail' and
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/adapter/action.py", line 20, in need
+    if not x: raise ValueError(key)
+              ^^^^^^^^^^^^^^^^^^^^^
+ValueError: validation scope

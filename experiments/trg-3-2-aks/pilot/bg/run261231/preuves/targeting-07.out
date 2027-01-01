@@ -1,0 +1,25 @@
+start {"node_a": "noeud-a", "node_b": "noeud-b", "pilot": "targeting", "run": "trg32ing-tg07"}
+node_cleaned {"node": "noeud-a", "removed": {"/host/bpf/trg31bg": {"uid-823": ["trg31_counts", "trg31_egress", "trg31_ingress", "trg31_lease"]}, "/host/gates": {"uid-823": null}}}
+node_cleaned {"node": "noeud-b", "removed": {"/host/bpf/trg31bg": {}, "/host/gates": {}}}
+installed {}
+action {"ms": 157, "name": "start-backend"}
+action {"ms": 155, "name": "start-proxy"}
+trusted {"side": "blue"}
+action {"ms": 885, "name": "start-blue"}
+trusted {"side": "green"}
+action {"ms": 772, "name": "start-green"}
+workloads_ready {}
+action {"ms": 365, "name": "validation"}
+action {"ms": 271, "name": "probe-blue"}
+generator {"offset": -397685156028, "offset_half_ns": 84301630, "start_mono": 3455085566331}
+t0_request {"node_mono": 3485085652178}
+issue {"mode": "drain", "ms": 179}
+action {"ms": 169, "name": "suspend"}
+selective_check {"after_ms": 3084, "protected": false}
+full_request {"incident": "selective protection not proven before T0+3s", "node_mono": 3488169957573}
+issue {"mode": "full", "ms": 180}
+action {"ms": 780, "name": "retire-blue"}
+removal_watch {"gone_ms": 35774, "present_ms": 35315}
+load {"result": "ok"}
+final_blue {"blue_pods": 0, "renewals": 50}
+complete {"incident": "selective protection not proven before T0+3s"}

@@ -1,0 +1,20 @@
+essai,role,motif,run,protection_ms,commande_bascule_ms,premiere_reponse_green_ms,isolement_ms,isolement_apres_demande_ms,blue_vu_present_ms,blue_vu_disparu_ms,requetes_echouees,echecs_avant_isolement,trou_max_entre_succes_ms,coupures_agent_avant_t0,echecs_avant_t0,departs_en_retard,requetes_blue_apres_t0,requetes_blue_apres_bascule,blue_webhook_recu_apres_activation,blue_https_recu_apres_isolement,verdict_decision,verdict_protection,verdict_switch,verdict_https,verdict_isolation,verdict_green,verdict_removal,verdict_ebpf_attribution
+switch-01,défaut du script,"bascule non tentée, preuve Green enregistrée trop tard",trg32ing-sw01,65.8,,,3258.9,378.4,30770,36597,307,1,258.3,0,0,0,12,,0,0,PASS,PASS,NOT_RUN,FAIL,PASS,PASS,FAIL,INCONCLUSIVE
+switch-02,défaut du script,"lecture discordante entre ancre et décision, arrêt avant T0",trg32ing-sw02,,,,,,,,,,,,,,,,,,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,
+switch-03,défaut du script,bascule refusée à tort par la vérification de Green,trg32ing-sw03,18.9,,,3082.4,613.5,35796,36234,308,1,255.0,0,0,1,12,,0,0,PASS,PASS,NOT_RUN,FAIL,PASS,PASS,FAIL,INCONCLUSIVE
+switch-04,série,,trg32ing-sw04,518.0,,,4089.8,1096.8,34781,35248,315,10,749.9,1,7,0,12,,0,0,PASS,FAIL,NOT_RUN,FAIL,FAIL,FAIL,FAIL,INCONCLUSIVE
+switch-05,série,,trg32ing-sw05,227.7,4966.7,5078.8,9169.3,345.8,30915,31371,0,0,273.0,0,0,0,21,1,0,0,PASS,PASS,PASS,PASS,PASS,PASS,FAIL,INCONCLUSIVE
+switch-06,série,,trg32ing-sw06,628.5,5594.3,5767.4,9661.2,905.9,30465,30924,105,35,1248.5,2,25,0,18,1,0,0,PASS,FAIL,PASS,FAIL,FAIL,PASS,FAIL,INCONCLUSIVE
+switch-07,contrôle,script corrigé,trg32ing-sw07,57.3,4871.0,5057.1,9301.7,503.5,30816,31291,0,0,284.5,0,0,1,21,1,0,0,PASS,PASS,PASS,FAIL,PASS,PASS,FAIL,INCONCLUSIVE
+targeting-01,mise au point,"agent bloqué par AppArmor, avant tout retrait",trg32ing-tg01,,,,,,,,,,,,,,,,,,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,
+targeting-02,mise au point,"filtre eBPF non chargé, privilèges insuffisants",trg32ing-tg02,,,,,,,,,,,,,,,,,,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,
+targeting-03,mise au point,"webhook modifié par AKS, arrêt avant T0",trg32ing-tg03,,,,,,,,,,,,,,,,,,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN,
+targeting-04,invalide,"restes des essais précédents sur le nœud, repli en isolement total",trg32ing-tg04,83.9,,,197.6,-8577.3,30854,,320,38,254.1,1,0,0,0,,0,0,PASS,PASS,NOT_RUN,FAIL,PASS,FAIL,FAIL,INCONCLUSIVE
+targeting-05,exploratoire,une sonde perdue avant T0,trg32ing-tg05,103.9,,,9147.3,337.4,,30881,283,0,255.7,2,0,0,37,,0,0,PASS,PASS,NOT_RUN,PASS,INCONCLUSIVE,PASS,INCONCLUSIVE,INCONCLUSIVE
+targeting-06,hors série,"ancien script, terminé après l'arrêt de la série",trg32ing-tg06,654.3,,,3754.5,996.7,30738,35557,325,19,748.0,1,16,0,11,,0,0,PASS,FAIL,NOT_RUN,FAIL,FAIL,PASS,FAIL,INCONCLUSIVE
+targeting-07,défaut du script,"contrôle en temps réel trop tardif, isolement anticipé",trg32ing-tg07,217.2,,,2958.7,424.1,34765,35224,307,1,261.8,0,0,0,11,,0,0,PASS,PASS,NOT_RUN,FAIL,PASS,PASS,FAIL,INCONCLUSIVE
+targeting-08,défaut du script,"contrôle en temps réel trop tardif, isolement anticipé",trg32ing-tg08,500.4,,,3807.9,864.8,34817,35300,320,13,750.2,1,11,0,11,,0,0,PASS,FAIL,NOT_RUN,FAIL,FAIL,PASS,FAIL,INCONCLUSIVE
+targeting-10,contrôle,script corrigé,trg32ing-tg10,75.7,,,9093.8,230.2,31191,31640,283,0,261.4,1,0,0,37,,0,0,PASS,PASS,NOT_RUN,PASS,PASS,PASS,FAIL,INCONCLUSIVE
+targeting-11,série,,trg32ing-tg11,701.8,,,9671.7,809.5,31181,31635,317,34,754.1,3,24,0,27,,0,0,PASS,FAIL,NOT_RUN,FAIL,FAIL,PASS,FAIL,INCONCLUSIVE
+targeting-12,série,,trg32ing-tg12,683.8,,,9412.8,549.0,31954,32401,304,21,748.5,2,16,0,32,,0,0,PASS,FAIL,NOT_RUN,FAIL,FAIL,PASS,FAIL,INCONCLUSIVE
+targeting-13,série,,trg32ing-tg13,42.0,,,8864.4,231.8,30803,31257,283,0,258.3,0,0,0,36,,0,0,PASS,PASS,NOT_RUN,PASS,PASS,PASS,FAIL,INCONCLUSIVE

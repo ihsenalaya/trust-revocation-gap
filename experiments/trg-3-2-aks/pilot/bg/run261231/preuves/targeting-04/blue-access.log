@@ -1,0 +1,1285 @@
+-------------------------------------------------------------------------------
+NGINX Ingress controller
+  Release:       v1.12.0
+  Build:         ba73b2c24d355f1cdcf4b31ef7c5574059f12118
+  Repository:    https://github.com/kubernetes/ingress-nginx
+  nginx version: nginx/1.25.5
+
+-------------------------------------------------------------------------------
+
+W1231 23:31:05.891523       1 client_config.go:667] Neither --kubeconfig nor --master was specified.  Using the inClusterConfig.  This might not work.
+I1231 23:31:05.891646       1 main.go:205] "Creating API client" host="https://ip-1:443"
+I1231 23:31:07.961195       1 main.go:248] "Running in Kubernetes cluster" major="1" minor="35" git="v1.35.10" state="clean" commit="ae6fece6fea92ecfcccd13af7d5f2ea8cb9b33fe" platform="linux/amd64"
+I1231 23:31:08.004435       1 main.go:101] "SSL fake certificate created" file="/etc/ingress-controller/ssl/default-fake-certificate.pem"
+I1231 23:31:08.028839       1 ssl.go:535] "loading tls certificate" path="/usr/local/certificates/cert" key="/usr/local/certificates/key"
+W1231 23:31:08.034442       1 nginx.go:157] Update of Ingress status is disabled (flag --update-status)
+I1231 23:31:08.035808       1 nginx.go:271] "Starting NGINX Ingress controller"
+I1231 23:31:08.040653       1 store.go:535] "ignoring ingressclass as the spec.controller is not the same of this ingress" ingressclass="green"
+I1231 23:31:08.040922       1 event.go:377] Event(v1.ObjectReference{Kind:"ConfigMap", Namespace:"trg31-bg", Name:"blue", UID:"uid-636", APIVersion:"v1", ResourceVersion:"13817", FieldPath:""}): type: 'Normal' reason: 'CREATE' ConfigMap trg31-bg/blue
+I1231 23:31:09.140842       1 store.go:440] "Found valid IngressClass" ingress="trg31-bg/blue" ingressclass="blue"
+I1231 23:31:09.141001       1 event.go:377] Event(v1.ObjectReference{Kind:"Ingress", Namespace:"trg31-bg", Name:"blue", UID:"uid-637", APIVersion:"networking.k8s.io/v1", ResourceVersion:"13905", FieldPath:""}): type: 'Normal' reason: 'Sync' Scheduled for sync
+I1231 23:31:09.141236       1 backend_ssl.go:67] "Adding secret to local store" name="trg31-bg/blue-tls"
+I1231 23:31:09.141260       1 store.go:436] "Ignoring ingress because of error while validating ingress class" ingress="trg31-bg/green" error="no object matching key \"green\" in local store"
+I1231 23:31:09.238189       1 nginx.go:317] "Starting NGINX process"
+I1231 23:31:09.238292       1 leaderelection.go:257] attempting to acquire leader lease trg31-bg/trg-blue...
+I1231 23:31:09.238448       1 nginx.go:337] "Starting validation webhook" address=":8443" certPath="/usr/local/certificates/cert" keyPath="/usr/local/certificates/key"
+W1231 23:31:09.238601       1 controller.go:1470] SSL certificate for server "shop.trg.invalid" is about to expire (2027-01-01 23:30:42 +0000 UTC)
+I1231 23:31:09.238637       1 controller.go:196] "Configuration changes detected, backend reload required"
+I1231 23:31:09.250862       1 leaderelection.go:271] successfully acquired lease trg31-bg/trg-blue
+I1231 23:31:09.250906       1 status.go:85] "New leader elected" identity="blue-59c9f5d9cb-ntt9q"
+I1231 23:31:09.256395       1 controller.go:216] "Backend successfully reloaded"
+I1231 23:31:09.256427       1 controller.go:227] "Initial sync, sleeping for 1 second"
+I1231 23:31:09.256450       1 event.go:377] Event(v1.ObjectReference{Kind:"Pod", Namespace:"trg31-bg", Name:"blue-59c9f5d9cb-ntt9q", UID:"uid-628", APIVersion:"v1", ResourceVersion:"14162", FieldPath:""}): type: 'Normal' reason: 'RELOAD' NGINX reload triggered due to a change in configuration
+W1231 23:31:12.572281       1 controller.go:1470] SSL certificate for server "shop.trg.invalid" is about to expire (2027-01-01 23:30:42 +0000 UTC)
+W1231 23:31:15.906272       1 controller.go:1470] SSL certificate for server "shop.trg.invalid" is about to expire (2027-01-01 23:30:42 +0000 UTC)
+W1231 23:31:25.128164       1 controller.go:1470] SSL certificate for server "shop.trg.invalid" is about to expire (2027-01-01 23:30:42 +0000 UTC)
+I1231 23:31:25.136913       1 main.go:107] "successfully validated configuration, accepting" ingress="trg31-bg/blue"
+1798759894.098 W001 200 307 1 0.003
+1798759894.099 W001 200 304 1 0.005
+1798759894.102 W001 200 306 1 0.006
+1798759894.111 W001 200 305 1 0.017
+1798759894.338 W001 200 307 2 0.001
+1798759894.338 W001 200 306 2 0.001
+1798759894.340 W001 200 328 1 0.001
+1798759894.341 W001 200 330 1 0.001
+E1231 23:31:34.345599       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:34.346529       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:34.347544       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:34.347547       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:34.548800       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:34.549057       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759894.588 W001 200 307 3 0.001
+1798759894.589 W001 200 306 3 0.001
+1798759894.590 W001 200 333 1 0.001
+1798759894.590 W001 200 332 1 0.001
+E1231 23:31:34.590747       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:34.591545       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:34.798887       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:34.798985       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759894.839 W001 200 307 4 0.002
+1798759894.839 W001 200 306 4 0.002
+1798759894.841 W001 200 336 1 0.001
+1798759894.841 W001 200 337 1 0.001
+E1231 23:31:34.842011       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:34.842722       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:35.049082       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:35.049161       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759895.089 W001 200 307 5 0.002
+1798759895.089 W001 200 306 5 0.002
+1798759895.090 W001 200 340 1 0.001
+1798759895.090 W001 200 341 1 0.000
+E1231 23:31:35.091644       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:35.092553       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:35.298792       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:35.298965       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759895.337 W001 200 307 6 0.000
+1798759895.338 W001 200 306 6 0.001
+1798759895.340 W001 200 357 1 0.001
+1798759895.340 W001 200 356 1 0.001
+E1231 23:31:35.341552       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:35.342530       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:35.548806       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:35.549096       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759895.588 W001 200 307 7 0.001
+1798759895.588 W001 200 306 7 0.001
+E1231 23:31:35.590625       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:35.590625       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759895.590 W001 200 360 1 0.001
+1798759895.598 W001 200 361 1 0.008
+E1231 23:31:35.798920       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:35.798989       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759895.838 W001 200 307 8 0.001
+1798759895.838 W001 200 306 8 0.001
+1798759895.840 W001 200 365 1 0.001
+1798759895.840 W001 200 366 1 0.001
+E1231 23:31:35.841548       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:35.842525       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:36.048854       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:36.049621       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759896.088 W001 200 307 9 0.001
+1798759896.088 W001 200 306 9 0.001
+1798759896.090 W001 200 369 1 0.001
+1798759896.090 W001 200 370 1 0.001
+E1231 23:31:36.092543       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:36.092574       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:36.298754       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:36.298883       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759896.338 W001 200 307 10 0.001
+1798759896.338 W001 200 306 10 0.000
+1798759896.340 W001 200 386 1 0.001
+1798759896.340 W001 200 385 1 0.001
+E1231 23:31:36.340587       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:36.342528       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:36.548661       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:36.548985       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759896.588 W001 200 306 11 0.001
+1798759896.588 W001 200 307 11 0.001
+1798759896.589 W001 200 389 1 0.000
+E1231 23:31:36.591565       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759896.591 W001 200 390 1 0.002
+E1231 23:31:36.593537       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:36.798710       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:36.798862       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759896.838 W001 200 306 12 0.001
+1798759896.838 W001 200 307 12 0.001
+1798759896.840 W001 200 395 1 0.001
+1798759896.840 W001 200 394 1 0.001
+E1231 23:31:36.840589       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:36.840589       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:37.048998       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:37.049140       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759897.088 W001 200 306 13 0.001
+1798759897.088 W001 200 307 13 0.001
+1798759897.090 W001 200 398 1 0.001
+1798759897.090 W001 200 399 1 0.001
+E1231 23:31:37.090597       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:37.090598       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:37.298720       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:37.299014       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759897.338 W001 200 307 14 0.001
+1798759897.339 W001 200 306 14 0.001
+1798759897.340 W001 200 414 1 0.001
+1798759897.340 W001 200 415 1 0.001
+E1231 23:31:37.340667       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:37.340771       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:37.548680       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:37.549250       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759897.588 W001 200 307 15 0.001
+1798759897.588 W001 200 306 15 0.001
+E1231 23:31:37.590607       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759897.590 W001 200 418 1 0.000
+E1231 23:31:37.591547       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759897.591 W001 200 420 1 0.000
+E1231 23:31:37.798665       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:37.798886       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759897.838 W001 200 306 16 0.001
+1798759897.838 W001 200 307 16 0.001
+E1231 23:31:37.840572       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:37.840571       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759897.840 W001 200 423 1 0.000
+1798759897.841 W001 200 422 1 0.001
+E1231 23:31:38.048791       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:38.049346       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759898.088 W001 200 306 17 0.001
+1798759898.088 W001 200 307 17 0.001
+E1231 23:31:38.090627       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759898.090 W001 200 427 1 0.001
+1798759898.090 W001 200 426 1 0.001
+E1231 23:31:38.091554       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:38.298736       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:38.298850       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759898.339 W001 200 307 18 0.002
+1798759898.339 W001 200 306 18 0.002
+1798759898.340 W001 200 442 1 0.001
+1798759898.340 W001 200 443 1 0.000
+E1231 23:31:38.341597       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:38.341603       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:38.548714       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:38.549136       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759898.588 W001 200 307 19 0.001
+1798759898.588 W001 200 306 19 0.001
+1798759898.590 W001 200 447 1 0.001
+1798759898.590 W001 200 446 1 0.001
+E1231 23:31:38.590722       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:38.590833       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:38.798794       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:38.798954       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759898.837 W001 200 307 20 0.000
+1798759898.838 W001 200 306 20 0.001
+1798759898.840 W001 200 450 1 0.001
+1798759898.840 W001 200 452 1 0.001
+E1231 23:31:38.841562       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:38.841564       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759898.995 M0000 200 454 1 0.001
+E1231 23:31:39.048997       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:39.049062       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759899.088 W001 200 306 21 0.001
+1798759899.088 W001 200 307 21 0.001
+E1231 23:31:39.090608       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:39.090671       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759899.090 W001 200 456 1 0.000
+1798759899.090 W001 200 457 1 0.000
+1798759899.245 M0001 200 460 1 0.001
+E1231 23:31:39.298705       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:39.299320       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759899.337 W001 200 307 22 0.000
+1798759899.338 W001 200 306 22 0.001
+1798759899.340 W001 200 475 1 0.001
+1798759899.340 W001 200 474 1 0.001
+E1231 23:31:39.341599       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:39.341599       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759899.495 M0002 200 478 1 0.001
+E1231 23:31:39.548764       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:39.548943       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759899.587 W001 200 307 23 0.000
+1798759899.588 W001 200 306 23 0.001
+1798759899.590 W001 200 480 1 0.001
+E1231 23:31:39.591581       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759899.591 W001 200 482 1 0.001
+E1231 23:31:39.591591       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759899.744 M0003 200 485 1 0.001
+E1231 23:31:39.798662       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:39.799055       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759899.837 W001 200 307 24 0.000
+1798759899.837 W001 200 306 24 0.000
+1798759899.840 W001 200 488 1 0.001
+1798759899.840 W001 200 487 1 0.001
+E1231 23:31:39.840556       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:39.841526       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759899.994 M0004 200 491 1 0.001
+E1231 23:31:40.048669       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:40.048855       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759900.088 W001 200 307 25 0.001
+1798759900.088 W001 200 306 25 0.001
+1798759900.090 W001 200 494 1 0.001
+1798759900.090 W001 200 493 1 0.001
+E1231 23:31:40.091631       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:40.091638       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759900.244 M0005 200 497 1 0.001
+E1231 23:31:40.298778       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:40.299015       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759900.337 W001 200 307 26 0.000
+1798759900.338 W001 200 306 26 0.001
+1798759900.340 W001 200 511 1 0.001
+E1231 23:31:40.340563       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:40.340564       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759900.348 W001 200 513 1 0.009
+1798759900.495 M0006 200 516 1 0.002
+E1231 23:31:40.548777       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:40.549003       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759900.587 W001 200 307 27 0.000
+1798759900.588 W001 200 306 27 0.001
+1798759900.590 W001 200 518 1 0.001
+E1231 23:31:40.590578       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:40.591564       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759900.595 W001 200 519 1 0.005
+1798759900.744 M0007 200 523 1 0.001
+E1231 23:31:40.798698       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:40.799200       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759900.837 W001 200 307 28 0.000
+1798759900.838 W001 200 306 28 0.001
+1798759900.840 W001 200 525 1 0.001
+E1231 23:31:40.840555       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759900.840 W001 200 526 1 0.001
+E1231 23:31:40.841525       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759900.994 M0008 200 529 1 0.001
+E1231 23:31:41.048836       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:41.049195       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759901.088 W001 200 307 29 0.001
+1798759901.088 W001 200 306 29 0.001
+1798759901.090 W001 200 531 1 0.001
+1798759901.090 W001 200 532 1 0.000
+E1231 23:31:41.091581       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:41.092535       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759901.243 M0009 200 535 1 0.001
+E1231 23:31:41.298830       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:41.298912       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759901.338 W001 200 307 30 0.001
+1798759901.338 W001 200 306 30 0.001
+1798759901.340 W001 200 549 1 0.001
+1798759901.340 W001 200 550 1 0.001
+E1231 23:31:41.340622       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:41.340627       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759901.494 M0010 200 553 1 0.001
+E1231 23:31:41.548684       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:41.548872       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759901.588 W001 200 307 31 0.001
+1798759901.588 W001 200 306 31 0.001
+E1231 23:31:41.590592       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:41.590866       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759901.591 W001 200 556 1 0.001
+1798759901.592 W001 200 555 1 0.001
+1798759901.743 M0011 200 559 1 0.001
+E1231 23:31:41.798756       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:41.799120       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759901.837 W001 200 307 32 0.000
+1798759901.838 W001 200 306 32 0.001
+1798759901.840 W001 200 562 1 0.001
+1798759901.840 W001 200 561 1 0.001
+E1231 23:31:41.840560       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:41.841538       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759901.994 M0012 200 565 1 0.000
+E1231 23:31:42.048831       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:42.048910       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759902.087 W001 200 307 33 0.000
+1798759902.088 W001 200 306 33 0.001
+1798759902.090 W001 200 567 1 0.001
+E1231 23:31:42.090985       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:42.090986       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759902.092 W001 200 569 1 0.001
+1798759902.243 M0013 200 571 1 0.001
+E1231 23:31:42.298697       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:42.299062       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759902.337 W001 200 307 34 0.000
+1798759902.338 W001 200 306 34 0.000
+1798759902.340 W001 200 586 1 0.000
+1798759902.341 W001 200 585 1 0.001
+E1231 23:31:42.342568       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:42.342570       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759902.494 M0014 200 589 1 0.001
+E1231 23:31:42.548719       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:42.549303       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759902.587 W001 200 307 35 0.000
+1798759902.588 W001 200 306 35 0.001
+1798759902.589 W001 200 591 1 0.000
+1798759902.590 W001 200 593 1 0.001
+E1231 23:31:42.590553       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:42.590553       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759902.743 M0015 200 595 1 0.001
+E1231 23:31:42.798706       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:42.798939       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759902.838 W001 200 307 36 0.001
+1798759902.838 W001 200 306 36 0.001
+E1231 23:31:42.840560       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759902.840 W001 200 597 1 0.001
+1798759902.841 W001 200 599 1 0.001
+E1231 23:31:42.841540       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759902.994 M0016 200 601 1 0.001
+E1231 23:31:43.048744       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:43.048906       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759903.088 W001 200 307 37 0.001
+1798759903.088 W001 200 306 37 0.001
+1798759903.090 W001 200 603 1 0.001
+1798759903.090 W001 200 604 1 0.001
+E1231 23:31:43.090601       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:43.091539       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759903.243 M0017 200 607 1 0.001
+E1231 23:31:43.298803       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:43.298980       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759903.337 W001 200 307 38 0.000
+1798759903.338 W001 200 306 38 0.000
+1798759903.340 W001 200 621 1 0.001
+E1231 23:31:43.340553       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:43.340553       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759903.340 W001 200 623 1 0.001
+1798759903.494 M0018 200 625 1 0.001
+E1231 23:31:43.548737       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:43.548865       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759903.588 W001 200 307 39 0.001
+1798759903.588 W001 200 306 39 0.001
+1798759903.589 W001 200 627 1 0.000
+E1231 23:31:43.590559       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:43.590593       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759903.590 W001 200 628 1 0.001
+1798759903.742 M0019 200 631 1 0.000
+E1231 23:31:43.798712       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:43.799476       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759903.837 W001 200 307 40 0.000
+1798759903.838 W001 200 306 40 0.001
+1798759903.839 W001 200 633 1 0.000
+E1231 23:31:43.840604       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759903.841 W001 200 634 1 0.001
+E1231 23:31:43.841584       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759903.994 M0020 200 637 1 0.001
+E1231 23:31:44.048676       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:44.048864       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759904.088 W001 200 307 41 0.001
+1798759904.088 W001 200 306 41 0.001
+1798759904.090 W001 200 639 1 0.001
+1798759904.090 W001 200 640 1 0.000
+E1231 23:31:44.090688       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:44.091531       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759904.243 M0021 200 643 1 0.001
+E1231 23:31:44.298761       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:44.299360       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759904.338 W001 200 307 42 0.001
+1798759904.338 W001 200 306 42 0.001
+1798759904.340 W001 200 657 1 0.000
+1798759904.340 W001 200 658 1 0.000
+E1231 23:31:44.341555       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:44.341557       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759904.494 M0022 200 661 1 0.001
+E1231 23:31:44.548680       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:44.549453       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759904.588 W001 200 307 43 0.001
+1798759904.588 W001 200 306 43 0.001
+1798759904.590 W001 200 663 1 0.001
+1798759904.590 W001 200 664 1 0.001
+E1231 23:31:44.590628       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:44.590632       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759904.742 M0023 200 667 1 0.000
+E1231 23:31:44.798661       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:44.798880       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759904.838 W001 200 307 44 0.001
+1798759904.838 W001 200 306 44 0.001
+1798759904.839 W001 200 670 1 0.000
+1798759904.839 W001 200 669 1 0.000
+E1231 23:31:44.840555       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:44.840555       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759904.996 M0024 200 673 1 0.001
+E1231 23:31:45.048768       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:45.049029       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759905.088 W001 200 307 45 0.001
+1798759905.088 W001 200 306 45 0.001
+E1231 23:31:45.090579       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:45.090578       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759905.090 W001 200 675 1 0.000
+1798759905.090 W001 200 677 1 0.001
+1798759905.243 M0025 200 679 1 0.001
+E1231 23:31:45.298910       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:45.298936       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759905.337 W001 200 307 46 0.000
+1798759905.338 W001 200 306 46 0.001
+E1231 23:31:45.340561       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:45.340563       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759905.340 W001 200 694 1 0.000
+1798759905.341 W001 200 693 1 0.001
+1798759905.494 M0026 200 697 1 0.001
+E1231 23:31:45.548689       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:45.548928       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759905.587 W001 200 307 47 0.000
+1798759905.588 W001 200 306 47 0.001
+1798759905.590 W001 200 700 1 0.001
+1798759905.590 W001 200 699 1 0.001
+E1231 23:31:45.591580       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:45.591580       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759905.743 M0027 200 703 1 0.001
+E1231 23:31:45.798666       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:45.799297       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759905.838 W001 200 307 48 0.001
+1798759905.838 W001 200 306 48 0.001
+1798759905.839 W001 200 705 1 0.000
+E1231 23:31:45.840558       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:45.840558       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759905.840 W001 200 706 1 0.000
+1798759905.994 M0028 200 709 1 0.001
+E1231 23:31:46.048737       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:46.048989       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759906.088 W001 200 307 49 0.001
+1798759906.088 W001 200 306 49 0.001
+1798759906.090 W001 200 712 1 0.000
+1798759906.090 W001 200 711 1 0.001
+E1231 23:31:46.090654       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:46.091546       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759906.243 M0029 200 715 1 0.001
+E1231 23:31:46.298700       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:46.299322       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759906.338 W001 200 307 50 0.001
+1798759906.338 W001 200 306 50 0.001
+1798759906.340 W001 200 730 1 0.001
+1798759906.340 W001 200 729 1 0.001
+E1231 23:31:46.340721       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:46.340722       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759906.495 M0030 200 733 1 0.001
+E1231 23:31:46.548809       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:46.548991       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759906.587 W001 200 307 51 0.000
+1798759906.588 W001 200 306 51 0.001
+1798759906.590 W001 200 735 1 0.001
+1798759906.590 W001 200 736 1 0.001
+E1231 23:31:46.590605       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:46.591560       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759906.743 M0031 200 739 1 0.001
+E1231 23:31:46.798719       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:46.799155       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759906.838 W001 200 306 52 0.000
+1798759906.838 W001 200 307 52 0.000
+E1231 23:31:46.840583       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759906.840 W001 200 741 1 0.000
+E1231 23:31:46.841575       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759906.842 W001 200 742 1 0.002
+1798759906.994 M0032 200 746 1 0.001
+E1231 23:31:47.048793       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:47.049122       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759907.088 W001 200 307 53 0.001
+1798759907.089 W001 200 306 53 0.000
+E1231 23:31:47.091559       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:47.091559       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759907.092 W001 200 749 1 0.001
+1798759907.091 W001 200 748 1 0.000
+1798759907.243 M0033 200 752 1 0.001
+E1231 23:31:47.298918       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:47.299027       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759907.339 W001 200 307 54 0.002
+1798759907.339 W001 200 306 54 0.002
+E1231 23:31:47.340778       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759907.341 W001 200 767 1 0.001
+1798759907.341 W001 200 766 1 0.001
+E1231 23:31:47.342565       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759907.494 M0034 200 770 1 0.001
+E1231 23:31:47.548707       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:47.548882       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759907.588 W001 200 307 55 0.001
+1798759907.588 W001 200 306 55 0.001
+1798759907.590 W001 200 772 1 0.000
+E1231 23:31:47.591111       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:47.591199       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759907.593 W001 200 773 1 0.001
+1798759907.743 M0035 200 776 1 0.001
+E1231 23:31:47.798726       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:47.799188       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759907.838 W001 200 307 56 0.001
+1798759907.838 W001 200 306 56 0.001
+E1231 23:31:47.840551       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759907.840 W001 200 779 1 0.001
+1798759907.840 W001 200 778 1 0.001
+E1231 23:31:47.841541       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759907.994 M0036 200 782 1 0.001
+E1231 23:31:48.048722       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:48.048975       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759908.088 W001 200 307 57 0.001
+1798759908.088 W001 200 306 57 0.001
+1798759908.090 W001 200 784 1 0.001
+E1231 23:31:48.090558       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759908.090 W001 200 785 1 0.001
+E1231 23:31:48.090675       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759908.243 M0037 200 788 1 0.001
+E1231 23:31:48.298809       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:48.298942       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759908.339 W001 200 307 58 0.002
+1798759908.339 W001 200 306 58 0.002
+1798759908.339 W001 200 803 1 0.000
+1798759908.340 W001 200 802 1 0.000
+E1231 23:31:48.340583       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:48.341535       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759908.494 M0038 200 806 1 0.001
+E1231 23:31:48.548777       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:48.548934       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759908.588 W001 200 307 59 0.001
+1798759908.588 W001 200 306 59 0.001
+1798759908.590 W001 200 808 1 0.001
+1798759908.590 W001 200 809 1 0.001
+E1231 23:31:48.591567       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:48.591567       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759908.743 M0039 200 812 1 0.001
+E1231 23:31:48.798643       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:48.798903       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759908.838 W001 200 307 60 0.001
+1798759908.838 W001 200 306 60 0.001
+1798759908.839 W001 200 815 1 0.000
+1798759908.840 W001 200 814 1 0.001
+E1231 23:31:48.840557       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:48.840580       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759908.996 M0040 200 818 1 0.001
+E1231 23:31:49.048775       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:49.049353       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759909.088 W001 200 307 61 0.001
+1798759909.088 W001 200 306 61 0.001
+1798759909.090 W001 200 821 1 0.001
+1798759909.090 W001 200 820 1 0.001
+E1231 23:31:49.090799       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:49.092541       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759909.243 M0041 200 824 1 0.001
+E1231 23:31:49.298713       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:49.298895       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759909.338 W001 200 307 62 0.001
+1798759909.338 W001 200 306 62 0.001
+1798759909.340 W001 200 838 1 0.001
+E1231 23:31:49.340759       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:49.340759       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759909.340 W001 200 839 1 0.001
+1798759909.495 M0042 200 842 1 0.002
+E1231 23:31:49.548895       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:49.549008       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759909.588 W001 200 307 63 0.001
+1798759909.588 W001 200 306 63 0.001
+1798759909.590 W001 200 844 1 0.001
+1798759909.590 W001 200 845 1 0.001
+E1231 23:31:49.590586       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:49.590721       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759909.742 M0043 200 848 1 0.000
+E1231 23:31:49.798693       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:49.799516       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759909.838 W001 200 306 64 0.001
+1798759909.838 W001 200 307 64 0.001
+1798759909.839 W001 200 850 1 0.000
+1798759909.839 W001 200 851 1 0.000
+E1231 23:31:49.840545       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:49.840546       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759909.994 M0044 200 854 1 0.001
+E1231 23:31:50.048746       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:50.048831       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759910.088 W001 200 307 65 0.001
+1798759910.088 W001 200 306 65 0.001
+1798759910.090 W001 200 856 1 0.001
+E1231 23:31:50.090578       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:50.091533       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759910.093 W001 200 858 1 0.003
+1798759910.243 M0045 200 861 1 0.001
+E1231 23:31:50.298765       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:50.299055       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759910.338 W001 200 307 66 0.001
+1798759910.338 W001 200 306 66 0.001
+1798759910.340 W001 200 875 1 0.001
+1798759910.340 W001 200 876 1 0.001
+E1231 23:31:50.340569       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:50.340569       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759910.494 M0046 200 879 1 0.001
+E1231 23:31:50.548744       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:50.548880       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759910.587 W001 200 307 67 0.000
+1798759910.587 W001 200 306 67 0.000
+1798759910.589 W001 200 881 1 0.000
+E1231 23:31:50.590541       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:50.590541       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759910.590 W001 200 883 1 0.000
+1798759910.742 M0047 200 885 1 0.000
+E1231 23:31:50.798679       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:50.799327       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759910.838 W001 200 307 68 0.001
+1798759910.838 W001 200 306 68 0.001
+1798759910.839 W001 200 888 1 0.000
+1798759910.840 W001 200 887 1 0.001
+E1231 23:31:50.840570       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:50.840575       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759910.994 M0048 200 891 1 0.001
+E1231 23:31:51.048784       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:51.048892       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759911.088 W001 200 307 69 0.001
+1798759911.088 W001 200 306 69 0.001
+1798759911.090 W001 200 893 1 0.001
+1798759911.090 W001 200 894 1 0.001
+E1231 23:31:51.091559       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:51.092537       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759911.243 M0049 200 897 1 0.001
+E1231 23:31:51.298769       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:51.298854       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759911.338 W001 200 307 70 0.001
+1798759911.338 W001 200 306 70 0.001
+1798759911.340 W001 200 911 1 0.001
+1798759911.340 W001 200 912 1 0.001
+E1231 23:31:51.340578       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:51.341523       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759911.495 M0050 200 915 1 0.002
+E1231 23:31:51.548782       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:51.548928       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759911.588 W001 200 306 71 0.001
+1798759911.588 W001 200 307 71 0.001
+1798759911.590 W001 200 917 1 0.001
+E1231 23:31:51.590573       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:51.590618       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759911.591 W001 200 919 1 0.000
+1798759911.743 M0051 200 921 1 0.001
+E1231 23:31:51.798850       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:51.798874       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759911.838 W001 200 307 72 0.001
+1798759911.838 W001 200 306 72 0.001
+E1231 23:31:51.840573       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:51.840674       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759911.840 W001 200 923 1 0.001
+1798759911.840 W001 200 924 1 0.001
+1798759911.994 M0052 200 927 1 0.001
+E1231 23:31:52.048688       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:52.048886       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759912.088 W001 200 307 73 0.001
+1798759912.088 W001 200 306 73 0.001
+1798759912.090 W001 200 929 1 0.001
+1798759912.090 W001 200 930 1 0.001
+E1231 23:31:52.090661       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:52.091556       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759912.243 M0053 200 933 1 0.001
+E1231 23:31:52.298790       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:52.298977       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759912.338 W001 200 307 74 0.001
+1798759912.338 W001 200 306 74 0.001
+1798759912.340 W001 200 948 1 0.001
+1798759912.340 W001 200 947 1 0.001
+E1231 23:31:52.341542       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:52.342532       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759912.494 M0054 200 951 1 0.001
+E1231 23:31:52.548727       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:52.549375       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759912.588 W001 200 307 75 0.001
+1798759912.588 W001 200 306 75 0.001
+1798759912.590 W001 200 953 1 0.001
+E1231 23:31:52.590584       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:52.590667       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759912.590 W001 200 954 1 0.001
+1798759912.743 M0055 200 957 1 0.001
+E1231 23:31:52.798802       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:52.799154       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759912.838 W001 200 307 76 0.001
+1798759912.838 W001 200 306 76 0.001
+1798759912.840 W001 200 960 1 0.001
+1798759912.840 W001 200 959 1 0.001
+E1231 23:31:52.841609       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:52.841663       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759912.995 M0056 200 963 1 0.001
+E1231 23:31:53.048796       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:53.049700       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759913.088 W001 200 307 77 0.001
+1798759913.088 W001 200 306 77 0.001
+1798759913.090 W001 200 965 1 0.001
+1798759913.090 W001 200 966 1 0.001
+E1231 23:31:53.091551       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:53.091552       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759913.243 M0057 200 969 1 0.001
+E1231 23:31:53.298722       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:53.299312       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759913.338 W001 200 307 78 0.001
+1798759913.338 W001 200 306 78 0.001
+E1231 23:31:53.340543       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:53.340569       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759913.340 W001 200 984 1 0.002
+1798759913.346 W001 200 983 1 0.006
+1798759913.495 M0058 200 988 1 0.001
+E1231 23:31:53.548710       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:53.548942       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759913.588 W001 200 307 79 0.001
+1798759913.588 W001 200 306 79 0.001
+1798759913.590 W001 200 991 1 0.001
+1798759913.590 W001 200 990 1 0.001
+E1231 23:31:53.592589       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:53.592589       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759913.743 M0059 200 994 1 0.001
+E1231 23:31:53.798955       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:53.799067       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759913.838 W001 200 307 80 0.001
+1798759913.838 W001 200 306 80 0.001
+1798759913.840 W001 200 996 1 0.001
+1798759913.840 W001 200 997 1 0.001
+E1231 23:31:53.842612       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:53.842904       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759913.994 M0060 200 1000 1 0.001
+E1231 23:31:54.048735       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:54.048965       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759914.088 W001 200 307 81 0.001
+1798759914.088 W001 200 306 81 0.001
+1798759914.089 W001 200 1003 1 0.000
+1798759914.090 W001 200 1002 1 0.001
+E1231 23:31:54.090586       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:54.091537       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759914.243 M0061 200 1006 1 0.001
+E1231 23:31:54.298726       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:54.299001       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759914.338 W001 200 307 82 0.001
+1798759914.338 W001 200 306 82 0.001
+1798759914.340 W001 200 1020 1 0.001
+1798759914.340 W001 200 1021 1 0.001
+E1231 23:31:54.340566       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:54.340568       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759914.495 M0062 200 1024 1 0.002
+E1231 23:31:54.548744       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:54.548863       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759914.588 W001 200 307 83 0.001
+1798759914.588 W001 200 306 83 0.001
+1798759914.590 W001 200 1026 1 0.001
+1798759914.590 W001 200 1027 1 0.001
+E1231 23:31:54.590590       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:54.590704       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759914.743 M0063 200 1030 1 0.001
+E1231 23:31:54.798730       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:54.799022       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759914.838 W001 200 306 84 0.001
+1798759914.838 W001 200 307 84 0.001
+1798759914.840 W001 200 1032 1 0.001
+1798759914.840 W001 200 1033 1 0.001
+E1231 23:31:54.840683       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:54.840755       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759914.995 M0064 200 1036 1 0.001
+E1231 23:31:55.048821       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:55.049499       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759915.088 W001 200 307 85 0.001
+1798759915.088 W001 200 306 85 0.001
+1798759915.090 W001 200 1039 1 0.001
+E1231 23:31:55.090547       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759915.090 W001 200 1038 1 0.001
+E1231 23:31:55.091535       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759915.243 M0065 200 1042 1 0.001
+E1231 23:31:55.298706       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:55.299577       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759915.338 W001 200 307 86 0.001
+1798759915.338 W001 200 306 86 0.001
+1798759915.339 W001 200 1057 1 0.000
+1798759915.340 W001 200 1056 1 0.001
+E1231 23:31:55.342556       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:55.342556       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759915.495 M0066 200 1060 1 0.002
+E1231 23:31:55.548763       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:55.548855       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759915.588 W001 200 306 87 0.001
+1798759915.588 W001 200 307 87 0.001
+1798759915.590 W001 200 1062 1 0.001
+E1231 23:31:55.590653       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759915.590 W001 200 1063 1 0.001
+E1231 23:31:55.592569       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759915.743 M0067 200 1066 1 0.001
+E1231 23:31:55.798723       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:55.798826       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759915.838 W001 200 307 88 0.001
+1798759915.838 W001 200 306 88 0.001
+E1231 23:31:55.840623       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759915.840 W001 200 1068 1 0.001
+1798759915.840 W001 200 1069 1 0.000
+E1231 23:31:55.841539       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759915.994 M0068 200 1072 1 0.001
+E1231 23:31:56.048786       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:56.048906       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759916.088 W001 200 307 89 0.001
+1798759916.088 W001 200 306 89 0.001
+1798759916.089 W001 200 1075 1 0.000
+1798759916.090 W001 200 1074 1 0.001
+E1231 23:31:56.090545       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:56.090547       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759916.243 M0069 200 1078 1 0.001
+E1231 23:31:56.298734       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:56.298891       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759916.338 W001 200 307 90 0.001
+1798759916.338 W001 200 306 90 0.001
+1798759916.340 W001 200 1092 1 0.001
+1798759916.340 W001 200 1093 1 0.001
+E1231 23:31:56.341542       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:56.341542       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759916.495 M0070 200 1096 1 0.002
+E1231 23:31:56.548781       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:56.548886       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759916.588 W001 200 307 91 0.001
+1798759916.588 W001 200 306 91 0.001
+1798759916.590 W001 200 1099 1 0.001
+1798759916.590 W001 200 1098 1 0.001
+E1231 23:31:56.590546       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:56.590558       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759916.743 M0071 200 1102 1 0.001
+E1231 23:31:56.798817       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:56.799280       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759916.838 W001 200 306 92 0.001
+1798759916.838 W001 200 307 92 0.001
+E1231 23:31:56.840563       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759916.840 W001 200 1104 1 0.000
+1798759916.840 W001 200 1105 1 0.001
+E1231 23:31:56.841537       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759916.994 M0072 200 1108 1 0.000
+E1231 23:31:57.048820       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:57.049103       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759917.089 W001 200 307 93 0.002
+1798759917.089 W001 200 306 93 0.002
+1798759917.090 W001 200 1111 1 0.001
+1798759917.090 W001 200 1110 1 0.001
+E1231 23:31:57.091670       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:57.091670       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759917.243 M0073 200 1114 1 0.001
+E1231 23:31:57.298702       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:57.299115       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759917.338 W001 200 307 94 0.001
+1798759917.338 W001 200 306 94 0.001
+E1231 23:31:57.340548       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:57.340548       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759917.340 W001 200 1128 1 0.001
+1798759917.340 W001 200 1129 1 0.001
+1798759917.494 M0074 200 1132 1 0.001
+E1231 23:31:57.548794       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:57.549005       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759917.588 W001 200 306 95 0.001
+1798759917.588 W001 200 307 95 0.001
+1798759917.590 W001 200 1135 1 0.001
+1798759917.590 W001 200 1134 1 0.001
+E1231 23:31:57.590705       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:57.590907       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759917.743 M0075 200 1138 1 0.001
+E1231 23:31:57.798765       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:57.799017       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759917.838 W001 200 307 96 0.001
+1798759917.838 W001 200 306 96 0.001
+1798759917.840 W001 200 1140 1 0.001
+E1231 23:31:57.840632       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:57.840641       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759917.840 W001 200 1141 1 0.000
+1798759917.994 M0076 200 1144 1 0.001
+E1231 23:31:58.048738       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:58.049226       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759918.088 W001 200 307 97 0.001
+1798759918.088 W001 200 306 97 0.001
+1798759918.089 W001 200 1147 1 0.000
+1798759918.090 W001 200 1146 1 0.001
+E1231 23:31:58.090566       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:58.091527       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759918.243 M0077 200 1150 1 0.001
+E1231 23:31:58.298717       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:58.298914       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759918.338 W001 200 307 98 0.001
+1798759918.338 W001 200 306 98 0.001
+1798759918.339 W001 200 1164 1 0.000
+1798759918.340 W001 200 1165 1 0.001
+E1231 23:31:58.340545       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:58.340547       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759918.494 M0078 200 1168 1 0.001
+E1231 23:31:58.548773       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:58.549068       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759918.588 W001 200 307 99 0.001
+1798759918.588 W001 200 306 99 0.001
+1798759918.590 W001 200 1171 1 0.001
+1798759918.590 W001 200 1170 1 0.001
+E1231 23:31:58.590571       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:58.590674       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759918.743 M0079 200 1174 1 0.001
+E1231 23:31:58.798738       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:58.798960       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759918.838 W001 200 307 100 0.001
+1798759918.838 W001 200 306 100 0.001
+1798759918.839 W001 200 1177 1 0.000
+1798759918.840 W001 200 1176 1 0.001
+E1231 23:31:58.840566       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:58.841525       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759918.994 M0080 200 1180 1 0.001
+E1231 23:31:59.048809       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:59.048920       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759919.088 W001 200 307 101 0.001
+1798759919.088 W001 200 306 101 0.001
+1798759919.090 W001 200 1182 1 0.001
+E1231 23:31:59.090599       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759919.090 W001 200 1184 1 0.000
+E1231 23:31:59.091555       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759919.243 M0081 200 1186 1 0.001
+E1231 23:31:59.298694       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:59.299264       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759919.338 W001 200 307 102 0.001
+1798759919.338 W001 200 306 102 0.001
+1798759919.339 W001 200 1201 1 0.000
+1798759919.340 W001 200 1200 1 0.001
+E1231 23:31:59.340527       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:59.341532       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759919.494 M0082 200 1204 1 0.001
+E1231 23:31:59.548726       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:59.549551       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759919.588 W001 200 307 103 0.001
+1798759919.588 W001 200 306 103 0.001
+1798759919.590 W001 200 1206 1 0.000
+E1231 23:31:59.591563       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:59.591563       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759919.593 W001 200 1207 1 0.003
+1798759919.743 M0083 200 1211 1 0.001
+E1231 23:31:59.798760       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:59.798837       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759919.838 W001 200 307 104 0.001
+1798759919.838 W001 200 306 104 0.001
+1798759919.840 W001 200 1214 1 0.001
+1798759919.840 W001 200 1213 1 0.001
+E1231 23:31:59.840556       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:31:59.840562       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759919.994 M0084 200 1217 1 0.001
+E1231 23:32:00.049088       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:00.049189       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759920.088 W001 200 306 105 0.001
+1798759920.088 W001 200 307 105 0.001
+1798759920.090 W001 200 1219 1 0.001
+1798759920.090 W001 200 1220 1 0.001
+E1231 23:32:00.090730       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:00.091583       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759920.243 M0085 200 1223 1 0.001
+E1231 23:32:00.298812       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:00.299438       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759920.338 W001 200 306 106 0.001
+1798759920.338 W001 200 307 106 0.001
+1798759920.340 W001 200 1238 1 0.001
+1798759920.340 W001 200 1237 1 0.001
+E1231 23:32:00.340582       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:00.340582       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759920.495 M0086 200 1241 1 0.001
+E1231 23:32:00.548875       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:00.549202       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759920.588 W001 200 307 107 0.001
+1798759920.588 W001 200 306 107 0.001
+1798759920.590 W001 200 1244 1 0.001
+1798759920.590 W001 200 1243 1 0.001
+E1231 23:32:00.591619       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:00.591621       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759920.743 M0087 200 1247 1 0.001
+E1231 23:32:00.798823       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:00.799031       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759920.838 W001 200 307 108 0.001
+1798759920.838 W001 200 306 108 0.001
+1798759920.840 W001 200 1249 1 0.001
+1798759920.840 W001 200 1250 1 0.001
+E1231 23:32:00.840697       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:00.841545       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759920.994 M0088 200 1253 1 0.001
+E1231 23:32:01.048785       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:01.048896       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759921.088 W001 200 306 109 0.001
+1798759921.088 W001 200 307 109 0.001
+1798759921.090 W001 200 1256 1 0.001
+1798759921.090 W001 200 1255 1 0.001
+E1231 23:32:01.090629       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:01.090629       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759921.243 M0089 200 1259 1 0.001
+E1231 23:32:01.298844       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:01.299345       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759921.338 W001 200 306 110 0.001
+1798759921.338 W001 200 307 110 0.001
+E1231 23:32:01.340600       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759921.340 W001 200 1274 1 0.001
+1798759921.340 W001 200 1273 1 0.001
+E1231 23:32:01.341536       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759921.495 M0090 200 1277 1 0.001
+E1231 23:32:01.548819       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:01.548913       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759921.588 W001 200 307 111 0.001
+1798759921.588 W001 200 306 111 0.001
+1798759921.591 W001 200 1279 1 0.001
+E1231 23:32:01.591633       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:01.592574       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759921.600 W001 200 1280 1 0.009
+1798759921.743 M0091 200 1284 1 0.001
+E1231 23:32:01.798820       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:01.798859       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759921.838 W001 200 307 112 0.001
+1798759921.838 W001 200 306 112 0.001
+1798759921.840 W001 200 1286 1 0.001
+1798759921.840 W001 200 1287 1 0.001
+E1231 23:32:01.840549       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:01.841527       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759921.995 M0092 200 1290 1 0.001
+E1231 23:32:02.048780       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:02.049276       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759922.088 W001 200 307 113 0.001
+1798759922.088 W001 200 306 113 0.001
+1798759922.090 W001 200 1292 1 0.001
+E1231 23:32:02.092556       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:02.092556       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759922.102 W001 200 1293 1 0.012
+1798759922.243 M0093 200 1297 1 0.001
+E1231 23:32:02.298977       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:02.299163       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759922.338 W001 200 307 114 0.001
+1798759922.338 W001 200 306 114 0.001
+1798759922.340 W001 200 1312 1 0.001
+1798759922.340 W001 200 1311 1 0.001
+E1231 23:32:02.342612       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:02.342612       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759922.495 M0094 200 1315 1 0.002
+E1231 23:32:02.548867       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:02.549116       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759922.588 W001 200 307 115 0.001
+1798759922.588 W001 200 306 115 0.001
+1798759922.590 W001 200 1318 1 0.001
+1798759922.590 W001 200 1317 1 0.000
+E1231 23:32:02.591645       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:02.591645       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759922.743 M0095 200 1321 1 0.001
+E1231 23:32:02.798795       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:02.799120       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759922.838 W001 200 307 116 0.001
+1798759922.838 W001 200 306 116 0.001
+1798759922.840 W001 200 1323 1 0.001
+1798759922.840 W001 200 1324 1 0.001
+E1231 23:32:02.841547       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:02.842537       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759922.995 M0096 200 1327 1 0.001
+E1231 23:32:03.048933       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:03.049030       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759923.088 W001 200 307 117 0.001
+1798759923.088 W001 200 306 117 0.001
+E1231 23:32:03.090618       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759923.090 W001 200 1330 1 0.001
+1798759923.090 W001 200 1329 1 0.001
+E1231 23:32:03.092544       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759923.243 M0097 200 1333 1 0.001
+E1231 23:32:03.298775       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:03.299365       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759923.338 W001 200 307 118 0.001
+1798759923.338 W001 200 306 118 0.001
+1798759923.340 W001 200 1347 1 0.001
+1798759923.340 W001 200 1348 1 0.001
+E1231 23:32:03.341625       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:03.341624       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759923.494 M0098 200 1351 1 0.001
+E1231 23:32:03.548812       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:03.549106       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759923.588 W001 200 307 119 0.001
+1798759923.588 W001 200 306 119 0.001
+1798759923.590 W001 200 1353 1 0.001
+1798759923.590 W001 200 1354 1 0.001
+E1231 23:32:03.591624       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:03.592550       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759923.743 M0099 200 1357 1 0.001
+E1231 23:32:03.798884       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:03.798997       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759923.838 W001 200 307 120 0.001
+1798759923.838 W001 200 306 120 0.001
+1798759923.840 W001 200 1360 1 0.001
+E1231 23:32:03.840665       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759923.840 W001 200 1359 1 0.000
+E1231 23:32:03.841557       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759923.995 M0100 200 1363 1 0.001
+E1231 23:32:04.048841       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:04.049121       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759924.088 W001 200 306 121 0.001
+1798759924.088 W001 200 307 121 0.001
+1798759924.090 W001 200 1366 1 0.001
+E1231 23:32:04.090644       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:04.090661       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759924.090 W001 200 1365 1 0.001
+1798759924.243 M0101 200 1369 1 0.001
+E1231 23:32:04.298756       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:04.299107       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759924.338 W001 200 307 122 0.001
+1798759924.338 W001 200 306 122 0.001
+1798759924.340 W001 200 1384 1 0.001
+1798759924.340 W001 200 1383 1 0.001
+E1231 23:32:04.341607       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:04.341607       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759924.495 M0102 200 1387 1 0.002
+E1231 23:32:04.548812       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:04.548977       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759924.588 W001 200 307 123 0.001
+1798759924.588 W001 200 306 123 0.001
+1798759924.590 W001 200 1390 1 0.001
+1798759924.590 W001 200 1389 1 0.000
+E1231 23:32:04.590614       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:04.591540       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759924.743 M0103 200 1393 1 0.001
+E1231 23:32:04.798803       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:04.799070       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759924.838 W001 200 307 124 0.001
+1798759924.838 W001 200 306 124 0.001
+1798759924.840 W001 200 1395 1 0.001
+1798759924.840 W001 200 1396 1 0.001
+E1231 23:32:04.840597       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:04.840599       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759924.996 M0104 200 1399 1 0.001
+E1231 23:32:05.048837       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:05.049651       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759925.088 W001 200 307 125 0.001
+1798759925.088 W001 200 306 125 0.001
+1798759925.090 W001 200 1403 1 0.001
+E1231 23:32:05.092567       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:05.092567       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759925.100 W001 200 1404 1 0.011
+1798759925.243 M0105 200 1408 1 0.001
+E1231 23:32:05.298799       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:05.299599       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759925.338 W001 200 307 126 0.001
+1798759925.338 W001 200 306 126 0.001
+1798759925.340 W001 200 1422 1 0.001
+1798759925.340 W001 200 1423 1 0.001
+E1231 23:32:05.341573       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:05.341573       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759925.494 M0106 200 1426 1 0.000
+E1231 23:32:05.548796       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:05.549116       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759925.587 W001 200 307 127 0.000
+1798759925.588 W001 200 306 127 0.001
+1798759925.590 W001 200 1429 1 0.001
+1798759925.590 W001 200 1428 1 0.001
+E1231 23:32:05.591559       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:05.591558       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759925.744 M0107 200 1432 1 0.001
+E1231 23:32:05.798694       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:05.798862       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759925.838 W001 200 307 128 0.001
+1798759925.838 W001 200 306 128 0.001
+1798759925.839 W001 200 1434 1 0.000
+1798759925.839 W001 200 1435 1 0.000
+E1231 23:32:05.840539       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:05.840539       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759925.994 M0108 200 1438 1 0.001
+E1231 23:32:06.048842       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:06.048956       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759926.088 W001 200 307 129 0.001
+1798759926.088 W001 200 306 129 0.001
+1798759926.090 W001 200 1440 1 0.001
+1798759926.090 W001 200 1441 1 0.001
+E1231 23:32:06.090861       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:06.091561       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759926.242 M0109 200 1444 1 0.000
+E1231 23:32:06.298695       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:06.299247       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759926.338 W001 200 307 130 0.001
+1798759926.338 W001 200 306 130 0.001
+1798759926.339 W001 200 1458 1 0.000
+1798759926.340 W001 200 1460 1 0.001
+E1231 23:32:06.340546       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:06.341534       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759926.494 M0110 200 1462 1 0.001
+E1231 23:32:06.548697       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:06.548844       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759926.588 W001 200 307 131 0.001
+1798759926.588 W001 200 306 131 0.001
+1798759926.590 W001 200 1465 1 0.001
+1798759926.590 W001 200 1464 1 0.001
+E1231 23:32:06.590534       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:06.591538       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759926.743 M0111 200 1468 1 0.001
+E1231 23:32:06.798757       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:06.799268       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759926.838 W001 200 307 132 0.001
+1798759926.838 W001 200 306 132 0.001
+1798759926.840 W001 200 1470 1 0.001
+1798759926.840 W001 200 1472 1 0.001
+E1231 23:32:06.840607       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:06.840607       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759926.996 M0112 200 1474 1 0.001
+E1231 23:32:07.048818       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:07.048944       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759927.089 W001 200 307 133 0.002
+1798759927.089 W001 200 306 133 0.002
+1798759927.090 W001 200 1476 1 0.000
+1798759927.091 W001 200 1478 1 0.001
+E1231 23:32:07.091585       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:07.091592       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759927.243 M0113 200 1480 1 0.001
+E1231 23:32:07.298786       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:07.299023       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759927.337 W001 200 307 134 0.000
+1798759927.338 W001 200 306 134 0.001
+1798759927.340 W001 200 1494 1 0.001
+E1231 23:32:07.340552       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:07.340552       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759927.341 W001 200 1496 1 0.001
+1798759927.494 M0114 200 1499 1 0.001
+E1231 23:32:07.548711       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:07.549115       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759927.587 W001 200 307 135 0.000
+1798759927.588 W001 200 306 135 0.001
+1798759927.590 W001 200 1502 1 0.001
+1798759927.590 W001 200 1501 1 0.001
+E1231 23:32:07.590606       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:07.590606       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759927.743 M0115 200 1505 1 0.001
+E1231 23:32:07.798809       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:07.799051       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759927.838 W001 200 307 136 0.001
+1798759927.838 W001 200 306 136 0.001
+1798759927.840 W001 200 1507 1 0.001
+1798759927.840 W001 200 1508 1 0.001
+E1231 23:32:07.841606       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:07.842543       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759927.994 M0116 200 1511 1 0.000
+E1231 23:32:08.048771       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:08.048873       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759928.088 W001 200 307 137 0.001
+1798759928.088 W001 200 306 137 0.001
+1798759928.090 W001 200 1513 1 0.000
+E1231 23:32:08.090568       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759928.090 W001 200 1514 1 0.000
+E1231 23:32:08.092528       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759928.243 M0117 200 1517 1 0.001
+E1231 23:32:08.298817       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:08.299221       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759928.338 W001 200 307 138 0.001
+1798759928.338 W001 200 306 138 0.001
+1798759928.340 W001 200 1532 1 0.001
+1798759928.340 W001 200 1531 1 0.001
+E1231 23:32:08.340774       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:08.341523       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759928.494 M0118 200 1535 1 0.001
+E1231 23:32:08.548762       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:08.548912       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759928.588 W001 200 306 139 0.001
+1798759928.588 W001 200 307 139 0.001
+1798759928.589 W001 200 1537 1 0.000
+E1231 23:32:08.590561       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:08.590565       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759928.590 W001 200 1538 1 0.000
+1798759928.743 M0119 200 1541 1 0.001
+E1231 23:32:08.798795       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:08.798886       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759928.838 W001 200 307 140 0.001
+1798759928.838 W001 200 306 140 0.001
+1798759928.840 W001 200 1543 1 0.001
+E1231 23:32:08.840650       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759928.840 W001 200 1544 1 0.001
+E1231 23:32:08.840712       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759928.994 M0120 200 1547 1 0.001
+E1231 23:32:09.048713       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:09.049577       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+1798759929.088 W001 200 307 141 0.001
+1798759929.088 W001 200 306 141 0.001
+1798759929.090 W001 200 1550 1 0.001
+1798759929.090 W001 200 1549 1 0.001
+E1231 23:32:09.090795       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:09.091540       1 server.go:75] "Failed to decode request body" err="couldn't get version/kind; json parse error: unexpected end of JSON input"
+E1231 23:32:24.318122       1 leaderelection.go:429] Failed to update lock optimistically: Put "https://ip-1:443/apis/coordination.k8s.io/v1/namespaces/trg31-bg/leases/trg-blue": context deadline exceeded, falling back to slow path
+E1231 23:32:24.318208       1 leaderelection.go:436] error retrieving resource lock trg31-bg/trg-blue: client rate limiter Wait returned an error: context deadline exceeded
+I1231 23:32:24.318220       1 leaderelection.go:297] failed to renew lease trg31-bg/trg-blue: context deadline exceeded
+I1231 23:32:24.318251       1 leaderelection.go:257] attempting to acquire leader lease trg31-bg/trg-blue...

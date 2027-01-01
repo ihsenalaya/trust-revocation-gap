@@ -1,0 +1,27 @@
+start {"node_a": "noeud-a", "node_b": "noeud-b", "pilot": "switch", "run": "trg32ing-sw03"}
+node_cleaned {"node": "noeud-a", "removed": {"/host/bpf/trg31bg": {"uid-224": ["trg31_counts", "trg31_egress", "trg31_ingress", "trg31_lease"]}, "/host/gates": {"uid-224": null}}}
+node_cleaned {"node": "noeud-b", "removed": {"/host/bpf/trg31bg": {}, "/host/gates": {}}}
+installed {}
+action {"ms": 156, "name": "start-backend", "rereads": 0}
+action {"ms": 180, "name": "start-proxy", "rereads": 0}
+trusted {"side": "blue"}
+action {"ms": 975, "name": "start-blue", "rereads": 0}
+trusted {"side": "green"}
+action {"ms": 869, "name": "start-green", "rereads": 0}
+workloads_ready {}
+action {"ms": 361, "name": "validation", "rereads": 0}
+action {"ms": 650, "name": "probe-blue", "rereads": 0}
+generator {"offset": -397685449226, "offset_half_ns": 82336805, "start_mono": 4599052689630}
+t0_request {"node_mono": 4629052793514}
+issue {"mode": "drain", "ms": 168}
+action {"ms": 871, "name": "suspend", "rereads": 0}
+selective_check {"after_ms": 2191, "protected": true, "t0_after_request_ms": 177}
+green_ready {"ok": false}
+incident {"detail": "switch refused: unverified Green"}
+full_request {"incident": "switch refused: unverified Green", "node_mono": 4631699471056}
+issue {"mode": "full", "ms": 157}
+action {"ms": 1124, "name": "retire-blue", "rereads": 0}
+removal_watch {"gone_ms": 36412, "present_ms": 35974}
+load {"result": "ok"}
+final_blue {"blue_pods": 0, "renewals": 51}
+complete {"incident": "switch refused: unverified Green"}

@@ -1,0 +1,25 @@
+start {"node_a": "noeud-a", "node_b": "noeud-b", "pilot": "targeting", "run": "trg32ing-tg10"}
+node_cleaned {"node": "noeud-a", "removed": {"/host/bpf/trg31bg": {"uid-1017": ["trg31_counts", "trg31_egress", "trg31_ingress", "trg31_lease"]}, "/host/gates": {"uid-1017": null}}}
+node_cleaned {"node": "noeud-b", "removed": {"/host/bpf/trg31bg": {}, "/host/gates": {}}}
+installed {}
+action {"ms": 160, "name": "start-backend"}
+action {"ms": 170, "name": "start-proxy"}
+trusted {"side": "blue"}
+action {"ms": 1038, "name": "start-blue"}
+trusted {"side": "green"}
+action {"ms": 847, "name": "start-green"}
+workloads_ready {}
+action {"ms": 376, "name": "validation"}
+action {"ms": 363, "name": "probe-blue"}
+generator {"offset": -397675940192, "offset_half_ns": 90889130, "start_mono": 4121610278287}
+t0_request {"node_mono": 4151610365699}
+issue {"mode": "drain", "ms": 163}
+action {"ms": 148, "name": "suspend"}
+selective_check {"after_ms": 2237, "protected": true, "t0_after_request_ms": 136}
+full_request {"incident": null, "node_mono": 4160610376871}
+issue {"mode": "full", "ms": 155}
+action {"ms": 373, "name": "retire-blue"}
+removal_watch {"gone_ms": 31776, "present_ms": 31327}
+load {"result": "ok"}
+final_blue {"blue_pods": 0, "renewals": 51}
+complete {"incident": null}

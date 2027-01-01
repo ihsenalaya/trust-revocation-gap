@@ -1,0 +1,1149 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2027-01-01T00:01:56.712753Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "backend-5dc9565cb6-w8xcn",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28271",
+                "uid": "uid-1021"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned trg31-bg/backend-5dc9565cb6-w8xcn to noeud-b",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:56Z",
+                "name": "backend-5dc9565cb6-w8xcn.18f67c40483c5fa8",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28275",
+                "uid": "uid-1044"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-kube-scheduler-v2-5744497557-9l6wn",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:01:56Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "backend-5dc9565cb6-w8xcn",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28273",
+                "uid": "uid-1021"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:01:56Z",
+            "message": "Container image \"registre.example/trg/bg-bench@sha256:2783749d9f8a84c24438b3d3f6df694606dbb24a4119b8ecbc681efa311c061d\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:56Z",
+                "name": "backend-5dc9565cb6-w8xcn.18f67c4055249ed0",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28296",
+                "uid": "uid-1045"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-b",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-b"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:01:56Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "backend-5dc9565cb6-w8xcn",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28273",
+                "uid": "uid-1021"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:01:56Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:56Z",
+                "name": "backend-5dc9565cb6-w8xcn.18f67c40574a5331",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28297",
+                "uid": "uid-1046"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-b",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-b"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:01:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "backend-5dc9565cb6-w8xcn",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28273",
+                "uid": "uid-1021"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:01:57Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:57Z",
+                "name": "backend-5dc9565cb6-w8xcn.18f67c4059e57524",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28298",
+                "uid": "uid-1047"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-b",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-b"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:01:56Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "backend-5dc9565cb6",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28266",
+                "uid": "uid-1048"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:01:56Z",
+            "message": "Created pod: backend-5dc9565cb6-w8xcn",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:56Z",
+                "name": "backend-5dc9565cb6.18f67c4047c9557a",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28272",
+                "uid": "uid-1049"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:01:56Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "backend",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28265",
+                "uid": "uid-1050"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:01:56Z",
+            "message": "Scaled up replica set backend-5dc9565cb6 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:56Z",
+                "name": "backend.18f67c4040b8dfe2",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28268",
+                "uid": "uid-1051"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2027-01-01T00:01:59.661690Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "blue-67d45cccc9-g49xk",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28342",
+                "uid": "uid-1017"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned trg31-bg/blue-67d45cccc9-g49xk to noeud-a",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:59Z",
+                "name": "blue-67d45cccc9-g49xk.18f67c40f801a24a",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28346",
+                "uid": "uid-1052"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-kube-scheduler-v2-5744497557-9l6wn",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:00Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{trg31-gate}",
+                "kind": "Pod",
+                "name": "blue-67d45cccc9-g49xk",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28343",
+                "uid": "uid-1017"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:00Z",
+            "message": "Container image \"registre.example/trg/bg-gate@sha256:891895af4101503a7e0da62eb62e140abeacb08044c560dbf3beb5dc19c0eb7a\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:00Z",
+                "name": "blue-67d45cccc9-g49xk.18f67c41171c212b",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28353",
+                "uid": "uid-1053"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-a",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-a"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:00Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{trg31-gate}",
+                "kind": "Pod",
+                "name": "blue-67d45cccc9-g49xk",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28343",
+                "uid": "uid-1017"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:00Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:00Z",
+                "name": "blue-67d45cccc9-g49xk.18f67c4118fde20f",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28354",
+                "uid": "uid-1054"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-a",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-a"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:00Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{trg31-gate}",
+                "kind": "Pod",
+                "name": "blue-67d45cccc9-g49xk",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28343",
+                "uid": "uid-1017"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:00Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:00Z",
+                "name": "blue-67d45cccc9-g49xk.18f67c411c26d98d",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28355",
+                "uid": "uid-1055"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-a",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-a"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:01Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{controller}",
+                "kind": "Pod",
+                "name": "blue-67d45cccc9-g49xk",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28343",
+                "uid": "uid-1017"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:01Z",
+            "message": "Container image \"registre.example/trg/ingress-nginx/controller@sha256:14b086caae811a1cb3cae9b6c316042c157c6bbde046f1fc7a5297012a2c92bb\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:01Z",
+                "name": "blue-67d45cccc9-g49xk.18f67c4176ccaa22",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28380",
+                "uid": "uid-1056"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-a",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-a"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:01Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{controller}",
+                "kind": "Pod",
+                "name": "blue-67d45cccc9-g49xk",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28343",
+                "uid": "uid-1017"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:01Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:01Z",
+                "name": "blue-67d45cccc9-g49xk.18f67c4178851b8f",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28382",
+                "uid": "uid-1057"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-a",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-a"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:01Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{controller}",
+                "kind": "Pod",
+                "name": "blue-67d45cccc9-g49xk",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28343",
+                "uid": "uid-1017"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:01Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:01Z",
+                "name": "blue-67d45cccc9-g49xk.18f67c417b7bc755",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28383",
+                "uid": "uid-1058"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-a",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-a"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:05Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "blue-67d45cccc9-g49xk",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28393",
+                "uid": "uid-1017"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:05Z",
+            "message": "NGINX reload triggered due to a change in configuration",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:05Z",
+                "name": "blue-67d45cccc9-g49xk.18f67c4247e3a523",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28427",
+                "uid": "uid-1059"
+            },
+            "reason": "RELOAD",
+            "reportingComponent": "nginx-ingress-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "nginx-ingress-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:03:23Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{controller}",
+                "kind": "Pod",
+                "name": "blue-67d45cccc9-g49xk",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28343",
+                "uid": "uid-1017"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:03:23Z",
+            "message": "Stopping container controller",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:03:23Z",
+                "name": "blue-67d45cccc9-g49xk.18f67c54702957c4",
+                "namespace": "trg31-bg",
+                "resourceVersion": "29057",
+                "uid": "uid-1060"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-a",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-a"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:01:59Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "blue-67d45cccc9",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28336",
+                "uid": "uid-1061"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:01:59Z",
+            "message": "Created pod: blue-67d45cccc9-g49xk",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:59Z",
+                "name": "blue-67d45cccc9.18f67c40f7994752",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28344",
+                "uid": "uid-1062"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:03:23Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "blue-67d45cccc9",
+                "namespace": "trg31-bg",
+                "resourceVersion": "29049",
+                "uid": "uid-1061"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:03:23Z",
+            "message": "Deleted pod: blue-67d45cccc9-g49xk",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:03:23Z",
+                "name": "blue-67d45cccc9.18f67c54701c89a8",
+                "namespace": "trg31-bg",
+                "resourceVersion": "29060",
+                "uid": "uid-1063"
+            },
+            "reason": "SuccessfulDelete",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:01:59Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "blue",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28335",
+                "uid": "uid-1024"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:01:59Z",
+            "message": "Scaled up replica set blue-67d45cccc9 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:59Z",
+                "name": "blue.18f67c40f1cde13c",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28337",
+                "uid": "uid-1064"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:04Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "ConfigMap",
+                "name": "blue",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28007",
+                "uid": "uid-1025"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:04Z",
+            "message": "ConfigMap trg31-bg/blue",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:04Z",
+                "name": "blue.18f67c41ff550cbd",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28406",
+                "uid": "uid-1065"
+            },
+            "reason": "CREATE",
+            "reportingComponent": "nginx-ingress-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "nginx-ingress-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:05Z",
+            "involvedObject": {
+                "apiVersion": "networking.k8s.io/v1",
+                "kind": "Ingress",
+                "name": "blue",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28164",
+                "uid": "uid-1026"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:05Z",
+            "message": "Scheduled for sync",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:05Z",
+                "name": "blue.18f67c4240e4e9a4",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28425",
+                "uid": "uid-1066"
+            },
+            "reason": "Sync",
+            "reportingComponent": "nginx-ingress-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "nginx-ingress-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:03:23Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "blue",
+                "namespace": "trg31-bg",
+                "resourceVersion": "29048",
+                "uid": "uid-1024"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:03:23Z",
+            "message": "Scaled down replica set blue-67d45cccc9 from 1 to 0",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:03:23Z",
+                "name": "blue.18f67c546f723b9f",
+                "namespace": "trg31-bg",
+                "resourceVersion": "29052",
+                "uid": "uid-1067"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2027-01-01T00:02:05.321247Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "green-6d49bb487b-j6c2p",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28429",
+                "uid": "uid-1068"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned trg31-bg/green-6d49bb487b-j6c2p to noeud-b",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:05Z",
+                "name": "green-6d49bb487b-j6c2p.18f67c4249579316",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28433",
+                "uid": "uid-1069"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-kube-scheduler-v2-5744497557-9l6wn",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:05Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{controller}",
+                "kind": "Pod",
+                "name": "green-6d49bb487b-j6c2p",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28430",
+                "uid": "uid-1068"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:05Z",
+            "message": "Container image \"registre.example/trg/ingress-nginx/controller@sha256:5c2a1b6c03c4d18ecf14685d21a32bf6763a022f6f8cc07e9578f6cd5eca6180\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:05Z",
+                "name": "green-6d49bb487b-j6c2p.18f67c4265dfba6d",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28443",
+                "uid": "uid-1070"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-b",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-b"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:05Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{controller}",
+                "kind": "Pod",
+                "name": "green-6d49bb487b-j6c2p",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28430",
+                "uid": "uid-1068"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:05Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:05Z",
+                "name": "green-6d49bb487b-j6c2p.18f67c4267b6fd24",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28444",
+                "uid": "uid-1071"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-b",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-b"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:05Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{controller}",
+                "kind": "Pod",
+                "name": "green-6d49bb487b-j6c2p",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28430",
+                "uid": "uid-1068"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:05Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:05Z",
+                "name": "green-6d49bb487b-j6c2p.18f67c426a096331",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28445",
+                "uid": "uid-1072"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-b",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-b"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:07Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "green-6d49bb487b-j6c2p",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28436",
+                "uid": "uid-1068"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:07Z",
+            "message": "NGINX reload triggered due to a change in configuration",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:07Z",
+                "name": "green-6d49bb487b-j6c2p.18f67c42c2956a88",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28466",
+                "uid": "uid-1073"
+            },
+            "reason": "RELOAD",
+            "reportingComponent": "nginx-ingress-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "nginx-ingress-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:05Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "green-6d49bb487b",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28421",
+                "uid": "uid-1074"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:05Z",
+            "message": "Created pod: green-6d49bb487b-j6c2p",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:05Z",
+                "name": "green-6d49bb487b.18f67c4248f039cd",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28431",
+                "uid": "uid-1075"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:05Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "green",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28420",
+                "uid": "uid-1043"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:05Z",
+            "message": "Scaled up replica set green-6d49bb487b from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:05Z",
+                "name": "green.18f67c423eb8b12f",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28422",
+                "uid": "uid-1076"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:06Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "ConfigMap",
+                "name": "green",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28016",
+                "uid": "uid-1077"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:06Z",
+            "message": "ConfigMap trg31-bg/green",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:06Z",
+                "name": "green.18f67c427a0f6735",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28446",
+                "uid": "uid-1078"
+            },
+            "reason": "CREATE",
+            "reportingComponent": "nginx-ingress-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "nginx-ingress-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:02:07Z",
+            "involvedObject": {
+                "apiVersion": "networking.k8s.io/v1",
+                "kind": "Ingress",
+                "name": "green",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28167",
+                "uid": "uid-1079"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:02:07Z",
+            "message": "Scheduled for sync",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:02:07Z",
+                "name": "green.18f67c42bb9f5412",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28463",
+                "uid": "uid-1080"
+            },
+            "reason": "Sync",
+            "reportingComponent": "nginx-ingress-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "nginx-ingress-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2027-01-01T00:01:56.816943Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "proxy-5b885d7496-rnpkp",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28287",
+                "uid": "uid-1023"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned trg31-bg/proxy-5b885d7496-rnpkp to noeud-a",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:56Z",
+                "name": "proxy-5b885d7496-rnpkp.18f67c404e7240cb",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28292",
+                "uid": "uid-1081"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-kube-scheduler-v2-5744497557-9l6wn",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:01:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "proxy-5b885d7496-rnpkp",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28288",
+                "uid": "uid-1023"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:01:57Z",
+            "message": "Container image \"registre.example/trg/bg-bench@sha256:2783749d9f8a84c24438b3d3f6df694606dbb24a4119b8ecbc681efa311c061d\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:57Z",
+                "name": "proxy-5b885d7496-rnpkp.18f67c406ca48396",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28310",
+                "uid": "uid-1082"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-a",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-a"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:01:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "proxy-5b885d7496-rnpkp",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28288",
+                "uid": "uid-1023"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:01:57Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:57Z",
+                "name": "proxy-5b885d7496-rnpkp.18f67c406e4d29f7",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28311",
+                "uid": "uid-1083"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-a",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-a"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:01:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "proxy-5b885d7496-rnpkp",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28288",
+                "uid": "uid-1023"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:01:57Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:57Z",
+                "name": "proxy-5b885d7496-rnpkp.18f67c40711ab8e9",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28312",
+                "uid": "uid-1084"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "noeud-a",
+            "source": {
+                "component": "kubelet",
+                "host": "noeud-a"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:01:56Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "proxy-5b885d7496",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28280",
+                "uid": "uid-1085"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:01:56Z",
+            "message": "Created pod: proxy-5b885d7496-rnpkp",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:56Z",
+                "name": "proxy-5b885d7496.18f67c404e0b8995",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28291",
+                "uid": "uid-1086"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T00:01:56Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "proxy",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28279",
+                "uid": "uid-1087"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T00:01:56Z",
+            "message": "Scaled up replica set proxy-5b885d7496 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:01:56Z",
+                "name": "proxy.18f67c404b4faa8b",
+                "namespace": "trg31-bg",
+                "resourceVersion": "28281",
+                "uid": "uid-1088"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

@@ -1,0 +1,27 @@
+{"event": "start", "jump_mono": 3013263194200, "jump_utc": 1798760582495209558, "node_a": "noeud-a", "node_b": "noeud-b", "pilot": "switch", "run": "trg32ing-sw01"}
+{"event": "node_cleaned", "jump_mono": 3083626996851, "jump_utc": 1798760652859012219, "node": "noeud-a", "removed": {"/host/bpf/trg31bg": {"uid-125": ["trg31_counts", "trg31_egress", "trg31_ingress", "trg31_lease"]}, "/host/gates": {"uid-125": null}}}
+{"event": "node_cleaned", "jump_mono": 3083866226673, "jump_utc": 1798760653098242222, "node": "noeud-b", "removed": {"/host/bpf/trg31bg": {}, "/host/gates": {}}}
+{"event": "installed", "jump_mono": 3144974023162, "jump_utc": 1798760714206038390}
+{"event": "action", "jump_mono": 3152453625879, "jump_utc": 1798760721685642109, "ms": 154, "name": "start-backend"}
+{"event": "action", "jump_mono": 3152604033873, "jump_utc": 1798760721836050063, "ms": 150, "name": "start-proxy"}
+{"event": "trusted", "jump_mono": 3153864205616, "jump_utc": 1798760723096221605, "side": "blue"}
+{"event": "action", "jump_mono": 3154719991892, "jump_utc": 1798760723952008152, "ms": 855, "name": "start-blue"}
+{"event": "trusted", "jump_mono": 3159381579169, "jump_utc": 1798760728613595108, "side": "green"}
+{"event": "action", "jump_mono": 3160159056442, "jump_utc": 1798760729391072722, "ms": 777, "name": "start-green"}
+{"event": "workloads_ready", "jump_mono": 3162333860752, "jump_utc": 1798760731565876281}
+{"event": "action", "jump_mono": 3172708979465, "jump_utc": 1798760741940995694, "ms": 374, "name": "validation"}
+{"event": "action", "jump_mono": 3176123675442, "jump_utc": 1798760745355691701, "ms": 278, "name": "probe-blue"}
+{"event": "generator", "jump_mono": 3186478516228, "jump_utc": 1798760755710532467, "offset": -397682024880, "offset_half_ns": 87538807, "start_mono": 2791460177342}
+{"event": "t0_request", "jump_mono": 3219142287234, "jump_utc": 1798760788374303254, "node_mono": 2821460258869}
+{"event": "issue", "jump_mono": 3219402821399, "jump_utc": 1798760788634837649, "mode": "drain", "ms": 172}
+{"event": "action", "jump_mono": 3219566893279, "jump_utc": 1798760788798909529, "ms": 163, "name": "suspend"}
+{"after_ms": 2865, "event": "selective_check", "jump_mono": 3222007835361, "jump_utc": 1798760791239851531, "protected": true}
+{"detail": "switch refused: unverified Green", "event": "incident", "jump_mono": 3222328653700, "jump_utc": 1798760791560669519}
+{"event": "full_request", "incident": "switch refused: unverified Green", "jump_mono": 3222328825249, "jump_utc": 1798760791560841589, "node_mono": 2824646799227}
+{"event": "issue", "jump_mono": 3222494102592, "jump_utc": 1798760791726118741, "mode": "full", "ms": 165}
+{"event": "action", "jump_mono": 3238643285666, "jump_utc": 1798760807875301916, "ms": 382, "name": "retire-blue"}
+{"after_ms": 31076, "blue_pods": 1, "event": "removal_check", "jump_mono": 3250219164712, "jump_utc": 1798760819451180952}
+{"after_ms": 36903, "event": "removed", "jump_mono": 3256045772498, "jump_utc": 1798760825277788757}
+{"event": "load", "jump_mono": 3302323887793, "jump_utc": 1798760871555903192, "result": "ok"}
+{"blue_pods": 0, "event": "final_blue", "jump_mono": 3336179505781, "jump_utc": 1798760905411521309, "renewals": 50}
+{"event": "complete", "incident": "switch refused: unverified Green", "jump_mono": 3338556244284, "jump_utc": 1798760907788259812}

@@ -1,0 +1,23 @@
+start {"node_a": "noeud-a", "node_b": "noeud-b", "pilot": "targeting", "run": "trg32ing-tg04"}
+installed {}
+action {"ms": 146, "name": "start-backend"}
+action {"ms": 177, "name": "start-proxy"}
+trusted {"side": "blue"}
+action {"ms": 891, "name": "start-blue"}
+trusted {"side": "green"}
+action {"ms": 827, "name": "start-green"}
+workloads_ready {}
+action {"ms": 341, "name": "validation"}
+action {"ms": 293, "name": "probe-blue"}
+generator {"offset": -397687747184, "offset_half_ns": 79164088, "start_mono": 1931997274970}
+t0_request {"node_mono": 1961997376168}
+issue {"mode": "drain", "ms": 148}
+action {"ms": 538, "name": "suspend"}
+selective_check {"after_ms": 2824, "protected": true}
+full_request {"incident": null, "node_mono": 1970997356717}
+issue {"mode": "full", "ms": 161}
+action {"ms": 387, "name": "retire-blue"}
+removal_check {"after_ms": 31079, "blue_pods": 1}
+load {"result": "ok"}
+final_blue {"blue_pods": 0, "renewals": 51}
+complete {"incident": null}

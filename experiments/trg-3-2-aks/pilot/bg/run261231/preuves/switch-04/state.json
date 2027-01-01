@@ -1,0 +1,1496 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "data": {
+                "add-headers": "trg31-bg/blue-headers",
+                "allow-snippet-annotations": "false",
+                "log-format-upstream": "$msec $http_x_trg31_id $status $connection $connection_requests $request_time",
+                "proxy-buffering": "off",
+                "proxy-next-upstream": "off",
+                "proxy-request-buffering": "off"
+            },
+            "kind": "ConfigMap",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:07Z",
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "blue",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48006",
+                "uid": "uid-245"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "data": {
+                "X-Trg31-Pool": "blue"
+            },
+            "kind": "ConfigMap",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:07Z",
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "blue-headers",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48007",
+                "uid": "uid-323"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "data": {
+                "add-headers": "trg31-bg/green-headers",
+                "allow-snippet-annotations": "false",
+                "log-format-upstream": "$msec $http_x_trg31_id $status $connection $connection_requests $request_time",
+                "proxy-buffering": "off",
+                "proxy-next-upstream": "off",
+                "proxy-request-buffering": "off"
+            },
+            "kind": "ConfigMap",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:07Z",
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "green",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48016",
+                "uid": "uid-297"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "data": {
+                "X-Trg31-Pool": "green"
+            },
+            "kind": "ConfigMap",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:07Z",
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "green-headers",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48017",
+                "uid": "uid-324"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "data": {
+                "ca.crt": "<certificat>\n"
+            },
+            "kind": "ConfigMap",
+            "metadata": {
+                "annotations": {
+                    "kubernetes.io/description": "Contains a CA bundle that can be used to verify the kube-apiserver when using internal endpoints such as the internal service IP or kubernetes.default.svc. No other usage is guaranteed across distributions of Kubernetes clusters."
+                },
+                "creationTimestamp": "2027-01-01T00:43:03Z",
+                "name": "kube-root-ca.crt",
+                "namespace": "trg31-bg",
+                "resourceVersion": "47923",
+                "uid": "uid-325"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "data": {
+                "record": "{\"Binding\":{\"Backend\":\"E\",\"AssessmentUID\":\"uid-240\",\"WorkloadUID\":\"uid-244\",\"Image\":\"registre.example/trg/ingress-nginx/controller@sha256:14b086caae811a1cb3cae9b6c316042c157c6bbde046f1fc7a5297012a2c92bb\",\"SpecHash\":\"98092de46580d30db3f8988c3a5579d1cdd29b50c9501eff08b1f3e428433465\",\"ServiceUID\":\"uid-326\",\"Run\":\"trg32ing-sw04\",\"RuleUID\":\"uid-327\",\"Side\":\"blue\"},\"Generation\":1798764279193846,\"Version\":1798764279193846,\"Issued\":\"2027-01-01T00:44:39.193846694Z\",\"Decided\":\"2027-01-01T00:44:39.604024966Z\",\"Expires\":\"2027-01-01T00:44:51.604024966Z\",\"State\":\"REVOKED\",\"Withdrawn\":\"2027-01-01T00:44:36.164564708Z\",\"DrainUntil\":\"2027-01-01T00:44:50.164564708Z\",\"Isolation\":\"full\",\"Proof\":{\"Payload\":\"<base64-json:1c4c100f64c30158>\",\"Signature\":\"es26pQCeJp8fWeEgCOFnsnBSbqlwW9HC8PHt6Rx95SygPZ/rY3P876zExzXYwINIdDouX0+hUAt6tpbGPuQrDg==\"}}"
+            },
+            "kind": "ConfigMap",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:26Z",
+                "labels": {
+                    "trg31.io/assessment": "uid-240",
+                    "trg31.io/manager": "controller31",
+                    "trg31.io/target": "blue",
+                    "trg31.io/workload": "uid-244"
+                },
+                "name": "trg31-anchor-blue",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48926",
+                "uid": "uid-239"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "data": {
+                "record": "{\"Binding\":{\"Backend\":\"E\",\"AssessmentUID\":\"uid-262\",\"WorkloadUID\":\"uid-263\",\"Image\":\"registre.example/trg/ingress-nginx/controller@sha256:5c2a1b6c03c4d18ecf14685d21a32bf6763a022f6f8cc07e9578f6cd5eca6180\",\"SpecHash\":\"03a70a13d06832e5b3a8cca2db5a3235e9c930001725cf4bd15b6005bea81409\",\"ServiceUID\":\"uid-328\",\"Run\":\"trg32ing-sw04\",\"RuleUID\":\"uid-327\",\"Side\":\"green\"},\"Generation\":1798764389669344,\"Version\":1798764389669344,\"Issued\":\"2027-01-01T00:46:29.669344819Z\",\"Decided\":\"2027-01-01T00:46:30.081799804Z\",\"Expires\":\"2027-01-01T00:46:41.669344819Z\",\"State\":\"TRUSTED\",\"Withdrawn\":\"\",\"DrainUntil\":\"\",\"Isolation\":\"open\",\"Proof\":{\"Payload\":\"<base64-json:911ef63869a27268>\",\"Signature\":\"d6IqbjAkqs/WOmB4bba8Bqwe2NDqCHV9idasGhdi3GereNEteuyqDgm8gAot/3hF8Hr3YTTJaQmmYUYyGUiFDQ==\"}}"
+            },
+            "kind": "ConfigMap",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:26Z",
+                "labels": {
+                    "trg31.io/assessment": "uid-262",
+                    "trg31.io/manager": "controller31",
+                    "trg31.io/target": "green",
+                    "trg31.io/workload": "uid-263"
+                },
+                "name": "trg31-anchor-green",
+                "namespace": "trg31-bg",
+                "resourceVersion": "49695",
+                "uid": "uid-261"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "data": {
+                "assessmentUID": "uid-240",
+                "backend": "E",
+                "decidedAt": "2027-01-01T00:44:39.604024966Z",
+                "drainUntil": "2027-01-01T00:44:50.164564708Z",
+                "expiresAt": "2027-01-01T00:44:51.604024966Z",
+                "generation": "1798764279193846",
+                "image": "registre.example/trg/ingress-nginx/controller@sha256:14b086caae811a1cb3cae9b6c316042c157c6bbde046f1fc7a5297012a2c92bb",
+                "isolation": "full",
+                "operational": "applied",
+                "state": "REVOKED",
+                "withdrawnAt": "2027-01-01T00:44:36.164564708Z",
+                "workloadUID": "uid-244"
+            },
+            "kind": "ConfigMap",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:26Z",
+                "labels": {
+                    "trg31.io/assessment": "uid-240",
+                    "trg31.io/manager": "controller31",
+                    "trg31.io/target": "blue",
+                    "trg31.io/workload": "uid-244"
+                },
+                "name": "trg31-decision-blue",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48928",
+                "uid": "uid-242"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "data": {
+                "assessmentUID": "uid-262",
+                "backend": "E",
+                "decidedAt": "2027-01-01T00:46:30.081799804Z",
+                "drainUntil": "",
+                "expiresAt": "2027-01-01T00:46:41.669344819Z",
+                "generation": "1798764389669344",
+                "image": "registre.example/trg/ingress-nginx/controller@sha256:5c2a1b6c03c4d18ecf14685d21a32bf6763a022f6f8cc07e9578f6cd5eca6180",
+                "isolation": "open",
+                "operational": "applied",
+                "state": "TRUSTED",
+                "withdrawnAt": "",
+                "workloadUID": "uid-263"
+            },
+            "kind": "ConfigMap",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:26Z",
+                "labels": {
+                    "trg31.io/assessment": "uid-262",
+                    "trg31.io/manager": "controller31",
+                    "trg31.io/target": "green",
+                    "trg31.io/workload": "uid-263"
+                },
+                "name": "trg31-decision-green",
+                "namespace": "trg31-bg",
+                "resourceVersion": "49697",
+                "uid": "uid-329"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "data": {
+                "payload": "<base64-json:911ef63869a27268>",
+                "signature": "d6IqbjAkqs/WOmB4bba8Bqwe2NDqCHV9idasGhdi3GereNEteuyqDgm8gAot/3hF8Hr3YTTJaQmmYUYyGUiFDQ=="
+            },
+            "kind": "ConfigMap",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:25Z",
+                "name": "trg31-rule",
+                "namespace": "trg31-bg",
+                "resourceVersion": "49693",
+                "uid": "uid-327"
+            }
+        },
+        {
+            "apiVersion": "trust.trustgap.io/v1alpha1",
+            "kind": "ArtifactTrustAssessment",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:11Z",
+                "generation": 1,
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "blue",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48929",
+                "uid": "uid-240"
+            },
+            "spec": {
+                "artifactRef": "registre.example/trg/ingress-nginx/controller@sha256:14b086caae811a1cb3cae9b6c316042c157c6bbde046f1fc7a5297012a2c92bb",
+                "criticality": "High",
+                "enforcementPolicy": {
+                    "onDegraded": "audit",
+                    "onRevoked": "quarantine",
+                    "onUntrusted": "audit"
+                },
+                "schedulingStrategy": "PeriodicUniform",
+                "sources": [
+                    {
+                        "degradedCeiling": "12s",
+                        "type": "ControlledEvidence",
+                        "untrustedCeiling": "24s"
+                    }
+                ],
+                "stalenessBudget": "1s",
+                "workload": {
+                    "kind": "Deployment",
+                    "name": "blue",
+                    "namespace": "trg31-bg"
+                }
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2027-01-01T00:43:26Z",
+                        "message": "generation=1798764279193846 operational=applied",
+                        "observedGeneration": 1,
+                        "reason": "DecisionPublished",
+                        "status": "True",
+                        "type": "TRG31Applied"
+                    }
+                ],
+                "currentEnforcementAction": "quarantine",
+                "lastTransition": {
+                    "bindingEvidenceAge": "170.573856ms",
+                    "bindingSource": "ControlledEvidence",
+                    "enforcementAction": "quarantine",
+                    "from": "TRUSTED",
+                    "timestamp": "2027-01-01T00:44:36Z",
+                    "to": "REVOKED"
+                },
+                "lastWorkloadGeneration": 2,
+                "observedGeneration": 1,
+                "sourceStates": [
+                    {
+                        "evidenceAge": "410.178272ms",
+                        "evidenceTimestamp": "2027-01-01T00:44:39Z",
+                        "lastCheckedAt": "2027-01-01T00:44:39Z",
+                        "observed": true,
+                        "state": "REVOKED",
+                        "type": "ControlledEvidence"
+                    }
+                ],
+                "trustState": "REVOKED"
+            }
+        },
+        {
+            "apiVersion": "trust.trustgap.io/v1alpha1",
+            "kind": "ArtifactTrustAssessment",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:11Z",
+                "generation": 1,
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "green",
+                "namespace": "trg31-bg",
+                "resourceVersion": "49698",
+                "uid": "uid-262"
+            },
+            "spec": {
+                "artifactRef": "registre.example/trg/ingress-nginx/controller@sha256:5c2a1b6c03c4d18ecf14685d21a32bf6763a022f6f8cc07e9578f6cd5eca6180",
+                "criticality": "High",
+                "enforcementPolicy": {
+                    "onDegraded": "audit",
+                    "onRevoked": "quarantine",
+                    "onUntrusted": "audit"
+                },
+                "schedulingStrategy": "PeriodicUniform",
+                "sources": [
+                    {
+                        "degradedCeiling": "12s",
+                        "type": "ControlledEvidence",
+                        "untrustedCeiling": "24s"
+                    }
+                ],
+                "stalenessBudget": "1s",
+                "workload": {
+                    "kind": "Deployment",
+                    "name": "green",
+                    "namespace": "trg31-bg"
+                }
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2027-01-01T00:43:26Z",
+                        "message": "generation=1798764389669344 operational=applied",
+                        "observedGeneration": 1,
+                        "reason": "DecisionPublished",
+                        "status": "True",
+                        "type": "TRG31Applied"
+                    }
+                ],
+                "lastTransition": {
+                    "bindingEvidenceAge": "973.872288ms",
+                    "bindingSource": "ControlledEvidence",
+                    "from": "Unknown",
+                    "timestamp": "2027-01-01T00:43:26Z",
+                    "to": "TRUSTED"
+                },
+                "lastWorkloadGeneration": 2,
+                "observedGeneration": 1,
+                "sourceStates": [
+                    {
+                        "evidenceAge": "412.454985ms",
+                        "evidenceTimestamp": "2027-01-01T00:46:29Z",
+                        "lastCheckedAt": "2027-01-01T00:46:30Z",
+                        "observed": true,
+                        "state": "TRUSTED",
+                        "type": "ControlledEvidence"
+                    }
+                ],
+                "trustState": "TRUSTED"
+            }
+        },
+        {
+            "apiVersion": "networking.k8s.io/v1",
+            "kind": "Ingress",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:11Z",
+                "generation": 1,
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "blue",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48150",
+                "uid": "uid-246"
+            },
+            "spec": {
+                "ingressClassName": "blue",
+                "rules": [
+                    {
+                        "host": "shop.trg.invalid",
+                        "http": {
+                            "paths": [
+                                {
+                                    "backend": {
+                                        "service": {
+                                            "name": "backend",
+                                            "port": {
+                                                "number": 8080
+                                            }
+                                        }
+                                    },
+                                    "path": "/",
+                                    "pathType": "Prefix"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "tls": [
+                    {
+                        "hosts": [
+                            "shop.trg.invalid"
+                        ],
+                        "secretName": "blue-tls"
+                    }
+                ]
+            },
+            "status": {
+                "loadBalancer": {}
+            }
+        },
+        {
+            "apiVersion": "networking.k8s.io/v1",
+            "kind": "Ingress",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:11Z",
+                "generation": 1,
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "green",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48153",
+                "uid": "uid-299"
+            },
+            "spec": {
+                "ingressClassName": "green",
+                "rules": [
+                    {
+                        "host": "shop.trg.invalid",
+                        "http": {
+                            "paths": [
+                                {
+                                    "backend": {
+                                        "service": {
+                                            "name": "backend",
+                                            "port": {
+                                                "number": 8080
+                                            }
+                                        }
+                                    },
+                                    "path": "/",
+                                    "pathType": "Prefix"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "tls": [
+                    {
+                        "hosts": [
+                            "shop.trg.invalid"
+                        ],
+                        "secretName": "green-tls"
+                    }
+                ]
+            },
+            "status": {
+                "loadBalancer": {}
+            }
+        },
+        {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "metadata": {
+                "annotations": {
+                    "deployment.kubernetes.io/revision": "1"
+                },
+                "creationTimestamp": "2027-01-01T00:43:08Z",
+                "generation": 2,
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "backend",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48294",
+                "uid": "uid-270"
+            },
+            "spec": {
+                "progressDeadlineSeconds": 600,
+                "replicas": 1,
+                "revisionHistoryLimit": 10,
+                "selector": {
+                    "matchLabels": {
+                        "trg31.io/target": "backend"
+                    }
+                },
+                "strategy": {
+                    "type": "Recreate"
+                },
+                "template": {
+                    "metadata": {
+                        "labels": {
+                            "app": "backend",
+                            "app.kubernetes.io/part-of": "trg31-bg",
+                            "trg31.io/run": "trg32ing-sw04",
+                            "trg31.io/target": "backend"
+                        }
+                    },
+                    "spec": {
+                        "automountServiceAccountToken": false,
+                        "containers": [
+                            {
+                                "command": [
+                                    "/usr/bin/python3",
+                                    "-I",
+                                    "-B",
+                                    "-S",
+                                    "/opt/bg/traffic/serve.py",
+                                    "pod",
+                                    "backend"
+                                ],
+                                "env": [
+                                    {
+                                        "name": "TRG31_BG_VERIFIED",
+                                        "value": "1"
+                                    },
+                                    {
+                                        "name": "TRG31_BG_RUN",
+                                        "value": "trg32ing-sw04"
+                                    },
+                                    {
+                                        "name": "TRG31_BG_MODE",
+                                        "value": "switch"
+                                    }
+                                ],
+                                "image": "registre.example/trg/bg-bench@sha256:2783749d9f8a84c24438b3d3f6df694606dbb24a4119b8ecbc681efa311c061d",
+                                "imagePullPolicy": "IfNotPresent",
+                                "name": "app",
+                                "resources": {},
+                                "securityContext": {
+                                    "allowPrivilegeEscalation": false,
+                                    "capabilities": {
+                                        "drop": [
+                                            "ALL"
+                                        ]
+                                    },
+                                    "readOnlyRootFilesystem": true,
+                                    "runAsNonRoot": true,
+                                    "runAsUser": 65532
+                                },
+                                "terminationMessagePath": "/dev/termination-log",
+                                "terminationMessagePolicy": "File"
+                            }
+                        ],
+                        "dnsPolicy": "ClusterFirst",
+                        "enableServiceLinks": false,
+                        "nodeSelector": {
+                            "kubernetes.io/arch": "amd64",
+                            "kubernetes.io/hostname": "noeud-b",
+                            "kubernetes.io/os": "linux",
+                            "trg31.io/disposable": "true"
+                        },
+                        "restartPolicy": "Always",
+                        "schedulerName": "default-scheduler",
+                        "securityContext": {
+                            "fsGroup": 101,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "serviceAccount": "backend",
+                        "serviceAccountName": "backend",
+                        "terminationGracePeriodSeconds": 15
+                    }
+                }
+            },
+            "status": {
+                "availableReplicas": 1,
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2027-01-01T00:43:08Z",
+                        "lastUpdateTime": "2027-01-01T00:43:08Z",
+                        "message": "ReplicaSet \"backend-5948d7bb8d\" has successfully progressed.",
+                        "reason": "NewReplicaSetAvailable",
+                        "status": "True",
+                        "type": "Progressing"
+                    },
+                    {
+                        "lastTransitionTime": "2027-01-01T00:43:29Z",
+                        "lastUpdateTime": "2027-01-01T00:43:29Z",
+                        "message": "Deployment has minimum availability.",
+                        "reason": "MinimumReplicasAvailable",
+                        "status": "True",
+                        "type": "Available"
+                    }
+                ],
+                "observedGeneration": 2,
+                "readyReplicas": 1,
+                "replicas": 1,
+                "terminatingReplicas": 0,
+                "updatedReplicas": 1
+            }
+        },
+        {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "metadata": {
+                "annotations": {
+                    "deployment.kubernetes.io/revision": "1"
+                },
+                "creationTimestamp": "2027-01-01T00:43:08Z",
+                "generation": 3,
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "blue",
+                "namespace": "trg31-bg",
+                "resourceVersion": "49142",
+                "uid": "uid-244"
+            },
+            "spec": {
+                "progressDeadlineSeconds": 600,
+                "replicas": 0,
+                "revisionHistoryLimit": 10,
+                "selector": {
+                    "matchLabels": {
+                        "trg31.io/target": "blue"
+                    }
+                },
+                "strategy": {
+                    "type": "Recreate"
+                },
+                "template": {
+                    "metadata": {
+                        "labels": {
+                            "app": "blue",
+                            "app.kubernetes.io/part-of": "trg31-bg",
+                            "trg31.io/run": "trg32ing-sw04",
+                            "trg31.io/target": "blue"
+                        }
+                    },
+                    "spec": {
+                        "automountServiceAccountToken": true,
+                        "containers": [
+                            {
+                                "args": [
+                                    "--watch-namespace=trg31-bg",
+                                    "--ingress-class=blue",
+                                    "--controller-class=trg31.test/blue",
+                                    "--election-id=trg-blue",
+                                    "--update-status=false",
+                                    "--watch-ingress-without-class=false",
+                                    "--configmap=trg31-bg/blue",
+                                    "--validating-webhook=:8443",
+                                    "--validating-webhook-certificate=/usr/local/certificates/cert",
+                                    "--validating-webhook-key=/usr/local/certificates/key"
+                                ],
+                                "command": [
+                                    "/nginx-ingress-controller"
+                                ],
+                                "env": [
+                                    {
+                                        "name": "POD_NAME",
+                                        "valueFrom": {
+                                            "fieldRef": {
+                                                "apiVersion": "v1",
+                                                "fieldPath": "metadata.name"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "name": "POD_NAMESPACE",
+                                        "valueFrom": {
+                                            "fieldRef": {
+                                                "apiVersion": "v1",
+                                                "fieldPath": "metadata.namespace"
+                                            }
+                                        }
+                                    }
+                                ],
+                                "image": "registre.example/trg/ingress-nginx/controller@sha256:14b086caae811a1cb3cae9b6c316042c157c6bbde046f1fc7a5297012a2c92bb",
+                                "imagePullPolicy": "IfNotPresent",
+                                "name": "controller",
+                                "ports": [
+                                    {
+                                        "containerPort": 443,
+                                        "name": "https",
+                                        "protocol": "TCP"
+                                    },
+                                    {
+                                        "containerPort": 8443,
+                                        "name": "validation",
+                                        "protocol": "TCP"
+                                    }
+                                ],
+                                "resources": {},
+                                "securityContext": {
+                                    "allowPrivilegeEscalation": false,
+                                    "capabilities": {
+                                        "add": [
+                                            "NET_BIND_SERVICE"
+                                        ],
+                                        "drop": [
+                                            "ALL"
+                                        ]
+                                    },
+                                    "runAsGroup": 82,
+                                    "runAsNonRoot": true,
+                                    "runAsUser": 101
+                                },
+                                "terminationMessagePath": "/dev/termination-log",
+                                "terminationMessagePolicy": "File",
+                                "volumeMounts": [
+                                    {
+                                        "mountPath": "/usr/local/certificates",
+                                        "name": "cert",
+                                        "readOnly": true
+                                    }
+                                ]
+                            }
+                        ],
+                        "dnsPolicy": "ClusterFirst",
+                        "enableServiceLinks": false,
+                        "hostAliases": [
+                            {
+                                "hostnames": [
+                                    "backend.trg31-bg.svc"
+                                ],
+                                "ip": "ip-60"
+                            }
+                        ],
+                        "initContainers": [
+                            {
+                                "args": [
+                                    "gate"
+                                ],
+                                "env": [
+                                    {
+                                        "name": "POD_UID",
+                                        "valueFrom": {
+                                            "fieldRef": {
+                                                "apiVersion": "v1",
+                                                "fieldPath": "metadata.uid"
+                                            }
+                                        }
+                                    }
+                                ],
+                                "image": "registre.example/trg/bg-gate@sha256:891895af4101503a7e0da62eb62e140abeacb08044c560dbf3beb5dc19c0eb7a",
+                                "imagePullPolicy": "IfNotPresent",
+                                "name": "trg31-gate",
+                                "resources": {
+                                    "limits": {
+                                        "cpu": "200m",
+                                        "memory": "64Mi"
+                                    },
+                                    "requests": {
+                                        "cpu": "5m",
+                                        "memory": "16Mi"
+                                    }
+                                },
+                                "securityContext": {
+                                    "allowPrivilegeEscalation": false,
+                                    "capabilities": {
+                                        "drop": [
+                                            "ALL"
+                                        ]
+                                    },
+                                    "readOnlyRootFilesystem": true,
+                                    "runAsGroup": 10001,
+                                    "runAsNonRoot": true,
+                                    "runAsUser": 10001,
+                                    "seccompProfile": {
+                                        "type": "RuntimeDefault"
+                                    }
+                                },
+                                "terminationMessagePath": "/dev/termination-log",
+                                "terminationMessagePolicy": "File",
+                                "volumeMounts": [
+                                    {
+                                        "mountPath": "/run/trg31-gates",
+                                        "name": "gate",
+                                        "readOnly": true
+                                    }
+                                ]
+                            }
+                        ],
+                        "nodeSelector": {
+                            "kubernetes.io/arch": "amd64",
+                            "kubernetes.io/hostname": "noeud-a",
+                            "kubernetes.io/os": "linux",
+                            "trg31.io/disposable": "true"
+                        },
+                        "restartPolicy": "Always",
+                        "schedulerName": "default-scheduler",
+                        "securityContext": {
+                            "fsGroup": 101,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "serviceAccount": "blue",
+                        "serviceAccountName": "blue",
+                        "terminationGracePeriodSeconds": 15,
+                        "volumes": [
+                            {
+                                "name": "cert",
+                                "secret": {
+                                    "defaultMode": 420,
+                                    "secretName": "blue-validation"
+                                }
+                            },
+                            {
+                                "hostPath": {
+                                    "path": "/run/trg31-gates",
+                                    "type": "DirectoryOrCreate"
+                                },
+                                "name": "gate"
+                            }
+                        ]
+                    }
+                }
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2027-01-01T00:43:08Z",
+                        "lastUpdateTime": "2027-01-01T00:43:08Z",
+                        "message": "ReplicaSet \"blue-6955cb7d4\" has successfully progressed.",
+                        "reason": "NewReplicaSetAvailable",
+                        "status": "True",
+                        "type": "Progressing"
+                    },
+                    {
+                        "lastTransitionTime": "2027-01-01T00:43:35Z",
+                        "lastUpdateTime": "2027-01-01T00:43:35Z",
+                        "message": "Deployment has minimum availability.",
+                        "reason": "MinimumReplicasAvailable",
+                        "status": "True",
+                        "type": "Available"
+                    }
+                ],
+                "observedGeneration": 3,
+                "terminatingReplicas": 0
+            }
+        },
+        {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "metadata": {
+                "annotations": {
+                    "deployment.kubernetes.io/revision": "1"
+                },
+                "creationTimestamp": "2027-01-01T00:43:08Z",
+                "generation": 2,
+                "labels": {
+                    "trg31.io/gitops": "green",
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "green",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48430",
+                "uid": "uid-263"
+            },
+            "spec": {
+                "progressDeadlineSeconds": 600,
+                "replicas": 1,
+                "revisionHistoryLimit": 10,
+                "selector": {
+                    "matchLabels": {
+                        "trg31.io/target": "green"
+                    }
+                },
+                "strategy": {
+                    "type": "Recreate"
+                },
+                "template": {
+                    "metadata": {
+                        "labels": {
+                            "app": "green",
+                            "app.kubernetes.io/part-of": "trg31-bg",
+                            "trg31.io/run": "trg32ing-sw04",
+                            "trg31.io/target": "green"
+                        }
+                    },
+                    "spec": {
+                        "automountServiceAccountToken": true,
+                        "containers": [
+                            {
+                                "args": [
+                                    "--watch-namespace=trg31-bg",
+                                    "--ingress-class=green",
+                                    "--controller-class=trg31.test/green",
+                                    "--election-id=trg-green",
+                                    "--update-status=false",
+                                    "--watch-ingress-without-class=false",
+                                    "--configmap=trg31-bg/green",
+                                    "--validating-webhook=:8443",
+                                    "--validating-webhook-certificate=/usr/local/certificates/cert",
+                                    "--validating-webhook-key=/usr/local/certificates/key"
+                                ],
+                                "command": [
+                                    "/nginx-ingress-controller"
+                                ],
+                                "env": [
+                                    {
+                                        "name": "POD_NAME",
+                                        "valueFrom": {
+                                            "fieldRef": {
+                                                "apiVersion": "v1",
+                                                "fieldPath": "metadata.name"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "name": "POD_NAMESPACE",
+                                        "valueFrom": {
+                                            "fieldRef": {
+                                                "apiVersion": "v1",
+                                                "fieldPath": "metadata.namespace"
+                                            }
+                                        }
+                                    }
+                                ],
+                                "image": "registre.example/trg/ingress-nginx/controller@sha256:5c2a1b6c03c4d18ecf14685d21a32bf6763a022f6f8cc07e9578f6cd5eca6180",
+                                "imagePullPolicy": "IfNotPresent",
+                                "name": "controller",
+                                "ports": [
+                                    {
+                                        "containerPort": 443,
+                                        "name": "https",
+                                        "protocol": "TCP"
+                                    },
+                                    {
+                                        "containerPort": 8443,
+                                        "name": "validation",
+                                        "protocol": "TCP"
+                                    }
+                                ],
+                                "resources": {},
+                                "securityContext": {
+                                    "allowPrivilegeEscalation": false,
+                                    "capabilities": {
+                                        "add": [
+                                            "NET_BIND_SERVICE"
+                                        ],
+                                        "drop": [
+                                            "ALL"
+                                        ]
+                                    },
+                                    "runAsGroup": 82,
+                                    "runAsNonRoot": true,
+                                    "runAsUser": 101
+                                },
+                                "terminationMessagePath": "/dev/termination-log",
+                                "terminationMessagePolicy": "File",
+                                "volumeMounts": [
+                                    {
+                                        "mountPath": "/usr/local/certificates",
+                                        "name": "cert",
+                                        "readOnly": true
+                                    }
+                                ]
+                            }
+                        ],
+                        "dnsPolicy": "ClusterFirst",
+                        "enableServiceLinks": false,
+                        "hostAliases": [
+                            {
+                                "hostnames": [
+                                    "backend.trg31-bg.svc"
+                                ],
+                                "ip": "ip-60"
+                            }
+                        ],
+                        "nodeSelector": {
+                            "kubernetes.io/arch": "amd64",
+                            "kubernetes.io/hostname": "noeud-b",
+                            "kubernetes.io/os": "linux",
+                            "trg31.io/disposable": "true"
+                        },
+                        "restartPolicy": "Always",
+                        "schedulerName": "default-scheduler",
+                        "securityContext": {
+                            "fsGroup": 101,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "serviceAccount": "green",
+                        "serviceAccountName": "green",
+                        "terminationGracePeriodSeconds": 15,
+                        "volumes": [
+                            {
+                                "name": "cert",
+                                "secret": {
+                                    "defaultMode": 420,
+                                    "secretName": "green-validation"
+                                }
+                            }
+                        ]
+                    }
+                }
+            },
+            "status": {
+                "availableReplicas": 1,
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2027-01-01T00:43:08Z",
+                        "lastUpdateTime": "2027-01-01T00:43:08Z",
+                        "message": "ReplicaSet \"green-7d5fb6654f\" has successfully progressed.",
+                        "reason": "NewReplicaSetAvailable",
+                        "status": "True",
+                        "type": "Progressing"
+                    },
+                    {
+                        "lastTransitionTime": "2027-01-01T00:43:38Z",
+                        "lastUpdateTime": "2027-01-01T00:43:38Z",
+                        "message": "Deployment has minimum availability.",
+                        "reason": "MinimumReplicasAvailable",
+                        "status": "True",
+                        "type": "Available"
+                    }
+                ],
+                "observedGeneration": 2,
+                "readyReplicas": 1,
+                "replicas": 1,
+                "terminatingReplicas": 0,
+                "updatedReplicas": 1
+            }
+        },
+        {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "metadata": {
+                "annotations": {
+                    "deployment.kubernetes.io/revision": "1"
+                },
+                "creationTimestamp": "2027-01-01T00:43:08Z",
+                "generation": 2,
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "proxy",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48307",
+                "uid": "uid-307"
+            },
+            "spec": {
+                "progressDeadlineSeconds": 600,
+                "replicas": 1,
+                "revisionHistoryLimit": 10,
+                "selector": {
+                    "matchLabels": {
+                        "trg31.io/target": "proxy"
+                    }
+                },
+                "strategy": {
+                    "type": "Recreate"
+                },
+                "template": {
+                    "metadata": {
+                        "labels": {
+                            "app": "proxy",
+                            "app.kubernetes.io/part-of": "trg31-bg",
+                            "trg31.io/run": "trg32ing-sw04",
+                            "trg31.io/target": "proxy"
+                        }
+                    },
+                    "spec": {
+                        "automountServiceAccountToken": false,
+                        "containers": [
+                            {
+                                "command": [
+                                    "/usr/bin/python3",
+                                    "-I",
+                                    "-B",
+                                    "-S",
+                                    "/opt/bg/traffic/serve.py",
+                                    "pod",
+                                    "stable"
+                                ],
+                                "env": [
+                                    {
+                                        "name": "TRG31_BG_VERIFIED",
+                                        "value": "1"
+                                    },
+                                    {
+                                        "name": "TRG31_BG_RUN",
+                                        "value": "trg32ing-sw04"
+                                    },
+                                    {
+                                        "name": "TRG31_BG_MODE",
+                                        "value": "switch"
+                                    }
+                                ],
+                                "image": "registre.example/trg/bg-bench@sha256:2783749d9f8a84c24438b3d3f6df694606dbb24a4119b8ecbc681efa311c061d",
+                                "imagePullPolicy": "IfNotPresent",
+                                "name": "app",
+                                "resources": {},
+                                "securityContext": {
+                                    "allowPrivilegeEscalation": false,
+                                    "capabilities": {
+                                        "drop": [
+                                            "ALL"
+                                        ]
+                                    },
+                                    "readOnlyRootFilesystem": true,
+                                    "runAsNonRoot": true,
+                                    "runAsUser": 65532
+                                },
+                                "terminationMessagePath": "/dev/termination-log",
+                                "terminationMessagePolicy": "File",
+                                "volumeMounts": [
+                                    {
+                                        "mountPath": "/tls",
+                                        "name": "cert",
+                                        "readOnly": true
+                                    },
+                                    {
+                                        "mountPath": "/routing/commands",
+                                        "name": "cmd"
+                                    },
+                                    {
+                                        "mountPath": "/routing/acks",
+                                        "name": "acks"
+                                    }
+                                ]
+                            }
+                        ],
+                        "dnsPolicy": "ClusterFirst",
+                        "enableServiceLinks": false,
+                        "hostAliases": [
+                            {
+                                "hostnames": [
+                                    "blue.trg31-bg.svc"
+                                ],
+                                "ip": "ip-50"
+                            },
+                            {
+                                "hostnames": [
+                                    "green.trg31-bg.svc"
+                                ],
+                                "ip": "ip-64"
+                            }
+                        ],
+                        "nodeSelector": {
+                            "kubernetes.io/arch": "amd64",
+                            "kubernetes.io/hostname": "noeud-a",
+                            "kubernetes.io/os": "linux",
+                            "trg31.io/disposable": "true"
+                        },
+                        "restartPolicy": "Always",
+                        "schedulerName": "default-scheduler",
+                        "securityContext": {
+                            "fsGroup": 101,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "serviceAccount": "proxy",
+                        "serviceAccountName": "proxy",
+                        "terminationGracePeriodSeconds": 15,
+                        "volumes": [
+                            {
+                                "name": "cert",
+                                "secret": {
+                                    "defaultMode": 420,
+                                    "secretName": "proxy-tls"
+                                }
+                            },
+                            {
+                                "emptyDir": {},
+                                "name": "cmd"
+                            },
+                            {
+                                "emptyDir": {},
+                                "name": "acks"
+                            }
+                        ]
+                    }
+                }
+            },
+            "status": {
+                "availableReplicas": 1,
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2027-01-01T00:43:08Z",
+                        "lastUpdateTime": "2027-01-01T00:43:08Z",
+                        "message": "ReplicaSet \"proxy-7db949f6b7\" has successfully progressed.",
+                        "reason": "NewReplicaSetAvailable",
+                        "status": "True",
+                        "type": "Progressing"
+                    },
+                    {
+                        "lastTransitionTime": "2027-01-01T00:43:29Z",
+                        "lastUpdateTime": "2027-01-01T00:43:29Z",
+                        "message": "Deployment has minimum availability.",
+                        "reason": "MinimumReplicasAvailable",
+                        "status": "True",
+                        "type": "Available"
+                    }
+                ],
+                "observedGeneration": 2,
+                "readyReplicas": 1,
+                "replicas": 1,
+                "terminatingReplicas": 0,
+                "updatedReplicas": 1
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:07Z",
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "backend",
+                "namespace": "trg31-bg",
+                "resourceVersion": "47999",
+                "uid": "uid-330"
+            },
+            "spec": {
+                "clusterIP": "ip-60",
+                "clusterIPs": [
+                    "ip-60"
+                ],
+                "internalTrafficPolicy": "Cluster",
+                "ipFamilies": [
+                    "IPv4"
+                ],
+                "ipFamilyPolicy": "SingleStack",
+                "ports": [
+                    {
+                        "name": "http",
+                        "port": 8080,
+                        "protocol": "TCP",
+                        "targetPort": 8080
+                    }
+                ],
+                "selector": {
+                    "trg31.io/run": "trg32ing-sw04",
+                    "trg31.io/target": "backend"
+                },
+                "sessionAffinity": "None",
+                "type": "ClusterIP"
+            },
+            "status": {
+                "loadBalancer": {}
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:07Z",
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "blue",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48009",
+                "uid": "uid-331"
+            },
+            "spec": {
+                "clusterIP": "ip-50",
+                "clusterIPs": [
+                    "ip-50"
+                ],
+                "internalTrafficPolicy": "Cluster",
+                "ipFamilies": [
+                    "IPv4"
+                ],
+                "ipFamilyPolicy": "SingleStack",
+                "ports": [
+                    {
+                        "name": "https",
+                        "port": 443,
+                        "protocol": "TCP",
+                        "targetPort": 443
+                    }
+                ],
+                "selector": {
+                    "trg31.io/run": "trg32ing-sw04",
+                    "trg31.io/target": "blue"
+                },
+                "sessionAffinity": "None",
+                "type": "ClusterIP"
+            },
+            "status": {
+                "loadBalancer": {}
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:07Z",
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "blue-validation",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48013",
+                "uid": "uid-326"
+            },
+            "spec": {
+                "clusterIP": "ip-52",
+                "clusterIPs": [
+                    "ip-52"
+                ],
+                "internalTrafficPolicy": "Cluster",
+                "ipFamilies": [
+                    "IPv4"
+                ],
+                "ipFamilyPolicy": "SingleStack",
+                "ports": [
+                    {
+                        "name": "https",
+                        "port": 443,
+                        "protocol": "TCP",
+                        "targetPort": 8443
+                    }
+                ],
+                "selector": {
+                    "trg31.io/run": "trg32ing-sw04",
+                    "trg31.io/target": "blue"
+                },
+                "sessionAffinity": "None",
+                "type": "ClusterIP"
+            },
+            "status": {
+                "loadBalancer": {}
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:07Z",
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "green",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48019",
+                "uid": "uid-332"
+            },
+            "spec": {
+                "clusterIP": "ip-64",
+                "clusterIPs": [
+                    "ip-64"
+                ],
+                "internalTrafficPolicy": "Cluster",
+                "ipFamilies": [
+                    "IPv4"
+                ],
+                "ipFamilyPolicy": "SingleStack",
+                "ports": [
+                    {
+                        "name": "https",
+                        "port": 443,
+                        "protocol": "TCP",
+                        "targetPort": 443
+                    }
+                ],
+                "selector": {
+                    "trg31.io/run": "trg32ing-sw04",
+                    "trg31.io/target": "green"
+                },
+                "sessionAffinity": "None",
+                "type": "ClusterIP"
+            },
+            "status": {
+                "loadBalancer": {}
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:07Z",
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "green-validation",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48023",
+                "uid": "uid-328"
+            },
+            "spec": {
+                "clusterIP": "ip-65",
+                "clusterIPs": [
+                    "ip-65"
+                ],
+                "internalTrafficPolicy": "Cluster",
+                "ipFamilies": [
+                    "IPv4"
+                ],
+                "ipFamilyPolicy": "SingleStack",
+                "ports": [
+                    {
+                        "name": "https",
+                        "port": 443,
+                        "protocol": "TCP",
+                        "targetPort": 8443
+                    }
+                ],
+                "selector": {
+                    "trg31.io/run": "trg32ing-sw04",
+                    "trg31.io/target": "green"
+                },
+                "sessionAffinity": "None",
+                "type": "ClusterIP"
+            },
+            "status": {
+                "loadBalancer": {}
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:07Z",
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "proxy",
+                "namespace": "trg31-bg",
+                "resourceVersion": "48003",
+                "uid": "uid-333"
+            },
+            "spec": {
+                "clusterIP": "ip-59",
+                "clusterIPs": [
+                    "ip-59"
+                ],
+                "internalTrafficPolicy": "Cluster",
+                "ipFamilies": [
+                    "IPv4"
+                ],
+                "ipFamilyPolicy": "SingleStack",
+                "ports": [
+                    {
+                        "name": "https",
+                        "port": 443,
+                        "protocol": "TCP",
+                        "targetPort": 8443
+                    }
+                ],
+                "selector": {
+                    "trg31.io/run": "trg32ing-sw04",
+                    "trg31.io/target": "proxy"
+                },
+                "sessionAffinity": "None",
+                "type": "ClusterIP"
+            },
+            "status": {
+                "loadBalancer": {}
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T00:43:07Z",
+                "labels": {
+                    "trg31.io/run": "trg32ing-sw04"
+                },
+                "name": "suspend-validation",
+                "namespace": "trg31-bg",
+                "resourceVersion": "47995",
+                "uid": "uid-334"
+            },
+            "spec": {
+                "clusterIP": "ip-49",
+                "clusterIPs": [
+                    "ip-49"
+                ],
+                "internalTrafficPolicy": "Cluster",
+                "ipFamilies": [
+                    "IPv4"
+                ],
+                "ipFamilyPolicy": "SingleStack",
+                "ports": [
+                    {
+                        "name": "https",
+                        "port": 443,
+                        "protocol": "TCP",
+                        "targetPort": 8443
+                    }
+                ],
+                "selector": {
+                    "trg31.io/run": "trg32ing-sw04",
+                    "trg31.io/target": "never"
+                },
+                "sessionAffinity": "None",
+                "type": "ClusterIP"
+            },
+            "status": {
+                "loadBalancer": {}
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

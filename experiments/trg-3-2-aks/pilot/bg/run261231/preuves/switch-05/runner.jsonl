@@ -1,0 +1,33 @@
+{"event": "start", "jump_mono": 6826972080969, "jump_utc": 1798764396204096228, "node_a": "noeud-a", "node_b": "noeud-b", "pilot": "switch", "run": "trg32ing-sw05"}
+{"event": "node_cleaned", "jump_mono": 6896012944297, "jump_utc": 1798764465244959545, "node": "noeud-a", "removed": {"/host/bpf/trg31bg": {"uid-237": ["trg31_counts", "trg31_egress", "trg31_ingress", "trg31_lease"]}, "/host/gates": {"uid-237": null}}}
+{"event": "node_cleaned", "jump_mono": 6896275441489, "jump_utc": 1798764465507456878, "node": "noeud-b", "removed": {"/host/bpf/trg31bg": {}, "/host/gates": {}}}
+{"event": "installed", "jump_mono": 6959121411116, "jump_utc": 1798764528353425973}
+{"event": "action", "jump_mono": 6967058081310, "jump_utc": 1798764536290097520, "ms": 166, "name": "start-backend", "rereads": 0}
+{"event": "action", "jump_mono": 6967219774153, "jump_utc": 1798764536451790293, "ms": 161, "name": "start-proxy", "rereads": 0}
+{"event": "trusted", "jump_mono": 6969321540762, "jump_utc": 1798764538553556561, "side": "blue"}
+{"event": "action", "jump_mono": 6970275606101, "jump_utc": 1798764539507622370, "ms": 953, "name": "start-blue", "rereads": 0}
+{"event": "trusted", "jump_mono": 6974925339545, "jump_utc": 1798764544157355424, "side": "green"}
+{"event": "action", "jump_mono": 6975874280360, "jump_utc": 1798764545106296609, "ms": 948, "name": "start-green", "rereads": 0}
+{"event": "workloads_ready", "jump_mono": 6978029785825, "jump_utc": 1798764547261801143}
+{"event": "action", "jump_mono": 6988370923956, "jump_utc": 1798764557602940185, "ms": 340, "name": "validation", "rereads": 0}
+{"event": "action", "jump_mono": 6991838113450, "jump_utc": 1798764561070129689, "ms": 321, "name": "probe-blue", "rereads": 0}
+{"event": "generator", "jump_mono": 7001661583387, "jump_utc": 1798764570893599647, "offset": -397684253006, "offset_half_ns": 80867208, "start_mono": 6606524177074}
+{"event": "t0_request", "jump_mono": 7034208549957, "jump_utc": 1798764603440566017, "node_mono": 6636524290261}
+{"event": "issue", "jump_mono": 7034388334147, "jump_utc": 1798764603620350377, "mode": "drain", "ms": 179}
+{"event": "action", "jump_mono": 7034550971442, "jump_utc": 1798764603782987662, "ms": 162, "name": "suspend", "rereads": 0}
+{"after_ms": 2320, "event": "selective_check", "jump_mono": 7036705333919, "jump_utc": 1798764605937350169, "protected": true, "t0_after_request_ms": 176}
+{"event": "green_ready", "jump_mono": 7036710373226, "jump_utc": 1798764605942389426, "ok": true}
+{"event": "action", "jump_mono": 7037106249426, "jump_utc": 1798764606338265666, "ms": 395, "name": "green-validation", "rereads": 0}
+{"event": "action", "jump_mono": 7037419854865, "jump_utc": 1798764606651871104, "ms": 313, "name": "probe-green", "rereads": 0}
+{"correlated": true, "event": "green_validation", "jump_mono": 7037599800081, "jump_utc": 1798764606831815309, "seconds": 0.49}
+{"event": "action", "jump_mono": 7038387723150, "jump_utc": 1798764607619739299, "ms": 787, "name": "route1", "rereads": 0}
+{"event": "action", "jump_mono": 7039528462721, "jump_utc": 1798764608760478971, "ms": 1140, "name": "route2", "rereads": 0}
+{"ack": {"action": "switch", "at_ns": 6641667419391, "pool": "green", "run": "trg32ing-sw05", "seq": 2}, "after_ms": 5319, "event": "switched", "jump_mono": 7039528624646, "jump_utc": 1798764608760641006}
+{"event": "full_request", "incident": null, "jump_mono": 7043208533029, "jump_utc": 1798764612440549039, "node_mono": 6645524272352}
+{"event": "issue", "jump_mono": 7043358708732, "jump_utc": 1798764612590724962, "mode": "full", "ms": 149}
+{"event": "action", "jump_mono": 7045718567949, "jump_utc": 1798764614950584169, "ms": 859, "name": "route3", "rereads": 0}
+{"event": "action", "jump_mono": 7053879609543, "jump_utc": 1798764623111625753, "ms": 395, "name": "retire-blue", "rereads": 0}
+{"event": "removal_watch", "gone_ms": 31547, "jump_mono": 7065756727663, "jump_utc": 1798764634988743923, "present_ms": 31091}
+{"event": "load", "jump_mono": 7117417684877, "jump_utc": 1798764686649700226, "result": "ok"}
+{"blue_pods": 0, "event": "final_blue", "jump_mono": 7151286221212, "jump_utc": 1798764720518236751, "renewals": 50}
+{"event": "complete", "incident": null, "jump_mono": 7154667021629, "jump_utc": 1798764723899036987}

@@ -1,0 +1,27 @@
+start {"node_a": "noeud-a", "node_b": "noeud-b", "pilot": "switch", "run": "trg32ing-sw02"}
+node_cleaned {"node": "noeud-a", "removed": {"/host/bpf/trg31bg": {"uid-138": ["trg31_counts", "trg31_egress", "trg31_ingress", "trg31_lease"]}, "/host/gates": {"uid-138": null}}}
+node_cleaned {"node": "noeud-b", "removed": {"/host/bpf/trg31bg": {}, "/host/gates": {}}}
+installed {}
+action {"ms": 161, "name": "start-backend"}
+action {"ms": 151, "name": "start-proxy"}
+trusted {"side": "blue"}
+action {"ms": 910, "name": "start-blue"}
+trusted {"side": "green"}
+abort {"error": "ValueError('applied channel')", "trace": "Traceback (most recent call last):\n  File \"/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run261231/pilot.py\", line 658, in <module>\n    main()\n  File \"/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run261231/pilot.py\", line 418, in main\
+collect_failed {"error": "RuntimeError('kubectl exec -n trg31-bg-system load: Error from server (NotFound): pods \"load\" not found\\n')"}
+Traceback (most recent call last):
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run261231/pilot.py", line 658, in <module>
+    main()
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run261231/pilot.py", line 418, in main
+    lab.act("start-" + side)
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run261231/pilot.py", line 242, in act
+    result = self.act_obj.stage()
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/adapter/action.py", line 240, in stage
+    self.state(side,'TRUSTED')
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/adapter/action.py", line 185, in state
+    need(record['State']==decision['state']==state and str(record['Generation'])==decision['generation'] and
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/adapter/action.py", line 20, in need
+    if not x: raise ValueError(key)
+              ^^^^^^^^^^^^^^^^^^^^^
+ValueError: applied channel
