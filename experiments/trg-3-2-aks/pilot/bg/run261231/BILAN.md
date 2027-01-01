@@ -105,6 +105,9 @@ AKS privé, Kubernetes 1.35.10, deux nœuds Standard_D4as_v7, image de nœud `AK
 
 ## Limites
 
+- Aucun témoin sans protection : la durée d'exposition sans le mécanisme n'est pas mesurée.
+- Aucune exploitation n'est jouée : rien ici ne démontre le blocage d'une attaque.
+- La suppression du Pod Blue est demandée par le scénario à T0+19 s : son délai de disparition inclut cette attente.
 - Trois répétitions par pilote : les délais sont des observations, pas des statistiques.
 - L'attribution des refus à eBPF reste non concluante dans tous les essais : l'agent ne publie que des compteurs.
 - Les images et les délais propres à ce banc ne se transposent pas à un répartiteur de production.

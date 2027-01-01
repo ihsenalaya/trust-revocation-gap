@@ -1,0 +1,27 @@
+start {"agent": "sha256:46c9ee68ad9755c509dc044103974f9f4f6698314911e836f0e36d267a535ddb", "node_a": "noeud-a", "node_b": "noeud-b", "pilot": "switch", "run": "trg32ing-sw21", "variant": "fix1"}
+node_cleaned {"node": "noeud-a", "removed": {"/host/bpf/trg31bg": {"uid-138": ["trg31_counts", "trg31_egress", "trg31_ingress", "trg31_lease"]}, "/host/gates": {"uid-138": null}}}
+node_cleaned {"node": "noeud-b", "removed": {"/host/bpf/trg31bg": {}, "/host/gates": {}}}
+installed {}
+action {"ms": 154, "name": "start-backend", "rereads": 0}
+action {"ms": 162, "name": "start-proxy", "rereads": 0}
+trusted {"side": "blue"}
+action {"ms": 937, "name": "start-blue", "rereads": 0}
+trusted {"side": "green"}
+abort {"error": "ValueError('assessment')", "trace": "Traceback (most recent call last):\n  File \"/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run270101-fix1/pilot.py\", line 685, in <module>\n    main()\n  File \"/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run270101-fix1/pilot.py\", line 437, in 
+collect_failed {"error": "RuntimeError('kubectl exec -n trg31-bg-system load: Error from server (NotFound): pods \"load\" not found\\n')"}
+Traceback (most recent call last):
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run270101-fix1/pilot.py", line 685, in <module>
+    main()
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run270101-fix1/pilot.py", line 437, in main
+    lab.act("start-" + side)
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run270101-fix1/pilot.py", line 253, in act
+    result = self.act_obj.stage()
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/adapter/action.py", line 240, in stage
+    self.state(side,'TRUSTED')
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/adapter/action.py", line 194, in state
+    need(ata['metadata']['uid']==subject['assessmentUID'] and ata['status']['trustState']==state
+  File "/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/adapter/action.py", line 20, in need
+    if not x: raise ValueError(key)
+              ^^^^^^^^^^^^^^^^^^^^^
+ValueError: assessment

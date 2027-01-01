@@ -1,0 +1,12 @@
+start {"agent": "sha256:eaa687bd913ae80edc7574a6e0af433de783bb873e05bf0a1e27c09da5d10b7a", "arm": "origine", "node_a": "noeud-a", "node_b": "noeud-b", "pilot": "stress", "seconds": 180}
+node_cleaned {"node": "noeud-a", "removed": {"/host/bpf/trg31bg": {"uid-17": ["trg31_counts", "trg31_egress", "trg31_ingress", "trg31_lease"]}, "/host/gates": {"uid-17": null}}}
+node_cleaned {"node": "noeud-b", "removed": {"/host/bpf/trg31bg": {}, "/host/gates": {}}}
+action {"ms": 162, "name": "start-backend", "rereads": 0}
+action {"ms": 170, "name": "start-proxy", "rereads": 0}
+trusted {"side": "blue"}
+action {"ms": 906, "name": "start-blue", "rereads": 0}
+trusted {"side": "green"}
+action {"ms": 906, "name": "start-green", "rereads": 0}
+stress_start {}
+stress_end {"errors": 0, "first_errors": [], "renewals": 493}
+complete {"summary": {"anchor_commits": 497, "cuts": 26, "cycles": 395, "denied_cycles_by_reason": {"decision_unavailable": 26}, "rereads": 0, "rereads_exhausted": 0, "seconds_observed": 196.9}}

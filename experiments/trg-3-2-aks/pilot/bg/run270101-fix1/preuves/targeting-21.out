@@ -1,0 +1,25 @@
+start {"agent": "sha256:46c9ee68ad9755c509dc044103974f9f4f6698314911e836f0e36d267a535ddb", "node_a": "noeud-a", "node_b": "noeud-b", "pilot": "targeting", "run": "trg32ing-tg21", "variant": "fix1"}
+node_cleaned {"node": "noeud-a", "removed": {"/host/bpf/trg31bg": {"uid-2": ["trg31_counts", "trg31_egress", "trg31_ingress", "trg31_lease"]}, "/host/gates": {"uid-2": null}}}
+node_cleaned {"node": "noeud-b", "removed": {"/host/bpf/trg31bg": {}, "/host/gates": {}}}
+installed {}
+action {"ms": 140, "name": "start-backend", "rereads": 0}
+action {"ms": 155, "name": "start-proxy", "rereads": 0}
+trusted {"side": "blue"}
+action {"ms": 919, "name": "start-blue", "rereads": 0}
+trusted {"side": "green"}
+action {"ms": 812, "name": "start-green", "rereads": 0}
+workloads_ready {}
+action {"ms": 351, "name": "validation", "rereads": 0}
+action {"ms": 308, "name": "probe-blue", "rereads": 0}
+generator {"offset": -397683462403, "offset_half_ns": 84924369, "start_mono": 8229443992527}
+t0_request {"node_mono": 8259444096233}
+issue {"mode": "drain", "ms": 184}
+action {"ms": 147, "name": "suspend", "rereads": 0}
+selective_check {"after_ms": 2175, "protected": true, "t0_after_request_ms": 244}
+full_request {"incident": null, "node_mono": 8268444089159}
+issue {"mode": "full", "ms": 161}
+action {"ms": 416, "name": "retire-blue", "rereads": 0}
+removal_watch {"gone_ms": 21421, "present_ms": 20962}
+load {"result": "ok"}
+final_blue {"blue_pods": 0, "renewals": 51}
+complete {"incident": null}

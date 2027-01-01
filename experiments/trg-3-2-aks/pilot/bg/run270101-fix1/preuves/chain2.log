@@ -1,0 +1,48 @@
+01:02:46 start tg20
+01:08:12 end tg20 exit=0
+selective_check {"after_ms": 2242, "protected": true, "t0_after_request_ms": 425}
+removal_watch {"gone_ms": 21504, "present_ms": 21029}
+complete {"incident": null}
+01:08:12 start sw20
+01:13:36 end sw20 exit=0
+selective_check {"after_ms": 2303, "protected": true, "t0_after_request_ms": 152}
+green_ready {"ok": true}
+green_validation {"correlated": true, "seconds": 0.46}
+switched {"ack": {"action": "switch", "at_ns": 7934742461846, "pool": "green", "run": "trg32ing-sw20", "seq": 2}, "after_ms": 5272}
+removal_watch {"gone_ms": 21679, "present_ms": 21233}
+complete {"incident": null}
+01:13:36 start tg21
+01:19:06 end tg21 exit=0
+selective_check {"after_ms": 2175, "protected": true, "t0_after_request_ms": 244}
+removal_watch {"gone_ms": 21421, "present_ms": 20962}
+complete {"incident": null}
+01:19:06 start tg22
+01:24:30 end tg22 exit=0
+selective_check {"after_ms": 2270, "protected": true, "t0_after_request_ms": 228}
+removal_watch {"gone_ms": 21658, "present_ms": 21228}
+complete {"incident": null}
+01:24:30 start tg23
+01:29:56 end tg23 exit=0
+selective_check {"after_ms": 2266, "protected": true, "t0_after_request_ms": 202}
+removal_watch {"gone_ms": 22158, "present_ms": 21689}
+complete {"incident": null}
+01:29:56 start sw21
+01:32:24 end sw21 exit=0
+abort {"error": "ValueError('assessment')", "trace": "Traceback (most recent call last):\n  File \"/home/lab/repo/experiments/trg-3-2-aks/pilot/bg/run270101-fix1/pilot.py\", line 685, in <module>\n    main()\n  File \"/h
+01:32:24 start sw22
+01:36:57 end sw22 exit=0
+selective_check {"after_ms": 2306, "protected": true, "t0_after_request_ms": 252}
+green_ready {"ok": true}
+green_validation {"correlated": true, "seconds": 0.49}
+switched {"ack": {"action": "switch", "at_ns": 9336918897862, "pool": "green", "run": "trg32ing-sw22", "seq": 2}, "after_ms": 5381}
+removal_watch {"gone_ms": 21715, "present_ms": 21262}
+complete {"incident": null}
+01:36:57 start sw23
+01:42:23 end sw23 exit=0
+selective_check {"after_ms": 2375, "protected": true, "t0_after_request_ms": 359}
+green_ready {"ok": true}
+green_validation {"correlated": true, "seconds": 0.46}
+incident {"detail": "switch refused: assessment"}
+removal_watch {"gone_ms": 35374, "present_ms": 34917}
+complete {"incident": "switch refused: assessment"}
+SERIES DONE
